@@ -1,0 +1,144 @@
+# 发布与部署说明
+
+本仓库是纯静态站点：没有构建步骤，所有脚本与字体都在仓库内（`assets/`），运行时不访问任何外部 CDN。
+根目录的 `index.html` 是总入口，三个站点在 `网页源码/` 下；`模电讲义/`、`模电答案/` 是 Markdown 原件。
+
+> 当前状态：本机已完成 `git init`（分支 `main`）和提交，**尚未创建远端仓库，也没有推送**。
+> 已确认（2026-12-19）：仓库名 `danny-teach-you-to-be-an-engineer`、**public**、启用 GitHub Pages 并开放下载；
+> 许可证为**代码 MIT + 教学内容 CC BY-NC-SA 4.0**，版权归仓库所有者；内部过程文档不进入公开仓库；推送暂缓。
+
+## 一、GitHub Pages 发布
+
+### 方式 A：用 gh CLI（已登录账号 `dannyzhou2004`）
+
+在仓库根目录执行：
+
+```powershell
+$repo = "danny-teach-you-to-be-an-engineer"
+
+# 1) 在 GitHub 上建一个空仓库（不要初始化 README / .gitignore / LICENSE）
+gh repo create "dannyzhou2004/$repo" --public
+
+# 2) 先启用 Pages，发布来源指定为 GitHub Actions（只需一次）
+gh api --method POST "repos/dannyzhou2004/$repo/pages" -f build_type=workflow
+
+# 3) 关联远端并推送 main
+git remote add origin "https://github.com/dannyzhou2004/$repo.git"
+git push -u origin main
+```
+
+推送后 `.github/workflows/pages.yml` 会自动发布。地址：`https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/`，
+在仓库首页右侧的 About（或 Settings → Pages）里也能看到链接。
+
+查看部署结果：
+
+```powershell
+gh run list --repo "dannyzhou2004/danny-teach-you-to-be-an-engineer" --limit 5
+gh run view <run-id> --repo "dannyzhou2004/danny-teach-you-to-be-an-engineer"
+```
+
+> 如果先推送、后启用 Pages：第一次 workflow 会在部署步骤失败；启用 Pages 后在 Actions 页点
+> **Re-run all jobs**（或再 push 一次）即可。
+
+### 方式 B：在网页上手动操作
+
+1. 打开 https://github.com/new ，Repository name 填 `danny-teach-you-to-be-an-engineer`，**不要**勾选 Add a README / .gitignore / license；
+2. 在本仓库根目录执行：
+   ```powershell
+   git remote add origin "https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer.git"
+   git push -u origin main
+   ```
+3. 打开仓库 **Settings → Pages → Build and deployment**，Source 选 **GitHub Actions**；
+4. 打开 **Actions**，确认 “Deploy static site to GitHub Pages” 已运行成功。
+
+> 可见性说明：GitHub 免费账号只能从 **public** 仓库发布 Pages。public 仓库默认开放 `git clone` 与
+> Code → Download ZIP（没有单独的“允许下载”开关，公开后无法收回已复制的副本）。
+
+## 二、私有服务器 / 本机 Docker 部署
+
+站点是纯静态文件，没有任何后端或构建步骤；three.js 与字体已随仓库托管，断网也能运行。
+
+### 方式 1：Docker Compose（推荐）
+
+服务器上需要 Docker 与 Docker Compose 插件，把仓库内容拷过去后在仓库根目录执行：
+
+```bash
+docker compose up -d --build
+```
+
+然后打开 `http://<服务器地址>:8080/`。端口可用环境变量改，例如 `PORT=9000 docker compose up -d --build`。
+镜像基于 `nginx:1.27-alpine`，站点文件在镜像的 `/usr/share/nginx/html`；配置见 `deploy/nginx.conf`。
+
+不用 Compose 也可以：
+
+```bash
+docker build -t danny-ee-tutorial .
+docker run -d --name danny-ee-tutorial -p 8080:80 --restart unless-stopped danny-ee-tutorial
+```
+
+`.dockerignore` 已排除 `.git`、`.github`、`_review`、`Dockerfile`、`compose.yaml` 等，镜像里只有站点文件与文档。
+改代码后重新 `docker compose up -d --build` 即可更新；静态资源的缓存策略是 30 天，文件名没带 hash 时刷新页面即可。
+
+### 方式 2：已有 nginx / 任意静态服务器
+
+把仓库目录（不含 `_review/`、`.git/`）作为站点根目录；可参考 `deploy/nginx.conf` 里的 `server` 块（把 `root` 改成实际路径）。
+也可以在服务器上直接：
+
+```bash
+python3 -m http.server 8000 --bind 0.0.0.0
+```
+
+然后访问 `http://<服务器地址>:8000/`。
+
+> 注意：不要把 `.git/` 或 `_review/` 暴露到网站根目录（`_review/` 里有本地留档和私密文档）。
+> 用 Docker 时 `.dockerignore` 已处理；手动拷贝时请排除它们。
+
+## 三、本地预览
+
+在仓库根目录：
+
+```powershell
+python -m http.server 8000
+```
+
+| 入口 | 本地地址 |
+|---|---|
+| 总入口（发布后的首页） | http://localhost:8000/ |
+| 游戏模电（19 章） | http://localhost:8000/网页源码/电子过山车/index.html |
+| 电力电子与电气传动入门（LE-EA，11 章） | http://localhost:8000/网页源码/电力电子与电气传动入门/index.html |
+| 模电图解实验室（旧版入口） | http://localhost:8000/网页源码/模电图解实验室/index.html |
+
+资源全部为站内相对路径：three.js 在 `assets/vendor/three.min.js`，字体在 `assets/fonts/`（`fonts.css` + woff2）。
+页面不再加载 `cdn.jsdelivr.net`、`fonts.googleapis.com` 或 `fonts.gstatic.com` 的任何资源。
+
+## 四、仓库结构
+
+| 路径 | 内容 |
+|---|---|
+| `index.html` | GitHub Pages 首页（总入口） |
+| `网页源码/电子过山车/` | 《游戏模电》源码（19 章）；`lab/` 是内嵌的模电图解实验室 |
+| `网页源码/电力电子与电气传动入门/` | LE-EA 源码（11 章 + 实验台 + 补充模块）；`softfix/` 是软核文字补丁 |
+| `网页源码/模电图解实验室/` | 旧版实验室入口（与 `电子过山车/lab/` 内容相同） |
+| `模电讲义/`、`模电答案/` | 20 篇讲义、11 篇答案（Markdown） |
+| `assets/vendor/` | `three.min.js`（0.160.0）+ `THREE-LICENSE.txt`（MIT） |
+| `assets/fonts/` | Libre Franklin、Archivo 的 woff2 子集 + `fonts.css` + OFL 许可文本 |
+| `deploy/nginx.conf`、`Dockerfile`、`compose.yaml`、`.dockerignore` | 私有服务器 Docker 部署 |
+| `LICENSE`、`LICENSE-CONTENT`、`THIRD-PARTY-NOTICES.md` | 代码 MIT；教学内容 CC BY-NC-SA 4.0；第三方声明 |
+| `.github/workflows/pages.yml` | 推送到 `main` 后自动发布 GitHub Pages |
+| `PUBLISHING.md`、`README.md` | 发布说明、项目说明与参考资料 |
+
+## 五、已处理事项与注意事项
+
+- **隐私处理**：原有的私有 artifact 链接（讲义 67 处、README 3 处、旧版实验室页面两处副本各 3 处）已全部改为站内相对链接；
+  仓库里不再包含 artifact ID 或任何私有链接。旧版实验室页面的“打开《游戏模电》”改为按当前路径自动跳到本地《游戏模电》。
+- **供应链自托管**：`three@0.160.0` 已下载到 `assets/vendor/three.min.js`（MIT 原文在旁：`assets/vendor/THREE-LICENSE.txt`）；
+  字体子集与 OFL 文本在 `assets/fonts/`。页面运行时只请求本站资源，适合私有服务器/离线部署。
+- **内部过程文档**：大纲、打磨清单、测试脚本等不在仓库里，Git 历史也不包含；请勿把原始 zip 或 `_review/` 提交到公开仓库。
+- **许可**：代码 MIT；讲义、答案与讲解文字 CC BY-NC-SA 4.0（署名、非商业性使用、相同方式共享）。商业使用教学内容需另行取得许可；
+  版权归 `dannyzhou2004` 所有，详见 [LICENSE](LICENSE)、[LICENSE-CONTENT](LICENSE-CONTENT)。
+- **教材与原创性**：README 的“参考资料与原创声明”已写明只参考公开教材/课程的体系、术语与章节顺序，不是照抄；图形由代码绘制，
+  仓库里没有教材图片或扫描件。各章末尾的“教材对照”是参考阅读索引。
+- **重复代码**：`网页源码/电子过山车/lab/` 与 `网页源码/模电图解实验室/` 的 15 个文件仍逐字节相同（其中 `COASTER` 的路径表达式按
+  `location.pathname` 自动区分两处位置）；以后改动需两边同步。
+- **GitHub Pages 配置**：`.nojekyll` 存在，workflow 的 `upload-pages-artifact` 设了 `include-hidden-files: true`（默认会排除 `.nojekyll`）。
+- **未实测项**：GitHub Actions 实跑与 Pages 部署、Docker 镜像构建（本机未安装 Docker 时）需在对应环境验证。

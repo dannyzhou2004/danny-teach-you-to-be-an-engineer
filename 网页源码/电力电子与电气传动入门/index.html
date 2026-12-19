@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电力电子与电气传动入门</title>
+<meta name="danny:search" content="面向本科生的电力电子与电气传动（LE + EA）交互式入门教程，按德国课程把两门课合在一起讲，共 11 章，可在软核（水路和自行车比喻）与硬核（推导、例题、国内外教材写法对照）之间切换。首页是可调负载的能量链，主打实验台是 H 桥直流电机四象限驱动；电力电子各章有导线按电压抬高的 3D 电路板（软核是水路），电机各章有可旋转视角的 3D 分步讲解，磁感线、电流和力都在流动。各章有功率器件、B6C 整流、斩波、PWM 与空间矢量调制、负载特性与稳定性、直流电机调速、级联 PI 控制、旋转磁场与坐标变换、异步电机 Kloss 曲线、永磁同步电机弱磁等可拖动参数的图，附自测题和中德英术语表。">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f1f1f1);--mut:light-dark(#555555,#a9a9a9);--red:light-dark(#d4002a,#ff5c6c);--blue:light-dark(#1450c8,#6fa2ff);--gold:light-dark(#a86a00,#f0b84a);--panel:light-dark(#f3f3f3,#1a1a1a);--line:light-dark(#cfcfcf,#3a3a3a);--grid:light-dark(#ececec,#242424);--F:"Archivo","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--F);overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0;font-stretch:112%}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:20px;line-height:1.25}
+p{margin:.4em 0}a{color:var(--blue)}sub{font-size:.72em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:#111;color:#fff;border-top:6px solid var(--red)}
+.top .wrap{display:flex;align-items:baseline;gap:16px;padding-top:14px;padding-bottom:4px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;font-stretch:112%;color:inherit;text-decoration:none}
+.brand small{font-weight:400;font-size:14px;opacity:.75;margin-left:8px;font-stretch:100%}
+nav.scroll{display:flex;gap:4px;padding-bottom:10px;scrollbar-width:thin}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px;min-height:44px;display:flex;align-items:center;opacity:.85}
+nav a:hover{opacity:1;background:rgba(255,255,255,.14)}
+nav a.soon{opacity:.5}
+nav a[aria-current=page]{opacity:1;background:var(--red);color:#fff;font-weight:600}
+.mode{margin-left:auto;display:flex;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:3px}
+.mode button{background:none;border:0;color:#fff;padding:6px 16px;border-radius:999px;min-height:38px;cursor:pointer;font-size:15px;opacity:.75}
+.mode button[aria-pressed=true]{background:#fff;color:#111;opacity:1;font-weight:700}
+html[data-mode=soft] .hard,html[data-mode=hard] .soft,html[data-mode=soft] .adv,html[data-mode=hard] .soft-only{display:none!important}
+</style>
+<header class="top">
+  <div class="wrap"><a class="brand" href="#home">LE + EA 图解入门<small>电力电子 · 电气传动 · 本科入门</small></a><div class="mode" role="group" aria-label="难度"><button type="button" data-m="soft" title="比喻为主：水路和自行车">软核</button><button type="button" data-m="hard" title="公式、推导、例题、国内外教材写法">硬核</button></div></div>
+  <div class="wrap"><nav class="scroll" id="nav">
+    <a href="#home">首页</a><a href="#lab">实验台</a><a href="#ch0">0 全局与复习</a><a href="#ch1">1 功率半导体</a><a href="#ch2">2 整流</a><a href="#ch3">3 斩波</a><a href="#ch4">4 逆变器</a><a href="#ch5">5 传动基础</a><a href="#ch6">6 直流电机</a><a href="#ch7">7 级联控制</a><a href="#ch8">8 旋转磁场</a><a href="#ch9">9 异步电机</a><a href="#ch10">10 永磁同步</a><a href="#cheat">速查卡</a><a href="#terms">术语表</a>
+  </nav></div>
+</header>
+
+<style>
+main section[data-view]{padding:28px 0 56px}
+.lede{max-width:70ch;color:var(--mut);font-size:17px;margin-top:10px}
+.kicker{color:var(--red);font-weight:600;font-size:15px;margin-bottom:6px}
+.w{margin-top:36px;padding-top:24px;border-top:3px solid var(--ink)}
+.w>p.how{color:var(--mut);max-width:75ch}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;margin-left:10px;vertical-align:middle;border:1.5px solid currentColor}
+.tag.b{color:var(--blue)}.tag.a{color:var(--gold)}
+.take{margin-top:12px;padding:12px 16px;background:var(--panel);border-left:4px solid var(--red);max-width:80ch}
+.intu{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:22px}
+@media(max-width:860px){.intu{grid-template-columns:minmax(0,1fr)}}
+.intu h3{font-size:16px;color:var(--red);margin-bottom:6px}
+.eq{background:var(--panel);padding:14px 18px;border-top:3px solid var(--ink)}
+.eq p{font-variant-numeric:tabular-nums;margin:.5em 0}
+.eq p b{font-size:18px;white-space:nowrap}
+@media(max-width:600px){.eq p b{white-space:normal}}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:16px}
+.g2b{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:16px}
+@media(max-width:860px){.g2,.g2b{grid-template-columns:minmax(0,1fr)}}
+.ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 24px;margin:14px 0}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px}
+.ctl span{font-size:15px;color:var(--mut);white-space:nowrap}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;min-width:78px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--red);height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.chips button:hover{background:var(--panel)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px;margin:14px 0;background:var(--line);border:2px solid var(--line)}
+.stat{background:var(--bg);padding:10px 12px}
+.stat b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat i{font-style:normal;font-size:13px;color:var(--mut)}.stat i small{display:block;font-size:11px;opacity:.8}
+.stat.hot b{color:var(--red)}.stat.ok b{color:var(--blue)}
+.plot{width:100%;position:relative}
+.cap{font-size:13px;color:var(--mut);margin-top:4px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:600;font-size:15px;background:var(--blue);color:#fff}
+.badge.bad{background:var(--red)}.badge.mid{background:var(--gold);color:#fff}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--mut)}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}
+.scopebox{background:#0f1416;border-radius:12px;padding:12px;border:6px solid #2a2d30}
+.scopebox .lbl{display:flex;justify-content:space-between;color:#cfd6da;font-size:13px;padding:0 4px 6px;font-variant-numeric:tabular-nums;flex-wrap:wrap;gap:4px 12px}
+.y1{color:#f2c14e}.y2{color:#4fd1e5}.y3{color:#ff7a8c}.y4{color:#a6e36b}
+.quiz{margin-top:40px;padding:20px clamp(14px,2vw,24px) 14px;background:var(--panel);border-top:3px solid var(--red)}
+.qz{margin-top:16px}.qq{font-weight:600;max-width:80ch}
+.qo{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.qo button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer;text-align:left;font-size:15px}
+.qo button:hover{border-color:var(--ink)}
+.qo button[data-r=ok]{border-color:var(--blue);background:var(--blue);color:#fff}
+.qo button[data-r=no]{border-color:var(--red);color:var(--red)}
+.qo button[data-r=hint]{border-color:var(--blue)}
+.qw{max-width:80ch;color:var(--mut)}
+.analog{background:var(--panel);padding:14px 18px;border-top:3px solid var(--blue)}
+.analog h3{color:var(--blue)!important}
+.analog table{border-collapse:collapse;width:100%;font-size:15px;margin-top:6px}
+.analog td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.analog td:first-child{font-weight:600;white-space:nowrap;padding-right:14px}
+.ana{margin:10px 0;padding:8px 14px;border-left:4px solid var(--blue);background:var(--panel);max-width:80ch;font-size:15px}
+.ana b{color:var(--blue)}
+.derive{margin-top:22px;max-width:82ch}
+.derive h3{margin-bottom:6px}
+.derive p,.derive li{font-variant-numeric:tabular-nums}
+.derive .f{display:block;margin:8px 0 8px 1.2em;font-weight:700;font-size:17px}
+.ex{margin-top:28px;border:2px solid var(--ink);padding:14px 18px;max-width:900px}
+.ex h3{margin-bottom:6px}
+.ex details{margin-top:10px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.flow .st{position:relative;border:2px solid var(--ink);padding:8px 10px 8px 34px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.flow .st i{position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#111;font-style:normal;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.flow .st b{font-size:15px}.flow .st code{font-size:13px;background:var(--panel);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+.flow.mini .st{padding:6px 8px 6px 30px;font-size:13px}.flow.mini .st i{left:6px;top:6px}
+.fill{width:5.5em;font:inherit;padding:2px 6px;border:2px solid var(--ink);border-radius:4px;background:transparent;color:inherit}
+.fill.ok{border-color:#2a9d4a;background:rgba(42,157,74,.15)}.fill.bad{border-color:#d94a4a;background:rgba(217,74,74,.15)}
+.ex summary{cursor:pointer;font-weight:600;color:var(--red);min-height:44px;display:flex;align-items:center}
+.ex ol{margin:.4em 0;padding-left:1.4em}
+.mis{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.mis div{border-top:3px solid var(--gold);padding-top:8px;font-size:15px}
+.mis b{display:block;margin-bottom:4px}
+.refs{margin-top:28px;font-size:15px;color:var(--mut);max-width:90ch}
+.refs h3{font-size:16px;color:var(--ink);margin-bottom:4px}
+.refs p{margin:.25em 0}
+.refs b{color:var(--ink);font-weight:600}
+.m3d{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);margin-top:22px;border:2px solid var(--ink);background:var(--panel)}
+@media(max-width:900px){.m3d{grid-template-columns:minmax(0,1fr)}}
+.m3d-stage{position:relative;height:clamp(360px,62vh,640px);overflow:hidden;background:#0d1320;color:#e8eef6}
+.m3d-stage[data-skin=soft]{background:#f4ede2;color:#1d1b19}
+.m3d-stage canvas{display:block}
+.m3d-lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.m3d-l{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(13,19,32,.82);color:#e8eef6;border:1px solid #2c3854}
+.m3d-stage[data-skin=soft] .m3d-l{background:rgba(255,252,247,.92);color:#1d1b19;border-color:#e2d6c6}
+.m3d-l.red{background:#d94a4a!important;color:#fff!important;border:0}.m3d-l.blue{background:#3d7be0!important;color:#fff!important;border:0}
+.m3d-l.fl{background:#2f8fe8!important;color:#fff!important;border:0}.m3d-l.force{background:#ff5a5a!important;color:#fff!important;border:0}
+.m3d-l.cur{background:#ffb020!important;color:#111!important;border:0}.m3d-l.dim{font-weight:600}
+.m3d-l.ph0{background:#a8642a!important;color:#fff!important;border:0}.m3d-l.ph1{background:#2b2b2b!important;color:#fff!important;border:1px solid #888}.m3d-l.ph2{background:#8a8a8a!important;color:#fff!important;border:0}
+.m3d-l.volt{background:#ffd166!important;color:#111!important;border:0;font-variant-numeric:tabular-nums}
+.m3d-stage[data-skin=soft] .m3d-l.volt{background:#2f8fe8!important;color:#fff!important}
+.m3d-l.m3d-new::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border:3px solid #ffb020;border-radius:50%;pointer-events:none;animation:m3dpulse 1.1s ease-out 4;opacity:.9}
+@keyframes m3dpulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.m3d-l.m3d-new::after{animation:none}}
+.m3d-l.dl{background:#fff!important;color:#111!important}.m3d-l.ql{background:#fff!important;color:#111!important}
+.m3d-hud{position:absolute;right:10px;top:10px;font-size:13px;pointer-events:none}
+.m3d-hud table{border-collapse:collapse;background:rgba(13,19,32,.78);border-radius:8px;padding:4px}
+.m3d-stage[data-skin=soft] .m3d-hud table{background:rgba(255,252,247,.9)}
+.m3d-hud td{padding:3px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.m3d-hud td:last-child{width:70px}.m3d-hud i{display:block;height:6px;background:#ffb020;border-radius:3px}
+.m3d-tools{position:absolute;left:10px;top:10px;display:flex;gap:6px}
+.m3d-tools button{min-width:40px;min-height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(13,19,32,.6);color:#fff;cursor:pointer;font-size:15px}
+.m3d-tools .spd{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(13,19,32,.6);border:1px solid rgba(255,255,255,.35)}
+.m3d-tools .spd button{min-width:36px;min-height:34px;padding:0 4px;font-size:12.5px;font-weight:700;background:transparent;border:0}
+.m3d-tools .spd button[aria-pressed=true]{background:var(--gold);color:#111}
+.m3d-stage[data-skin=soft] .m3d-tools .spd{background:rgba(255,252,247,.9);border-color:#d8ccbb}.m3d-stage[data-skin=soft] .m3d-tools .spd button{color:#1d1b19}.m3d-stage[data-skin=soft] .m3d-tools .spd button[aria-pressed=true]{background:var(--gold);color:#111}
+.m3d-spd{margin:6px 0 0;padding:4px 8px;border-left:4px solid var(--gold);background:var(--panel);font-size:13px}
+.spd-fab{position:fixed;right:12px;bottom:12px;z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.spd-fab[hidden]{display:none}
+.spd-fab .tg{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.spd-fab .spd{display:none;gap:3px;padding:4px;border-radius:10px;background:var(--bg);border:2px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.25)}.spd-fab.open .spd{display:flex}
+.spd-fab .spd button{min-width:44px;min-height:40px;border:0;border-radius:6px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}.spd-fab .spd button[aria-pressed=true]{background:var(--gold);color:#111}
+.plate{border:3px solid var(--ink);border-radius:10px;padding:10px 12px;background:var(--panel);margin:12px 0;max-width:720px}
+.plate-h{display:flex;justify-content:space-between;gap:8px;font-size:13px;border-bottom:2px solid var(--line);padding-bottom:6px;margin-bottom:8px}
+.plate-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.plate-g button,.pg .po button{min-height:40px;padding:4px 8px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.plate-g button[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:#111}
+.plate-x{margin-top:10px;padding:8px 10px;border-left:5px solid var(--gold);background:var(--bg)}.plate-x p{margin:0}
+.pg{margin:14px 0;padding:10px 14px;border:2px dashed var(--blue);border-radius:8px;max-width:90ch}.pg .pq{margin:0 0 8px}
+.pg .po{display:flex;flex-wrap:wrap;gap:8px}.pg .po button[data-r=ok]{border-color:#2f9e44;background:rgba(47,158,68,.18)}.pg .po button[data-r=no]{border-color:var(--red)}.pg .po button[data-r=hint]{border-color:#2f9e44}
+.pg .pw{margin:8px 0 0}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0}
+.chain div{border:2px solid var(--line);border-left:6px solid var(--blue);padding:6px 10px;background:var(--panel);font-size:14px}
+.chain b{display:block}.chain small{display:block;color:var(--mut);margin-bottom:2px}
+.m3d-stage[data-skin=soft] .m3d-tools button{background:rgba(255,252,247,.9);color:#1d1b19;border-color:#d8ccbb}
+.m3d-hint{position:absolute;left:12px;bottom:8px;font-size:12px;opacity:.7;pointer-events:none}
+.m3d-load{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+.m3d-card{padding:16px 18px;display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:clamp(360px,62vh,640px)}
+@media(max-width:900px){.m3d-card{max-height:none}}
+.m3d-kick{color:var(--red);font-weight:700;font-size:13px}
+.m3d-nav{display:flex;align-items:center;gap:6px}
+.m3d-nav>button{min-width:44px;min-height:44px;border:1.5px solid var(--ink);background:var(--bg);border-radius:8px;cursor:pointer;font-size:15px}
+.m3d-nav>button:disabled{opacity:.35;cursor:default}
+@keyframes hintp{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 70%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+.m3d-nav>button.hint{background:var(--red);color:#fff;border-color:var(--red);animation:hintp 1.4s infinite}
+.m3d-dots{display:flex;gap:4px;flex-wrap:wrap;flex:1;justify-content:center}
+.m3d-dots button{min-width:34px;min-height:34px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:13px}
+.m3d-dots button[aria-current=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.m3d-t{font-size:18px!important;line-height:1.3!important}
+.m3d-body{font-size:15px}
+.m3d-ctl{margin:2px 0;grid-template-columns:minmax(0,1fr)}
+.m3d-mis{font-size:14px;color:var(--mut)}
+.m3d-guess:empty{display:none}
+.m3d-guess{padding:10px 12px;background:var(--bg);border:2px dashed var(--blue);border-radius:8px}
+.m3d-guess .gq{margin:0 0 6px}.m3d-guess .gq b{color:var(--blue)}
+.m3d-guess .go{display:flex;flex-direction:column;gap:6px}
+.m3d-guess .go button{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;text-align:left;font-size:15px;color:var(--ink)}
+.m3d-guess .go button:hover{border-color:var(--blue)}
+.m3d-guess .gs{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.m3d-guess .gw{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.m3d-guess .ok{color:var(--blue);font-weight:700}.m3d-guess .no{color:var(--red);font-weight:700}
+.m3d-card.locked .m3d-body,.m3d-card.locked .m3d-k,.m3d-card.locked .m3d-note,.m3d-card.locked .m3d-mis,.m3d-card.locked .m3d-ctl,.m3d-card.locked .m3d-recap{display:none}
+.m3d.guessing .m3d-hud{visibility:hidden}
+.m3d-recap:empty{display:none}
+.m3d-recap{font-size:14px;padding:8px 12px;border-top:1px solid var(--line)}.m3d-recap ol{margin:.3em 0;padding-left:1.3em}.m3d-recap li{margin:.2em 0}.m3d-recap .rc{background:none;border:0;padding:2px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.m3d-recap .rc:hover{color:var(--red)}
+.trybox{margin-top:16px;padding:10px 16px;border:2px solid var(--blue);border-radius:8px;max-width:90ch}
+.trybox>b{color:var(--blue)}
+
+.tag.k{color:#fff;background:var(--gold);border-color:var(--gold)}
+.keys{margin-top:14px;padding:12px 18px 6px;border:2px solid var(--gold);max-width:90ch}
+.keys h3{font-size:17px;color:var(--gold)}
+.keys ol{margin:.4em 0 .4em;padding-left:1.4em}
+.keys li{margin:.25em 0}
+.keys li button{all:unset;display:block;text-align:left;cursor:pointer;font-weight:600;line-height:1.5;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.keys li button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.keys li button:focus-visible{outline:2px solid var(--gold)}
+.foldbtn{display:block;margin-top:10px;min-height:44px;padding:8px 14px;border:1.5px dashed var(--gold);background:transparent;border-radius:8px;cursor:pointer;color:var(--mut);font-size:15px;text-align:left}
+.foldbtn b{color:var(--gold)}
+.w.adv.fold>:not(h3):not(.foldbtn){display:none!important}
+@keyframes fl{0%{box-shadow:0 0 0 0 var(--gold)}30%{box-shadow:0 0 0 8px color-mix(in srgb,var(--gold) 40%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+.flash{animation:fl 1.6s ease-out}
+.qdone{margin-top:14px;font-weight:700;color:var(--blue)}.qdone a{margin-left:10px}
+.chnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px}
+.chnav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--ink);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600}
+.chnav a:hover{background:var(--panel)}
+nav a.done::after{content:"✓";margin-left:4px;color:#7fe0a0;font-weight:800}
+#hRoute a.done b::after{content:"　✓ 已学完";color:var(--blue);font-size:13px}
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px}
+.start>div{border:2px solid var(--ink);padding:14px 16px}
+.start b{display:block;font-size:17px;margin-bottom:4px}
+.start p{color:var(--mut);font-size:15px;margin:.2em 0 .5em}
+.start .path a{display:inline-block;margin:3px 4px 3px 0;padding:4px 10px;border:1.5px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px;min-height:32px}
+.start .path a:hover{border-color:var(--ink)}
+.tasks{padding-left:1.3em;max-width:90ch}.tasks li{margin:.6em 0}.tasks details summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:36px;display:flex;align-items:center}
+
+.gt{all:unset;cursor:pointer;color:var(--blue);border-bottom:1.5px dashed var(--blue);line-height:1.2}
+.gt:hover{background:color-mix(in srgb,var(--blue) 12%,transparent)}.gt:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.m3d-stage[data-skin=hard]~* .gt{color:var(--blue)}
+.gpop{position:fixed;z-index:50;background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:10px 14px 8px;box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:15px}
+.gpop-h{display:flex;align-items:center;gap:8px}.gpop-h b{flex:1;font-size:17px}
+.gb{min-width:36px;min-height:36px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-size:16px}
+.gpop-l{font-size:13px;color:var(--mut)}
+.guide{margin-top:14px;padding:10px 16px;background:var(--panel);border-left:4px solid var(--blue);max-width:90ch;font-size:15px}
+.guide p{margin:.2em 0}.guide .pre a{margin-right:4px}
+.sum{margin-top:36px;padding:14px 18px;border:2px solid var(--red);max-width:90ch;font-size:17px}
+.m3d-q{margin:0;font-size:14px;color:var(--mut)}.m3d-q span{font-weight:700;color:var(--blue)}
+.m3d-why{border:2px solid var(--gold);border-left-width:6px;border-radius:6px;background:var(--panel);padding:8px 12px;font-size:14px;color:var(--ink)}.m3d-why:empty{display:none}
+.m3d-why .why{display:block;margin:3px 0;font-weight:400}.m3d-why .why>span{display:inline-block;background:var(--gold);color:#111;font-weight:700;font-size:12.5px;padding:0 6px;border-radius:3px;margin-right:6px}
+.why3{border:2px solid var(--gold);border-left-width:6px;border-radius:6px;background:var(--panel);padding:10px 14px;margin:14px 0}.why3 h4{margin:0 0 6px;font-size:16px}.why3 p{margin:4px 0;font-size:15px}.why3 p>b{background:var(--gold);color:#111;padding:0 6px;border-radius:3px;font-size:13.5px;margin-right:4px}
+.m3d-k{margin:0;padding:8px 12px;background:var(--bg);border-left:4px solid var(--red);font-size:15px}.m3d-k:empty{display:none}
+.m3d-note{margin:0;font-size:14px;color:var(--mut)}.m3d-note:empty,.m3d-q:empty{display:none}
+.m3d-go{align-self:flex-start;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+
+@media(max-width:600px){.m3d-stage{height:clamp(380px,118vw,500px)}.m3d-hud{font-size:10.5px;right:4px;top:auto;bottom:4px}.m3d-hud td{padding:1px 4px}.m3d-hud td:last-child{display:none}.m3d-hint{display:none}}
+.m3d-mis:not(:empty){border-top:1px solid var(--line);padding-top:8px}
+
+svg text{font-family:var(--F)}
+</style>
+<main>
+
+<!-- ================= HOME ================= -->
+<section data-view="home" id="v-home">
+<style>
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.hero p{max-width:60ch;color:var(--mut);font-size:17px}
+.chain{margin-top:20px;background:var(--panel);border-top:3px solid var(--ink);padding:10px clamp(8px,2vw,20px) 6px}
+.chain svg{display:block;width:100%;height:auto}
+.chain .blk{cursor:pointer}
+.chain .blk:hover rect,.chain .blk:focus rect{stroke:var(--red);stroke-width:3}
+.route{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:16px;border-top:2px solid var(--line);border-left:2px solid var(--line)}
+.route a{display:block;background:var(--bg);padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px;border-right:2px solid var(--line);border-bottom:2px solid var(--line)}
+.route a:hover{background:var(--panel)}
+.route b{display:block;font-size:17px}
+.route i{font-style:normal;font-size:14px;color:var(--mut)}
+.route .n{font-size:28px;font-weight:800;color:var(--red);font-stretch:125%;line-height:1;float:right;margin-left:8px}
+.route a.soon .n{color:var(--line)}
+.route em{font-style:normal;font-size:12px;font-weight:600;color:var(--gold)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:16px}
+.steps div{border-top:3px solid var(--red);padding-top:10px}
+.steps b{font-size:18px}
+.steps p{color:var(--mut);font-size:15px}
+</style>
+<div class="wrap">
+  <div class="hero">
+    <div><div class="kicker">本科入门 · 电力电子（LE）+ 电气传动（EA）</div><h1>能量从电网走到车轮，<br>中间每一步都在这里</h1></div>
+    <p>德国很多大学把 Leistungselektronik 和 Elektrische Antriebe 放在一起讲：前者负责把电"变成"电机想要的样子，后者负责让电机把负载转起来。拖动下面的负载，看能量在每一环损失多少；点任意一个方块，进入对应章节。每一章和实验台都有可以转动视角的 3D 分步讲解：电力电子是"电压 = 高度"的电路板，电机是会转的 3D 模型，传动基础是卷扬机，控制是一圈信号流，一步步看电路、磁场和信号怎么"长"出来。</p>
+  </div>
+  <div class="chain">
+    <div class="chips" id="hType"></div>
+    <div id="hChain"></div>
+    <div class="ctls" id="hCtl"></div>
+  </div>
+  <div class="stats" id="hStats"></div>
+  <p class="cap">能量链按一台约 11 kW 的变频调速风机/传送带估算，各环损耗用简化模型计算，只为看清比例。</p>
+
+  <div class="w"><h3>第一次来？选一条路</h3>
+    <div class="start">
+      <div><b>30 分钟速通</b><p>每章只看开头的 3D 讲解和"本章 3 个重点"，跳过进阶。适合先建立整体印象。</p><div class="path"><a href="#ch0">从第 0 章开始 →</a></div></div>
+      <div><b>只学电力电子（LE）</b><p>开关、整流、斩波、逆变，最后到实验台把它们串起来。</p><div class="path"><a href="#ch0">0</a><a href="#ch1">1</a><a href="#ch2">2</a><a href="#ch3">3</a><a href="#ch4">4</a><a href="#lab">实验台</a></div></div>
+      <div><b>只学电气传动（EA）</b><p>负载与工作点、直流电机、控制，再到三种交流电机。</p><div class="path"><a href="#ch5">5</a><a href="#ch6">6</a><a href="#ch7">7</a><a href="#ch8">8</a><a href="#ch9">9</a><a href="#ch10">10</a><a href="#lab">实验台</a></div></div>
+    </div>
+    <p class="how" style="margin-top:12px">考前复习：直接看 <a href="#cheat">公式速查卡</a>。每章自测全对会自动记为"学完"，导航栏和下面的路线上会出现 ✓（只记在这台设备的浏览器里）。</p>
+  </div>
+  <div class="w"><h3>学习路线</h3>
+    <p class="how">只看每章标<span class="tag b">基础</span>的内容，就能走完一条完整的入门路线；<span class="tag a">进阶</span>覆盖大多数德国本科 LE + EA 和国内电力电子、电机拖动课的考试范围。</p>
+    <div class="route" id="hRoute"></div>
+  </div>
+  <div class="w"><h3>两种读法：软核和硬核</h3>
+    <p class="how">右上角随时切换。两种读法用的是同一套交互图、同一个模型，只换讲法。</p>
+    <div class="g2">
+      <div class="analog"><h3>软核：用水路和自行车来想</h3>
+        <p>不出推导，把每个电学量换成生活里看得见的东西。电力电子那一半用水路，电气传动那一半用骑自行车。只显示标<span class="tag b">基础</span>的图。</p>
+        <table><tbody>
+          <tr><td>电压 / 电流</td><td>水压 / 水流</td></tr>
+          <tr><td>电感</td><td>长水管里的水柱：有惯性，猛地关阀会"水锤"</td></tr>
+          <tr><td>电容、直流母线</td><td>水箱、高位水塔</td></tr>
+          <tr><td>二极管</td><td>单向阀</td></tr>
+          <tr><td>晶闸管</td><td>一推就开、水停了才合上的翻板门</td></tr>
+          <tr><td>MOSFET / IGBT</td><td>随时能开能关的电磁阀</td></tr>
+          <tr><td>PWM</td><td>飞快地开关水龙头，下游只感到平均流量</td></tr>
+          <tr><td>转矩 / 转速</td><td>踩踏板的力 / 车速</td></tr>
+          <tr><td>转动惯量 J</td><td>车加人有多"沉"</td></tr>
+          <tr><td>负载转矩</td><td>坡度、风阻、路面摩擦</td></tr>
+          <tr><td>回馈制动</td><td>下坡时用发电机刹车，顺便给电池充电</td></tr>
+        </tbody></table></div>
+      <div class="eq"><h3>硬核：公式、推导、例题</h3>
+        <p>每章增加完整的推导思路、一道带解答的例题（风格接近德国 Klausur 和国内期末题），以及<b>国内教材与德国 / 英美教材的写法差异</b>，比如三相全控桥国内写 2.34·U<sub>2</sub>·cos α，德国写 1.35·U<sub>L</sub>·cos α。标<span class="tag a">进阶</span>的图只在硬核里出现。</p>
+        <p style="margin-top:14px"><b>每一章的节奏：</b>直觉 → 关键公式 → 动手拖 → 推导与例题 → 常见误解 → 教材对照 → 自测。</p>
+        <p style="margin-top:14px"><b>参考的教材</b>（各章末尾有对照；本站讲解、图示与交互为原创，<b>仅参考</b>这些教材的知识体系与术语写法，并非照抄）：</p>
+        <p>国内：王兆安、刘进军《电力电子技术》；李发海、王岩《电机与拖动基础》；陈伯时《电力拖动自动控制系统》；汤蕴璆《电机学》</p>
+        <p>德国：Schröder《Elektrische Antriebe – Grundlagen》《Leistungselektronische Schaltungen》；Probst《Leistungselektronik für Bachelors》；Fischer《Elektrische Maschinen》</p>
+        <p>英美：Mohan《Power Electronics》《Electric Machines and Drives》；Hughes《Electric Motors and Drives》；Chapman《Electric Machinery Fundamentals》</p></div>
+    </div>
+  </div>
+  <div class="w"><h3>比喻在哪里会误导你</h3>
+    <p class="how">任何比喻都有"推不下去"的地方。下面每个比喻，先说它帮你想通了什么，再说在哪类题上容易推错，最后给一个换着用的第二个比喻。做题推不通时，回来看一眼。</p>
+    <div class="scroll"><table class="stack dev"><thead><tr><th>比喻</th><th>帮你想通了</th><th>在哪类题上会推错</th><th>换一个比喻</th></tr></thead><tbody>
+      <tr><td>电流 = 水流</td><td>能量 = 压力 × 流量；回路里各处流量相同</td><td>水会被"用掉"、会漏，电流不会：回路里每个点的电流都一样，只有电压在降。KCL 的题别按"用掉了多少水"来算</td><td>自行车链条：每一节转得一样快，不会少</td></tr>
+      <tr><td>电感 = 长水管里的水柱</td><td>电流不能突变；猛地关阀会出尖峰（水锤）</td><td>水柱像是"存了水"，其实电感存的是<b>动能</b>（磁能 ½·L·I²），不是水量；电感一直通着直流时电压为零，水管里没有"堵"</td><td>飞轮：电流是转速，电压是你推它的力，转速不能一下子变</td></tr>
+      <tr><td>电容 = 水箱</td><td>电压（水位）变化慢；能先存后放</td><td>水箱满了会溢出，电容不会：电压会一直升到击穿；稳态直流时电容里没有电流，不像水箱一直在进水</td><td>弹簧或气球：压得越紧顶得越狠（½·C·U²）</td></tr>
+      <tr><td>二极管 = 单向阀</td><td>电流只能单向走；"选出最高的那相"</td><td>真实二极管关断前有<b>反向恢复</b>，会有一小段反向电流，单向阀没有；也有 0.7 V 左右的导通压降。分析开关损耗、尖峰时要用真实模型</td><td>门口的转门，只能一个方向推进去</td></tr>
+      <tr><td>晶闸管 = 翻板门</td><td>一触即通，电流过零才断；控制角 α</td><td>容易以为"门极越用力、导通越多"：门极只决定<b>什么时候</b>开，开了以后撤掉信号也关不了（所以不能用门极关断）</td><td>点着的火柴：划着了才燃，要等烧完才灭</td></tr>
+      <tr><td>PWM = 快速开关水龙头</td><td>下游只感到平均流量；占空比调平均值</td><td>只有下游有"惯性"（电感、水箱）才会变平滑；发热、纹波看<b>有效值</b>，不看平均值；开关越勤，器件越烫</td><td>报纸的网点：点的大小不同，眼睛看到的是平均灰度</td></tr>
+      <tr><td>转矩、转速 = 踩踏板、车速</td><td>转矩差决定加速；负载是坡度和风阻</td><td>自行车卡住不会"烧"，直流电机堵转电流会猛增（没有反电动势）；自行车越快越难踩，电机的反电动势也让电流变小，但<b>原因</b>不同，别混着用</td><td>辘轳：手上的劲和水桶的重量，差多少加速多少</td></tr>
+      <tr><td>异步电机 = 帆船</td><td>转差；总比风慢一点；船比风快就变刹车伞（发电）</td><td>风力和船速的关系不是电机的转矩曲线：电机转矩随电压<b>平方</b>变化，有最大转矩（Kloss 峰）；帆船没有这个峰，也不会"失速"</td><td>遛狗（同步电机）：和它对比，就知道"异步"为什么叫异步</td></tr>
+      <tr><td>回馈制动 = 下坡发电</td><td>能量可以反向流，刹车不一定是浪费</td><td>不是所有驱动都能把能量送回电网：二极管整流桥不能，能量会堆在母线电容里，电压升高，要靠制动电阻烧掉</td><td>水车压水回水塔：塔要能"进水"，否则只能放掉</td></tr>
+    </tbody></table></div>
+  </div>
+</div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section data-view="lab" id="v-lab" hidden>
+<style>
+.labhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;margin-top:18px}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.sch svg{width:100%;height:auto;display:block}
+</style>
+<div class="wrap">
+  <div class="labhead">
+    <div><div class="kicker">主打实验 · 第 3、5、6 章串起来</div><h1>H 桥直流电机四象限驱动</h1></div>
+    <div id="labState"></div>
+  </div>
+  <p class="lede">一个 H 桥（Vierquadrantensteller）用 PWM 把 240 V 直流母线"切"成可正可负的平均电压，驱动一台约 3 kW 的直流电机。拖动占空比和负载，看工作点在 n–M 平面的四个象限里怎么走；制动时能量倒流回母线，母线电压会升高。</p>
+  <p class="ana soft"><b>比喻：</b>H 桥像一副能往前踩、也能往后踩的踏板，占空比 D 决定往哪边用多大力。第 II 象限是车往前走、人往后蹬：这是刹车，力气存回水塔（直流母线）。水塔满了，溢流阀（制动电阻）就把多余的放掉。</p>
+  <div id="m3-lab"></div>
+  <h3 style="margin-top:30px">下面是同一套电路的完整仿真：自己拖参数</h3>
+  <div class="why3"><h4>先问为什么：制动电阻</h4>
+    <p><b>为什么需要它：</b><span class="hard">回馈制动时能量回到直流母线，可母线前面的二极管整流桥只能从电网取电、不能把电送回电网。能量只能堆在母线电容里，母线电压越升越高。</span><span class="soft">水车往回压的水回到水塔，可水塔进水的那条管子只能进不能出。水塔越来越满，压力越来越高。</span></p>
+    <p><b>它能做什么：</b><span class="hard">制动斩波器在母线电压超过 275 V 时接通制动电阻，把送不回去的那部分能量烧掉，保护电容和开关管。</span><span class="soft">给水塔装一个溢流阀：压力超过红线就打开，把多出来的水放掉，保护水塔。</span></p>
+    <p><b>用在哪：</b>日常：电梯下行时，机房里的制动电阻会发热<br>工厂／现场：变频器的制动单元加制动电阻；起重机、离心机常用</p></div>
+  <div class="chips" id="labPre"></div>
+  <div class="bench">
+    <div>
+      <div class="sch" id="labSch"></div>
+      <p class="cap">红色路径：此刻导通的器件和电流方向（实线为开关管 T，虚线为续流二极管 D）。母线下方是二极管整流电源和制动斩波器。</p>
+    </div>
+    <div>
+      <div class="scopebox">
+        <div class="lbl"><span class="y1">CH1 u<sub>A</sub> 电枢电压</span><span class="y2">CH2 i<sub>A</sub> 电枢电流</span><span id="labScopeInfo"></span></div>
+        <div class="plot" id="labScope"></div>
+      </div>
+      <div class="ctls" id="labCtl"></div>
+      <div class="row"><div id="labLim"></div><div id="labBr"></div></div>
+    </div>
+  </div>
+  <div class="stats" id="labStats"></div>
+  <div class="g2b">
+    <div><h3>n–M 平面：电机特性、负载特性与工作点</h3><div class="plot" id="labNM"></div>
+      <p class="cap">红线：当前平均电压下的电机机械特性；黑线：负载特性；蓝点：工作点（带轨迹）。两线交点就是稳态工作点。竖虚线为限流对应的转矩。</p></div>
+    <div><h3>最近 1.5 秒的记录</h3><div class="plot" id="labTrend"></div>
+      <p class="cap">转速 n（蓝）、电枢电流 i<sub>A</sub>（红）、母线电压 U<sub>d</sub>（金）。仿真放慢 4 倍播放。</p></div>
+  </div>
+  <div class="take" id="labTake"></div>
+  <div class="w"><h3>实验台任务：照着做一遍<span class="tag k">★ 重点</span></h3>
+    <p class="how">每个任务先自己预测会发生什么，再动手，最后点开"看什么"对答案。</p>
+    <ol class="tasks">
+      <li>点"限流起动"。电流和转速各是什么形状？<details><summary>看什么</summary>电流先冲到 30 A 被钉住，转速几乎是一条斜直线。电流恒定 → 转矩恒定 → 加速度恒定（J·dω/dt = M − M<sub>L</sub>）。转速接近稳态后电流才降下来。</details></li>
+      <li>点"额定电动"，等它稳定后，把占空比从 0.96 慢慢拖到 0.6。<details><summary>看什么</summary>转速下降的过程中，电流变成负的：平均电压低于反电动势，电机变成发电机，工作点进入第 II 象限，母线电压升高，制动电阻开始工作。稳定后又回到第 I 象限。</details></li>
+      <li>点"下放重物"。转速和转矩的符号分别是什么？能量往哪流？<details><summary>看什么</summary>转速为负（在下放），转矩为正（还在"提"着重物）：第 IV 象限。母线功率为负，重物的势能经电机送回母线。</details></li>
+      <li>点"没有制动电阻"。为什么母线电压会一直升？<details><summary>看什么</summary>二极管整流电源只能往外送电，不能收电。回馈的能量只能充进母线电容，电压越充越高，超过 330 V 后保护跳闸，电机自由滑行。</details></li>
+      <li>把开关频率从 4 kHz 拖到 1 kHz，看示波器。<details><summary>看什么</summary>电流纹波变大约 4 倍：ΔI = 2D(1 − D)·U<sub>d</sub>/(L·f<sub>s</sub>)，和频率成反比。平均电流和转速基本不变。</details></li>
+      <li>把转动惯量 J 拖到最大，再点"限流起动"。<details><summary>看什么</summary>电流同样被钉在 30 A，但转速爬得更慢：加速度 = 转矩 / J。这就是起动时间 t = J·Δω/(M − M<sub>L</sub>) 的直观意思。</details></li>
+    </ol>
+  </div>
+  <div class="derive hard"><h3>这台实验台用到的全部公式</h3>
+    <p>双极性 PWM：一个周期里 +U<sub>d</sub> 持续 D·T，−U<sub>d</sub> 持续 (1−D)·T，<span class="f">ū = (2D − 1)·U<sub>d</sub></span></p>
+    <p>电枢回路（他励，磁通恒定）：<span class="f">ū = R<sub>A</sub>·I<sub>A</sub> + L<sub>A</sub>·dI<sub>A</sub>/dt + kΦ·ω，　M = kΦ·I<sub>A</sub></span></p>
+    <p>稳态机械特性（dI/dt = 0）：<span class="f">ω = ū/(kΦ) − R<sub>A</sub>·M/(kΦ)²</span>理想空载转速由 ū 决定，斜率由 R<sub>A</sub> 决定，所以调占空比就是把特性线上下平移。</p>
+    <p>运动方程：<span class="f">J·dω/dt = M − M<sub>L</sub></span>国内教材常写成 (GD²/375)·dn/dt = T − T<sub>L</sub>，其中 GD² = 4gJ（单位 N·m²），n 用 r/min。</p>
+    <p>电流纹波（忽略 R<sub>A</sub>）：<span class="f">ΔI = 2D(1 − D)·U<sub>d</sub> / (L<sub>A</sub>·f<sub>s</sub>)</span>D = 0.5 时最大，为 U<sub>d</sub>/(2L<sub>A</sub>f<sub>s</sub>)。</p>
+    <p>母线功率平衡：<span class="f">P<sub>母线→电机</sub> = ū·I<sub>A</sub></span>为负时能量回到母线；二极管整流电源不能反向送电，只能靠制动电阻或母线电容吸收。</p>
+  </div>
+  <div class="ex hard"><h3>例题：下放重物时的稳态转速</h3>
+    <p>实验台参数：U<sub>d</sub> = 240 V，R<sub>A</sub> = 1 Ω，kΦ = 1.4 V·s。吊车负载 M<sub>L</sub> = 15 N·m（位能性），占空比 D = 0.4。求稳态电枢电流、转速，以及电机送回母线的功率。</p>
+    <details><summary>看解答</summary><ol>
+      <li>ū = (2 × 0.4 − 1) × 240 V = −48 V。</li>
+      <li>稳态 M = M<sub>L</sub>：I<sub>A</sub> = 15 / 1.4 ≈ 10.7 A（正，转矩仍向"提升"方向）。</li>
+      <li>ω = (ū − R<sub>A</sub>I<sub>A</sub>)/kΦ = (−48 − 10.7)/1.4 ≈ −41.9 rad/s，即 n ≈ −400 r/min：在下放，第 IV 象限。</li>
+      <li>ū·I<sub>A</sub> = −48 × 10.7 ≈ −514 W：母线收到约 0.5 kW。重物势能 M·ω ≈ 629 W，差值 115 W 是电枢铜耗 R<sub>A</sub>I<sub>A</sub>²。</li>
+    </ol><p>在实验台上点"下放重物"核对：母线电压升高，制动电阻间歇工作。（仿真里母线电压略高于 240 V，所以读数会略有差别。）</p></details>
+  </div>
+  <p class="cap">电机参数（示例）：U<sub>N</sub> = 220 V，I<sub>N</sub> = 15 A，R<sub>A</sub> = 1 Ω，L<sub>A</sub> = 10 mH，kΦ = 1.4 V·s，J = 0.05 kg·m²，额定转速约 1400 r/min。</p>
+</div>
+</section>
+
+<!-- ================= CH0 ================= -->
+<section data-view="ch0" id="v-ch0" hidden><div class="wrap">
+  <div class="kicker">第 0 章 · 全局图与前置复习</div>
+  <h2>三件电路课里的事，决定了整门课的玩法</h2>
+  <p class="lede">电力电子只用开关、不用"可调电阻"，因为开关几乎不发热。可一旦只剩"全开"和"全关"，就要靠电感、平均值和三相电把波形捏成想要的样子。</p>
+  <div id="m3-ch0"></div>
+  <div class="intu">
+    <div><h3>直觉</h3>
+      <div class="why3"><h4>先问为什么：用开关来"调电压"</h4>
+        <p><b>为什么需要它：</b><span class="hard">电机、灯、加热器都需要可调的电压，可电网和电池给的是固定电压。用电阻分压最简单，但电阻发的热和负载用掉的一样多，效率只有一半。</span><span class="soft">用户要的水压各不相同，水塔的压力却是固定的。用半开的阀门"憋着"能降压，可一半的力气白白浪费了。</span></p>
+        <p><b>它能做什么：</b><span class="hard">让开关飞快地接通、断开，负载只感受到平均值，开关本身几乎不发热，效率可达 95 % 以上。</span><span class="soft">让阀门飞快地全开、全关，用户只感到平均的压力，阀门自己几乎不费力。</span></p>
+        <p><b>用在哪：</b>日常：电动牙刷、LED 灯用 PWM 调亮度和转速<br>工厂／现场：变频器、直流电机驱动器、电加热功率控制</p></div>
+      <p>想让电机得到 120 V，最笨的办法是串一个电阻分掉多余的电压，但这样电阻的发热和电机一样多。电力电子的办法是：把 240 V 以很高的频率接通一半时间、断开一半时间。电机里的电感"跟不上"这么快的变化，只感受到平均值 120 V，而开关本身几乎不耗能。</p>
+      <p>所以这门课反复用到三件事：电感电流不能突变、平均值与有效值的区别、三相电的相位关系。</p></div>
+    <div class="eq hard"><h3>关键公式</h3>
+      <p><b>u<sub>L</sub> = L · di/dt</b>　电流变化越快，电感两端电压越大</p>
+      <p><b>τ = L / R</b>　RL 电路的时间常数</p>
+      <p><b>Ū = (1/T)∫u dt</b>，<b>U = √((1/T)∫u² dt)</b></p>
+      <p><b>U<sub>L</sub> = √3 · U<sub>ph</sub></b>　400 V = √3 × 230 V</p></div>
+    <div class="analog soft"><h3>打个比方</h3>
+      <p><b>电感</b>像一根又长又重的水管。水柱想流起来要时间，想停下来也要时间。猛地关阀门，水柱撞上去，就是水锤。</p>
+      <p><b>续流二极管</b>是阀门旁边的小旁路，装着单向阀。主阀一关，水柱绕小路慢慢停下，不砸阀门。</p>
+      <p><b>平均值</b>是水桶最后接到多少水。<b>有效值</b>是水冲在手上有多疼。同样多的水，猛冲猛停，比细水长流更疼。</p></div>
+  </div>
+  <div class="w"><h3>电感电流不能突变<span class="tag b">基础</span></h3>
+    <p class="how">一个开关周期性接通和断开 RL 负载（24 V，R = 2 Ω）。拖动开关频率和电感：频率越高，电流越平。再把续流二极管（Freilaufdiode）关掉：开关断开的一瞬间，电感会"硬推"电流，开关两端出现极高的电压尖峰。</p>
+    <p class="ana soft"><b>比喻：</b>频率越高，水龙头开关得越快，长水柱越来不及加速或减速，流量就越平稳。去掉旁路单向阀再关阀门，就是水锤。</p>
+    <div class="ctls" id="c0a"></div><div id="c0ak"></div><div class="stats" id="r0a"></div>
+    <div class="scopebox"><div class="lbl"><span class="y1">CH1 开关两端电压 u<sub>S</sub></span><span class="y2">CH2 电感电流 i<sub>L</sub></span><span id="s0a"></span></div><div class="plot" id="p0a"></div></div>
+  </div>
+  <div class="w"><h3>平均值与有效值<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：平均值和有效值</h4>
+      <p><b>为什么需要它：</b><span class="hard">开关电路里的电压、电流都是方波或一段一段的波形，只说"多少伏"已经说不清：同一个波形，对电机和对电阻的效果不一样。</span><span class="soft">水一冲一停的时候，只说"多少水"说不清：同样多的水，猛冲猛停和细水长流的效果不一样。</span></p>
+      <p><b>它能做什么：</b><span class="hard">平均值决定电机出多大转矩、电容充到多高；有效值决定电阻、导线、开关有多热。</span><span class="soft">平均值是水桶最后接到多少水；有效值是水冲在手上有多疼，也就是发热多少。</span></p>
+      <p><b>用在哪：</b>日常：电热水壶的标称功率按有效值算<br>工厂／现场：电机转矩看平均电流，发热和保护看有效电流</p></div>
+    <p class="how">电机转矩看电流的平均值，电阻发热看有效值（RMS）。选一种波形，拖动幅值和占空比，对比两者。</p>
+    <div class="chips" id="k0b"></div><div class="ctls" id="c0b"></div><div class="stats" id="r0b"></div><div class="plot" id="p0b"></div>
+  </div>
+  <div class="w"><h3>三相电：三个错开 120° 的相量<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：三相电</h4>
+      <p><b>为什么需要它：</b><span class="hard">单相电的功率是一顿一顿脉动的（每秒 100 次掉到零），大功率电机会振动，导线也要很粗。</span><span class="soft">一个人蹬车，力气一顿一顿的，车走得一冲一冲。</span></p>
+      <p><b>它能做什么：</b><span class="hard">三个错开 120° 的电压一起送电，总功率是平稳的，三根线就能送三倍的功率，还能自然地产生旋转磁场。</span><span class="soft">三个人错开三分之一圈轮流蹬，总的力气一直很平稳。</span></p>
+      <p><b>用在哪：</b>日常：楼里的三相配电，家里用的是其中一相（230 V）<br>工厂／现场：工厂的 400 V 三相电，也是快充桩和变频器的输入</p></div>
+    <p class="how">左边三个相量以 50 Hz 旋转（已放慢），它们在竖直方向的投影就是右边三条正弦。三相之和始终为零；任意两相之差就是线电压，比相电压大 √3 倍、超前 30°。颜色按德国导线色：L1 棕、L2 黑、L3 灰。</p>
+    <p class="ana soft"><b>比喻：</b>三个人轮流蹬同一根曲柄，每人比前一个晚三分之一圈。任何时刻三个人的力加起来是平稳的，不像一个人蹬那样一顿一顿。</p>
+    <div class="row"><div id="c0ck"></div><div id="c0ck2"></div></div>
+    <div class="g2"><div class="plot" id="p0c"></div><div class="plot" id="p0d"></div></div>
+    <div class="stats" id="r0c"></div>
+  </div>
+  <div class="derive hard"><h3>推导要点</h3>
+    <p><b>RL 电路的开关响应。</b>接通时 L·di/dt + R·i = U，解为<span class="f">i(t) = U/R + (i<sub>0</sub> − U/R)·e<sup>−t/τ</sup></span>开关周期 T ≪ τ 时，指数近似成直线，电流就是三角波，纹波 ΔI ≈ U·D(1−D)·T/L。这正是后面所有斩波器和逆变器电流纹波公式的来源。</p>
+    <p><b>为什么"跟不上"。</b>电感的阻抗 X = ωL：开关频率很高时，高频分量几乎全被电感挡住，只剩直流分量（平均值）推动电流。</p>
+    <p><b>线电压是相电压的 √3 倍。</b>u<sub>12</sub> = u<sub>1</sub> − u<sub>2</sub>，两个相量夹角 120°，差的长度为 2·U<sub>ph</sub>·sin 60° = √3·U<sub>ph</sub>，方向超前 u<sub>1</sub> 30°。</p>
+  </div>
+  <div class="ex hard"><h3>例题</h3>
+    <p>24 V 电源经开关接 RL 负载（R = 2 Ω，L = 10 mH），开关频率 2 kHz、占空比 0.5，有续流二极管（忽略其压降）。求平均电流和电流纹波峰峰值；若频率降到 200 Hz，纹波约为多少？</p>
+    <details><summary>看解答</summary><ol>
+      <li>平均电压 Ū = D·U = 12 V，平均电流 Ī = 12/2 = 6 A。</li>
+      <li>τ = L/R = 5 ms ≫ T = 0.5 ms，用直线近似：导通时电感电压 ≈ 24 − 12 = 12 V，持续 0.25 ms，ΔI ≈ 12 × 0.25 ms / 10 mH = 0.3 A。</li>
+      <li>200 Hz 时 T = 5 ms = τ，直线近似不再准确。精确解：ΔI = (U/R)·(1 − e<sup>−DT/τ</sup>)²/(1 − e<sup>−T/τ</sup>) ≈ 12 × 0.155/0.632 ≈ 2.9 A，约为 2 kHz 时的 10 倍。</li>
+    </ol><p>在上面的图里把频率拖到 2 kHz 和 200 Hz 核对（图里续流二极管有 0.7 V 压降，平均电流略低于 6 A）。</p></details>
+  </div>
+  <div class="mis">
+    <div><b>误解：开关频率越高，平均电流越大。</b>平均电流只由占空比和电阻决定，频率只影响纹波大小。</div>
+    <div><b>误解：325 V 是线电压。</b>325 V 是相电压 230 V 的峰值；线电压有效值是 400 V，峰值约 565 V。</div>
+    <div><b>误解：有效值就是"更准的平均值"。</b>两者回答不同的问题：平均值决定电机转矩和电容上的直流电压，有效值决定电阻和导线的发热。</div>
+  </div>
+  <div class="refs"><h3>教材对照</h3>
+    <p><b>国内：</b>邱关源《电路》中一阶电路的时域分析、三相电路两部分。</p>
+    <p><b>德国 / 英美：</b>各校 Grundlagen der Elektrotechnik 讲义中 Schaltvorgänge 与 Drehstrom 部分；Mohan《Power Electronics》开头的基础复习章节。</p>
+    <p class="hard"><b>写法差异：</b>国内常把相电压写成 U<sub>φ</sub> 或 U<sub>2</sub>（变压器二次侧），德国写 U<sub>Str</sub>（Strangspannung）或 U<sub>ph</sub>；线电压国内写 U<sub>l</sub>，德国写 U<sub>L</sub> 或 U<sub>verk</sub>。</p>
+  </div>
+  <div class="quiz" id="q0"></div>
+</div></section>
+
+<!-- ================= CH1 ================= -->
+<section data-view="ch1" id="v-ch1" hidden><div class="wrap">
+  <div class="kicker">第 1 章 · 功率半导体（Leistungshalbleiter）</div>
+  <h2>好开关：导通时压降小，切换时快</h2>
+  <p class="lede">二极管只能被电路"推着"导通和关断；晶闸管能控制何时导通，但关不掉；MOSFET 和 IGBT 两头都能控制。损耗分两种：导通损耗跟电流有关，开关损耗跟开关频率有关。</p>
+  <div id="m3-ch1"></div>
+  <div class="intu">
+    <div><h3>直觉</h3>
+      <div class="why3"><h4>先问为什么：功率半导体器件</h4>
+        <p><b>为什么需要它：</b><span class="hard">第 0 章的开关是理想的。真实电路里的开关是一块半导体芯片，它能扛多大电流、能开多快、自己发多少热，决定了整台设备的效率和体积。</span><span class="soft">第 0 章的阀门是理想的。真实的阀门会累、会发热。能扛多大的水流、能开多快，决定整台机器好不好用。</span></p>
+        <p><b>它能做什么：</b><span class="hard">二极管、晶闸管、MOSFET、IGBT 都是没有机械触点的"电子开关"，每秒能开关几千到几百万次。</span><span class="soft">电子阀门里没有活动零件。每秒能开关几千到几百万次。</span></p>
+        <p><b>用在哪：</b>日常：手机快充头、电动车控制器里的 MOSFET<br>工厂／现场：变频器、UPS 里的 IGBT 模块</p></div>
+      <p><span class="hard">理想开关导通时电压为零、断开时电流为零，所以 u·i 永远是零，不发热。真实器件有两处不理想：导通时仍有一点压降，切换的那几十纳秒里电压和电流同时不为零。第一种决定了"能扛多大电流"，第二种决定了"能开多快"。</span><span class="soft">理想阀门全开时没有压差，全关时没有水流，所以一点不发热。真实阀门有两处不理想：全开时仍有一点阻力，开关的那一瞬间压差和水流同时存在。前者决定能扛多大电流，后者决定能开多快。</span></p></div>
+    <div class="eq hard"><h3>关键公式</h3>
+      <p><b>P<sub>cond</sub> = U<sub>T0</sub>·Ī + r<sub>T</sub>·I<sub>rms</sub>²</b></p>
+      <p><b>P<sub>sw</sub> = (E<sub>on</sub> + E<sub>off</sub>) · f<sub>s</sub></b></p>
+      <p><b>E<sub>on</sub> ≈ ½·U·I·(t<sub>ri</sub> + t<sub>fu</sub>)</b>（硬开关、线性近似）</p></div>
+    <div class="analog soft"><h3>打个比方</h3>
+      <p>四种器件就是四种<b>阀门</b>。二极管是单向阀，水压对了自己开；晶闸管是翻板门，推一下就开，水停了才合上。MOSFET 和 IGBT 是电磁阀，一按就开，一松就关。</p>
+      <p><b>导通损耗</b>：阀门全开时，水流过还是有一点阻力。水流越大，越热。</p><p><b>开关损耗</b>：阀门正在开关的那一瞬间，压差大，水又冲得猛，阀门被冲热。开关越勤，被冲的次数越多。</p></div>
+  </div>
+  <div class="w"><h3>四种器件，谁能控制什么<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：器件分类</h4>
+      <p><b>为什么需要它：</b><span class="hard">开关不止一种：有的只能被电路"推着"导通（二极管），有的能控制何时导通却关不掉（晶闸管），有的两头都能控制（MOSFET、IGBT）。选错了，电路根本不能工作。</span><span class="soft">阀门不止一种：单向阀水压对了自己开；翻板门推一下才开，开了关不上；电磁阀一按就开，一松就关。</span></p>
+      <p><b>它能做什么：</b><span class="hard">这张表按"能控制什么、能扛多大电压电流、能开多快"对比四种器件。</span><span class="soft">这张表比较四种"阀门"各能做什么。</span></p>
+      <p><b>用在哪：</b>日常：充电器的整流桥用二极管，快充头里是 MOSFET<br>工厂／现场：整流柜用二极管或晶闸管，变频器用 IGBT</p></div>
+    <div class="scroll"><table class="dev" id="t1"></table></div>
+  </div>
+  <div class="w"><h3>导通压降：MOSFET 像电阻，IGBT 像"二极管 + 电阻"<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：MOSFET 还是 IGBT</h4>
+      <p><b>为什么需要它：</b><span class="hard">MOSFET 和 IGBT 都能想开就开、想关就关，那该选哪一个？</span><span class="soft">两种电磁阀都能随按随开，该选哪个？</span></p>
+      <p><b>它能做什么：</b><span class="hard">比较两者在不同电流下的导通压降：MOSFET 像一个电阻，小电流时压降小；IGBT 有一个固定的"门槛电压"，大电流时反而更省。</span><span class="soft">一种像细管子，水少时阻力很小；另一种有个固定的"门槛"，水多时反而更省力。</span></p>
+      <p><b>用在哪：</b>日常：手机充电器、电动自行车控制器多用 MOSFET<br>工厂／现场：电力机车、电动汽车主驱、工业变频器多用 IGBT</p></div>
+    <p class="how">同为 650 V 等级的一只 MOSFET（R<sub>DS(on)</sub> = 40 mΩ）和一只 IGBT（U<sub>CE0</sub> = 0.8 V，r = 12 mΩ）。拖动电流，看哪只压降更小。交点以下 MOSFET 更省，以上 IGBT 更省。</p>
+    <p class="ana soft"><b>比喻：</b>MOSFET 像一根细管，水越多，阻力越大。IGBT 要先推开一道门槛（约 0.8 V），之后管子很粗。水少时细管省力，水多时粗管省力。</p>
+    <div class="ctls" id="c1a"></div><div class="stats" id="r1a"></div><div class="plot" id="p1a"></div>
+  </div>
+  <div class="w"><h3>晶闸管：一触即通，电流过零才断<span class="tag b">基础</span></h3>
+    <p class="how">230 V / 50 Hz 交流电源经一只晶闸管接电阻负载。在控制角 α 处给门极一个脉冲，晶闸管导通；之后门极信号撤掉也照样导通，直到电流过零。这就是第 2 章可控整流的基本动作。</p>
+    <p class="ana soft"><b>比喻：</b>守门人在每个周期的 α 时刻推开翻板门，水冲过去。水停了，门自己合上。推得越晚，每个周期流过的水越少。</p>
+    <div class="ctls" id="c1b"></div><div class="stats" id="r1b"></div>
+    <div class="scopebox"><div class="lbl"><span class="y1">CH1 电源 u<sub>s</sub></span><span class="y2">CH2 负载 u<sub>R</sub></span><span class="y3">门极脉冲</span></div><div class="plot" id="p1b"></div></div>
+  </div>
+  <div class="w adv"><h3>开关损耗：开得越快越省，但频率越高越费<span class="tag a">进阶</span></h3>
+    <p class="how">硬开关、感性负载（线性近似）：开通时电流先上升、电压后下降，关断时电压先上升、电流后下降，u·i 曲线下的面积就是一次开关损失的能量。这里设电流上升时间 = 电压下降时间 = t<sub>s</sub>。左图是一次开通和一次关断，右图是总损耗随开关频率的变化。</p>
+    <div class="ctls" id="c1c"></div><div class="stats" id="r1c"></div>
+    <div class="g2"><div><div class="cap">u（金）、i（蓝）、瞬时功率 p（红，填充）</div><div class="plot" id="p1c"></div></div><div><div class="cap">损耗随开关频率变化</div><div class="plot" id="p1d"></div></div></div>
+  </div>
+  <div class="derive hard"><h3>推导要点</h3>
+    <p><b>导通损耗模型。</b>把导通特性线性化为 u = U<sub>T0</sub> + r<sub>T</sub>·i，对一个周期平均：<span class="f">P<sub>cond</sub> = (1/T)∫u·i dt = U<sub>T0</sub>·Ī + r<sub>T</sub>·I<sub>rms</sub>²</span>MOSFET 没有门槛电压，U<sub>T0</sub> = 0，只剩 R<sub>DS(on)</sub>·I<sub>rms</sub>²。所以 MOSFET 适合低压小电流、IGBT 适合高压大电流；而 MOSFET 的 R<sub>DS(on)</sub> 随温度明显上升（图里拖动结温可以看到交点左移）。</p>
+    <p><b>开关能量。</b>感性负载硬开关分两段：开通时先是电流在 t<sub>ri</sub> 内从 0 升到 I（此时电压仍是 U，二极管还在续流），再是电压在 t<sub>fu</sub> 内从 U 降到 0。每段 u·i 是三角形：<span class="f">E<sub>on</sub> = ½·U·I·t<sub>ri</sub> + ½·U·I·t<sub>fu</sub></span>关断顺序相反，E<sub>off</sub> 同理。数据手册直接给出 E<sub>on</sub>、E<sub>off</sub>（在某个 U、I、结温下测得），按 U、I 线性折算。</p>
+    <p><b>结温。</b>总损耗经过热阻流到环境：<span class="f">T<sub>j</sub> = T<sub>a</sub> + P<sub>ges</sub>·R<sub>th(j−a)</sub></span>结温上限（通常 150 °C 或 175 °C）才是器件真正的极限。</p>
+  </div>
+  <div class="ex hard"><h3>例题：一只 IGBT 的总损耗和结温</h3>
+    <p>降压斩波中的一只 IGBT：U = 400 V，I = 20 A（恒定），D = 0.5，f<sub>s</sub> = 10 kHz；U<sub>CE0</sub> = 0.8 V，r<sub>T</sub> = 12 mΩ；电流上升时间和电压下降时间都是 100 ns，关断同理。散热器热阻 R<sub>th(j−a)</sub> = 1.5 K/W，环境 40 °C。求导通损耗、开关损耗和结温。</p>
+    <details><summary>看解答</summary><ol>
+      <li>导通损耗：Ī = 0.5 × 20 = 10 A，I<sub>rms</sub>² = 0.5 × 400 = 200 A²，P<sub>cond</sub> = 0.8 × 10 + 0.012 × 200 = 10.4 W。</li>
+      <li>开关能量：E<sub>on</sub> = ½ × 400 × 20 × (100 + 100) ns = 0.8 mJ，E<sub>off</sub> 相同。</li>
+      <li>开关损耗：P<sub>sw</sub> = 1.6 mJ × 10 kHz = 16 W。</li>
+      <li>结温：T<sub>j</sub> = 40 + 26.4 × 1.5 ≈ 80 °C。</li>
+    </ol><p>把图里的开关频率拖到 50 kHz：开关损耗变成 80 W，结温约 175 °C，已经到极限。这就是 IGBT 一般用在 20 kHz 以下的原因。</p></details>
+  </div>
+  <div class="mis">
+    <div><b>误解：MOSFET 一定比 IGBT 好。</b>MOSFET 开关快，但高压大电流时导通压降大；600 V 以上、几十安以上，IGBT 往往更省。SiC MOSFET 正在改变这个分界。</div>
+    <div><b>误解：撤掉门极信号，晶闸管就关断。</b>晶闸管自锁，只有主电流降到维持电流以下才关断。</div>
+    <div><b>误解：开关越快越好。</b>开关越快，du/dt 和 di/dt 越大，电磁干扰、电机绕组绝缘应力和过电压尖峰都会变大，所以实际会用门极电阻故意放慢一点。</div>
+  </div>
+  <div class="refs"><h3>教材对照</h3>
+    <p><b>国内：</b>王兆安、刘进军《电力电子技术》电力电子器件一章。</p>
+    <p><b>德国：</b>Probst《Leistungselektronik für Bachelors》器件部分；Schröder《Leistungselektronische Bauelemente》。</p>
+    <p><b>英美：</b>Mohan、Undeland、Robbins《Power Electronics: Converters, Applications, and Design》功率器件部分。</p>
+    <p class="hard"><b>写法差异：</b>国内按可控程度分为<b>不可控</b>（二极管）、<b>半控型</b>（晶闸管）、<b>全控型</b>（GTO、MOSFET、IGBT），考试常问；德国按 nicht abschaltbar / abschaltbar 分。国内晶闸管也叫 SCR、可控硅；导通特性写 U<sub>T0</sub>、r<sub>T</sub> 两边一致。</p>
+  </div>
+  <div class="quiz" id="q1"></div>
+</div></section>
+
+<!-- ================= CH2 ================= -->
+<section data-view="ch2" id="v-ch2" hidden><div class="wrap">
+  <div class="kicker">第 2 章 · 电网换相整流（Netzgeführte Stromrichter）</div>
+  <h2>控制角 α 推迟导通，就把直流电压"切"低了</h2>
+  <p class="lede">不控桥（二极管）总在电压最高的那一相导通；可控桥（晶闸管）把每次换相推迟 α 角，输出平均电压按 cos α 下降。α 超过 90° 后电压变负，能量从直流侧回送电网，这就是逆变运行。</p>
+  <div id="m3-ch2"></div>
+  <div class="intu">
+    <div><h3>直觉</h3>
+      <div class="why3"><h4>先问为什么：三相桥整流和控制角</h4>
+        <p><b>为什么需要它：</b><span class="hard">电网给的是交流，可直流电机、电镀、电解需要的是直流，而且要能调电压。</span><span class="soft">用户要方向固定、压力可调的水流。水网给的，却是来回抽的三台水泵。</span></p>
+        <p><b>它能做什么：</b><span class="hard">三相桥选出最高相减最低相，得到直流；晶闸管把换相推迟 α 角，平均电压就按 cos α 下降。</span><span class="soft">一排单向阀，自动挑出最高和最低的那两根管子。守门人晚一点开门，压差就变小。</span></p>
+        <p><b>用在哪：</b>日常：汽车发电机用整流桥给电池充电<br>工厂／现场：轧钢机的直流调速柜、变频器输入端的整流桥</p></div>
+      <p>三相桥 B6 的上半桥像"选最大"，下半桥像"选最小"，输出电压就是"最高的那相 − 最低的那相"，每 60° 换一次，所以一个电网周期有 6 个波头。晶闸管的作用是"晚一点再选"：本该换相的时刻到了，但门极脉冲还没来，旧的那相就继续导通。晚得越多，输出电压越低。</p>
+      <p>注意：只要电流连续，平均电压只由 α 决定，和负载大小无关。这让它很适合驱动直流电机。</p></div>
+    <div class="eq hard"><h3>关键公式（B6，电流连续）</h3>
+      <p><b>U<sub>di0</sub> = (3√2/π)·U<sub>L</sub> ≈ 1.35·U<sub>L</sub></b></p>
+      <p><b>U<sub>dα</sub> = U<sub>di0</sub> · cos α</b></p>
+      <p><b>cos φ<sub>1</sub> ≈ cos α</b>　（基波位移因数）</p>
+      <p>B2：<b>U<sub>di0</sub> = (2√2/π)·U ≈ 0.9·U</b></p></div>
+    <div class="analog soft"><h3>打个比方</h3>
+      <p>三根水管接在三台轮流加压的水泵上，水压此起彼伏。<b>上排</b>三个单向阀，只让最高的那根进来。<b>下排</b>三个单向阀，只让最低的那根出去。</p>
+      <p>把单向阀换成<b>翻板门 + 守门人</b>（晶闸管）。守门人故意晚 α 角才开新门，旧门就多流一会儿，平均压差就降下来。</p><p>拖得太晚（α 超过 90°），压差反了。这时下游要是有个水泵在顶着（比如正在下放重物的电机），水就被推回水网。这就是逆变。</p></div>
+  </div>
+  <div class="w"><h3>二极管整流：B2 与 B6<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：单相桥和三相桥</h4>
+      <p><b>为什么需要它：</b><span class="hard">整流输出不是平直的直流，而是一个个"波头"。起伏越大，后面要加的滤波电容越大，电机电流也越不平稳。</span><span class="soft">单向阀挑出来的水压不是平的，而是一下一下的"波头"。起伏越大，后面的水箱就要越大。</span></p>
+      <p><b>它能做什么：</b><span class="hard">比较单相桥 B2（每周期 2 个波头）和三相桥 B6（6 个波头）：波头越多，纹波越小，平均电压越高。</span><span class="soft">比较两个单向阀的接法和六个单向阀的接法：波头越多，水压越平。</span></p>
+      <p><b>用在哪：</b>日常：家用小电器、手机充电器里的单相整流<br>工厂／现场：变频器、快充桩的三相 B6 整流</p></div>
+    <p class="how">电阻负载。对比单相桥 B2 和三相桥 B6 的输出：波头越多，纹波越小。灰线是电源各相（或 ±u）电压，蓝线是输出 u<sub>d</sub>，虚线是平均值。</p>
+    <div class="chips" id="k2a"></div><div class="stats" id="r2a"></div><div class="plot" id="p2a"></div>
+  </div>
+  <div class="w"><h3>B6C 全控桥：拖动控制角 α<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：位移因数和无功功率</h4>
+      <p><b>为什么需要它：</b><span class="hard">晶闸管把导通推迟了 α 角，电网侧的电流也跟着落后于电压。电网要额外送一部分来回流动、不做功的电流，线路和变压器都得加粗。</span><span class="soft">守门人晚开门，水网那边的水流，就和压力的步调错开了。有一部分水只是来回晃荡，不做功。</span></p>
+      <p><b>它能做什么：</b><span class="hard">用位移因数 cos φ ≈ cos α 衡量：α 越大，输出电压越低，同时从电网取用的无功功率越多。</span><span class="soft">晚得越多，送出去的压差越低，来回晃荡的水越多。</span></p>
+      <p><b>用在哪：</b>日常：家用大功率电器里的功率因数校正（PFC）电路<br>工厂／现场：老式晶闸管直流调速柜低速时功率因数差，工厂要装补偿电容柜</p></div>
+    <p class="how">U<sub>L</sub> = 400 V，直流侧接大电感负载（电流恒定为 I<sub>d</sub>）。拖动 α，看 u<sub>d</sub> 被切低、在 α &gt; 90° 后平均值变负；同时 a 相电流方块向右平移，电网侧的位移角 φ ≈ α。</p>
+    <p class="ana soft"><b>比喻：</b>红色刻度是守门人推门的时刻。把 α 往右拖，守门人越来越拖拉，蓝线被"切"得越来越低。</p>
+    <div class="ctls" id="c2b"></div><div class="stats" id="r2b"></div>
+    <div class="g2b"><div><div class="cap">相电压 u<sub>a</sub>、u<sub>b</sub>、u<sub>c</sub>（灰），直流电压 u<sub>d</sub>（蓝），平均值（虚线）</div><div class="plot" id="p2b"></div></div>
+      <div><div class="cap">控制特性 U<sub>dα</sub>/U<sub>di0</sub> = cos α</div><div class="plot" id="p2c"></div>
+        <div class="cap" style="margin-top:12px">a 相电流 i<sub>a</sub>（红）与相电压 u<sub>a</sub>（灰）</div><div class="plot" id="p2d"></div></div></div>
+    <div class="take" id="t2b"></div>
+  </div>
+  <div class="w adv"><h3>换相重叠：电网电感让换相"拖泥带水"<span class="tag a">进阶</span></h3>
+    <div class="why3"><h4>先问为什么：换相重叠</h4>
+      <p><b>为什么需要它：</b>前面假设换相是瞬间完成的，可电网和变压器都有电感，电流不能从一相瞬间跳到另一相。</p>
+      <p><b>它能做什么：</b>换相要持续一个重叠角 μ，这段时间两相短接：输出电压出现缺口，平均电压随负载电流下降。</p>
+      <p><b>用在哪：</b>日常：电焊机、充电桩开机时，同一电网的灯会微微闪动<br>工厂／现场：大功率整流柜的输出电压随负载增大而下降，电网电压波形被咬出缺口</p></div>
+    <p class="how">电网侧电感 L<sub>K</sub> 不让电流瞬间从一相跳到另一相，换相要持续一个重叠角 μ（Überlappungswinkel）。这段时间两相短接，u<sub>d</sub> 取两相的平均值，波形上出现缺口，平均电压也随负载电流下降。</p>
+    <div class="ctls" id="c2e"></div><div class="stats" id="r2e"></div><div class="plot" id="p2e"></div>
+    <div class="take">α 太接近 180° 时，重叠还没结束电压就反向了，换相失败，直流侧短路（Wechselrichterkippen）。所以逆变运行要留出 μ 加上安全裕量，实际 α 一般不超过 150° 左右。</div>
+  </div>
+  <div class="derive hard"><h3>推导要点</h3>
+    <p><b>U<sub>di0</sub> 从哪来。</b>B6 输出由 6 段线电压包络拼成，每段 60°。取一段（线电压峰值 √2·U<sub>L</sub> 位于这段中间）求平均：<span class="f">U<sub>di0</sub> = (3/π)∫<sub>−π/6</sub><sup>π/6</sup> √2·U<sub>L</sub>·cos θ dθ = (3√2/π)·U<sub>L</sub> ≈ 1.35·U<sub>L</sub></span></p>
+    <p><b>加上控制角。</b>每段整体推迟 α，积分区间变为 [−π/6 + α, π/6 + α]，结果多乘一个 cos α：<span class="f">U<sub>dα</sub> = U<sub>di0</sub>·cos α</span></p>
+    <p><b>换相重叠。</b>换相期间两相经 L<sub>K</sub> 短接，u<sub>d</sub> 取两相平均，每次少掉一块面积；一个周期 6 次，合起来<span class="f">ΔU<sub>d</sub> = (3/π)·X<sub>K</sub>·I<sub>d</sub>，　cos α − cos(α + μ) = 2X<sub>K</sub>I<sub>d</sub> / (√2·U<sub>L</sub>)</span></p>
+    <p><b>电网侧。</b>每相电流是宽 120° 的方块，基波有效值 I<sub>1</sub> = (√6/π)·I<sub>d</sub> ≈ 0.78·I<sub>d</sub>，相位落后电压 α，所以 cos φ<sub>1</sub> ≈ cos α；谐波次数 n = 6k ± 1，幅值约为基波的 1/n。</p>
+  </div>
+  <div class="ex hard"><h3>例题：带换相重叠的 B6C</h3>
+    <p>三相全控桥接 400 V / 50 Hz 电网，每相换相电感 L<sub>K</sub> = 0.5 mH，直流侧大电感负载，I<sub>d</sub> = 150 A，α = 30°。求 U<sub>di0</sub>、换相压降、直流平均电压和重叠角 μ。</p>
+    <details><summary>看解答</summary><ol>
+      <li>U<sub>di0</sub> = 1.35 × 400 = 540 V；U<sub>dα</sub> = 540 × cos 30° ≈ 467.7 V。</li>
+      <li>X<sub>K</sub> = 2π × 50 × 0.5 mH ≈ 0.157 Ω；ΔU<sub>d</sub> = 3 × 0.157 × 150 / π ≈ 22.5 V。</li>
+      <li>U<sub>d</sub> ≈ 467.7 − 22.5 ≈ 445 V。</li>
+      <li>cos(30° + μ) = cos 30° − 2 × 0.157 × 150/(√2 × 400) ≈ 0.866 − 0.083 = 0.783，30° + μ ≈ 38.5°，μ ≈ 8.5°。</li>
+    </ol><p>用国内写法验算：U<sub>2</sub> = 230 V（相电压），2.34 × 230 × cos 30° ≈ 466 V，与 467.7 V 一致（差别来自 2.34 的取整）。</p></details>
+  </div>
+  <div class="mis">
+    <div><b>误解：α 越大，直流电流越小。</b>α 只决定平均电压；电流由直流侧负载（电机的反电动势、电阻）决定。</div>
+    <div><b>误解：逆变运行就是电流反过来流。</b>晶闸管只能单向导电，I<sub>d</sub> 方向不变，是 U<sub>d</sub> 变负，功率才反向。</div>
+    <div><b>误解：控制角调压很"干净"。</b>α 越大，电网侧吸收的无功越多，电流还带着 5、7、11、13 次谐波，所以大功率整流常要配无功补偿和滤波器。</div>
+  </div>
+  <div class="refs"><h3>教材对照</h3>
+    <p><b>国内：</b>王兆安、刘进军《电力电子技术》整流电路一章（三相桥式全控整流、变压器漏抗对整流电路的影响、有源逆变）。</p>
+    <p><b>德国：</b>Schröder《Leistungselektronische Schaltungen》中 netzgeführte Stromrichter 部分；Probst《Leistungselektronik für Bachelors》。</p>
+    <p><b>英美：</b>Mohan《Power Electronics》中 line-frequency phase-controlled rectifiers and inverters。</p>
+    <p class="hard"><b>写法差异：</b>国内以变压器二次侧<b>相电压</b> U<sub>2</sub> 为基准：U<sub>d</sub> = 2.34·U<sub>2</sub>·cos α（2.34 = 1.35 × √3）；德国以<b>线电压</b>为基准：U<sub>dα</sub> = 1.35·U<sub>L</sub>·cos α。国内讲逆变时常用<b>逆变角 β = π − α</b>，并规定最小逆变角 β<sub>min</sub> ≈ 30°–35°；德国直接给出逆变运行的极限控制角（α<sub>max</sub> ≈ 150°）。换相电抗国内多写 X<sub>B</sub>（变压器漏抗），德国写 X<sub>K</sub>（Kommutierungsreaktanz）。</p>
+  </div>
+  <div class="quiz" id="q2"></div>
+</div></section>
+
+<!-- ================= CH3 ================= -->
+<section data-view="ch3" id="v-ch3" hidden><div class="wrap">
+  <div class="kicker">第 3 章 · 直流斩波（Gleichstromsteller）</div>
+  <h2>占空比决定平均电压，电感负责把它"抹平"</h2>
+  <p class="lede"><span class="hard">降压斩波（Tiefsetzsteller）：U<sub>a</sub> = D·U<sub>e</sub>；升压斩波（Hochsetzsteller）：U<sub>a</sub> = U<sub>e</sub>/(1−D)。两个式子都建立在"电感电流连续"之上；负载变轻、电感变小时电流会断续，输出电压就不再只由 D 决定。</span><span class="soft">降压斩波：开着的时间占占空比 D，水箱压力就是水塔的 D 倍。升压斩波（水锤泵）：D 越大，顶得越高。这两条都要求长水柱一直在流。用水太少时水柱会停，压力就不再只由 D 决定。</span></p>
+  <div id="m3-ch3"></div>
+  <div class="intu">
+    <div><h3>直觉</h3>
+      <div class="why3"><h4>先问为什么：伏秒平衡</h4>
+        <p><b>为什么需要它：</b><span class="hard">斩波器的电压、电流一直在跳，光看波形看不出输出电压最后停在多少。需要一个简单的"记账"方法。</span><span class="soft">水一冲一停，光看水流看不出水箱最后会停在多高。需要记一笔账。</span></p>
+        <p><b>它能做什么：</b><span class="hard">稳态时，电感一个周期里"充"进的伏秒等于"放"出的伏秒。写成一行式子，就能直接求出 U<sub>a</sub>。</span><span class="soft">水柱一个周期里加速多少，就要减速多少，否则越流越快。靠这笔账，就能算出水箱的压力。</span></p>
+        <p><b>用在哪：</b>日常：手机、笔记本里的降压芯片<br>工厂／现场：开关电源、光伏 DC-DC 的设计起点：用它推出占空比和输出电压的关系</p></div>
+      <p><span class="hard">稳态下，电感在一个周期里"充"进去的磁链必须等于"放"出来的磁链，否则电流会一个周期比一个周期大。这一条叫伏秒平衡（Spannungs-Zeit-Fläche），几乎所有斩波器的公式都从它来。</span><span class="soft">水流稳定时，长水柱一个周期里加速多少，就要减速多少，否则越流越快。这笔账叫"伏秒平衡"，所有斩波器的算法都从它来。</span></p>
+      <p><span class="hard">降压：导通时电感两端是 U<sub>e</sub> − U<sub>a</sub>，时间 D·T；关断时是 −U<sub>a</sub>，时间 (1−D)·T。两块面积相等，就得到 U<sub>a</sub> = D·U<sub>e</sub>。</span><span class="soft">降压：阀门开着时水柱被推，关着时水柱被拖。推和拖打平，水箱压力就是水塔压力的 D 倍。</span></p></div>
+    <div class="eq hard"><h3>关键公式（电流连续）</h3>
+      <p>降压：<b>U<sub>a</sub> = D·U<sub>e</sub></b>，<b>ΔI<sub>L</sub> = U<sub>a</sub>(1−D)/(L·f<sub>s</sub>)</b></p>
+      <p>升压：<b>U<sub>a</sub> = U<sub>e</sub>/(1−D)</b>，<b>ΔI<sub>L</sub> = U<sub>e</sub>·D/(L·f<sub>s</sub>)</b></p>
+      <p>连续条件：电感电流平均值 &gt; ΔI<sub>L</sub>/2</p></div>
+    <div class="analog soft"><h3>打个比方</h3>
+      <p><b>降压斩波</b>：水塔后面接一个飞快开关的水龙头，再接一根长水管（电感）。龙头开一半的时间，下游就只感到一半的压力。龙头关上时，水柱靠惯性继续流，从旁边的单向阀（二极管）补水。</p>
+      <p><b>升压斩波</b>就是水锤泵：先让水柱在短管里冲起来，再猛地关阀，冲劲把水顶到比水源还高的地方。冲得越久，顶得越高。</p>
+      <p><b>断续</b>：下游用水太少，水柱每个周期都会彻底停下来歇一会儿。</p></div>
+  </div>
+  <div class="w"><h3>斩波器示波器：降压与升压<span class="tag b">基础</span><span class="tag a">进阶：断续</span></h3>
+    <div class="why3"><h4>先问为什么：升压斩波</h4>
+      <p><b>为什么需要它：</b><span class="hard">降压斩波只能把电压变低。可太阳能板只有三四十伏却要并网，电动车电池 400 V 要升到 800 V 驱动电机，都需要"升压"。</span><span class="soft">只会降压不够用：有时用户住得比水塔还高。</span></p>
+      <p><b>它能做什么：</b><span class="hard">先让开关把电感短路"蓄能"，再断开开关，电感电流连同电源一起被推向输出：U<sub>a</sub> = U<sub>e</sub>/(1 − D)。</span><span class="soft">像水锤泵：先让水柱在短管里冲起来，再猛地关阀，冲劲把水顶到比水源还高的地方。</span></p>
+      <p><b>用在哪：</b>日常：充电宝把 3.7 V 电池升到 5 V<br>工厂／现场：光伏 MPPT 升压、混动和燃料电池车的 DC-DC 升压</p></div>
+    <p class="how">选拓扑，拖动占空比 D、负载电流、电感和开关频率。负载电流降低到某一值以下，电感电流会掉到零并停在那里：这就是断续导通（lückender Betrieb），输出电压会比公式值偏高。</p>
+    <p class="ana soft"><b>比喻：</b>蓝色三角波就是长水管里的流量：龙头开着时加速，关上时减速。负载用水越少，三角波越往下沉，沉到底就是断续。</p>
+    <div class="chips" id="k3a"></div><div class="ctls" id="c3a"></div><div class="stats" id="r3a"></div>
+    <div class="g2b"><div><div class="scopebox"><div class="lbl"><span class="y1">CH1 二极管两端/开关节点电压</span><span class="y2">CH2 电感电流 i<sub>L</sub></span><span id="s3a"></span></div><div class="plot" id="p3a"></div></div></div>
+      <div><div class="cap">电压变比 U<sub>a</sub>/U<sub>e</sub> 随 D 变化：虚线为连续导通公式，实线为当前负载电流下的实际值</div><div class="plot" id="p3b"></div></div></div>
+  </div>
+  <div class="w adv"><h3>四象限斩波：H 桥里的电流走哪条路<span class="tag a">进阶</span></h3>
+    <div class="why3"><h4>先问为什么：四象限斩波（H 桥）</h4>
+      <p><b>为什么需要它：</b>降压斩波的电流只能单向流、输出电压只能为正，可电机要正转、反转，还要刹车。</p>
+      <p><b>它能做什么：</b>四只开关管加四只二极管组成 H 桥，输出电压和电流都能取正负，电机能走遍四个象限。</p>
+      <p><b>用在哪：</b>日常：电动车的倒车和动能回收<br>工厂／现场：伺服驱动器、AGV 和叉车的直流电机驱动</p></div>
+    <p class="how">H 桥在两种状态之间高速切换（双极性 PWM）：要么 +U<sub>d</sub>，要么 −U<sub>d</sub>。电流方向由电机决定，开关只决定加多大电压。所以每个象限里都是"一对开关管"和"一对续流二极管"轮流导通。点选象限看两种状态。</p>
+    <div class="chips" id="k3c"></div>
+    <div class="g2"><div><div class="cap" id="cap3c1"></div><div id="p3c1"></div></div><div><div class="cap" id="cap3c2"></div><div id="p3c2"></div></div></div>
+    <div class="take" id="t3c"></div>
+    <p><a href="#lab">到实验台上把它接上电机试试 →</a></p>
+  </div>
+  <div class="derive hard"><h3>推导要点</h3>
+    <p><b>伏秒平衡。</b>稳态下电感电流一个周期后回到原值，所以 ∫u<sub>L</sub>dt = 0。</p>
+    <p>降压：(U<sub>e</sub> − U<sub>a</sub>)·D·T = U<sub>a</sub>·(1 − D)·T，得<span class="f">U<sub>a</sub> = D·U<sub>e</sub>，　ΔI<sub>L</sub> = U<sub>a</sub>(1 − D)/(L·f<sub>s</sub>)</span></p>
+    <p>升压：U<sub>e</sub>·D·T = (U<sub>a</sub> − U<sub>e</sub>)·(1 − D)·T，得<span class="f">U<sub>a</sub> = U<sub>e</sub>/(1 − D)，　I<sub>e</sub> = I<sub>a</sub>/(1 − D)</span>功率守恒：电压升高多少倍，输入电流就是输出电流的多少倍。</p>
+    <p><b>临界电流。</b>电感电流的谷底刚好为零时，平均值等于 ΔI<sub>L</sub>/2。降压时 I<sub>a,krit</sub> = U<sub>e</sub>·D(1 − D)/(2L·f<sub>s</sub>)，D = 0.5 时最大。</p>
+    <p><b>断续时（降压，恒流负载）。</b>电流从 0 升到峰值再降回 0，平均值等于 I<sub>a</sub>，解得<span class="f">U<sub>a</sub> = U<sub>e</sub> / (1 + 2L·I<sub>a</sub>·f<sub>s</sub> / (D²·U<sub>e</sub>))</span>负载越轻，分母越接近 1，U<sub>a</sub> 越接近 U<sub>e</sub>。</p>
+    <p><b>输出电压纹波（降压，连续）。</b>电感电流的交流分量全部流进输出电容：ΔU<sub>a</sub> = ΔI<sub>L</sub>/(8·f<sub>s</sub>·C)。</p>
+  </div>
+  <div class="ex hard"><h3>例题：降压斩波的连续与断续</h3>
+    <p>U<sub>e</sub> = 48 V，D = 0.5，L = 100 µH，f<sub>s</sub> = 20 kHz。求：(a) 连续导通时的 U<sub>a</sub> 和 ΔI<sub>L</sub>；(b) 临界负载电流；(c) 负载电流 2 A 时的 U<sub>a</sub>。</p>
+    <details><summary>看解答</summary><ol>
+      <li>(a) U<sub>a</sub> = 24 V，ΔI<sub>L</sub> = 24 × 0.5 / (100 µH × 20 kHz) = 6 A。</li>
+      <li>(b) I<sub>a,krit</sub> = ΔI<sub>L</sub>/2 = 3 A。</li>
+      <li>(c) 2 A &lt; 3 A，断续：U<sub>a</sub> = 48 / (1 + 2 × 100 µH × 2 A × 20 kHz / (0.25 × 48 V)) = 48 / (1 + 0.667) ≈ 28.8 V，比公式值 24 V 高 20%。</li>
+    </ol><p>在上面的图里设 D = 0.5、L = 100 µH、20 kHz，把负载电流拖到 2 A 核对。</p></details>
+  </div>
+  <div class="mis">
+    <div><b>误解：升压斩波凭空多出了能量。</b>输出电压高了，输入电流就按同样的倍数大，功率守恒（还要扣掉损耗）。</div>
+    <div><b>误解：断续时占空比就不起作用了。</b>D 仍然调节输出，只是 U<sub>a</sub> 还和负载电流、电感、频率有关，控制变得非线性。</div>
+    <div><b>误解：H 桥里电流的方向由开关决定。</b>开关只决定加 +U<sub>d</sub> 还是 −U<sub>d</sub>，电流方向由电感里原来的电流和电机的反电动势决定。</div>
+  </div>
+  <div class="refs"><h3>教材对照</h3>
+    <p><b>国内：</b>王兆安、刘进军《电力电子技术》直流-直流变流电路一章（降压、升压、电流可逆斩波、桥式可逆斩波）。</p>
+    <p><b>德国：</b>Specovius《Grundkurs Leistungselektronik》中 Gleichstromsteller 部分；Probst《Leistungselektronik für Bachelors》。</p>
+    <p><b>英美：</b>Mohan《Power Electronics》dc-dc switch-mode converters 一章（buck、boost、full-bridge）。</p>
+    <p class="hard"><b>写法差异：</b>国内占空比常写 <b>α = t<sub>on</sub>/T</b>，降压 U<sub>o</sub> = α·E，升压 U<sub>o</sub> = E/(1 − α) = (T/t<sub>off</sub>)·E，注意这个 α 和整流的控制角不是一回事；德国写 Tastgrad <b>a</b> 或 D，U<sub>a</sub> = D·U<sub>e</sub>（e = Eingang，a = Ausgang）。国内把 H 桥叫"桥式可逆斩波电路"，德国叫 Vierquadrantensteller。</p>
+  </div>
+  <div class="quiz" id="q3"></div>
+</div></section>
+
+<!-- ================= CH4 ================= -->
+<section data-view="ch4" id="v-ch4" hidden><div class="wrap">
+  <div class="kicker">第 4 章 · 逆变器（Wechselrichter）</div>
+  <h2>两电平逆变器只有 8 种开关状态，正弦是"平均"出来的</h2>
+  <p class="lede">三相逆变器每个桥臂要么接直流母线正极、要么接负极，三个桥臂合起来只有 8 种组合。调制（Modulation）的任务，是让这几种状态在每个开关周期里按合适的比例出现，使局部平均值沿着正弦走；电机绕组的电感再把电流抹成近似正弦。</p>
+  <div id="m3-ch4"></div>
+  <div class="intu">
+    <div><h3>直觉</h3>
+      <div class="why3"><h4>先问为什么：逆变器和 PWM</h4>
+        <p><b>为什么需要它：</b><span class="hard">电网频率固定是 50 Hz，交流电机要调速就得改频率；可电池、光伏板和整流后的母线给的都是直流。</span><span class="soft">水塔只给单向的水压，水车却要快慢可调的来回水流。</span></p>
+        <p><b>它能做什么：</b><span class="hard">让占空比不再固定，而是随时间按正弦慢慢变：每个开关周期里的平均电压就沿正弦走，频率和幅值都能随意调。</span><span class="soft">让阀门开的时间比例按正弦慢慢变，下游就感到一个节奏可调的来回水流。</span></p>
+        <p><b>用在哪：</b>日常：变频空调、电动车的电机控制器<br>工厂／现场：变频器、光伏逆变器</p></div>
+      <p>第 3 章的 H 桥用一个占空比得到一个直流平均值。逆变器做的是同一件事，只是占空比不再固定，而是随时间按正弦慢慢变化：开关频率是几 kHz，正弦是 50 Hz，所以在每个开关周期里，占空比几乎是常数，平均电压就是那一刻正弦的值。</p>
+      <p>三个桥臂各自做一遍，相位错开 120°，就得到三相交流电。</p></div>
+    <div class="eq hard"><h3>关键公式（两电平，三相）</h3>
+      <p>正弦三角波调制：<b>u<sub>a0,1</sub> = m · (U<sub>d</sub>/2) · sin ωt</b>（线性区 m ≤ 1）</p>
+      <p>线电压基波有效值：<b>U<sub>L1</sub> = (√3 / 2√2) · m · U<sub>d</sub> ≈ 0.612 · m · U<sub>d</sub></b></p>
+      <p>空间矢量调制线性区上限：<b>|u|<sub>max</sub> = U<sub>d</sub>/√3</b>，即 U<sub>L1,max</sub> = U<sub>d</sub>/√2 ≈ 0.707·U<sub>d</sub>，比正弦三角波调制高 2/√3 ≈ 1.155 倍</p>
+      <p>谐波集中在载波频率 m<sub>f</sub>·f<sub>1</sub> 及其倍数附近</p></div>
+    <div class="analog soft"><h3>打个比方</h3>
+      <p>报纸上的照片只有黑点和白纸。深的地方黑点密，浅的地方黑点稀，远看就有深浅。逆变器也一样：只有"接正极""接负极"两种状态，调一调比例，远看就是平滑的正弦。</p>
+      <p>用水路想：三根水管各接一个三通阀，一边通水塔，一边通水池。阀门翻得快，比例慢慢变，管子里的水就前后晃荡。三根管子正好错开三分之一个周期。</p></div>
+  </div>
+  <div class="w"><h3>正弦三角波调制示波器<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：调制比、过调制和 THD</h4>
+      <p><b>为什么需要它：</b><span class="hard">3D 里看懂了 PWM 的原理，可实际设计时还要知道：输出电压最多能调多大？电流有多"干净"？</span><span class="soft">知道了"网点印照片"的原理，还要知道：最多能印多深？印出来有多干净？</span></p>
+      <p><b>它能做什么：</b><span class="hard">调制比 m 决定输出的基波电压（线电压有效值 ≈ 0.612·m·U<sub>d</sub>）。m &gt; 1 就是过调制，电压还能再高一点，但会出现低次谐波。THD 衡量电流里的"毛刺"有多少。</span><span class="soft">"调制比"就是网点能印多深。超过 1 就是"过调制"，颜色更深了，但照片上会出现粗糙的斑块，也就是谐波。</span></p>
+      <p><b>用在哪：</b>日常：电动车、变频空调开到接近最高速时，电压几乎用满<br>工厂／现场：变频器接近额定转速进入过调制；并网逆变器要把电流 THD 控制在约 5 % 以下</p></div>
+    <p class="how">U<sub>d</sub> = 560 V，输出 50 Hz，星形 RL 负载（R = 5 Ω，L = 20 mH）。上：三角载波与三相调制波；中：a 相桥臂输出 u<sub>a0</sub>；下：线电压 u<sub>ab</sub>、它的基波（虚线）和 a 相电流 i<sub>a</sub>。拖动调制比 m 超过 1，看过调制（Übermodulation）时出现低次谐波。</p>
+    <p class="ana soft"><b>比喻：</b>调制波（彩色正弦）高于载波（灰色三角）的地方，桥臂就接正极。正弦越高，"接正极"的时间越长，就像照片越深的地方黑点越密。</p>
+    <div class="ctls" id="c4a"></div><div class="stats" id="r4a"></div>
+    <div class="plot" id="p4a"></div>
+    <div class="cap" style="margin-top:12px">线电压 u<sub>ab</sub> 的频谱（各次谐波幅值 / U<sub>d</sub>）</div><div class="plot" id="p4s"></div>
+  </div>
+  <div class="w adv"><h3>空间矢量调制：六边形里的 8 个矢量<span class="tag a">进阶</span></h3>
+    <div class="why3"><h4>先问为什么：空间矢量调制</h4>
+      <p><b>为什么需要它：</b>正弦三角波调制的线性范围只到 U<sub>d</sub>/2，只用到了 U<sub>d</sub>/√3 这个极限的 86.6 %，母线电压没有被充分利用。</p>
+      <p><b>它能做什么：</b>直接用 8 个开关状态拼出旋转的电压矢量，线性范围扩大约 15 %。</p>
+      <p><b>用在哪：</b>日常：电动车的电机控制器<br>工厂／现场：变频器、伺服驱动器、光伏逆变器</p></div>
+    <p class="how">8 种开关状态对应 6 个有效矢量（六边形的顶点）和 2 个零矢量（原点）。参考矢量 u* 匀速旋转，每个开关周期用它所在扇区的两个相邻矢量和零矢量凑出来。虚线圆是正弦三角波调制的极限 U<sub>d</sub>/2，实线圆是空间矢量调制的线性极限 U<sub>d</sub>/√3。</p>
+    <div class="ctls" id="c4b"></div><div class="stats" id="r4b"></div>
+    <div class="g2"><div class="plot" id="p4b"></div><div><div class="cap">一个开关周期内的作用时间</div><div id="b4b"></div>
+      <div class="take" id="t4b"></div></div></div>
+  </div>
+  <div class="w adv"><h3>死区：为了不短路，付出的电压误差<span class="tag a">进阶</span></h3>
+    <div class="why3"><h4>先问为什么：死区</h4>
+      <p><b>为什么需要它：</b>同一桥臂的上下管如果同时导通，母线就被直接短路，开关管瞬间烧毁；可开关管关断需要时间。</p>
+      <p><b>它能做什么：</b>在一只管关断、另一只开通之间留一段两管都关的"死区"。代价是一个随电流方向变化的电压误差。</p>
+      <p><b>用在哪：</b>日常：电动车低速起步时偶尔的抖动和嗡嗡声<br>工厂／现场：变频器设置 1–3 µs 死区，并做死区补偿</p></div>
+    <p class="how">同一桥臂的上下管绝不能同时导通，所以换向时要留一段两管都关断的死区时间 t<sub>d</sub>（Totzeit）。这段时间里输出电压由电流方向决定，平均下来造成 ΔU = t<sub>d</sub>·f<sub>s</sub>·U<sub>d</sub> 的误差，符号和电流相反。低速（m 小）时影响最大。</p>
+    <div class="ctls" id="c4c"></div><div class="stats" id="r4c"></div><div class="plot" id="p4c"></div>
+  </div>
+  <div class="derive hard"><h3>推导要点</h3>
+    <p><b>桥臂平均电压。</b>以母线中点 0 为参考，桥臂输出 ±U<sub>d</sub>/2。一个载波周期内"接正极"的比例为 (1 + u<sub>ref</sub>)/2（u<sub>ref</sub> 为 −1…1 的调制波），平均值<span class="f">ū<sub>a0</sub> = U<sub>d</sub>/2 · u<sub>ref</sub> = m·(U<sub>d</sub>/2)·sin ωt</span></p>
+    <p><b>线电压。</b>u<sub>ab</sub> = u<sub>a0</sub> − u<sub>b0</sub>，两个相差 120° 的正弦相减，幅值乘 √3：U<sub>L1,peak</sub> = (√3/2)·m·U<sub>d</sub>，有效值再除以 √2，得 0.612·m·U<sub>d</sub>。</p>
+    <p><b>空间矢量。</b>定义 u = (2/3)(u<sub>a0</sub> + a·u<sub>b0</sub> + a²·u<sub>c0</sub>)，a = e<sup>j120°</sup>。6 个有效矢量长度都是 (2/3)·U<sub>d</sub>。参考矢量在第 k 扇区内、与该扇区起始矢量夹角为 θ 时，<span class="f">t<sub>1</sub> = T·(√3|u*|/U<sub>d</sub>)·sin(60° − θ)，　t<sub>2</sub> = T·(√3|u*|/U<sub>d</sub>)·sin θ，　t<sub>0</sub> = T − t<sub>1</sub> − t<sub>2</sub></span>t<sub>0</sub> ≥ 0 要求 |u*| ≤ U<sub>d</sub>/√3，即六边形的内切圆。</p>
+    <p><b>为什么能多出 15%。</b>空间矢量调制等效于在三相调制波里加了零序（3 次）分量：它在线电压里互相抵消，却把相电压的峰值削平，于是同样的母线电压能给出更大的基波。</p>
+  </div>
+  <div class="ex hard"><h3>例题：电压够不够？</h3>
+    <p>400 V 电网经 B6 二极管整流得到 U<sub>d</sub> ≈ 560 V，用两电平逆变器驱动一台额定线电压 400 V 的异步电机。正弦三角波调制和空间矢量调制各能输出多大的线电压基波？</p>
+    <details><summary>看解答</summary><ol>
+      <li>正弦三角波调制 m = 1：U<sub>L1</sub> = 0.612 × 560 ≈ 343 V，只有额定电压的 86%，电机在额定转速附近就得提前弱磁。</li>
+      <li>空间矢量调制：U<sub>L1,max</sub> = 560/√2 ≈ 396 V，基本够用。</li>
+      <li>两者之比 396/343 ≈ 1.155。这就是工业变频器几乎都用空间矢量调制（或等效的三次谐波注入）的原因。</li>
+    </ol></details>
+  </div>
+  <div class="mis">
+    <div><b>误解：逆变器输出的是正弦电压。</b>输出电压始终是脉冲，只有它的局部平均值是正弦；电流因为电感滤波才接近正弦。示波器直接测电机端电压看到的是方波串。</div>
+    <div><b>误解：载波频率越高越好。</b>电流更平、噪声更小，但开关损耗正比于频率上升，du/dt 带来的轴承电流和绝缘应力也更大。工业变频器常用 4–16 kHz。</div>
+    <div><b>误解：零矢量什么都不做。</b>零矢量让三相同时接正极或负极，线电压为零，它用来"填满"开关周期、调节平均值的大小，不可或缺。</div>
+  </div>
+  <div class="refs"><h3>教材对照</h3>
+    <p><b>国内：</b>王兆安、刘进军《电力电子技术》逆变电路、PWM 控制技术两章。</p>
+    <p><b>德国：</b>Schröder《Leistungselektronische Schaltungen》中 selbstgeführte Wechselrichter 部分；Probst《Leistungselektronik für Bachelors》。</p>
+    <p><b>英美：</b>Mohan《Power Electronics》switch-mode dc-ac inverters 一章。</p>
+    <p class="hard"><b>写法差异：</b>国内调制比多写 a 或 M，载波比 N = f<sub>c</sub>/f<sub>r</sub>，把方法叫 SPWM、SVPWM，并区分"同步调制 / 异步调制 / 分段同步调制"；德国写 Modulationsgrad m 或 Aussteuergrad，方法叫 Unterschwingungsverfahren（正弦三角波）和 Raumzeigermodulation。空间矢量的系数 2/3（幅值不变）在两边都最常见，个别教材用 √(2/3)（功率不变）。</p>
+  </div>
+  <div class="quiz" id="q4"></div>
+</div></section>
+
+<!-- ================= CH5 ================= -->
+<section data-view="ch5" id="v-ch5" hidden><div class="wrap">
+  <div class="kicker">第 5 章 · 传动基础（Grundlagen der Antriebstechnik）</div>
+  <h2>J·dω/dt = M<sub>M</sub> − M<sub>L</sub>：转矩差决定加速</h2>
+  <p class="lede">电机转矩和负载转矩相等时，转速不变，这一点就是工作点。所有调速、起动和制动问题，归根结底都是：改变电机的特性曲线，让它和负载特性在想要的地方相交，并且交得"稳"。</p>
+  <div id="m3-ch5"></div>
+  <div class="intu">
+    <div><h3>直觉</h3>
+      <div class="why3"><h4>先问为什么：运动方程和工作点</h4>
+        <p><b>为什么需要它：</b><span class="hard">选电机、算起动时间之前，要先知道：转速最后会稳在哪里，又是怎么一点点变过去的。</span><span class="soft">摇辘轳之前要先知道：最后会稳在多快，又是怎么慢慢加速到那里的。</span></p>
+        <p><b>它能做什么：</b><span class="hard">转矩差决定加速；电机特性和负载特性的交点就是工作点，交点处电机特性比负载特性下降得更快才稳定。</span><span class="soft">手上的劲比水桶重多少，就加速多快；劲和阻力相等的那个速度就是稳定的速度。</span></p>
+        <p><b>用在哪：</b>日常：电梯起动的快慢、电动车的加速<br>工厂／现场：卷扬机、传送带的电机选型</p></div>
+      <p>电机转矩大于负载转矩，多出来的部分让整个转动系统加速；小于负载转矩就减速；相等就匀速。所以稳态转速不是"电机想转多快"，而是电机特性和负载特性的交点。</p>
+      <p>交点也分好坏：转速稍微被扰动一下，如果电机转矩和负载转矩的差会把转速"推回去"，这个交点就稳定；如果越推越远，就不稳定。</p></div>
+    <div class="eq hard"><h3>关键公式</h3>
+      <p><b>J · dω/dt = M<sub>M</sub> − M<sub>L</sub></b>，　<b>ω = 2π·n/60</b>，　<b>P = M·ω</b></p>
+      <p>静态稳定：<b>dM<sub>M</sub>/dn &lt; dM<sub>L</sub>/dn</b>（在交点处）</p>
+      <p>齿轮折算到电机轴（传动比 i = n<sub>M</sub>/n<sub>L</sub>）：<b>M<sub>L</sub>′ = M<sub>L</sub>/(i·η)</b>，<b>J<sub>L</sub>′ = J<sub>L</sub>/i²</b></p>
+      <p>起动时间（恒定加速转矩）：<b>t = J·Δω / (M<sub>M</sub> − M<sub>L</sub>)</b></p></div>
+    <div class="analog soft"><h3>打个比方：骑自行车</h3>
+      <p><b>电机转矩</b>是你踩踏板的力，<b>负载转矩</b>是坡度、风阻和摩擦，<b>转动惯量</b>是车加人有多"沉"。踩的力比阻力大就加速，一样大就匀速，那个速度就是工作点。</p>
+      <p>四种负载：平路的摩擦，一直挡着你；逆风，越快风越大，像风机；坡，上坡挡你、下坡推你，像吊车；卷纸机，越快越轻。</p>
+      <p><b>齿轮折算</b>就是换档：低档时脚上的阻力小、但腿要转得快。</p></div>
+  </div>
+  <div class="w"><h3>负载特性、工作点和稳定性<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：工作点的稳定性</h4>
+      <p><b>为什么需要它：</b><span class="hard">3D 里电机总能自己停在工作点。可有些电机和负载的特性有两个交点，其中一个只要轻轻一碰，转速就跑掉了。</span><span class="soft">3D 里辘轳总能自己稳在某个速度。可有时人力线和负载线交在两个地方，其中一个只要轻轻一碰，就再也稳不住了。</span></p>
+      <p><b>它能做什么：</b><span class="hard">用一个判据判断交点稳不稳：在交点附近，转速稍微升高时，电机转矩要比负载转矩下降得更快（dM<sub>M</sub>/dn &lt; dM<sub>L</sub>/dn），转速才会被拉回来。</span><span class="soft">问一句：转快一点以后，人的劲是不是比负载的阻力掉得更快？是，就会被拉回来；不是，就会越跑越偏。</span></p>
+      <p><b>用在哪：</b>日常：电风扇调档后，转速稳在某个值<br>工厂／现场：传送带、起重机选电机时要避开不稳定的交点</p></div>
+    <p class="how">选电机和负载，拖动负载大小，看交点在哪。实心点是稳定交点，空心点是不稳定交点。选一个交点，点"给一个扰动"，看转速被拉回来还是跑掉。异步电机配恒转矩负载时常常有两个交点：低速那个不稳定。</p>
+    <p class="ana soft"><b>比喻：</b>扰动就像骑车时突然被人推了一把。稳定的速度会自己回来：快了阻力变大、腿上的力变小，于是减速。不稳定的速度一推就越走越偏。</p>
+    <div class="chips" id="k5m"></div><div class="chips" id="k5l"></div>
+    <div class="ctls" id="c5a"></div><div class="chips" id="b5"></div><div class="stats" id="r5a"></div>
+    <div class="g2b"><div><div class="cap">n–M 平面：电机特性（红）、负载特性（黑）</div><div class="plot" id="p5a"></div></div>
+      <div><div class="cap">扰动之后的转速 n(t)</div><div class="plot" id="p5b"></div></div></div>
+  </div>
+  <div class="w adv"><h3>齿轮折算与最佳传动比<span class="tag a">进阶</span></h3>
+    <div class="why3"><h4>先问为什么：齿轮折算</h4>
+      <p><b>为什么需要它：</b>电机转得快、力气小，负载（车轮、滚筒）往往转得慢、要的力气大，中间几乎总隔着一个减速器；可运动方程只能写在一根轴上。</p>
+      <p><b>它能做什么：</b>把负载的转矩和惯量"折算"到电机轴上：转矩除以传动比 i，惯量除以 i²，再按一根轴来算。还能找出让加速最快的传动比（惯量匹配）。</p>
+      <p><b>用在哪：</b>日常：电动车的减速器、自行车的变速<br>工厂／现场：机器人关节的谐波减速器、电梯曳引机选型</p></div>
+    <p class="how">电机（J<sub>M</sub> = 0.01 kg·m²，最大转矩 20 N·m）经减速齿轮（效率 95%）带动负载。传动比 i 大，负载转矩折算到电机轴变小，但电机要转得更快、负载惯量的折算值也在变。对纯惯性负载，负载加速度在 i = √(J<sub>L</sub>/J<sub>M</sub>) 时最大，这叫惯量匹配。</p>
+    <div class="ctls" id="c5b"></div><div class="stats" id="r5b"></div><div class="plot" id="p5c"></div>
+  </div>
+  <div class="derive hard"><h3>推导要点</h3>
+    <p><b>运动方程。</b>转动的牛顿第二定律：d(Jω)/dt = ΣM。J 不变时就是 J·dω/dt = M<sub>M</sub> − M<sub>L</sub>。功率形式：两边乘 ω，Jω·dω/dt = d(½Jω²)/dt = P<sub>M</sub> − P<sub>L</sub>：电机功率的富余部分变成动能。</p>
+    <p><b>稳定判据。</b>在交点 n<sub>0</sub> 附近线性化：设 n = n<sub>0</sub> + Δn，<span class="f">J·(2π/60)·dΔn/dt = (dM<sub>M</sub>/dn − dM<sub>L</sub>/dn)·Δn</span>右边系数为负时 Δn 指数衰减（稳定），为正时指数增长（不稳定）。</p>
+    <p><b>折算。</b>按功率相等折算转矩：M<sub>L</sub>·ω<sub>L</sub> = η·M<sub>L</sub>′·ω<sub>M</sub>，得 M<sub>L</sub>′ = M<sub>L</sub>/(i·η)；按动能相等折算惯量：½J<sub>L</sub>ω<sub>L</sub>² = ½J<sub>L</sub>′ω<sub>M</sub>²，得 J<sub>L</sub>′ = J<sub>L</sub>/i²。</p>
+    <p><b>最佳传动比。</b>纯惯性负载时，负载角加速度 ε<sub>L</sub> = M<sub>M</sub>·i / (J<sub>M</sub>·i² + J<sub>L</sub>)。对 i 求导令其为零，得 i<sub>opt</sub> = √(J<sub>L</sub>/J<sub>M</sub>)，此时 J<sub>L</sub>′ = J<sub>M</sub>。</p>
+  </div>
+  <div class="ex hard"><h3>例题：起动时间（两种写法各算一遍）</h3>
+    <p>某传动系统折算到电机轴的总转动惯量 J = 0.5 kg·m²，起动过程中电机平均转矩 50 N·m，负载为恒转矩 20 N·m。从静止加速到 1500 r/min 需要多长时间？再用国内教材的 GD² 写法验算。</p>
+    <details><summary>看解答</summary><ol>
+      <li>Δω = 2π × 1500/60 ≈ 157 rad/s；加速转矩 50 − 20 = 30 N·m。</li>
+      <li>t = J·Δω / ΔM = 0.5 × 157 / 30 ≈ 2.6 s。</li>
+      <li>国内写法：GD² = 4gJ = 4 × 9.81 × 0.5 ≈ 19.6 N·m²，t = (GD²/375)·Δn/ΔT = (19.6/375) × 1500/30 ≈ 2.6 s，结果相同。375 来自 4g × 60/(2π) ≈ 374.7。</li>
+    </ol></details>
+  </div>
+  <div class="mis">
+    <div><b>误解：电机转矩越大，转得越快。</b>稳态时电机转矩总是等于负载转矩；转矩大小只决定能拖多重的负载、加速多快。</div>
+    <div><b>误解：负载转矩总是阻碍运动。</b>位能性负载（吊车、电梯、下坡的车）在下放时会拖着电机转，这时电机反而在"刹车"。</div>
+    <div><b>误解：两条特性有交点就能稳定运行。</b>还要看斜率：异步电机在最大转矩左侧那一段配恒转矩负载，交点就不稳定。</div>
+  </div>
+  <div class="refs"><h3>教材对照</h3>
+    <p><b>国内：</b>李发海、王岩《电机与拖动基础》电力拖动系统动力学一章（运动方程、折算、负载特性、稳定运行条件）。</p>
+    <p><b>德国：</b>Schröder《Elektrische Antriebe – Grundlagen》开头的机械基础部分；Riefenstahl《Elektrische Antriebssysteme》。</p>
+    <p><b>英美：</b>Mohan《Electric Machines and Drives: A First Course》中 understanding mechanical system requirements 一章。</p>
+    <p class="hard"><b>写法差异：</b>国内转矩写 T、T<sub>L</sub>，运动方程写 <b>T − T<sub>L</sub> = (GD²/375)·dn/dt</b>（GD² 单位 N·m²，n 用 r/min），负载分"反抗性恒转矩、位能性恒转矩、恒功率、泵与风机类"；德国写 M、M<sub>L</sub>，用 J·dω/dt，负载按 Widerstandsmoment 的转速特性分类（konstant, linear, quadratisch, hyperbolisch）。稳定判据两边相同。</p>
+  </div>
+  <div class="quiz" id="q5"></div>
+</div></section>
+
+<!-- ================= CH6 ================= -->
+<section data-view="ch6" id="v-ch6" hidden><div class="wrap">
+  <div class="kicker">第 6 章 · 直流电机（Gleichstrommaschine）</div>
+  <h2>基速以下调电枢电压，基速以上减弱磁场</h2>
+  <p class="lede">他励直流电机的转矩正比于电枢电流，反电动势正比于转速，两个关系都是一条直线。它是理解所有电机控制的起点：后面的异步电机、永磁同步电机，控制得好时都会被"变成"一台直流电机来看。</p>
+  <div id="m3-ch6"></div>
+  <div class="intu">
+    <div><h3>直觉</h3>
+      <div class="why3"><h4>先问为什么：反电动势</h4>
+        <p><b>为什么需要它：</b><span class="hard">电机为什么不会越转越快？为什么一卡住就会烧？这两件事靠同一个东西解释。</span><span class="soft">车为什么不会越骑越快？为什么一卡死就会出事？这两件事靠同一个东西解释。</span></p>
+        <p><b>它能做什么：</b><span class="hard">转子切割磁场产生反电动势 E = kΦ·ω，自动把电流顶小：它决定了空载转速，也决定了转速随负载下降多少。</span><span class="soft">骑得越快，踏板往回顶得越狠，能踩进去的力越小，直到和阻力平衡。</span></p>
+        <p><b>用在哪：</b>日常：电钻堵转会发烫、闻到糊味<br>工厂／现场：直流电机起动要限流，减弱磁通可以升速</p></div>
+      <p>电机一转起来，绕组切割磁场，就会产生一个和外加电压方向相反的反电动势 E。外加电压 U<sub>A</sub> 减去 E，剩下的一点点电压才推动电流流过电枢电阻。转得越快，E 越大，电流越小，转矩越小，直到和负载平衡。</p>
+      <p>所以理想空载转速由 U<sub>A</sub> 决定（E 和 U<sub>A</sub> 相等时），带负载后转速下降多少由 R<sub>A</sub> 决定。磁场 Φ 同时出现在"电压换转速"和"电流换转矩"两处，所以减弱磁场会让电机转得更快、但力气变小。</p></div>
+    <div class="eq hard"><h3>关键公式（他励）</h3>
+      <p><b>U<sub>A</sub> = R<sub>A</sub>·I<sub>A</sub> + E</b>，　<b>E = kΦ·ω</b>，　<b>M = kΦ·I<sub>A</sub></b></p>
+      <p>机械特性：<b>ω = U<sub>A</sub>/(kΦ) − R<sub>A</sub>·M/(kΦ)²</b></p>
+      <p>理想空载转速 <b>ω<sub>0</sub> = U<sub>A</sub>/(kΦ)</b>，转速降 <b>Δω = R<sub>A</sub>·M/(kΦ)²</b></p>
+      <p>弱磁区（U<sub>A</sub> = U<sub>N</sub>，I<sub>A</sub> ≤ I<sub>N</sub>）：<b>M<sub>max</sub> ∝ 1/ω，P<sub>max</sub> ≈ 常数</b></p></div>
+    <div class="analog soft"><h3>打个比方：电动自行车</h3>
+      <p><b>反电动势</b>像骑得越快、踏板"往回顶"得越厉害：车速越高，真正推着你的力越小，最后和阻力平衡。电池电压高一点，平衡速度就高一点，这就是<b>调压调速</b>。</p>
+      <p><b>串电阻</b>像在链条上加了个刹车片：也能让车慢下来，但多出来的力气全变成了刹车片的热。</p>
+      <p><b>弱磁</b>像换到更高的档：踩一圈走得更远，每一脚的力变小。速度快了、力小了，总的"功率"差不多不变，所以叫恒功率区。</p></div>
+  </div>
+  <div class="w"><h3>三种调速方式<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：三种调速方式</h4>
+      <p><b>为什么需要它：</b><span class="hard">同一台电机，负载要它有时快、有时慢。直流电机的转速由电压、电阻、磁通三个量决定，改哪一个效果完全不同。</span><span class="soft">同一辆车，有时要快、有时要慢。能改的有三样：电池、刹车片、档位，效果完全不同。</span></p>
+      <p><b>它能做什么：</b><span class="hard">调压让特性平移、效率高；串电阻让特性变软、浪费能量；弱磁让转速升到额定以上，但同样负载下电流更大。</span><span class="soft">换电池（调压）最省力；捏刹车片（串电阻）也能慢，但费电；换高速档（弱磁）能更快，但更吃力。</span></p>
+      <p><b>用在哪：</b>日常：电动自行车的调速把手就是调电压<br>工厂／现场：轧钢机、造纸机的直流调速柜（调压加弱磁），老式有轨电车串电阻</p></div>
+    <p class="how">电机和实验台是同一台：U<sub>N</sub> = 220 V，I<sub>N</sub> = 15 A，R<sub>A</sub> = 1 Ω，kΦ<sub>N</sub> = 1.4 V·s。负载为恒转矩。点预设或者直接拖三个参数，看机械特性（红）怎么变：调压是平移，串电阻是变软，弱磁是抬高、同时变软。注意效率。</p>
+    <p class="ana soft"><b>比喻：</b>"调压"换一块电压不同的电池，"串电阻"捏刹车，"弱磁"换高速档。看看哪一种最费电。</p>
+    <div class="chips" id="k6a"></div><div class="ctls" id="c6a"></div><div class="stats" id="r6a"></div>
+    <div class="g2b"><div><div class="cap">n–M 平面：自然特性（灰虚线）、当前特性（红）、负载（黑）</div><div class="plot" id="p6a"></div></div>
+      <div><div class="cap">功率去向（输入功率 = 100%）</div><div id="b6a"></div><div class="take" id="t6a"></div></div></div>
+  </div>
+  <div class="w adv"><h3>运行范围：调压区与弱磁区<span class="tag a">进阶</span></h3>
+    <div class="why3"><h4>先问为什么：调压区和弱磁区</h4>
+      <p><b>为什么需要它：</b>电枢电压升到额定值以后就不能再加了，可负载还想转得更快（比如机床主轴高速精加工、电动车上高速）。</p>
+      <p><b>它能做什么：</b>基速以下保持磁通、调电压，能出额定转矩（恒转矩区）；基速以上保持电压、减弱磁通，转速继续升高，最大转矩按 1/n 下降，功率不变（恒功率区）。</p>
+      <p><b>用在哪：</b>日常：电动车骑到高速时，力气变小<br>工厂／现场：机床主轴、卷绕机、电动车驱动都要用到这两个区</p></div>
+    <p class="how">在额定电流以内，电机能输出的最大转矩和功率随转速怎样变化？基速以下电压随转速升高、磁通保持额定（恒转矩区，Ankerstellbereich）；电压到额定值后只能减弱磁通（恒功率区，Feldschwächbereich）。拖动转速看各个量。弱磁区里磁通 Φ 和最大转矩都按 1/n 下降，两条线重合。</p>
+    <div class="ctls" id="c6b"></div><div class="stats" id="r6b"></div><div class="plot" id="p6b"></div>
+  </div>
+  <div class="derive hard"><h3>推导要点</h3>
+    <p><b>机械特性。</b>由 U<sub>A</sub> = R<sub>A</sub>I<sub>A</sub> + kΦω 和 I<sub>A</sub> = M/(kΦ) 消去 I<sub>A</sub>，得 ω = U<sub>A</sub>/(kΦ) − R<sub>A</sub>M/(kΦ)²。</p>
+    <p><b>三种调速的本质。</b>调 U<sub>A</sub>：只改截距，斜率不变（特性"硬"）。串 R<sub>V</sub>：截距不变，斜率变成 (R<sub>A</sub> + R<sub>V</sub>)/(kΦ)²（特性"软"，R<sub>V</sub> 上损耗 I<sub>A</sub>²R<sub>V</sub>）。减 Φ：截距按 1/Φ 升高，斜率按 1/Φ² 变陡；带同样负载时电流按 1/Φ 增大。</p>
+    <p><b>静差率与调速范围（国内常考）。</b>静差率 s = Δn<sub>N</sub>/n<sub>0</sub>（额定负载时的转速降落与理想空载转速之比）；在要求的静差率下，调压调速的范围<span class="f">D = n<sub>N</sub>·s / [Δn<sub>N</sub>·(1 − s)]</span>Δn<sub>N</sub> 越小（特性越硬），D 越大。这也是第 7 章要加转速闭环的原因：闭环能把 Δn 缩小到原来的 1/(1 + K)。</p>
+    <p><b>弱磁区。</b>U<sub>A</sub> = U<sub>N</sub>、I<sub>A</sub> = I<sub>N</sub> 时，kΦ ≈ (U<sub>N</sub> − R<sub>A</sub>I<sub>N</sub>)/ω，M<sub>max</sub> = kΦ·I<sub>N</sub> ∝ 1/ω，P = M·ω ≈ 常数。</p>
+  </div>
+  <div class="ex hard"><h3>例题：一台他励直流电机的三种调速</h3>
+    <p>U<sub>N</sub> = 220 V，I<sub>N</sub> = 15 A，R<sub>A</sub> = 1 Ω，n<sub>N</sub> = 1400 r/min。负载为额定恒转矩。求：(a) C<sub>e</sub>Φ<sub>N</sub> 和理想空载转速；(b) 电枢串 3 Ω 电阻后的转速；(c) 电压降到 110 V 时的转速；(d) 要求静差率 s ≤ 20% 时，调压调速的调速范围 D。</p>
+    <details><summary>看解答</summary><ol>
+      <li>(a) C<sub>e</sub>Φ<sub>N</sub> = (220 − 15 × 1)/1400 ≈ 0.1464 V/(r/min)（即 kΦ = 0.1464 × 60/2π ≈ 1.40 V·s）；n<sub>0</sub> = 220/0.1464 ≈ 1503 r/min。</li>
+      <li>(b) n = (220 − 15 × 4)/0.1464 ≈ 1093 r/min；R<sub>V</sub> 上损耗 15² × 3 = 675 W，占输入 3300 W 的 20%。</li>
+      <li>(c) n = (110 − 15)/0.1464 ≈ 649 r/min。</li>
+      <li>(d) Δn<sub>N</sub> = 15 × 1/0.1464 ≈ 102.5 r/min；D = 1400 × 0.2 / (102.5 × 0.8) ≈ 3.4。开环只能做到约 3.4 : 1 的调速范围。</li>
+    </ol><p>在上面的图里点"串电阻"、"调压"预设核对 (b)(c)。</p></details>
+  </div>
+  <div class="mis">
+    <div><b>误解：减弱磁场，电机会变慢。</b>恰好相反：Φ 变小，要产生同样的反电动势必须转得更快，所以空载转速升高。但磁场太弱时电流会大到危险，空载时失磁甚至会"飞车"。</div>
+    <div><b>误解：串电阻调速简单又实用。</b>转速越低，越多的功率烧在电阻上，效率大约等于 n/n<sub>0</sub>。现代驱动几乎都用电力电子调压。</div>
+    <div><b>误解：负载不变时，改电压会改变电流。</b><span class="hard">稳态电流由负载转矩决定（I<sub>A</sub> = M<sub>L</sub>/kΦ），调压只改变转速；只有调磁通才会改变稳态电流。</span><span class="soft">稳态电流由负载的"阻力"决定，调压只改变车速；只有调磁通才会改变稳态电流。</span></div>
+  </div>
+  <div class="refs"><h3>教材对照</h3>
+    <p><b>国内：</b>李发海、王岩《电机与拖动基础》直流电机及他励直流电动机的起动、调速和制动；陈伯时《电力拖动自动控制系统》直流调速系统开头的静差率与调速范围。</p>
+    <p><b>德国：</b>Schröder《Elektrische Antriebe – Grundlagen》Gleichstrommaschine 部分；Fischer《Elektrische Maschinen》。</p>
+    <p><b>英美：</b>Hughes《Electric Motors and Drives》中 conventional d.c. motors 与 d.c. motor drives；Chapman《Electric Machinery Fundamentals》DC motors 一章。</p>
+    <p class="hard"><b>写法差异：</b>国内用 <b>E<sub>a</sub> = C<sub>e</sub>Φn</b>（n 用 r/min）和 <b>T = C<sub>T</sub>Φ I<sub>a</sub></b>，两个常数满足 C<sub>T</sub> = 9.55·C<sub>e</sub>，机械特性写 n = U/(C<sub>e</sub>Φ) − R·T/(C<sub>e</sub>C<sub>T</sub>Φ²)；德国统一用 SI 单位，E = kΦ·ω（或 c·Φ·ω），M = kΦ·I<sub>A</sub>，同一个常数。换算：kΦ = C<sub>T</sub>Φ = 9.55·C<sub>e</sub>Φ。</p>
+  </div>
+  <div class="quiz" id="q6"></div>
+</div></section>
+
+<!-- ================= CH7 ================= -->
+<section data-view="ch7" id="v-ch7" hidden><div class="wrap">
+  <div class="kicker">第 7 章 · 级联控制（Kaskadenregelung）</div>
+  <h2>电流环在内，转速环在外，内环要比外环快得多</h2>
+  <p class="lede">开环调压的直流电机，负载一变转速就掉（第 6 章的静差率）。加上闭环控制后，转速几乎不随负载变化。工业上的标准做法是两层嵌套：内环控制电流（也就是转矩），外环用它去控制转速。电流环顺便把电流限制在安全范围内。</p>
+  <div id="m3-ch7"></div>
+  <div class="intu">
+    <div><h3>直觉</h3>
+      <div class="why3"><h4>先问为什么：双闭环控制</h4>
+        <p><b>为什么需要它：</b><span class="hard">只有一个控制器，既要管转速、又要保护电流，调参数时顾此失彼，很难调好。</span><span class="soft">只有一个大脑，既要管车速、又要保护腿，顾此失彼，很难调好。</span></p>
+        <p><b>它能做什么：</b><span class="hard">外环管转速，内环管电流，各管一件事：电流环快（毫秒级），转速环慢；P 管快，I 管准。</span><span class="soft">大脑只决定用多大的力，腿负责准确用出来；"多踩"管快，"越踩越用力"管准。</span></p>
+        <p><b>用在哪：</b>日常：汽车的定速巡航<br>工厂／现场：伺服驱动器、变频器的速度环加电流环</p></div>
+      <p>转速控制器只管一件事：转速差多少，就要多大的转矩（电流）。电流控制器也只管一件事：电流差多少，就加多大的电压。每个控制器面对的被控对象都很简单（一阶或积分），所以好整定。</p>
+      <p>两个环的速度要拉开：电流环几毫秒就跟上，转速环再慢一些。这样从转速环看过去，电流环就像一个"指哪打哪"的理想转矩源。</p>
+      <p>PI 控制器里，P（比例）看到偏差多少就出多少力；I（积分）只要偏差还在，就不停地累加，直到偏差为零。所以有了 I，负载变化后转速最终能完全回到给定值。</p></div>
+    <div class="eq hard"><h3>关键公式</h3>
+      <p>PI 控制器：<b>G<sub>R</sub>(s) = K<sub>p</sub>·(1 + sT<sub>n</sub>)/(sT<sub>n</sub>)</b></p>
+      <p>电流环按<b>模最佳（BO）</b>：<b>T<sub>n</sub> = T<sub>A</sub> = L<sub>A</sub>/R<sub>A</sub></b>，<b>K<sub>p</sub> = L<sub>A</sub>/(2T<sub>σ</sub>)</b>；闭环近似一阶，<b>T<sub>ers</sub> ≈ 2T<sub>σ</sub></b>，阶跃超调约 4.3%</p>
+      <p>转速环按<b>对称最佳（SO）</b>：<b>T<sub>n</sub> = 4T<sub>ers</sub></b>，<b>K<sub>p</sub> = J/(2·kΦ·T<sub>ers</sub>)</b>；阶跃超调约 43%，加给定滤波 1/(1 + sT<sub>n</sub>) 后约 8%</p>
+      <p>T<sub>σ</sub>：变流器和测量的小时间常数之和</p></div>
+    <div class="analog soft"><h3>打个比方：定速巡航</h3>
+      <p>你骑车想保持 20 km/h。<b>外环</b>是眼睛看速度表：慢了就决定"要多用点力"。<b>内环</b>是腿：大脑要多大的力，腿就立刻踩出来。腿要比你反应快得多，否则就会手忙脚乱。</p>
+      <p><b>P</b>像"差多少补多少"：差得多猛踩，差得少轻踩，但上坡总会慢一点。<b>I</b>像"一直慢就越来越用力"：没到 20，就一点点加力，直到正好。</p>
+      <p><b>电流限幅</b>是腿的力气上限：再急也只能用这么大的力，所以大幅加速时速度是直线上升的。</p></div>
+  </div>
+  <div class="w"><h3>转速阶跃和突加负载<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：控制器整定（BO 与 SO）</h4>
+      <p><b>为什么需要它：</b><span class="hard">3D 里看到 K<sub>p</sub> 太大会冲过头、T<sub>n</sub> 太小会振荡。凭感觉一个个试太慢，换一台电机又要重来。</span><span class="soft">3D 里看到"多踩"太猛会冲过头，"越踩越用力"太急会来回晃。凭感觉一个个试太慢。</span></p>
+      <p><b>它能做什么：</b><span class="hard">按电机参数直接算出 K<sub>p</sub>、T<sub>n</sub>：电流环用模最佳（BO），超调约 4 %；转速环用对称最佳（SO），抗负载扰动强，配合给定滤波，超调也不大。</span><span class="soft">有两套现成的"调法"，量一下车的重量和反应快慢，就能直接算出该踩多猛、该多快地越踩越用力。</span></p>
+      <p><b>用在哪：</b>日常：汽车定速巡航调得稳不稳<br>工厂／现场：驱动器现场调试：先按 BO / SO 公式算一组 K<sub>p</sub>、T<sub>n</sub>，再微调</p></div>
+    <p class="how">实验台那台直流电机加上两个 PI 控制器：T<sub>σ</sub> = 2 ms，电流限幅 ±30 A，电压限幅 ±240 V。t = 10 ms 时转速给定阶跃，t = 150 ms 时突加负载。点预设或拖动倍数，看超调、恢复和稳态误差。"只用 P"时注意负载后转速回不到给定值。阶跃太大时电流会碰到限幅，这时线性整定公式就不再适用（"大阶跃"预设）。</p>
+    <p class="ana soft"><b>比喻：</b>蓝线是车速，红线是腿上的力。上坡（突加负载）的瞬间车速往下一掉，腿马上加力，车速又被拉回来。</p>
+    <div class="chips" id="k7a"></div><div class="ctls" id="c7a"></div><div class="row"><div id="c7ak"></div></div><div class="stats" id="r7a"></div>
+    <div class="plot" id="p7a"></div>
+  </div>
+  <div class="w adv"><h3>电流环单独看：模最佳整定<span class="tag a">进阶</span></h3>
+    <div class="why3"><h4>先问为什么：单独看电流环</h4>
+      <p><b>为什么需要它：</b>级联控制的前提是内环比外环快得多。电流环整定不好，转速环怎么调都不会好。</p>
+      <p><b>它能做什么：</b>把转速固定住，只看电流环的阶跃响应，检查它是否接近一个时间常数为 2T<sub>σ</sub> 的一阶环节。</p>
+      <p><b>用在哪：</b>日常：电动车起步限流<br>工厂／现场：调试驱动器的第一步：堵住电机，单独调好电流环</p></div>
+    <p class="how">把转速固定住（堵转），给电流环一个 10 A 的阶跃。按 BO 整定时超调约 4.3%，响应接近时间常数为 2T<sub>σ</sub> 的一阶环节（虚线）。把 K<sub>p</sub> 调大，响应更快但振荡；调小则变慢。</p>
+    <div class="ctls" id="c7b"></div><div class="stats" id="r7b"></div><div class="plot" id="p7b"></div>
+  </div>
+  <div class="derive hard"><h3>推导要点</h3>
+    <p><b>电流环（BO）。</b>被控对象是电枢 1/R<sub>A</sub>·1/(1 + sT<sub>A</sub>) 串一个小惯性 1/(1 + sT<sub>σ</sub>)（反电动势变化慢，先当扰动忽略）。取 T<sub>n</sub> = T<sub>A</sub>，PI 的零点抵消电枢的大极点，开环剩下<span class="f">G<sub>o</sub>(s) = K<sub>p</sub>/(R<sub>A</sub>T<sub>A</sub>) · 1/[s(1 + sT<sub>σ</sub>)]</span>令闭环为阻尼比 0.707 的二阶系统（|G<sub>w</sub>(jω)| 尽量在宽频带内等于 1），得 K<sub>p</sub>·T<sub>σ</sub>/(R<sub>A</sub>T<sub>A</sub>) = 1/2，即 K<sub>p</sub> = L<sub>A</sub>/(2T<sub>σ</sub>)。闭环近似为一阶 1/(1 + 2sT<sub>σ</sub>)。</p>
+    <p><b>转速环（SO）。</b>被控对象是 kΦ/(sJ) 串上电流闭环 1/(1 + sT<sub>ers</sub>)：一个积分加一个小惯性。PI 不能再抵消极点，就让开环伯德图关于穿越频率对称：穿越频率 ω<sub>c</sub> = 1/(2T<sub>ers</sub>)，零点在 ω<sub>c</sub>/2，极点在 2ω<sub>c</sub>，得 T<sub>n</sub> = 4T<sub>ers</sub>、K<sub>p</sub> = J/(2kΦ·T<sub>ers</sub>)，相位裕度约 37°。代价是给定阶跃超调约 43%，所以通常在给定通道加一个 1/(1 + sT<sub>n</sub>) 的滤波器，把 PI 的零点抵消掉。</p>
+    <p><b>对应国内的"典型系统"。</b>BO 就是<b>典型 I 型系统</b>取 KT = 0.5（ζ = 0.707，σ = 4.3%）；SO 就是<b>典型 II 型系统</b>取中频宽 h = 4。国内教材常推荐 h = 5（σ ≈ 37.6%，抗扰性能更均衡）。</p>
+  </div>
+  <div class="ex hard"><h3>例题：整定双闭环</h3>
+    <p>直流电机 R<sub>A</sub> = 1 Ω，L<sub>A</sub> = 10 mH，kΦ = 1.4 V·s，J = 0.05 kg·m²；变流器与测量合成小时间常数 T<sub>σ</sub> = 2 ms。按 BO 整定电流环、按 SO 整定转速环，求两个 PI 的参数。</p>
+    <details><summary>看解答</summary><ol>
+      <li>电流环：T<sub>A</sub> = 10 ms，取 T<sub>n,i</sub> = 10 ms；K<sub>p,i</sub> = 0.01/(2 × 0.002) = 2.5 V/A。</li>
+      <li>电流闭环等效时间常数 T<sub>ers</sub> ≈ 2T<sub>σ</sub> = 4 ms。</li>
+      <li>转速环：T<sub>n,n</sub> = 4 × 4 ms = 16 ms；K<sub>p,n</sub> = 0.05/(2 × 1.4 × 0.004) ≈ 4.46 A/(rad/s)。</li>
+      <li>换成国内写法（h = 4）：τ<sub>n</sub> = h·T<sub>Σn</sub> = 16 ms，结果相同。</li>
+    </ol><p>这就是上面图里"按 BO/SO 整定"预设用的参数。</p></details>
+  </div>
+  <div class="mis">
+    <div><b>误解：K<sub>p</sub> 越大越好。</b>K<sub>p</sub> 太大会让环路相位裕度不够，响应振荡，还会把测量噪声放大；电流限幅一碰上，还会出现积分饱和。</div>
+    <div><b>误解：外环快一点更好。</b>外环必须明显慢于内环，否则两个环会互相"抢"，整定公式里的近似（把内环当成一阶）也就不成立了。</div>
+    <div><b>误解：有积分就没有超调。</b>积分消除稳态误差，但往往增加超调。SO 的 43% 超调正是积分零点造成的，所以要加给定滤波。</div>
+  </div>
+  <div class="refs"><h3>教材对照</h3>
+    <p><b>国内：</b>陈伯时《电力拖动自动控制系统》转速、电流双闭环直流调速系统和调节器的工程设计方法（典型 I 型、II 型系统）。</p>
+    <p><b>德国：</b>Schröder《Elektrische Antriebe – Regelung von Antriebssystemen》（Betragsoptimum、Symmetrisches Optimum）；Lutz、Wendt《Taschenbuch der Regelungstechnik》。</p>
+    <p><b>英美：</b>Mohan《Electric Machines and Drives》designing feedback controllers for motor drives 一章（多用穿越频率和相位裕度直接设计）。</p>
+    <p class="hard"><b>写法差异：</b>国内 PI 写成 K<sub>pi</sub>·(τ<sub>i</sub>s + 1)/(τ<sub>i</sub>s)，转速反馈系数 α、电流反馈系数 β，"退饱和超调"是专门的考点（大阶跃时转速调节器先饱和、恒流加速，退饱和时才产生超调）；德国写 V<sub>R</sub>、T<sub>n</sub>，直接用 BO / SO 两套口诀。</p>
+  </div>
+  <div class="quiz" id="q7"></div>
+</div></section>
+
+<!-- ================= CH8 ================= -->
+<section data-view="ch8" id="v-ch8" hidden><div class="wrap">
+  <div class="kicker">第 8 章 · 旋转磁场与空间矢量（Drehfeld und Raumzeiger）</div>
+  <h2>三个只会"呼吸"的线圈，合起来是一个转动的磁场</h2>
+  <p class="lede">三个在空间上错开 120° 的绕组，通入在时间上错开 120° 的电流，每个绕组自己的磁动势只沿着自己的轴线一伸一缩，合成的磁动势却以恒定的幅值旋转。空间矢量把三相量压缩成一个复数，是后面所有交流电机控制的语言。</p>
+  <div id="m3-ch8"></div>
+  <div class="intu">
+    <div><h3>直觉</h3>
+      <div class="why3"><h4>先问为什么：旋转磁场</h4>
+        <p><b>为什么需要它：</b><span class="hard">直流电机靠换向器和电刷换向，会磨损、打火花；交流电机想去掉它，就得让磁场自己转起来。</span><span class="soft">换向器会磨坏；想不用它，就得让"水流"自己绕圈跑。</span></p>
+        <p><b>它能做什么：</b><span class="hard">三相对称绕组通入三相对称电流，合成一个幅值恒定、匀速旋转的磁场，转速 n<sub>s</sub> = 60·f/p；对调两相就反转。</span><span class="soft">三排观众依次站起，没有人离开座位，人浪却绕场跑起来；转速由节奏和座位排数决定。</span></p>
+        <p><b>用在哪：</b>日常：家里的三相空调、电动汽车的驱动电机<br>工厂／现场：水泵、风机的三相电机，电工对调两根线就能反转</p></div>
+      <p>每个线圈产生的磁动势方向固定（沿线圈轴线），大小随电流正负变化：它在"脉振"，不会转。三个脉振的箭头按 120° 的空间角和 120° 的时间差叠加，恰好合成一个长度不变、匀速旋转的箭头。</p>
+      <p><span class="hard">转速由电流频率和极对数决定：n<sub>s</sub> = 60·f/p。把任意两相电流对调，旋转方向就反过来：这就是电机反转只需要换两根线的原因。</span><span class="soft">磁场转得多快，由电流频率和极对数决定。把任意两相对调，转向就反过来，这就是电机反转只需要换两根线的原因。</span></p></div>
+    <div class="eq hard"><h3>关键公式</h3>
+      <p>同步转速：<b>n<sub>s</sub> = 60·f / p</b>（p 为极对数）</p>
+      <p>空间矢量（幅值不变）：<b>i = (2/3)·(i<sub>a</sub> + a·i<sub>b</sub> + a²·i<sub>c</sub>)</b>，<b>a = e<sup>j120°</sup></b></p>
+      <p>Clarke：<b>i<sub>α</sub> = i<sub>a</sub></b>，<b>i<sub>β</sub> = (i<sub>a</sub> + 2i<sub>b</sub>)/√3</b>（i<sub>a</sub> + i<sub>b</sub> + i<sub>c</sub> = 0 时）</p>
+      <p>Park：<b>i<sub>d</sub> + j·i<sub>q</sub> = (i<sub>α</sub> + j·i<sub>β</sub>)·e<sup>−jθ</sup></b></p></div>
+    <div class="analog soft"><h3>打个比方：体育场里的人浪</h3>
+      <p>观众只是站起来、坐下去，没有一个人离开座位，"浪"却绕着体育场一圈圈地跑。三个绕组就是三排观众。按顺序错开一点站起来，浪（合成磁场）就转起来了。</p>
+      <p>换两相电流，就是让观众倒着顺序站，浪就反着跑。</p>
+      <p><b>Park 变换</b>像你坐上一辆跟着浪跑的小车。从车上看，浪是不动的，不停变化的量就成了两个固定的数（d 和 q）。</p></div>
+  </div>
+  <div class="w"><h3>三相绕组与合成磁动势<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：三相不对称和单相</h4>
+      <p><b>为什么需要它：</b><span class="hard">3D 里的三相电流是完全对称的。可现实中会缺相（一根保险丝断了），电网会不平衡，家里也只有单相电。</span><span class="soft">3D 里三排观众站得一样高、节奏一样整齐。可现实中会有一排偷懒，甚至只剩一排。</span></p>
+      <p><b>它能做什么：</b><span class="hard">看合成磁动势的轨迹：对称时是圆（转速、幅值都恒定）；不对称时变成椭圆（转矩脉动、电机发热）；单相时缩成一条线（脉振，没有起动转矩）。</span><span class="soft">看浪头走出的形状。整齐时是圆，有一排偷懒就变扁，只剩一排时，浪只在原地涨落。</span></p>
+      <p><b>用在哪：</b>日常：家里的单相风扇要靠电容才能起动<br>工厂／现场：电机保护器专门检测缺相，防止电机在椭圆磁场下过热</p></div>
+    <p class="how">左：定子截面，三条细线是三相绕组的轴线（L1 棕、L2 黑、L3 灰），彩色箭头是各相磁动势，红色箭头是合成磁动势，淡红色是它的轨迹。右：三相电流随时间变化，竖线是当前时刻。试试三相不对称和单相：轨迹从圆变成椭圆、再变成一条线。</p>
+    <p class="ana soft"><b>比喻：</b>彩色箭头是三排观众"站起来"的高度，红箭头是人浪。单相时只有一排观众在站起坐下：浪不会转，只会原地一涨一落。</p>
+    <div class="chips" id="k8a"></div><div class="ctls" id="c8a"></div><div class="row"><div id="c8k1"></div><div id="c8k2"></div></div>
+    <div class="g2"><div class="plot" id="p8a"></div><div class="plot" id="p8b"></div></div>
+    <div class="stats" id="r8a"></div>
+  </div>
+  <div class="w adv"><h3>Clarke 与 Park 变换：坐上旋转的坐标系<span class="tag a">进阶</span></h3>
+    <div class="why3"><h4>先问为什么：Clarke 与 Park 变换</h4>
+      <p><b>为什么需要它：</b>三相电流是三条一直在变的正弦，直接拿去做 PI 控制，控制器永远在追一个变化的目标，很难调好。</p>
+      <p><b>它能做什么：</b>Clarke 把三相变成两相（αβ），Park 再让坐标系跟着转子一起转（dq）。稳态时 i<sub>d</sub>、i<sub>q</sub> 就是两个常数，可以像直流电机那样分别控制磁场和转矩。</p>
+      <p><b>用在哪：</b>日常：电动车、变频空调的磁场定向控制<br>工厂／现场：伺服驱动器、变频器每个控制周期都要做这两个变换</p></div>
+    <p class="how">左：αβ 静止坐标系里的电流矢量（红），以及以速度 ω<sub>dq</sub> 旋转的 dq 坐标轴（蓝、金）。右：i<sub>α</sub>、i<sub>β</sub>（细线）和 i<sub>d</sub>、i<sub>q</sub>（粗线）。只有当 dq 坐标系和电流矢量同步旋转时，i<sub>d</sub>、i<sub>q</sub> 才是常数。拖动"电流角 γ"改变 d、q 分量的分配。</p>
+    <div class="ctls" id="c8b"></div><div class="stats" id="r8b"></div>
+    <div class="g2"><div class="plot" id="p8c"></div><div class="plot" id="p8d"></div></div>
+  </div>
+  <div class="derive hard"><h3>推导要点</h3>
+    <p><b>一相绕组的磁动势。</b>基波磁动势沿气隙按余弦分布：F<sub>a</sub>(x, t) = F<sub>m</sub>·cos ωt·cos x（x 为空间电角度）。用积化和差：<span class="f">F<sub>a</sub> = ½F<sub>m</sub>·cos(x − ωt) + ½F<sub>m</sub>·cos(x + ωt)</span>一个脉振磁动势 = 两个幅值减半、反向旋转的磁动势。</p>
+    <p><b>三相合成。</b>b、c 两相的空间轴和时间相位都依次错开 120°。三相相加时，正转分量同相叠加成 (3/2)F<sub>m</sub>，反转分量彼此错开 120° 相互抵消：<span class="f">F(x, t) = (3/2)·F<sub>m</sub>·cos(x − ωt)</span>这就是幅值恒定的旋转磁动势。若三相不对称，反转分量抵消不干净，轨迹就成了椭圆。</p>
+    <p><b>为什么系数是 2/3。</b>取 2/3 后，三相对称正弦电流的空间矢量长度正好等于相电流幅值（"幅值不变"），读数直观。代价是功率要写成 P = (3/2)·Re{u·i*}。</p>
+    <p><b>Park 变换的意义。</b>在以 ω 同步旋转的坐标系里，稳态的正弦量变成直流量，交流电机的控制就能像直流电机一样用 PI 控制器来做（第 10 章）。</p>
+  </div>
+  <div class="ex hard"><h3>例题：同步转速与坐标变换</h3>
+    <p>(a) 一台 4 极异步电机接 50 Hz 电网，同步转速是多少？接到 60 Hz 呢？(b) 某时刻 i<sub>a</sub> = 10 A，i<sub>b</sub> = −5 A，i<sub>c</sub> = −5 A，求 i<sub>α</sub>、i<sub>β</sub>；若此时 dq 坐标系的 d 轴位于 θ = 30°，求 i<sub>d</sub>、i<sub>q</sub>。</p>
+    <details><summary>看解答</summary><ol>
+      <li>(a) 4 极即 p = 2，n<sub>s</sub> = 60 × 50 / 2 = 1500 r/min；60 Hz 时 1800 r/min。</li>
+      <li>(b) i<sub>α</sub> = i<sub>a</sub> = 10 A；i<sub>β</sub> = (10 + 2 × (−5))/√3 = 0。电流矢量沿 α 轴，长度 10 A。</li>
+      <li>i<sub>d</sub> = i<sub>α</sub>cos θ + i<sub>β</sub>sin θ = 10 × 0.866 = 8.66 A；i<sub>q</sub> = −i<sub>α</sub>sin θ + i<sub>β</sub>cos θ = −5 A。</li>
+    </ol></details>
+  </div>
+  <div class="mis">
+    <div><b>误解：旋转磁场需要绕组本身转动。</b>定子绕组完全不动，旋转的是磁动势的空间分布，就像人浪里没有人离开座位。</div>
+    <div><b>误解：单相电机也有旋转磁场。</b>单相绕组只产生脉振磁场，可以分解为正反两个旋转磁场，所以单相异步电机没有起动转矩，需要电容或罩极制造第二相。</div>
+    <div><b>误解：dq 坐标系是一种新的物理绕组。</b>d、q 只是数学上的观察角度，没有对应的实际线圈；变换前后描述的是同一个电流矢量。</div>
+  </div>
+  <div class="refs"><h3>教材对照</h3>
+    <p><b>国内：</b>汤蕴璆《电机学》交流绕组及其磁动势；李发海、王岩《电机与拖动基础》交流电机绕组与磁动势；陈伯时《电力拖动自动控制系统》中坐标变换部分。</p>
+    <p><b>德国：</b>Fischer《Elektrische Maschinen》Drehfeld 部分；Schröder《Elektrische Antriebe – Grundlagen》Raumzeiger 部分。</p>
+    <p><b>英美：</b>Mohan《Electric Machines and Drives》introduction to AC machines and space vectors。</p>
+    <p class="hard"><b>写法差异：</b>国内把 Clarke 变换叫"三相静止 / 两相静止变换（3s/2s）"，Park 变换叫"两相静止 / 两相旋转变换（2s/2r）"；有的国内教材按<b>功率不变</b>取系数 √(2/3)，德国教材多按<b>幅值不变</b>取 2/3，读题时先看系数。国内合成磁动势基波幅值写 F<sub>1</sub> = (3/2)F<sub>φ1</sub>，德国写 Θ = (3/2)Θ<sub>Str</sub>。</p>
+  </div>
+  <div class="quiz" id="q8"></div>
+</div></section>
+
+<!-- ================= CH9 ================= -->
+<section data-view="ch9" id="v-ch9" hidden><div class="wrap">
+  <div class="kicker">第 9 章 · 异步电机（Asynchronmaschine）</div>
+  <h2>转子永远追不上旋转磁场，正是这点落后产生了转矩</h2>
+  <p class="lede">异步电机的转子没有外接电源，转矩完全来自"落后"：转子比旋转磁场慢一点，导条就切割磁力线，感应出电流，电流在磁场里受力。落后得越多，转矩越大，直到最大转矩（Kippmoment）；再多反而下降。</p>
+  <div id="m3-ch9"></div>
+  <div class="intu">
+    <div><h3>直觉</h3>
+      <div class="why3"><h4>先问为什么：转差率和异步电机调速</h4>
+        <p><b>为什么需要它：</b><span class="hard">异步电机的转子要靠"追不上磁场"才会有感应电流，所以要弄清楚：到底落后多少。</span><span class="soft">帆船要比风慢一点，帆上才有推力。那到底要慢多少？</span></p>
+        <p><b>它能做什么：</b><span class="hard">转差率 s = (n<sub>s</sub> − n)/n<sub>s</sub> 描述落后多少，额定时只有百分之几，所以转速很"硬"；调速就是改变整条转矩–转速曲线，变频是让它整体平移。</span><span class="soft">船慢一点点，推力就够了，所以速度很稳；想换速度，就改变风速。</span></p>
+        <p><b>用在哪：</b>日常：变频空调、变频洗衣机<br>工厂／现场：变频风机水泵、电梯的变频器</p></div>
+      <p>转差率 s = (n<sub>s</sub> − n)/n<sub>s</sub> 描述转子落后多少。空载时转子几乎追上磁场，s 接近 0；额定负载时 s 只有百分之几，所以异步电机的转速"很硬"，负载变化时转速变化不大。</p>
+      <p>要调速，就得改变这条转矩–转速曲线：降电压（力气变小，转速基本不变，很少用）、转子串电阻（只适合绕线式，浪费能量）、改变频率（整条曲线平移，现代变频器的做法）。</p></div>
+    <div class="eq hard"><h3>关键公式</h3>
+      <p>转差率：<b>s = (n<sub>s</sub> − n)/n<sub>s</sub></b>，<b>n<sub>s</sub> = 60·f/p</b></p>
+      <p>Kloss 公式：<b>M/M<sub>K</sub> = 2 / (s/s<sub>K</sub> + s<sub>K</sub>/s)</b></p>
+      <p><b>s<sub>K</sub> ≈ R<sub>2</sub>′/X<sub>σ</sub></b>，<b>M<sub>K</sub> ∝ (U<sub>1</sub>/f<sub>1</sub>)²</b>，与 R<sub>2</sub>′ 无关</p>
+      <p>功率分配：<b>P<sub>Cu2</sub> = s·P<sub>δ</sub></b>，<b>P<sub>mech</sub> = (1 − s)·P<sub>δ</sub></b>，<b>M = P<sub>δ</sub>/ω<sub>s</sub></b></p></div>
+    <div class="analog soft"><h3>打个比方：帆船追风</h3>
+      <p>旋转磁场是风，转子是帆船。船永远比风慢一点，要是和风一样快，帆上就没有推力。货越重，船越慢，帆上的力越大；重过头，船就走不动了（堵转）。</p>
+      <p><b>变频调速</b>是直接改变风速。<b>降压</b>是把帆换小。<b>转子串电阻</b>是在船底拖一张网，船能变慢，力气却都耗在网上。</p></div>
+  </div>
+  <div class="w"><h3>转矩–转速曲线与三种调速方式<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：异步电机调速</h4>
+      <p><b>为什么需要它：</b><span class="hard">异步电机接电网时转速几乎固定（只比同步转速低一点）。可风机、水泵、传送带常常需要不同的转速。</span><span class="soft">帆船的速度总跟着风走，可用户常常想让船快一点或慢一点。</span></p>
+      <p><b>它能做什么：</b><span class="hard">变频：同时调频率和电压，整条转矩–转速曲线平移，最大转矩基本不变；降压：最大转矩按电压平方下降，只能小范围调；转子串电阻（绕线式）：曲线变软，浪费能量。</span><span class="soft">改风速（变频）：整条曲线一起挪，推力不减。减弱风力（降压）：推力大减。船底拖个刹车（串电阻）：船慢了，力气却白白浪费。</span></p>
+      <p><b>用在哪：</b>日常：变频空调、变频洗衣机<br>工厂／现场：变频风机水泵、电梯用变频器调速；降压只用于软起动</p></div>
+    <p class="how">一台 11 kW、4 极、50 Hz 异步电机（M<sub>N</sub> ≈ 72 N·m，过载倍数 2.5，s<sub>K</sub> = 0.12），带恒转矩负载。选调速方式，拖动对应的参数。灰虚线是额定状态的自然特性。</p>
+    <p class="ana soft"><b>比喻：</b>红线是帆船的"推力–船速"曲线。变频让整条线平着挪；降压让它整体变矮；串电阻让峰往低速那边挪。</p>
+    <div class="chips" id="k9a"></div><div class="ctls" id="c9a"></div><div class="row"><div id="c9ak"></div></div><div class="stats" id="r9a"></div>
+    <div class="plot" id="p9a"></div>
+  </div>
+  <div class="w adv"><h3>功率流：电动、发电、制动三种状态<span class="tag a">进阶</span></h3>
+    <div class="why3"><h4>先问为什么：功率流</h4>
+      <p><b>为什么需要它：</b>只看转矩曲线，看不出能量到底去了哪里：哪些变成机械功，哪些变成热，什么时候能量反过来送回电网。</p>
+      <p><b>它能做什么：</b>把气隙功率 P<sub>δ</sub> 拆成两份：s·P<sub>δ</sub> 是转子铜耗，(1 − s)·P<sub>δ</sub> 是机械功率。转差越大，浪费越多。</p>
+      <p><b>用在哪：</b>日常：电机低速运行时效率差、容易发热<br>工厂／现场：风力发电机的能量计算；反接制动时转子发热极严重</p></div>
+    <p class="how">额定电压、频率下，拖动转差率 s。气隙功率 P<sub>δ</sub> 从定子跨过气隙传给转子，其中 s·P<sub>δ</sub> 变成转子铜耗，(1 − s)·P<sub>δ</sub> 变成机械功率。s &lt; 0 时电机被拖着超过同步转速，变成发电机；s &gt; 1 时转子反着转，电网和机械两边都往转子里送功率，全部烧成热（反接制动）。</p>
+    <div class="ctls" id="c9b"></div><div class="stats" id="r9b"></div><div id="b9b"></div><div class="take" id="t9b"></div>
+  </div>
+  <div class="w adv"><h3>起动方式对比<span class="tag a">进阶</span></h3>
+    <div class="why3"><h4>先问为什么：起动方式</h4>
+      <p><b>为什么需要它：</b>直接起动的电流是额定值的 6–7 倍，会让电网电压骤降（同一线路上的灯变暗、其他设备跳闸），也会冲击机械。</p>
+      <p><b>它能做什么：</b>Y–Δ 起动把电流和转矩都降到 1/3；软起动器降低电压；变频器从低频慢慢拉起，用接近额定的电流就能给出很大的起动转矩。</p>
+      <p><b>用在哪：</b>日常：大电机起动时，同一线路的灯会闪一下<br>工厂／现场：水泵、风机用软起动或 Y–Δ 起动；起重机满载起动用变频器</p></div>
+    <p class="how">典型值，以额定值为 1。直接起动电流约为额定的 6–7 倍；Y–Δ 起动把电流和转矩都降到 1/3；变频器能在额定电流附近给出比额定更大的起动转矩。</p>
+    <div id="b9c"></div>
+  </div>
+  <div class="derive hard"><h3>推导要点</h3>
+    <p><b>从等效电路到转矩。</b>T 型等效电路里，转子支路电阻写成 R<sub>2</sub>′/s。气隙功率 P<sub>δ</sub> = 3·I<sub>2</sub>′²·R<sub>2</sub>′/s，其中 3I<sub>2</sub>′²R<sub>2</sub>′ = s·P<sub>δ</sub> 是转子铜耗，剩下 (1 − s)P<sub>δ</sub> 是机械功率；M = P<sub>mech</sub>/ω = P<sub>δ</sub>/ω<sub>s</sub>。</p>
+    <p><b>Kloss 公式。</b>忽略定子电阻 R<sub>1</sub>，I<sub>2</sub>′ = U<sub>1</sub>/√((R<sub>2</sub>′/s)² + X<sub>σ</sub>²)，代入得<span class="f">M = (3U<sub>1</sub>²/ω<sub>s</sub>)·(R<sub>2</sub>′/s) / ((R<sub>2</sub>′/s)² + X<sub>σ</sub>²)</span>对 s 求极值：s<sub>K</sub> = R<sub>2</sub>′/X<sub>σ</sub>，M<sub>K</sub> = 3U<sub>1</sub>²/(2ω<sub>s</sub>X<sub>σ</sub>)。两式相除就是 Kloss 公式。M<sub>K</sub> 与 R<sub>2</sub>′ 无关，与 (U<sub>1</sub>/f<sub>1</sub>)² 成正比（X<sub>σ</sub> ∝ f<sub>1</sub>，ω<sub>s</sub> ∝ f<sub>1</sub>）。</p>
+    <p><b>变频调速。</b>保持 U<sub>1</sub>/f<sub>1</sub> 恒定，磁通不变，M<sub>K</sub> 不变，最大转矩处的转差<b>转速</b> s<sub>K</sub>·n<sub>s</sub> 也不变：整条曲线平移。低频时定子电阻压降不能忽略，要适当提高电压（低频补偿，Boost）。基频以上电压已到额定，只能弱磁：M<sub>K</sub> ∝ 1/f<sub>1</sub>²。</p>
+    <p><b>Y–Δ 起动。</b>Y 接时每相电压降为 1/√3，相电流降为 1/√3；而 Δ 接时线电流是相电流的 √3 倍，所以线电流降为 1/3，转矩 ∝ U² 也降为 1/3。</p>
+  </div>
+  <div class="ex hard"><h3>例题：从铭牌数据求 Kloss 曲线</h3>
+    <p>一台 4 极、50 Hz 异步电机，额定转速 1462 r/min，过载倍数 M<sub>K</sub>/M<sub>N</sub> = 2.5，M<sub>N</sub> = 72 N·m。求 s<sub>N</sub>、s<sub>K</sub>、M<sub>K</sub>，并用 Kloss 公式估算起动转矩；电压降到 80% 时最大转矩变成多少？</p>
+    <details><summary>看解答</summary><ol>
+      <li>n<sub>s</sub> = 1500 r/min，s<sub>N</sub> = 38/1500 ≈ 0.025。</li>
+      <li>由 Kloss 公式在额定点反解：s<sub>K</sub> = s<sub>N</sub>·(k + √(k² − 1))，k = 2.5，得 s<sub>K</sub> ≈ 0.025 × 4.79 ≈ 0.12。</li>
+      <li>M<sub>K</sub> = 2.5 × 72 = 180 N·m。</li>
+      <li>起动（s = 1）：M<sub>A</sub> = 2 × 180 / (1/0.12 + 0.12) ≈ 42.6 N·m。注意 Kloss 公式忽略了集肤效应，真实笼型电机的起动转矩通常更大（约 2 M<sub>N</sub>），这正是它的局限。</li>
+      <li>80% 电压：M<sub>K</sub> = 180 × 0.8² ≈ 115 N·m，s<sub>K</sub> 不变。</li>
+    </ol></details>
+  </div>
+  <div class="mis">
+    <div><b>误解：负载越大，异步电机转速掉得越多，所以很"软"。</b>正常工作区（0 &lt; s &lt; s<sub>K</sub>）里转速只变化几个百分点，特性其实很硬。</div>
+    <div><b>误解：转子串电阻会增大最大转矩。</b>最大转矩不变，只是出现的转差率变大，所以能增大起动转矩，但代价是转子发热。</div>
+    <div><b>误解：降压可以很好地调速。</b>恒转矩负载下降压几乎调不了速，反而让电流增大、电机过热；降压只适合风机类负载或用于软起动。</div>
+  </div>
+  <div class="refs"><h3>教材对照</h3>
+    <p><b>国内：</b>李发海、王岩《电机与拖动基础》三相异步电动机的原理、机械特性与电力拖动；陈伯时《电力拖动自动控制系统》基于稳态模型的异步电动机调速。</p>
+    <p><b>德国：</b>Fischer《Elektrische Maschinen》Asynchronmaschine 部分；Schröder《Elektrische Antriebe – Grundlagen》。</p>
+    <p><b>英美：</b>Chapman《Electric Machinery Fundamentals》induction motors 一章；Hughes《Electric Motors and Drives》。</p>
+    <p class="hard"><b>写法差异：</b>国内把 Kloss 公式叫机械特性的<b>"实用表达式"</b>：T = 2T<sub>m</sub>/(s/s<sub>m</sub> + s<sub>m</sub>/s)，过载倍数 λ<sub>m</sub> = T<sub>m</sub>/T<sub>N</sub>，s<sub>m</sub> = s<sub>N</sub>(λ<sub>m</sub> + √(λ<sub>m</sub>² − 1))；德国写 Kippmoment M<sub>K</sub>、Kippschlupf s<sub>K</sub>，Anlaufmoment M<sub>A</sub>。国内把"转子串电阻调速"归入"转差功率消耗型"调速，变频调速属于"转差功率不变型"，这是国内特有的分类。</p>
+  </div>
+  <div class="quiz" id="q9"></div>
+</div></section>
+
+<!-- ================= CH10 ================= -->
+<section data-view="ch10" id="v-ch10" hidden><div class="wrap">
+  <div class="kicker">第 10 章 · 永磁同步电机（PMSM）</div>
+  <h2>i<sub>q</sub> 出转矩，负 i<sub>d</sub> 用来弱磁</h2>
+  <p class="lede">永磁同步电机（permanenterregte Synchronmaschine）的转子是一块永磁体，和旋转磁场同步转动。在跟着转子一起转的 dq 坐标系里，它就像一台直流电机：q 轴电流管转矩，d 轴电流管磁场。电动汽车、伺服、家电压缩机里大多是它。</p>
+  <div id="m3-ch10"></div>
+  <div class="intu">
+    <div><h3>直觉</h3>
+      <div class="why3"><h4>先问为什么：dq 坐标和弱磁</h4>
+        <p><b>为什么需要它：</b><span class="hard">永磁电机的电流既出转矩，又会影响磁场，混在一起没法控制，也算不清电压够不够。</span><span class="soft">牵狗的力一边拉货，一边还会改变绳子的松紧，混在一起没法管。</span></p>
+        <p><b>它能做什么：</b><span class="hard">把电流分解到两个互相垂直的轴：q 轴出转矩，d 轴管磁场；高速时用负 d 轴电流抵消一部分磁铁，电机就能继续升速。</span><span class="soft">站在狗的正侧面拉，一点力气都不浪费。狗跑得太快时，就往后拽一点绳子，抵消它的冲劲。</span></p>
+        <p><b>用在哪：</b>日常：电动车起步又快又稳、开上高速依然有力<br>工厂／现场：伺服驱动器、机器人关节的磁场定向控制</p></div>
+      <p>转子磁铁的方向定义为 d 轴，和它垂直的方向是 q 轴。定子电流矢量如果正好垂直于磁铁（全在 q 轴上），每安培电流产生的转矩最大；如果和磁铁同向或反向（d 轴），不产生转矩，只是加强或削弱磁场。</p>
+      <p>转速越高，转子磁铁在定子里感应的反电动势越大。电源电压有上限，到了某个转速（基速）就顶不住了：这时注入负的 i<sub>d</sub>，抵消一部分磁铁的磁链，端电压降下来，电机就能继续升速，代价是能出的转矩变小。</p></div>
+    <div class="eq hard"><h3>关键公式（dq 坐标，稳态）</h3>
+      <p><b>u<sub>d</sub> = R·i<sub>d</sub> − ω<sub>el</sub>·L<sub>q</sub>·i<sub>q</sub></b></p>
+      <p><b>u<sub>q</sub> = R·i<sub>q</sub> + ω<sub>el</sub>·(L<sub>d</sub>·i<sub>d</sub> + ψ<sub>PM</sub>)</b></p>
+      <p><b>M = (3/2)·p·[ψ<sub>PM</sub>·i<sub>q</sub> + (L<sub>d</sub> − L<sub>q</sub>)·i<sub>d</sub>·i<sub>q</sub>]</b></p>
+      <p>电流极限：<b>i<sub>d</sub>² + i<sub>q</sub>² ≤ I<sub>max</sub>²</b>；电压极限（忽略 R）：<b>(L<sub>d</sub>i<sub>d</sub> + ψ<sub>PM</sub>)² + (L<sub>q</sub>i<sub>q</sub>)² ≤ (U<sub>max</sub>/ω<sub>el</sub>)²</b></p></div>
+    <div class="analog soft"><h3>打个比方：遛狗</h3>
+      <p>转子是一条被牵着走的狗，旋转磁场是人，两个一起走。<b>q 轴电流</b>是从侧面拉的那部分力，真正拖着货走。<b>d 轴电流</b>是顺着狗的方向推或拽，只改变绳子的松紧。</p>
+      <p>跑得太快时，狗自己的冲劲太大，人的力气跟不上。人就把绳子往后拽一点（负 d 轴电流，弱磁），狗才能再快。只是能拉的货就变轻了。</p></div>
+  </div>
+  <div class="w"><h3>转矩–转速包络：恒转矩区与弱磁区<span class="tag b">基础</span></h3>
+    <div class="why3"><h4>先问为什么：转矩–转速包络</h4>
+      <p><b>为什么需要它：</b><span class="hard">买电机、选电池电压时要知道：这台电机在每个转速下最多能出多大转矩？能跑多快？</span><span class="soft">牵狗之前要知道：狗在每个速度下最多能拉多重的货？最快能跑多快？</span></p>
+      <p><b>它能做什么：</b><span class="hard">包络由两个极限决定：电流极限（转矩上限）和电压极限（基速）。基速以下恒转矩；基速以上靠负 i<sub>d</sub> 弱磁，转矩下降。母线电压越高，基速越高。</span><span class="soft">人的力气有限（电流），跑得快时狗的冲劲又会顶住人（电压）。慢的时候能拉最重的货；快了只能往后拽着绳子跑，货就要轻一些。</span></p>
+      <p><b>用在哪：</b>日常：电动车 400 V 平台还是 800 V 平台的取舍<br>工厂／现场：伺服电机、主轴电机样本上的"转矩–转速曲线"选型图</p></div>
+    <p class="how">一台表贴式永磁电机（L<sub>d</sub> = L<sub>q</sub> = 1 mH，ψ<sub>PM</sub> = 0.1 V·s，4 对极，电流极限 100 A 峰值）。拖动母线电压，看基速怎么移动；拖动转速，看那个转速下能出多大转矩、需要多少负 i<sub>d</sub>。</p>
+    <p class="ana soft"><b>比喻：</b>红线是狗在每个速度下能拉动的最大重量。电压（人的力气）越大，能保持全力拉的速度（基速）越高。</p>
+    <div class="ctls" id="c10a"></div><div class="stats" id="r10a"></div><div class="plot" id="p10a"></div>
+  </div>
+  <div class="w adv"><h3>dq 平面：电流圆与电压圆<span class="tag a">进阶</span></h3>
+    <div class="why3"><h4>先问为什么：电流圆与电压圆</h4>
+      <p><b>为什么需要它：</b>控制器每个周期都要决定 i<sub>d</sub>、i<sub>q</sub> 各给多少，而且不能超过电流极限，也不能超过逆变器能给的电压。</p>
+      <p><b>它能做什么：</b>把两个限制画在 dq 平面上：电流极限是以原点为圆心的圆，电压极限是圆心在 −ψ<sub>PM</sub>/L、随转速缩小的圆。工作点必须落在两个圆的交集里。</p>
+      <p><b>用在哪：</b>日常：电动车高速时依然有力<br>工厂／现场：电动车控制器里的 MTPA 和弱磁查表</p></div>
+    <p class="how">可用的电流矢量必须同时落在电流极限圆（灰）和电压极限圆（蓝，圆心在 −ψ<sub>PM</sub>/L 处）里面。转速升高，电压圆缩小。给一个转矩指令：低速时用 i<sub>d</sub> = 0（表贴式时这就是每安培转矩最大的 MTPA 控制）；电压圆挡住时，工作点沿电压圆向负 i<sub>d</sub> 方向滑动。</p>
+    <div class="ctls" id="c10b"></div><div class="stats" id="r10b"></div>
+    <div class="g2"><div class="plot" id="p10b"></div><div class="take" id="t10b" style="align-self:start"></div></div>
+  </div>
+  <div class="derive hard"><h3>推导要点</h3>
+    <p><b>dq 模型。</b>定子电压方程在以电角速度 ω<sub>el</sub> 旋转的 dq 坐标系里写成 u = R·i + dψ/dt + jω<sub>el</sub>·ψ，其中 ψ<sub>d</sub> = L<sub>d</sub>i<sub>d</sub> + ψ<sub>PM</sub>，ψ<sub>q</sub> = L<sub>q</sub>i<sub>q</sub>。稳态时 d/dt = 0，得到上面的电压方程。</p>
+    <p><b>转矩。</b>M = (3/2)·p·(ψ<sub>d</sub>i<sub>q</sub> − ψ<sub>q</sub>i<sub>d</sub>)，代入磁链即得。表贴式 L<sub>d</sub> = L<sub>q</sub>，第二项（磁阻转矩）为零，转矩只取决于 i<sub>q</sub>；内置式 L<sub>d</sub> &lt; L<sub>q</sub>，负 i<sub>d</sub> 还能额外产生磁阻转矩。</p>
+    <p><b>基速。</b>i<sub>d</sub> = 0、i<sub>q</sub> = I<sub>max</sub> 时端电压 |u| = ω<sub>el</sub>·√(ψ<sub>PM</sub>² + (L·I<sub>max</sub>)²)，令其等于 U<sub>max</sub> 得基速。U<sub>max</sub> 是相电压峰值，空间矢量调制时 U<sub>max</sub> = U<sub>d</sub>/√3。</p>
+    <p><b>弱磁。</b>电压圆圆心在 (−ψ<sub>PM</sub>/L<sub>d</sub>, 0)，半径 U<sub>max</sub>/(ω<sub>el</sub>L)。最大转矩点是两个圆的交点：i<sub>d</sub> = [ (U<sub>max</sub>/ω<sub>el</sub>L)² − I<sub>max</sub>² − (ψ<sub>PM</sub>/L)² ] / (2ψ<sub>PM</sub>/L)。若特征电流 ψ<sub>PM</sub>/L<sub>d</sub> ≤ I<sub>max</sub>，理论上可以弱磁到任意高速。</p>
+  </div>
+  <div class="ex hard"><h3>例题：基速是多少？</h3>
+    <p>表贴式 PMSM：p = 4，ψ<sub>PM</sub> = 0.1 V·s，L<sub>d</sub> = L<sub>q</sub> = 1 mH，I<sub>max</sub> = 100 A（峰值），母线电压 U<sub>d</sub> = 300 V，空间矢量调制。求最大转矩和基速（忽略 R）。</p>
+    <details><summary>看解答</summary><ol>
+      <li>M<sub>max</sub> = 1.5 × 4 × 0.1 × 100 = 60 N·m（i<sub>d</sub> = 0）。</li>
+      <li>U<sub>max</sub> = 300/√3 ≈ 173 V。</li>
+      <li>|ψ| = √(0.1² + (0.001 × 100)²) ≈ 0.141 V·s，ω<sub>el</sub> = 173/0.141 ≈ 1225 rad/s。</li>
+      <li>机械角速度 ω<sub>m</sub> = 1225/4 ≈ 306 rad/s，n ≈ 2920 r/min。</li>
+      <li>特征电流 ψ<sub>PM</sub>/L = 100 A = I<sub>max</sub>：理论上能弱磁到很高转速（转矩趋于零）。</li>
+    </ol><p>在上面的图里把母线电压设为 300 V 核对基速。</p></details>
+  </div>
+  <div class="mis">
+    <div><b>误解：永磁电机磁场固定，不能弱磁。</b>磁铁本身的磁场不能变，但负的 d 轴电流能抵消一部分气隙磁链，效果就是弱磁。</div>
+    <div><b>误解：PMSM 和无刷直流电机（BLDC）是一回事。</b>两者结构相近，但 PMSM 的反电动势是正弦、用正弦电流和磁场定向控制；BLDC 的反电动势是梯形、用六步方波换相（第 3 章提到的电子换向）。</div>
+    <div><b>误解：负 i<sub>d</sub> 越大越好。</b>负 i<sub>d</sub> 占用电流额度、增加铜耗，而且过大的去磁电流在高温下可能使磁铁不可逆退磁。</div>
+  </div>
+  <div class="refs"><h3>教材对照</h3>
+    <p><b>国内：</b>陈伯时《电力拖动自动控制系统》同步电动机变压变频调速部分（i<sub>d</sub> = 0 控制、最大转矩电流比控制、弱磁控制）。</p>
+    <p><b>德国：</b>Schröder《Elektrische Antriebe – Regelung von Antriebssystemen》中永磁同步电机的控制；Fischer《Elektrische Maschinen》Synchronmaschine 部分。</p>
+    <p><b>英美：</b>Mohan《Electric Machines and Drives》sinusoidal PMAC drives 一章；Krishnan《Permanent Magnet Synchronous and Brushless DC Motor Drives》。</p>
+    <p class="hard"><b>写法差异：</b>国内转矩写 T<sub>e</sub> = 1.5·n<sub>p</sub>·[ψ<sub>f</sub>·i<sub>q</sub> + (L<sub>d</sub> − L<sub>q</sub>)·i<sub>d</sub>·i<sub>q</sub>]，永磁磁链写 ψ<sub>f</sub>，极对数写 n<sub>p</sub>；控制策略叫"i<sub>d</sub> = 0 控制""最大转矩电流比（MTPA）控制""弱磁控制"；德国写 ψ<sub>PM</sub>、p，弱磁叫 Feldschwächung，MTPA 同样常用英文缩写。</p>
+  </div>
+  <div class="quiz" id="q10"></div>
+</div></section>
+
+<!-- ================= SOON ================= -->
+<section data-view="soon" id="v-soon" hidden><div class="wrap">
+  <style>.plan{margin-top:20px;display:grid;gap:2px;background:var(--line);border:2px solid var(--line);max-width:900px}.plan div{background:var(--bg);padding:14px 16px}.plan b{display:block}</style>
+  <div class="kicker" id="soonK"></div>
+  <h2 id="soonH"></h2>
+  <p class="lede" id="soonL"></p>
+  <div class="plan" id="soonP"></div>
+  <p class="cap" style="margin-top:14px">这一章还在制作，以上是计划中的交互图。</p>
+</div></section>
+
+<!-- ================= CHEAT ================= -->
+<section data-view="cheat" id="v-cheat" hidden><div class="wrap">
+  <style>
+  .cheat{columns:2 420px;column-gap:28px;margin-top:20px}
+  .cc{break-inside:avoid;margin:0 0 22px;border-top:3px solid var(--ink);padding-top:8px}
+  .cc h3{font-size:18px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .cc h3 a{font-size:13px;font-weight:600}
+  .cc .one{margin:.3em 0 .6em;color:var(--mut);font-size:15px}
+  .cc table{border-collapse:collapse;width:100%;font-size:15px}
+  .cc td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .cc td:first-child{font-weight:700;white-space:nowrap;padding-right:14px;font-variant-numeric:tabular-nums}
+  .cc td:last-child{color:var(--mut)}
+  @media(max-width:600px){.cc td:first-child{white-space:normal}}
+  .pbtn{min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--bg);border-radius:8px;cursor:pointer;font-size:15px}
+  @media print{.top,footer,.pbtn,.guide{display:none!important}.cheat{columns:2}body{font-size:12px}}
+  </style>
+  <div class="kicker">附录</div>
+  <h2>公式速查卡：每章只留最该记住的</h2>
+  <p class="lede">考前、实习时翻这一页就够了。左边是公式，右边是它在说什么。每章最上面一行是"一句话记住"。</p>
+  <div class="cheat" id="cheatBody"></div>
+</div></section>
+
+<!-- ================= TERMS ================= -->
+<section data-view="terms" id="v-terms" hidden><div class="wrap">
+  <style>
+  .tsearch{width:100%;max-width:480px;font-size:16px;padding:10px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);min-height:44px;margin-top:16px}
+  table.dev,table.terms{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
+  .dev th,.dev td,.terms th,.terms td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  .dev th,.terms th{border-bottom:2px solid var(--ink);font-size:14px;color:var(--mut);font-weight:600}
+  .terms td:first-child{font-weight:600}
+  .sym{margin-top:28px}
+  </style>
+  <div class="kicker">附录</div>
+  <h2>术语表：中文 · Deutsch · English</h2>
+  <p class="lede">读德国讲义、看英文资料、和中文同学讨论时，同一个概念有三种叫法。下面按章节排列，可以搜索任一语言。</p>
+  <input class="tsearch" id="tq" type="search" placeholder="搜索，例如 控制角 / Steuerwinkel / duty" aria-label="搜索术语">
+  <table class="terms stack" id="tt"></table>
+  <div class="sym"><h3>符号对照</h3>
+    <table class="terms stack" id="ts"></table></div>
+</div></section>
+
+</main>
+<style>
+footer{background:#111;color:#fff;padding:28px 0;font-size:14px;border-bottom:6px solid var(--red)}
+footer p{max-width:80ch;opacity:.85}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut);font-weight:400}.stack td:empty{display:none}}
+</style>
+<footer><div class="wrap"><p>面向本科生的入门教程，不绑定任何一本教材。所有曲线由页面内的简化模型实时计算，数值用于理解趋势；具体器件和电机以数据手册为准。</p></div></footer>
+
+<script src="js/u.js"></script>
+<script src="js/more.js"></script>
+<script src="js/gloss.js"></script>
+<script src="js/m3d.js"></script>
+<script src="js/s3d.js"></script>
+<script src="js/b3d.js"></script>
+<script src="js/p3d.js"></script>
+<script src="js/p3d2.js"></script>
+<script src="js/s3d2.js"></script>
+<script src="js/x3d.js"></script>
+<script src="js/softer.js"></script>
+<script src="softfix/A-3d.js"></script>
+<script src="softfix/B-3d.js"></script>
+<script src="softfix/C-3d.js"></script>
+<script src="js/soft.js"></script>
+<script src="js/home.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/c0.js"></script>
+<script src="js/c1.js"></script>
+<script src="js/c2.js"></script>
+<script src="js/c3.js"></script>
+<script src="js/c4.js"></script>
+<script src="js/c5.js"></script>
+<script src="js/c6.js"></script>
+<script src="js/c7.js"></script>
+<script src="js/c8.js"></script>
+<script src="js/c9.js"></script>
+<script src="js/c10.js"></script>
+<script src="js/simple.js"></script>
+<script src="js/extra.js"></script>
+<script src="js/extra2.js"></script>
+<script src="js/extra3.js"></script>
+<script src="js/drill.js"></script>
+<script src="js/summary.js"></script>
+<script src="js/cheat.js"></script>
+<script>{
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=t.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+const views=[...document.querySelectorAll('section[data-view]')];
+const links=[...document.querySelectorAll('#nav a')];
+const built=views.map(v=>v.dataset.view).filter(v=>v!=='soon');
+links.forEach(a=>{const h=a.getAttribute('href').slice(1);if(!built.includes(h))a.classList.add('soon')});
+function show(){
+  let h=location.hash.slice(1);
+  const soon=/^ch\d+$/.test(h)&&!built.includes(h);
+  if(!soon&&!built.includes(h))h='home';
+  const v=soon?'soon':h;
+  views.forEach(s=>s.hidden=s.dataset.view!==v);
+  links.forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const cur=links.find(a=>a.getAttribute('href')==='#'+h);if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(soon)More.soon(h);
+  App.activate(v);
+  More.decorate(v);
+}
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+const mb=[...document.querySelectorAll('.mode button')];
+function setMode(m){document.documentElement.dataset.mode=m;mb.forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));try{localStorage.setItem('leea.mode',m)}catch(e){}}
+let m0='hard';try{m0=localStorage.getItem('leea.mode')||'hard'}catch(e){}
+setMode(m0);mb.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+show();
+}</script>
+</body>
+</html>

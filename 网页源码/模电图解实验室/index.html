@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模电图解实验室</title>
+<meta name="danny:search" content="模拟电子技术基础的交互式图解网站，参考童诗白教材分十章复习。主打一个可拖动参数的共射放大电路实验台，示波器波形、输出特性曲线上的负载线与 Q 点、饱和与截止失真同步变化。其余各章有二极管伏安特性、三种组态对比、差分放大、波特图、反馈组态判断与稳定性、运放电路、有源滤波、振荡器、功放与直流电源等交互图，每张图配有“试一试”小任务。">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4e8e3);--mut:light-dark(#5e4d47,#bba9a2);--teal:light-dark(#0d7680,#4fb6bf);--claret:light-dark(#990f3d,#ec6b92);--gold:light-dark(#9a6a00,#e0b450);--panel:light-dark(#fff3ef,#261b17);--line:light-dark(#dcb2a6,#4d3b34);--grid:light-dark(#f3cfc4,#33261f);--F:"Libre Franklin","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--F);overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:20px;line-height:1.25}
+p{margin:.4em 0}a{color:var(--teal)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--ink);color:var(--bg)}
+.top .wrap{display:flex;align-items:baseline;gap:16px;padding-top:14px;padding-bottom:4px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.01em}
+.brand small{font-weight:400;font-size:14px;opacity:.75;margin-left:8px}
+nav.scroll{display:flex;gap:4px;padding-bottom:10px;scrollbar-width:thin}
+nav a{flex:none;color:var(--bg);text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px;min-height:44px;display:flex;align-items:center;opacity:.8}
+nav a:hover{opacity:1;background:color-mix(in srgb,var(--bg) 12%,transparent)}
+nav a[aria-current=page]{opacity:1;background:var(--claret);color:#fff;font-weight:600}
+</style>
+<header class="top">
+  <div class="wrap"><div class="brand">模电图解实验室<small>参考童诗白《模拟电子技术基础》</small></div><a class="xlink" id="xlink" href="#">想看器件和电路内部怎么动 → 《游戏模电》（3D 一步步讲）</a></div>
+  <div class="merged" id="merged" hidden>本站已并入<b>《游戏模电》</b>，以后请从那里进入：<a id="mlink" href="#">打开《游戏模电》→</a></div>
+  <div class="wrap"><nav class="scroll" id="nav">
+    <a href="#lab">实验台</a><a href="#ch1">1 半导体器件</a><a href="#ch2">2 基本放大</a><a href="#ch3">3 差分放大</a><a href="#ch4">4 集成运放</a><a href="#ch5">5 频率响应</a><a href="#ch6">6 反馈</a><a href="#ch7">7 运算与滤波</a><a href="#ch8">8 振荡与比较</a><a href="#ch9">9 功放</a><a href="#ch10">10 直流电源</a>
+  </nav></div>
+</header>
+
+<style>
+main section[data-view]{padding:28px 0 56px}
+.lede{max-width:70ch;color:var(--mut);font-size:17px;margin-top:10px}
+.kicker{color:var(--claret);font-weight:600;font-size:15px;margin-bottom:6px}
+.w{margin-top:36px;padding-top:24px;border-top:2px solid var(--ink)}
+.w>p.how{color:var(--mut);max-width:75ch}
+.take{margin-top:12px;padding:12px 16px;background:var(--panel);border-left:4px solid var(--teal);max-width:80ch}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:16px}
+.g2b{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;margin-top:16px}
+@media(max-width:860px){.g2,.g2b{grid-template-columns:minmax(0,1fr)}}
+.ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 24px;margin:14px 0}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px}
+.ctl span{font-size:15px;color:var(--mut);white-space:nowrap}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;min-width:74px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--claret);height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.chips button:hover{background:var(--panel)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px;margin:14px 0;background:var(--line);border:2px solid var(--line)}
+.stat{background:var(--bg);padding:10px 12px}
+.stat b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat i{font-style:normal;font-size:13px;color:var(--mut)}
+.stat.hot b{color:var(--claret)}.stat.ok b{color:var(--teal)}
+.plot{width:100%;position:relative}
+.cap{font-size:13px;color:var(--mut);margin-top:4px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:600;font-size:15px;background:var(--teal);color:#fff}
+.badge.bad{background:var(--claret)}.badge.mid{background:var(--gold);color:#fff}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--mut)}
+.chk input{width:20px;height:20px;accent-color:var(--claret)}
+/* 每张图的"试一试"任务：把 X 拖到 Y，看 Z（没有引导的自由探索效果差） */
+.task{margin:8px 0 4px;padding:10px 14px 10px 34px;background:var(--panel);border-left:4px solid var(--gold);max-width:80ch;font-size:15px}
+.task::before{content:"试一试";display:block;margin-left:-20px;font-weight:800;color:var(--gold)}
+.task li{margin:2px 0}
+.xlink{margin-left:auto;color:var(--bg);font-size:14px;opacity:.9;text-decoration:underline;text-underline-offset:3px}
+.merged{background:var(--claret);color:#fff;padding:10px clamp(16px,3vw,32px);font-size:16px;text-align:center}.merged a{color:#fff;font-weight:800;margin-left:8px}
+body.emb .brand small{display:none}
+</style>
+<main>
+
+<!-- ================= LAB ================= -->
+<section data-view="lab" id="v-lab">
+<style>
+.labhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;margin-top:18px}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.sch svg{width:100%;height:auto;display:block}
+.sch svg{fill:var(--ink)}.sch text{font-family:var(--F)}
+.flow{stroke-dasharray:3 11;stroke-linecap:round}
+.scopebox{background:#0f1918;border-radius:14px;padding:12px;border:6px solid #2b2422}
+.scopebox .lbl{display:flex;justify-content:space-between;color:#cfd8d6;font-size:13px;padding:0 4px 6px;font-variant-numeric:tabular-nums;flex-wrap:wrap;gap:4px 12px}
+.y1{color:#f2c14e}.y2{color:#4fd1c5}
+.spec{display:flex;align-items:flex-end;gap:6px;height:70px;margin-top:8px}
+.spec div{flex:1;background:var(--teal);min-height:2px;position:relative}
+.spec div span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--mut)}
+.spec div em{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:12px;font-style:normal;color:var(--mut)}
+</style>
+<div class="wrap">
+  <div class="labhead">
+    <div><div class="kicker">主打实验 · 第 2 章核心</div><h1>共射放大电路实验台</h1></div>
+    <div id="labState"><span class="badge">线性放大</span></div>
+  </div>
+  <p class="lede">拖动偏置电阻和输入幅度，看 Q 点在输出特性上怎么移动、什么时候顶部削平（截止）、什么时候底部削平（饱和）。电路用晶体管的指数模型逐点求解，不是画出来的示意图。</p>
+  <ol class="task"><li>把 R_b 慢慢调大，看 Q 点沿负载线往下走；示波器上输出<b>顶部</b>先被削平的那一刻，就是截止失真（NPN 共射“顶截底饱”）。</li><li>点“最佳 Q 点”，再把输入幅度一点点加大：上下两边是不是几乎同时开始削顶？对照讲义 2.2 的 U_om 公式。</li><li>接上 R_L（调小它），看红色交流负载线变陡、放大倍数变小——R_L 和 R_c 并联了。</li></ol>
+  <div class="chips" id="labPresets">
+    <button data-p="normal" aria-pressed="true">正常放大</button>
+    <button data-p="cut">截止失真</button>
+    <button data-p="sat">饱和失真</button>
+    <button data-p="both">输入过大</button>
+    <button data-p="best">最佳 Q 点</button>
+  </div>
+  <div class="bench">
+    <div class="sch" id="labSch"></div>
+    <div>
+      <div class="scopebox">
+        <div class="lbl"><span class="y1" id="sc1">CH1 u_i</span><span class="y2" id="sc2">CH2 u_o</span><span>0.2 ms/div · 1 kHz</span></div>
+        <div class="plot" id="labScope"></div>
+      </div>
+      <div class="ctls" id="labCtl"></div>
+    </div>
+  </div>
+  <div class="stats" id="labStats"></div>
+  <div class="g2b">
+    <div><h3>输出特性：负载线与工作点轨迹</h3><div class="plot" id="labOut"></div>
+      <p class="cap">灰色虚线：直流负载线（斜率 −1/R_c）；红线：交流负载线（过 Q 点，斜率 −1/R_L'）；青色：信号一个周期内工作点走过的轨迹。左侧粉色区为饱和区，底部为截止区。</p></div>
+    <div><h3>输入特性</h3><div class="plot" id="labIn"></div>
+      <p class="cap">i_B–u_BE 是指数曲线。输入幅度大时，正半周 i_B 涨得多、负半周降得少，即使不削顶也会失真。</p>
+      <h3 style="margin-top:22px">输出频谱（各次谐波 / 基波）</h3><div class="spec" id="labSpec"></div><div style="height:22px"></div>
+    </div>
+  </div>
+  <div class="take" id="labTake"></div>
+</div>
+</section>
+
+<!-- ================= CH1 ================= -->
+<section data-view="ch1" id="v-ch1" hidden><div class="wrap">
+  <div class="kicker">第 1 章 · 常用半导体器件</div>
+  <h2>二极管是指数阀门，三极管是受控电流源</h2>
+  <p class="lede">电流每涨 10 倍，二极管压降只涨约 60 mV；三极管只有在"发射结正偏、集电结反偏"时才是放大器。讲义：1.1、1.2。</p>
+  <div class="w" id="w1a"><h3>二极管伏安特性与小信号电阻</h3>
+    <p class="how">拖动工作点电流和温度。红色虚线（工作点切线）的斜率就是 1/r_d；温度升高时整条曲线左移，同一电流下压降约 −2 mV/°C。</p>
+    <ol class="task"><li>把工作点电流从 1 mA 拖到 10 mA，看压降只涨了约 60 mV——这就是“指数阀门”。</li><li>把电流从 1 mA 拖到 2 mA，看 r_d 是不是减半（r_d = U_T/I）。</li><li>把温度升高 25 °C，同一电流下压降少了多少？</li></ol>
+    <div class="ctls" id="c1a"></div><div class="stats" id="r1a"></div><div class="plot" id="p1a"></div>
+  </div>
+  <div class="w" id="w1b"><h3>三极管工作在哪个区？</h3>
+    <p class="how">固定偏置 NPN：V_CC = 12 V。改变 R_B、R_C、β，看工作点落在输出特性的哪个区，和讲义 1.2 例题的判断方法一一对应。</p>
+    <ol class="task"><li>把 R_B 调小，直到工作点掉进饱和区：此时 U_CE 是多少？β·I_B 还等于 I_C 吗？</li><li>保持 R_B 不变，把 β 翻倍——同样会进饱和吗？这说明固定偏置的什么问题？</li></ol>
+    <div class="ctls" id="c1b"></div><div class="stats" id="r1b"></div><div class="plot" id="p1b"></div>
+  </div>
+</div></section>
+
+<!-- ================= CH2 ================= -->
+<section data-view="ch2" id="v-ch2" hidden><div class="wrap">
+  <div class="kicker">第 2 章 · 基本放大电路</div>
+  <h2>共射放大电压，共集做缓冲，共基跑高频</h2>
+  <p class="lede">图解法和失真请直接去"实验台"。这里比较三种组态，并演示分压偏置为什么能稳定 Q 点。讲义：2.1、2.2、2.3。</p>
+  <div class="w"><h3>三种组态的 A_u、R_i、R_o</h3>
+    <p class="how">同一只管子、同样的静态电流，换一种接法。条形长度按对数刻度画（R_i 从几十欧到上百千欧）。</p>
+    <ol class="task"><li>找出三种组态里 R_i 最大和最小的各是哪一个，对照“乘 (1+β)、除以 (1+β)”的折算规则。</li><li>把 R_c / R_e 调大，看共集的 R_i 怎么变；共射的 A_u 又怎么变？</li></ol>
+    <div class="ctls" id="c2a"></div><div class="plot" id="p2a"></div>
+    <div class="take">记住电阻折算规则：从基极看发射极电阻要乘 (1+β)，从发射极看基极电阻要除以 (1+β)。</div>
+  </div>
+  <div class="w"><h3>换管子 β 翻倍，I_CQ 变多少？</h3>
+    <p class="how">上：固定偏置；下：分压偏置（R_b1 = 30 kΩ，R_b2 = 10 kΩ，R_e = 1.2 kΩ）。拖动 β 和温度。</p>
+    <ol class="task"><li>把 β 从 100 拖到 200：上面的 I_CQ 翻倍了吗？下面的呢？</li><li>把温度升高 50 °C，比较两种偏置的 I_CQ 各变了百分之几。</li></ol>
+    <div class="ctls" id="c2b"></div><div class="plot" id="p2b"></div>
+  </div>
+  <div class="w" id="a2m"><h3>MOS 共源放大：Q 点与增益</h3>
+    <p class="how"><b>为什么要看它：</b>增强型 MOS 的栅极不取电流，却必须靠偏置电阻把 U_GS 钉在 U_th 以上；这三张图帮你看清 Q 点在哪、离截止和可变电阻区各有多远。拖 R_g1、R_g2 看 U_GS 怎么动，拖 R_d、R_s 看 Q 点沿负载线怎么滑。管子：K = 0.5 mA/V²，U_th = 2 V，V_DD = 12 V，忽略沟道长度调制。</p>
+    <ol class="task"><li>点"正常放大"：交点 Q = (3 V, 0.5 mA)；灰点是平方律公式的另一个根（U_GS = 0 &lt; U_th），物理上不存在，要舍去。</li><li>切换"有 / 无 C_s"：A_u 从 −10 变成 −3.33（R_s 有负反馈，同第 2 章 R_e）；再接上 R_L，A_u 减半。</li><li>点"栅极直接接地"：U_GS = 0，管子截止，输出 12 V，不放大。再点"Q 点太低"和"Q 点太高"，对比哪一边先被削平。</li></ol>
+    <div class="chips" id="pre2m"></div>
+    <div class="ctls" id="c2m"></div>
+    <div class="chips" id="k2m"></div><div class="chips" id="l2m"></div>
+    <div class="stats" id="r2m"></div>
+    <div class="take" id="t2m"></div>
+    <div class="g2" style="margin-top:20px">
+      <div><div class="cap" style="margin:0 0 4px"><b>转移特性与偏置线：交点就是 Q 点。</b>为什么要看它：直接看出为什么要舍去一个根。拖 R_g1 / R_g2 看偏置线左右平移，拖 R_s 看它的斜率。</div><div class="plot" id="p2m1"></div></div>
+      <div><div class="cap" style="margin:0 0 4px"><b>输出特性、三个区和直流负载线。</b>为什么要看它：Q 点要落在恒流区，才有放大。拖 R_d 看负载线转动，Q 点左移进入可变电阻区。</div><div class="plot" id="p2m2"></div></div>
+    </div>
+    <h3 style="margin-top:22px;font-size:17px">示波器：输入（黄）与输出（青）</h3>
+    <p class="cap" style="margin:0 0 6px">为什么要看它：把"哪一边先削顶"变成看得见的波形。拖"输入幅度"，输出与输入反相；Q 点偏低顶部先平，Q 点偏高底部先平。</p>
+    <div class="scopebox"><div class="lbl"><span class="y1" id="m2s1">CH1 u_i</span><span class="y2" id="m2s2">CH2 u_o</span><span id="m2s3"></span></div><div class="plot" id="p2m3"></div></div>
+    <div class="take">对比共射：g_m 只有 1 mS（三极管 g_m = I_C/U_T 可达几十 mS），所以增益小得多；但 R_i = R_g1 ∥ R_g2 是由偏置电阻定的几十千欧，比 r_be 大得多，不吃信号源的力气。</div>
+  </div>
+</div></section>
+
+<!-- ================= CH3 ================= -->
+<section data-view="ch3" id="v-ch3" hidden><div class="wrap">
+  <div class="kicker">第 3 章 · 多级放大与差分放大</div>
+  <h2>只放大"差"，压住"共"</h2>
+  <p class="lede">两路输入 = 差模信号（有用）+ 共模信号（温漂、50 Hz 干扰）。尾巴电阻越大（或换成恒流源），共模抑制比越高。讲义：3。</p>
+  <div class="w"><h3>微弱差模信号 + 1 V 工频干扰</h3>
+    <p class="how">差模：1 kHz、10 mV；共模：50 Hz、幅度可调。拖动尾电阻，或者换成恒流源，看单端输出里干扰还剩多少。</p>
+    <ol class="task"><li>把尾电阻从最小拖到最大，看输出里 50 Hz 的慢波越来越小，K_CMR 读数怎么变。</li><li>换成恒流源：干扰几乎看不见了——恒流源相当于一个多大的尾电阻？</li></ol>
+    <div class="ctls" id="c3a"></div><div class="stats" id="r3a"></div>
+    <div class="g2"><div><div class="cap">两个输入端 u_I1（黄）、u_I2（青）</div><div class="plot" id="p3a"></div></div><div><div class="cap">单端输出 Δu_O1</div><div class="plot" id="p3b"></div></div></div>
+  </div>
+</div></section>
+
+<!-- ================= CH4 ================= -->
+<section data-view="ch4" id="v-ch4" hidden><div class="wrap">
+  <div class="kicker">第 4 章 · 集成运算放大电路</div>
+  <h2>小信号看 GBW，大信号看压摆率</h2>
+  <p class="lede">运放 = 差分输入级 + 高增益中间级 + 互补输出级 + 电流源偏置。用的时候最常碰到的两个极限：增益带宽积和压摆率。讲义：4。</p>
+  <div class="w"><h3>运放内部结构</h3><div class="plot" id="p4s"></div></div>
+  <div class="w"><h3>同相放大器的输出会不会跟不上？</h3>
+    <p class="how">选一个运放，设闭环增益、输入频率和幅度。虚线是理想输出，实线是考虑 GBW（一阶带宽）和 SR（斜率上限）后的仿真输出。</p>
+    <ol class="task"><li>小幅度下把频率一路调高，输出幅度什么时候开始掉？那个频率 × 闭环增益 ≈ GBW 吗？</li><li>频率不变，把幅度调大：正弦什么时候变成三角形？这是 SR 在限制，不是 GBW。</li></ol>
+    <div class="chips" id="k4"></div><div class="ctls" id="c4a"></div><div class="stats" id="r4a"></div><div class="plot" id="p4a"></div>
+  </div>
+</div></section>
+
+<!-- ================= CH5 ================= -->
+<section data-view="ch5" id="v-ch5" hidden><div class="wrap">
+  <div class="kicker">第 5 章 · 频率响应</div>
+  <h2>低频被耦合电容卡住，高频被结电容卡住</h2>
+  <p class="lede">中频段增益平坦；f_L 以下以 +20 dB/十倍频下降，f_H 以上以 −20 dB/十倍频下降，转折点处 −3 dB、相位偏 45°。讲义：5。</p>
+  <div class="w"><h3>可拖动的波特图</h3>
+    <p class="how">实线为精确曲线，虚线为渐近折线。拖动"探针频率"读数。</p>
+    <ol class="task"><li>把探针频率拖到 f_L 上，读幅度是不是比中频低 3 dB、相位是不是偏了 45°。</li><li>把 f_L 往左拖（相当于加大耦合电容）、f_H 往右拖（相当于减小结电容），看通频带变宽；探针频率处的读数跟着怎么变？</li></ol>
+    <div class="ctls" id="c5a"></div><div class="stats" id="r5a"></div>
+    <div class="g2"><div><div class="cap">幅频 20lg|A_u|（dB）</div><div class="plot" id="p5a"></div></div><div><div class="cap">相频 φ（°）</div><div class="plot" id="p5b"></div></div></div>
+  </div>
+  <div class="w"><h3>密勒效应：增益越大，带宽越窄</h3>
+    <p class="how">共射电路 I_CQ = 1 mA，C_π = 20 pF，C_μ = 2 pF，R_s + r_bb' = 700 Ω。拖动 R_L'，看 C_μ 被放大成多大的输入电容。</p>
+    <ol class="task"><li>把 R_L' 翻倍，看密勒电容和 f_H 各怎么变：增益和带宽是不是此消彼长？</li></ol>
+    <div class="ctls" id="c5b"></div><div class="stats" id="r5b"></div>
+  </div>
+</div></section>
+
+<!-- ================= CH6 ================= -->
+<section data-view="ch6" id="v-ch6" hidden><div class="wrap">
+  <div class="kicker">第 6 章 · 放大电路中的反馈</div>
+  <h2>先认清组态，再看稳不稳</h2>
+  <p class="lede">第一张图判断反馈组态（讲义 6.1）：取样看输出端——取电压还是取电流；比较看输入端——串联还是并联。第二张图讲稳定性（讲义 6.2）：闭环增益 ≈ 1/F。在开环幅频图上画一条高度为 1/F 的水平线，它与 |A| 的交点就是环路增益 = 1 的频率；那里离 −180° 还剩多少相位，就是相位裕度。讲义：6.1、6.2。</p>
+  <div class="w" id="w6b"><h3>判断反馈组态：取样点和比较点</h3>
+    <p class="how">点选输出端怎么取样、输入端怎么比较，电路图和结论一起变。⊕⊖ 是瞬时极性：假设输入往上走，看反馈回来的方向。</p>
+    <ol class="task"><li>依次点出四种组态，各说出一个实际电路（同相放大、反相放大、LED 恒流、电流放大）。</li><li>选“取电压”，按“输出短路法”：反馈网络变灰了——说明反馈正比于输出电压。再换“取电流”按一次，反馈还在吗？</li><li>把比较方式在“串联 / 并联”之间切换，看输入电阻一栏怎么变，想想为什么（串联：反馈电压顶着输入，取的电流更少）。</li></ol>
+  </div>
+  <div class="w"><h3>三极点放大器 + 电阻反馈</h3>
+    <p class="how">A(f) = 10⁴ / (1 + jf/f_1)(1 + jf/10⁵)(1 + jf/10⁵)。降低闭环增益（加深反馈），看相位裕度和阶跃响应。打开主极点补偿，把 f_1 压到 10 Hz：此后闭环增益低到约 10 倍都能稳定，但接成跟随器仍不够（真正的密勒补偿还会把第二个极点推高）。</p>
+    <ol class="task"><li>把闭环增益从 3000 慢慢往下拖，看相位裕度掉到 45° 以下、阶跃响应开始过冲，最后变成自激。</li><li>打开主极点补偿，再拖到 10 倍：稳了，代价是什么？（看开环曲线的带宽）</li></ol>
+    <div class="ctls" id="c6a"></div><div class="stats" id="r6a"></div>
+    <div class="g2"><div><div class="cap">开环 |A|（红）与 1/F 线（黑）；下方为环路相位</div><div class="plot" id="p6a"></div></div><div><div class="cap">闭环阶跃响应（输出按理想值 1/F 归一化；环路增益不够大时稳态低于 1）</div><div class="plot" id="p6b"></div></div></div>
+  </div>
+</div></section>
+
+<!-- ================= CH7 ================= -->
+<section data-view="ch7" id="v-ch7" hidden><div class="wrap">
+  <div class="kicker">第 7 章 · 信号的运算和处理</div>
+  <h2>虚短 + 虚断 + 一个节点电流方程</h2>
+  <p class="lede">运放加负反馈时 u_P = u_N、i_P = i_N = 0。比例、加减、积分、微分都由此推出；二阶有源滤波器的形状由 Q 值决定。讲义：7.1、7.2。</p>
+  <div class="w"><h3>运算电路示波器</h3>
+    <p class="how">选电路，看输入（黄）和输出（青）。运放电源 ±12 V，输出饱和在 ±11 V。</p>
+    <ol class="task"><li>选反相比例，把 R_f / R_1 调大到输出碰到 ±11 V，看波形被削顶。</li><li>选积分电路、方波输入：输出是斜坡，不会跟着方波一下子跳——电容电压不能突变。</li></ol>
+    <div class="chips" id="k7"></div><div class="ctls" id="c7a"></div><div class="stats" id="r7a"></div>
+    <div class="scopebox"><div class="lbl"><span class="y1" id="s7a">CH1 输入</span><span class="y2" id="s7b">CH2 输出</span><span id="s7c"></span></div><div class="plot" id="p7a"></div></div>
+  </div>
+  <div class="w"><h3>二阶 Sallen-Key 滤波器：Q 值的含义</h3>
+    <p class="how">等值元件，f_0 = 1/(2πRC)，Q = 1/(3 − A_up)。拖动 A_up，或点预设。A_up 接近 3 时出现尖峰，≥ 3 时振荡。</p>
+    <ol class="task"><li>把 A_up 从 1 拖到 2.9，看 f_0 处的尖峰怎么长出来；Q = 0.707 时曲线最平（巴特沃斯）。</li></ol>
+    <div class="chips" id="k7b"></div><div class="ctls" id="c7b"></div><div class="stats" id="r7b"></div><div class="plot" id="p7b"></div>
+  </div>
+</div></section>
+
+<!-- ================= CH8 ================= -->
+<section data-view="ch8" id="v-ch8" hidden><div class="wrap">
+  <div class="kicker">第 8 章 · 波形的发生和信号的转换</div>
+  <h2>振荡器是故意做出来的自激</h2>
+  <p class="lede">文氏桥 f_0 = 1/(2πRC)，反馈系数 1/3，所以放大倍数要略大于 3；滞回比较器靠正反馈得到两个阈值，抗噪声。讲义：8.1、8.2。</p>
+  <div class="w"><h3>文氏桥振荡器起振过程</h3>
+    <p class="how">从一点噪声开始仿真 30 ms。A = 1 + R_f/R_1。A &lt; 3：衰减；A 略大于 3：慢慢长大；A 太大且没有稳幅：削顶。打开二极管稳幅看幅度如何被限制。</p>
+    <ol class="task"><li>把 A 设成 2.9、3.05、4，各看 30 ms 里波形是消失、慢慢长大还是被削顶。</li><li>先取消勾选二极管稳幅、把 A 调到 4，看削顶；再勾上稳幅：削顶消失了吗？幅度停在多少？</li></ol>
+    <div class="ctls" id="c8a"></div><div class="stats" id="r8a"></div>
+    <div class="scopebox"><div class="lbl"><span class="y2">u_O</span><span>3 ms/div</span></div><div class="plot" id="p8a"></div></div>
+  </div>
+  <div class="w"><h3>单限比较器 vs 滞回比较器</h3>
+    <p class="how">缓慢的正弦 + 噪声。没有滞回时，输入在阈值附近时输出会来回抖；加回差后只翻转一次。</p>
+    <ol class="task"><li>先不加回差，把噪声调大，数一数每次过阈值输出抖了几下。</li><li>把回差调到比噪声峰峰值略大：抖动正好消失——这就是选回差的依据。</li></ol>
+    <div class="ctls" id="c8b"></div><div class="stats" id="r8b"></div>
+    <div class="g2"><div><div class="cap">输入（黄）与阈值（虚线）、输出（青）</div><div class="plot" id="p8b"></div></div><div><div class="cap">电压传输特性</div><div class="plot" id="p8c"></div></div></div>
+  </div>
+</div></section>
+
+<!-- ================= CH9 ================= -->
+<section data-view="ch9" id="v-ch9" hidden><div class="wrap">
+  <div class="kicker">第 9 章 · 功率放大电路</div>
+  <h2>效率 78.5% 的代价是交越失真</h2>
+  <p class="lede">OCL 乙类推挽：两管轮流导通，最高效率 π/4；但输入在 ±0.6 V 内两管都截止。给一点偏置（甲乙类）就能消除。讲义：9。</p>
+  <div class="w"><h3>交越失真</h3>
+    <p class="how">V_CC = ±15 V，R_L = 8 Ω。降低输入幅度看交越失真占比变大；增大偏置电压（两基极间）看台阶消失、静态电流上升。</p>
+    <ol class="task"><li>偏置为 0 时把输入调小，过零处的台阶占了波形多大一部分？</li><li>把偏置加到约 1.2 V：台阶消失时静态电流是多少？</li></ol>
+    <div class="ctls" id="c9a"></div><div class="stats" id="r9a"></div>
+    <div class="g2"><div><div class="cap">输入（黄）与输出（青）</div><div class="plot" id="p9a"></div></div><div><div class="cap">两管电流 i_C1（青）、i_C2（红）</div><div class="plot" id="p9b"></div></div></div>
+  </div>
+  <div class="w"><h3>功率、效率和管耗随输出幅度变化</h3>
+    <p class="how">横轴为 U_om/V_CC。注意每管管耗在 U_om ≈ 0.64 V_CC 处最大，而不是满输出时。</p>
+    <ol class="task"><li>拖到管耗最大的位置，读出此时的效率；再拖到满输出，效率是不是接近 78.5%？</li></ol>
+    <div class="ctls" id="c9b"></div><div class="stats" id="r9b"></div><div class="plot" id="p9c"></div>
+  </div>
+</div></section>
+
+<!-- ================= CH10 ================= -->
+<section data-view="ch10" id="v-ch10" hidden><div class="wrap">
+  <div class="kicker">第 10 章 · 直流电源</div>
+  <h2>变压、整流、滤波、稳压</h2>
+  <p class="lede">桥式整流 + 电容滤波带载时 U_O ≈ 1.2 U_2，纹波 ≈ I_O/(2fC)；线性稳压器要求输入最低点仍高于"输出 + 压差"，多余的电压全部变成热。讲义：10。</p>
+  <div class="w"><h3>从 230 V 到稳定的直流</h3>
+    <p class="how">50 Hz 电网，变压器副边 U_2（有效值）。调电容、负载电流和稳压器，找到纹波谷底跌破压差的那一刻。</p>
+    <ol class="task"><li>负载电流加倍，纹波变大多少？再把电容加倍，纹波回来了吗？（纹波 ≈ I_O/(2fC)）</li><li>把负载电流一直加大：电源电压基本不变、电流跟着负载走——电源不是恒流源。</li><li>把 U_2 调低，直到纹波谷底跌破“输出 + 压差”：稳压输出开始跟着纹波掉。</li></ol>
+    <div class="chips" id="k10"></div><div class="ctls" id="c10a"></div><div class="stats" id="r10a"></div><div class="plot" id="p10a"></div>
+  </div>
+</div></section>
+
+</main>
+<style>
+footer{background:var(--ink);color:var(--bg);padding:28px 0;font-size:14px}
+footer p{max-width:80ch;opacity:.85}
+</style>
+<footer><div class="wrap"><p>配套资料：项目文档中的 16 篇讲义（含习题）与 10 篇答案解析。所有曲线由页面内的简化模型实时计算，数值用于理解趋势，具体器件以 datasheet 为准。</p></div></footer>
+
+<script src="js/u.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/c1.js"></script>
+<script src="js/c2b.js"></script>
+<script src="js/c2.js"></script>
+<script src="js/c3.js"></script>
+<script src="js/c4.js"></script>
+<script src="js/c5.js"></script>
+<script src="js/c6.js"></script>
+<script src="js/c6b.js"></script>
+<script src="js/c7.js"></script>
+<script src="js/c8.js"></script>
+<script src="js/c9.js"></script>
+<script src="js/c10.js"></script>
+<script>{
+const views=[...document.querySelectorAll('section[data-view]')];
+const links=[...document.querySelectorAll('#nav a')];
+/* 页面标识：#ch5 或 #ch2--a2m（视图 + 视图内某张图的 id） */
+const EMB=window.parent!==window, COASTER=(/\/lab\/index\.html$/.test(location.pathname)?'../index.html':'../电子过山车/index.html');
+/* 实验室视图 -> 过山车章节（用于"去 3D 看器件内部"） */
+const TO3D={lab:4,ch1:1,ch2:6,ch3:7,ch4:8,ch5:9,ch6:10,ch7:11,ch8:13,ch9:14,ch10:15};
+if(EMB){document.body.classList.add('emb')}else{document.getElementById('merged').hidden=false}
+function sync3D(h){const xl=document.getElementById('xlink'),ch=TO3D[h]||1;
+  if(EMB){xl.textContent='去 3D 看器件内部 →';xl.href='#';xl.onclick=e=>{e.preventDefault();parent.postMessage({type:'coaster-go',ch},'*')}}
+  else{xl.textContent='想看器件和电路内部怎么动 → 《游戏模电》（3D 一步步讲）';xl.href=COASTER+'#ch'+ch;document.getElementById('mlink').href=COASTER+'#lab-'+h}
+  if(EMB)parent.postMessage({type:'lab-view',view:h},'*')}
+function show(){
+  const raw=location.hash.slice(1).split('--');let h=raw[0];if(!views.some(v=>v.dataset.view===h))h='lab';
+  views.forEach(v=>v.hidden=v.dataset.view!==h);
+  links.forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const cur=links.find(a=>a.getAttribute('href')==='#'+h);if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+  App.activate(h);sync3D(h);
+  if(raw[1]){const t=document.getElementById(raw[1]);if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),60)}
+}
+addEventListener('hashchange',()=>{show();if(!location.hash.includes('--'))scrollTo(0,0)});show();
+}</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+services:
+  tutorial:
+    build: .
+    image: danny-ee-tutorial:local
+    ports:
+      - "${PORT:-8080}:80"
+    restart: unless-stopped
+

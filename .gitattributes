@@ -1,0 +1,10 @@
+# 保持交付原件的字节不变（原包混有 LF / CRLF 与 3 个带 BOM 的文件）
+* -text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.zip binary
+*.woff2 binary
