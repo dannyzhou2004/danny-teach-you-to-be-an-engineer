@@ -21,7 +21,7 @@
       sim.events.length = 0; for (const k in sim.rate) sim.rate[k] = 0;
       W.cnt0 = Object.assign({}, sim.stats); W.info = ''; W.timeScale = o.speed || 1;
       W.chart.curves = []; W.chart.live = null; W.chart.scope = []; W.chartDirty = true;
-      ctx.label('E', '发射区 E（N 型，掺得很多）'); ctx.label('B', '基区 B（P 型）'); ctx.label('C', '集电区 C（N 型）');
+      ctx.label('E', 'Emitterzone E (n-dotiert, stark dotiert)'); ctx.label('B', 'Basiszone B (p-dotiert)'); ctx.label('C', 'Kollektorzone C (n-dotiert)');
       if (o.hero) { W.autoHero = true; W.autoLaunch = true; W.pickHero(); }
     }
     const fI = I => W.fmtI(I);
@@ -32,64 +32,64 @@
 
     /* ================= 0 总览 ================= */
     S.push({
-      sec: '0 Überblick', title: '三极管在电路里：小电流开大电流',
-      q: '先别管里面，三极管在电路里干什么？',
-      body: '三极管有三只脚：<b>基极 B、集电极 C、发射极 E</b>。左边小电池经开关和电阻接基极，右边大电池经灯泡接集电极，两路共用发射极回到电池 −。<br>开关断开时，<b>灯不亮</b>。开关一闭合，基极只流进 <b>20 µA</b>，集电极却流过 <b>2 mA</b>，灯亮了。两股电流在发射极汇合流出：<b>I_E = I_B + I_C</b>。',
-      one: '基极的小电流，控制集电极的大电流。', next: '它里面发生了什么？钻进去看看。',
-      hard: '这里用的是一只普通小功率管，β = I_C/I_B = 100。开关反复通断，就是三极管当"开关"用；如果基极电流连续变化，就是"放大"。',
-      mis: '集电极的大电流是从基极"放大"出来的——它其实来自右边的大电池，基极只是在控制它。',
-      why: ['二极管只能单向放行，没法让一路小电流去指挥另一路大电流。', '基极几十微安就能开关、调节集电极几毫安甚至几安的电流。', '日常：遥控车、玩具里单片机驱动电机和灯｜工业现场：PLC 晶体管输出驱动小继电器、电磁阀线圈'],
-      whyS: ['上一章的弹珠台只会单向放行，没法用小力气去管大流量。', '基极这边轻轻一推，集电极那边就放过一大股弹珠：小力气管大流量。', '日常里：遥控车、玩具里的小芯片靠三极管去开电机和灯｜工厂里：PLC 的晶体管输出靠它去推小继电器和指示灯'],
-      note: '灯泡当成固定电阻；"20 µA / 2 mA"是按 β = 100 取的示意数字，真实三极管每只的 β 都不一样。',
-      noteS: '这一步还没开始比喻，看的是真实电路图；灯泡当成固定电阻，"20 µA / 2 mA"只是示意数字。',
+      sec: '0 Überblick', title: 'Bipolartransistor in der Schaltung: kleiner Strom schaltet großen Strom',
+      q: 'Noch egal, was innen passiert: Was macht der Bipolartransistor in einer Schaltung?',
+      body: 'Ein Bipolartransistor hat drei Anschlüsse: <b>Basis B, Kollektor C und Emitter E</b>. Die kleine Batterie links ist über einen Schalter und einen Widerstand mit der Basis verbunden, die große Batterie rechts über eine Lampe mit dem Kollektor; beide Wege nutzen den Emitter gemeinsam als Rückweg zum Minuspol (−) der Batterien.<br>Ist der Schalter offen, <b>leuchtet die Lampe nicht</b>. Schließt du ihn, fließen in die Basis nur <b>20 µA</b>, durch den Kollektor aber <b>2 mA</b> – die Lampe leuchtet. Beide Ströme treffen sich am Emitter und fließen gemeinsam ab: <b>I_E = I_B + I_C</b>.',
+      one: 'Der kleine Basisstrom steuert den großen Kollektorstrom.', next: 'Was passiert in seinem Inneren? Schau mal hinein.',
+      hard: 'Hier wird ein gewöhnlicher Kleinleistungstransistor mit β = I_C/I_B = 100 verwendet. Schaltest du ihn immer wieder ein und aus, nutzt du den Bipolartransistor als „Schalter“; ändert sich der Basisstrom kontinuierlich, arbeitet er als „Verstärker“.',
+      mis: 'Der große Kollektorstrom wird aus der Basis heraus „verstärkt“ – tatsächlich stammt er aus der großen Batterie rechts; die Basis steuert ihn nur.',
+      why: ['Eine Diode lässt nur in eine Richtung Strom durch und kann keinen kleinen Strom zur Steuerung eines großen Stroms nutzen.', 'Schon einige zehn Mikroampere im Basisstrom können einige Milliampere oder sogar Ampere im Kollektor schalten und steuern.', 'Alltag: In ferngesteuerten Autos und Spielzeugen treibt ein Mikrocontroller über den Transistor Motoren und Lampen an | Industrie: Transistorausgänge einer SPS treiben kleine Relais und Magnetventilspulen an'],
+      whyS: ['Die Murmelbahn aus dem letzten Kapitel lässt nur in eine Richtung durch und kann mit wenig Kraft keinen großen Durchfluss steuern.', 'Ein leichter Schubs auf der Basis-Seite lässt auf der Kollektor-Seite einen großen Murmelstrom durch: wenig Kraft steuert großen Durchfluss.', 'Alltag: Kleine Chips in ferngesteuerten Autos und Spielzeugen schalten mit dem Transistor Motoren und Lampen | Fabrik: Transistorausgänge einer SPS schalten damit kleine Relais und Leuchtanzeigen'],
+      note: 'Die Lampe wird als fester Widerstand behandelt; „20 µA / 2 mA“ sind Beispielwerte für β = 100. Bei echten Bipolartransistoren hat jedes Exemplar ein eigenes β.',
+      noteS: 'Dieser Schritt kommt noch ohne Metapher aus und zeigt den echten Schaltplan; die Lampe wird als fester Widerstand behandelt, „20 µA / 2 mA“ sind nur Beispielwerte.',
       labels: [], cam: W.ov.cam,
       enter() { setup({ UBE: 0, UCE: 5, view: { circuit: false, board: 0 } }); W.ov.show({ baseOn: false, k: 0 }); },
       tick(t) { const ph = t % 9, on = ph > 2.5 && ph < 8; W.ov.state.baseOn = on; W.ov.state.k = on ? Math.min(1, (ph - 2.5) / 0.8) : 0; }
     });
     S.push({
-      sec: '0 Überblick', title: '钻进三极管里面',
-      q: '它里面发生了什么？钻进去看看。',
-      body: '镜头推近电路图里的三极管：真实元件是一个<b>黑色半圆柱</b>，三根腿从左到右是 <b>E、B、C</b>。让外壳变透明，里面是一小块硅晶体，分成三段：<b>发射区</b>（接 E）、很薄的<b>基区</b>（接 B）、<b>集电区</b>（接 C）——一块 <b>N-P-N 三明治</b>。<br>接下来的所有故事都发生在这块晶体里。先从你已经认识的部分开始：左半边的 PN 结。',
-      one: '三极管里面 = 一块 N-P-N 三明治晶体。', next: '先从认识的部分开始：左半边那个 PN 结是什么样？',
-      mis: '三段一样厚、一样"浓"，所以 E 和 C 可以随便对调——三段做得很不一样：发射区杂质最多，基区非常薄，集电区面积最大（后面会讲为什么）。',
-      note: '画面里的腿序 E-B-C 是常见 TO-92 封装小功率 NPN 管的一种排列；不同型号排列不同，以数据手册为准。',
+      sec: '0 Überblick', title: 'Hinein in den Bipolartransistor',
+      q: 'Was passiert in seinem Inneren? Schau mal hinein.',
+      body: 'Die Kamera fährt im Schaltplan auf den Bipolartransistor zu: Das echte Bauteil ist ein <b>schwarzer Halbzylinder</b>, seine drei Beine heißen von links nach rechts <b>E, B, C</b>. Mach das Gehäuse transparent: Darin sitzt ein kleines Siliziumkristall, aufgeteilt in drei Abschnitte: die <b>Emitterzone</b> (an E), die sehr dünne <b>Basiszone</b> (an B) und die <b>Kollektorzone</b> (an C) – ein <b>N-P-N-Sandwich</b>.<br>Alles Weitere spielt sich in diesem Kristall ab. Fang mit dem an, was du schon kennst: mit dem PN-Übergang in der linken Hälfte.',
+      one: 'Im Bipolartransistor steckt ein N-P-N-Sandwichkristall.', next: 'Fang mit dem Bekannten an: Wie sieht der PN-Übergang in der linken Hälfte aus?',
+      mis: 'Alle drei Abschnitte sind gleich dick und gleich „stark“ dotiert, deshalb kann man E und C beliebig vertauschen – in Wahrheit sind sie sehr verschieden: Die Emitterzone ist am stärksten dotiert, die Basiszone extrem dünn und die Kollektorzone hat die größte Fläche (warum, erfährst du später).',
+      note: 'Die Beinanordnung E-B-C im Bild ist eine übliche Anordnung bei kleinen NPN-Transistoren im TO-92-Gehäuse; andere Typen sind anders beschaltet – maßgeblich ist das Datenblatt.',
       labels: [], cam: W.ov.cam,
       enter() { setup({ UBE: 0, UCE: 0, warm: 2, view: { circuit: false, board: 0 } }); W.ov.show({ dive: true, endCam: cams.crysB, onArrive: () => W.showStepLabels(['E', 'B', 'C', 'jE', 'jC']) }); }
     });
 
     /* ================= A 从二极管出发 ================= */
     S.push({
-      sec: 'A Von der Diode aus', title: '回顾：一个 PN 结',
-      q: '先从认识的部分开始：左半边那个 PN 结是什么样？',
-      body: '先只拿出上一章的老朋友：左边 <b>N 型</b>（橙色 ⊕ 杂质，多电子），右边 <b>P 型</b>（紫色 ⊖ 杂质，多空穴）。后面的能量展板上，交界处是一道<b>坡</b>，电子要往右走就得往上爬。现在没加电压，两边相安无事。',
-      one: '三极管的左半边，就是一个普通的 PN 结。', next: '给它正偏，电子冲进 P 区以后会怎样？',
-      hard: '本章把左边这个 N 区叫"发射区"，它比 P 区掺得多得多（N⁺P 结），所以正偏时几乎全是电子从左往右注入，空穴从右往左注入可以忽略。',
-      mis: '不加电压时，N 区的电子会一直往 P 区流——交界处那道坡挡着，往右爬和往左滚的电子一样多，净电流是 0（上一章的零偏）。',
-      note: '本章简化：只画电子从发射区注入基区，忽略空穴从基区注入发射区的那一小部分。',
+      sec: 'A Von der Diode aus', title: 'Rückblick: ein PN-Übergang',
+      q: 'Fang mit dem Bekannten an: Wie sieht der PN-Übergang in der linken Hälfte aus?',
+      body: 'Nimm zunächst nur den alten Bekannten aus dem letzten Kapitel: links <b>n-dotiert</b> (orange ⊕-Störstellen, viele Elektronen), rechts <b>p-dotiert</b> (lila ⊖-Störstellen, viele Löcher). Auf der Energietafel dahinter bildet die Grenze einen <b>Hang</b>; ein Elektron, das nach rechts will, muss hinaufsteigen. Im Moment liegt keine Spannung an, und beide Seiten lassen einander in Ruhe.',
+      one: 'Die linke Hälfte des Bipolartransistors ist einfach ein gewöhnlicher PN-Übergang.', next: 'Was passiert mit den Elektronen, wenn du ihn in Durchlassrichtung vorspannst und sie in die p-Zone stürmen?',
+      hard: 'In diesem Kapitel heißt der linke n-Bereich „Emitterzone“. Er ist viel stärker dotiert als die p-Zone (N⁺P-Übergang), deshalb werden bei Vorwärtsspannung fast ausschließlich Elektronen von links nach rechts injiziert; die Injektion von Löchern von rechts nach links ist vernachlässigbar.',
+      mis: 'Ohne Spannung würden die Elektronen aus der n-Zone ständig in die p-Zone strömen – doch der Hang an der Grenze hält sie zurück: Genauso viele Elektronen klettern nach rechts wie nach links rollen, der Nettostrom ist 0 (die Nullvorspannung aus dem letzten Kapitel).',
+      note: 'Vereinfachung in diesem Kapitel: Gezeigt wird nur die Injektion von Elektronen aus der Emitterzone in die Basiszone; der kleine Anteil an Löchern, die von der Basiszone in die Emitterzone injiziert werden, bleibt außen vor.',
       labels: ['E', 'B', 'jE', 'bAxE', 'bump', 'vbb', 'rail', 'amE', 'amB', 'flowB'], cam: cams.diode,
-      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2 }); ctx.label('B', 'P 型（之后叫"基区"）'); ctx.label('E', 'N 型（之后叫"发射区"）'); }
+      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2 }); ctx.label('B', 'p-dotiert (wird später „Basiszone“ genannt)'); ctx.label('E', 'n-dotiert (wird später „Emitterzone“ genannt)'); }
     });
     S.push({
-      sec: 'A Von der Diode aus', title: '正偏：电子冲进 P 区，然后掉坑',
-      q: '给它正偏，电子冲进 P 区以后会怎样？',
-      body: '电池 <b>+ 接 P、− 接 N</b>，坡被压低，电子大批翻过来。可一到 P 区，电子就成了<b>少数派</b>，四周全是空穴（红圈）。它边乱走边找，<b>走不了多远就掉进一个空穴</b>（闪一下，叫复合）。每复合一次，电池就得从 P 端抽走一个电子、补上一个新空穴——所以两块表读数一样：<b>流进来多少，就流出去多少</b>。',
-      one: '注入 P 区的电子，迟早会掉进空穴。', next: '要是在它们掉坑之前，有个地方把它们接走呢？',
-      hard: '注入的少子边扩散边复合，浓度按 e^{−x/L_n} 衰减，L_n 叫扩散长度（硅里几十微米）。怎么来的：每往前走同样一小段，都有同样比例的电子掉坑，剩下的就按指数减少。',
-      mis: '电子翻过坡就算"导通"了，后面怎样无所谓——其实二极管电流的大小，就取决于这些电子在 P 区里掉坑的速度。',
-      note: '电子在 P 区里的乱走画成了平面上的走动，真实是在三维晶体里扩散；空穴从 P 区往左注入的那一小股也没画。',
+      sec: 'A Von der Diode aus', title: 'Vorwärtsbetrieb: Elektronen stürmen in die p-Zone und fallen ins Loch',
+      q: 'Was passiert mit den Elektronen, wenn du ihn in Durchlassrichtung vorspannst und sie in die p-Zone stürmen?',
+      body: 'Die Batterie liegt mit <b>+ an P und − an N</b>: Der Hang wird flacher, und Elektronen strömen in Scharen hinüber. Kaum sind sie in der p-Zone, sind sie in der <b>Minderheit</b> – überall Löcher (rote Kreise). Sie irren umher und suchen, doch <b>schon nach kurzem Weg fallen sie in ein Loch</b> (es blitzt kurz auf: Rekombination). Bei jeder Rekombination muss die Batterie am P-Anschluss ein Elektron abziehen und ein neues Loch bereitstellen – deshalb zeigen beide Messgeräte dasselbe: <b>Was hineinfließt, fließt auch wieder hinaus</b>.',
+      one: 'Elektronen, die in die p-Zone injiziert werden, fallen früher oder später in ein Loch.', next: 'Was wäre, wenn sie vorher von irgendwo aufgefangen würden, bevor sie ins Loch fallen?',
+      hard: 'Die injizierten Minoritätsladungsträger diffundieren und rekombinieren dabei; ihre Konzentration fällt gemäß e^{−x/L_n}, wobei L_n die Diffusionslänge heißt (in Silizium einige zehn Mikrometer). Woher kommt das? Auf jedem gleich langen Wegstück fällt derselbe Anteil der Elektronen in ein Loch, der Rest nimmt daher exponentiell ab.',
+      mis: 'Sobald die Elektronen den Hang überwunden haben, ist der Übergang „leitend“ – was danach passiert, sei egal. Tatsächlich hängt die Höhe des Diodenstroms gerade davon ab, wie schnell diese Elektronen in der p-Zone in Löcher fallen.',
+      note: 'Das Umherirren der Elektronen in der p-Zone ist als Bewegung in einer Ebene gezeichnet; in Wirklichkeit diffundieren sie in einem dreidimensionalen Kristall. Auch der kleine Löcherstrom, der von der p-Zone nach links injiziert wird, ist nicht dargestellt.',
       labels: ['E', 'B', 'jE', 'bAxE', 'bump', 'vbb', 'rail', 'amE', 'amB', 'flowB', 'hero'], cam: cams.diode,
-      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2, view: { counters: true, eRoute: true } }); ctx.label('B', 'P 型（之后叫"基区"）'); ctx.label('E', 'N 型（之后叫"发射区"）'); },
+      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2, view: { counters: true, eRoute: true } }); ctx.label('B', 'p-dotiert (wird später „Basiszone“ genannt)'); ctx.label('E', 'n-dotiert (wird später „Emitterzone“ genannt)'); },
       tick(t) { sim.UBE = 0.65 * seg(t, 0.8, 3.5); if (t > 3.5 && !W.autoHero) { W.cnt0 = Object.assign({}, sim.stats); W.autoHero = W.autoLaunch = true; W.pickHero(); } }
     });
     S.push({
-      sec: 'A Von der Diode aus', title: '在 P 区背后再接一块 N',
-      q: '要是在它们掉坑之前，有个地方把它们接走呢？',
-      body: '在 P 区背后再贴一块 <b>N 型</b>，晶体就变成 <b>N-P-N</b> 三明治，这就是 NPN 三极管。三块各有名字：<b>发射区 E</b>（发出电子）、<b>基区 B</b>（夹在中间）、<b>集电区 C</b>（收集电子）。两个交界：<b>发射结</b>（E-B）和<b>集电结</b>（B-C）。先不加电压，看展板：电子从左往右，先<b>上一道坎</b>，再<b>下一道坡</b>——一座<b>小山</b>。',
-      one: '三极管 = 两个 PN 结背靠背，展板上是一座小山。', next: '发射结正偏、集电结反偏，电子能过山吗？',
-      hard: '右边这道坡就是集电结的内建势垒，高度和发射结的一样（都是 qV_bi），只是方向相反。',
-      mis: '三极管就是两个二极管反向串起来——两个分立二极管串起来不能放大，关键在于中间那层 P 必须做在同一块晶体里，而且要薄（后面会看到）。',
-      why: ['上一步：注入 P 区的电子迟早掉坑，全变成了普通二极管电流。', '在电子掉坑之前，由第二个结把它们接走，送进另一个电极（集电极）。', '日常：收音机、助听器里的小功率放大管｜工业现场：接近开关、光电传感器的输出级'],
-      note: '展板上的"小山"只画了电子的能量（导带底）；空穴那条能量线没画。两个结也画得一样大，真实集电结面积大得多。',
+      sec: 'A Von der Diode aus', title: 'Hinter die p-Zone kommt noch ein n-Bereich',
+      q: 'Was wäre, wenn sie vorher von irgendwo aufgefangen würden, bevor sie ins Loch fallen?',
+      body: 'Klebst du hinter die p-Zone noch einen <b>n-dotierten Bereich</b>, entsteht ein <b>N-P-N</b>-Sandwich: ein NPN-Bipolartransistor. Die drei Abschnitte haben Namen: <b>Emitterzone E</b> (gibt Elektronen ab), <b>Basiszone B</b> (liegt in der Mitte), <b>Kollektorzone C</b> (sammelt Elektronen). Dazu kommen zwei Grenzflächen: der <b>Emitter-Basis-Übergang</b> (E-B) und der <b>Basis-Kollektor-Übergang</b> (B-C). Noch keine Spannung angelegt – schau auf die Tafel: Elektronen von links nach rechts müssen erst <b>eine Stufe hinauf</b> und dann <b>einen Hang hinunter</b> – ein <b>kleiner Hügel</b>.',
+      one: 'Bipolartransistor = zwei Rücken an Rücken liegende PN-Übergänge; auf der Tafel ist das ein kleiner Hügel.', next: 'Kommen die Elektronen über den Hügel, wenn der Emitter-Basis-Übergang in Durchlass- und der Basis-Kollektor-Übergang in Sperrrichtung liegt?',
+      hard: 'Der Hang rechts ist die eingebaute Potenzialbarriere des Basis-Kollektor-Übergangs. Sie ist genauso hoch wie die des Emitter-Basis-Übergangs (beide qV_bi), nur entgegengesetzt gerichtet.',
+      mis: 'Ein Bipolartransistor ist einfach eine Gegenreihenschaltung aus zwei Dioden – doch zwei einzelne Dioden in Reihe verstärken nicht. Entscheidend ist, dass die mittlere p-Schicht im selben Kristall sitzt und dünn ist (das siehst du gleich).',
+      why: ['Vorher: Die in die p-Zone injizierten Elektronen fallen früher oder später in Löcher und werden alle zu einem gewöhnlichen Diodenstrom.', 'Bevor die Elektronen in Löcher fallen, fängt sie der zweite Übergang ab und leitet sie zum anderen Anschluss (Kollektor).', 'Alltag: Kleinleistungs-Verstärkertransistoren in Radios und Hörgeräten | Industrie: Ausgangsstufen von Näherungsschaltern und optoelektronischen Sensoren'],
+      note: 'Der „kleine Hügel“ auf der Tafel zeigt nur die Energie der Elektronen (Unterkante des Leitungsbands); die Energie für Löcher ist nicht eingezeichnet. Auch beide Übergänge sind gleich groß gezeichnet, obwohl der Basis-Kollektor-Übergang in Wahrheit viel größer ist.',
       labels: ['E', 'B', 'C', 'jE', 'jC', 'bAxE', 'bump', 'cliff'], cam: cams.all,
       enter() { setup({ hasC: false, xJC: THICK, UBE: 0, UCE: 0, warm: 2, view: { cReveal: 0, circuit: false } }); this.done = false; },
       tick(t) {
@@ -98,14 +98,14 @@
       }
     });
     S.push({
-      sec: 'A Von der Diode aus', title: '加两块电池：小坎压低，悬崖加深',
-      q: '发射结正偏、集电结反偏，电子能过山吗？',
-      body: '接上两块电池，两块电池都以发射极为<b>公共端</b>（前面那根深蓝线），所以叫<b>共射接法</b>：<br>• 左边电池让 <b>U_BE</b>（基极对发射极的电压）≈ 0.65 V：发射结正偏，左边那道坎被<b>压低成小坎</b>；<br>• 右边电池让 <b>U_CE</b>（集电极对发射极的电压）= 5 V：集电结反偏，右边那道坡被<b>拉成悬崖</b>。<br>电子翻过小坎进入基区……可这块基区<b>很厚</b>，大部分电子还没走到悬崖边就<b>掉坑了</b>，只有少数掉下悬崖。看三块电流表：<b>I_C 比 I_B 还小</b>。',
-      one: '基区太厚，电子大多在半路掉坑，集电极收不到多少。', next: '如果把基区做得很薄呢？',
-      hard: '厚基区（W_B ≫ L_n）时，这只"管子"就是两个背靠背的二极管：α = I_C/I_E ≈ e^{−W_B/L_n} 很小，没有放大作用（就是上一步那条按指数减少的曲线，走到 W_B 处还剩多少）。',
-      mis: '接上两块电池，三极管就能放大了——基区太厚时它只是两个背靠背的二极管，I_C 比 I_B 还小，什么也放大不了。',
-      why: ['上一步：光有三明治、不加电压，电子翻不过左边那道坎。', '左边电池让电子出发（发射结正偏），右边电池挖好悬崖接电子（集电结反偏）。', '日常：收音机、话筒放大器的第一级，都先设好偏置｜工业现场：传感器变送器的前级放大，也先设偏置'],
-      note: '两块电池画成直接加在两个结上，没有电阻；"厚基区"只是为了对比，真实三极管没有这样做的。',
+      sec: 'A Von der Diode aus', title: 'Zwei Batterien: die kleine Stufe wird flacher, die Klippe tiefer',
+      q: 'Kommen die Elektronen über den Hügel, wenn der Emitter-Basis-Übergang in Durchlass- und der Basis-Kollektor-Übergang in Sperrrichtung liegt?',
+      body: 'Schließe zwei Batterien an, beide mit dem Emitter als <b>gemeinsamem Bezugspunkt</b> (die dunkelblaue Leitung vorn). Das nennt man <b>Emitterschaltung</b>:<br>• Die linke Batterie stellt <b>U_BE</b> (Basis-Emitter-Spannung) ≈ 0.65 V ein: Der Emitter-Basis-Übergang liegt in Durchlassrichtung, die Stufe links wird <b>flach gedrückt</b>;<br>• Die rechte Batterie stellt <b>U_CE</b> (Kollektor-Emitter-Spannung) = 5 V ein: Der Basis-Kollektor-Übergang liegt in Sperrrichtung, der Hang rechts wird <b>zur Klippe gezogen</b>.<br>Die Elektronen überwinden die kleine Stufe und gelangen in die Basiszone … doch diese Basiszone ist <b>sehr dick</b>: Die meisten Elektronen <b>fallen ins Loch</b>, bevor sie den Rand der Klippe erreichen; nur wenige stürzen hinunter. Schau auf die drei Strommesser: <b>I_C ist sogar kleiner als I_B</b>.',
+      one: 'Die Basiszone ist zu dick: Die meisten Elektronen fallen unterwegs ins Loch, beim Kollektor kommt kaum etwas an.', next: 'Was wäre, wenn du die Basiszone sehr dünn machst?',
+      hard: 'Bei einer dicken Basiszone (W_B ≫ L_n) ist dieser „Transistor“ einfach eine Rücken-an-Rücken-Anordnung zweier Dioden: α = I_C/I_E ≈ e^{−W_B/L_n} ist sehr klein, eine Verstärkung findet nicht statt (es ist genau die exponentiell abfallende Kurve von vorhin: Wie viel ist bei W_B übrig?).',
+      mis: 'Mit zwei Batterien verstärkt der Bipolartransistor doch – nein: Bei zu dicker Basiszone ist er nur eine Rücken-an-Rücken-Schaltung zweier Dioden. I_C ist sogar kleiner als I_B, verstärkt wird nichts.',
+      why: ['Vorher: Mit dem Sandwich allein, aber ohne Spannung, kommen die Elektronen nicht über die linke Stufe.', 'Die linke Batterie setzt die Elektronen in Bewegung (Emitter-Basis-Übergang in Durchlassrichtung), die rechte gräbt die Klippe und fängt sie auf (Basis-Kollektor-Übergang in Sperrrichtung).', 'Alltag: In Radios und in der ersten Stufe von Mikrofonverstärkern wird zuerst die Vorspannung eingestellt | Industrie: Auch die Vorverstärkerstufe eines Sensor-Messumformers braucht zuerst ihre Vorspannung'],
+      note: 'Die beiden Batterien sind direkt an den Übergängen gezeichnet, ohne Widerstände; die „dicke Basiszone“ dient nur dem Vergleich – echte Bipolartransistoren werden so nicht gebaut.',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ xJC: THICK, UBE: 0, UCE: 0, warm: 2, view: { counters: true, eRoute: true } }); },
       tick(t) { sim.UBE = 0.65 * seg(t, 0.8, 3); sim.UCE = 0.65 * seg(t, 0.8, 3) + 4.35 * seg(t, 3, 5); if (t > 5 && !W.autoHero) { W.cnt0 = Object.assign({}, sim.stats); W.autoHero = W.autoLaunch = true; W.pickHero(); } }
@@ -113,14 +113,14 @@
 
     /* ================= B 薄基区 ================= */
     S.push({
-      sec: 'B Dünne Basiszone', title: '把基区做薄：电子来不及掉坑',
-      q: '如果把基区做得很薄呢？',
-      body: '把基区压到<b>很薄</b>（真实器件不到 1 微米）。电子翻过小坎后，<b>还没来得及碰上空穴，就已经走到悬崖边，一头栽进集电区</b>（听见"咻"一声）。掉下悬崖的电子再也爬不回来，只能顺着集电极的导线流走。现在看电流表：<b>I_C 一下子变得和 I_E 差不多大</b>，I_B 只剩一点点。',
-      one: '基区薄，电子几乎全部掉下悬崖被集电区收走。', next: '那剩下那一小点 I_B 是什么？',
-      hard: 'α = I_C/I_E ≈ 1 − W_B²/(2L_n²)，基区越薄 α 越接近 1。怎么来的：电子是乱走着穿过基区的，乱走穿过宽度 W_B 要花的时间和 W_B² 成正比，路上掉坑的比例也就跟 W_B² 走。',
-      mis: '集电结反偏，所以不该有电流过去——反偏只挡住"想从 N 往 P 爬"的电子；从基区过来的电子是往下掉，悬崖越深掉得越干脆。',
-      why: ['上一步：基区太厚，电子大多半路掉坑，集电极收不到多少。', '电子来不及掉坑就到了悬崖边，绝大部分被集电极收走。', '日常：助听器、收音机里的放大管｜工业现场：4–20 mA 变送器的电流输出级'],
-      note: '画面里的"薄"只是相对的：真实基区不到 1 微米，比画面里还要薄得多。"咻"一声只是提示有电子掉崖。',
+      sec: 'B Dünne Basiszone', title: 'Dünne Basiszone: Die Elektronen schaffen es nicht bis ins Loch',
+      q: 'Was wäre, wenn du die Basiszone sehr dünn machst?',
+      body: 'Drück die Basiszone ganz <b>dünn</b> (bei echten Bauelementen weniger als 1 Mikrometer). Nach der kleinen Stufe sind die Elektronen <b>am Rand der Klippe, bevor sie überhaupt auf ein Loch treffen, und stürzen kopfüber in die Kollektorzone</b> (es macht „Wusch“). Einmal über die Klippe, können sie nicht mehr heraufklettern; sie fließen durch die Kollektorleitung ab. Jetzt schau auf die Strommesser: <b>I_C ist auf einmal fast so groß wie I_E</b>, von I_B bleibt nur ein winziger Rest.',
+      one: 'Dünne Basiszone: Fast alle Elektronen stürzen die Klippe hinunter und werden von der Kollektorzone aufgefangen.', next: 'Und was ist dann der winzige Rest I_B?',
+      hard: 'α = I_C/I_E ≈ 1 − W_B²/(2L_n²); je dünner die Basiszone, desto näher kommt α an 1. Woher kommt das? Die Elektronen durchqueren die Basiszone auf einem Zufallsweg. Die Zeit für diesen Weg über die Breite W_B wächst mit W_B², also wächst auch der Anteil, der unterwegs in ein Loch fällt, mit W_B².',
+      mis: 'Der Basis-Kollektor-Übergang liegt in Sperrrichtung, also dürfte kein Strom fließen – doch die Sperrrichtung hält nur Elektronen auf, die von N nach P hinaufsteigen wollen. Die Elektronen aus der Basiszone fallen nach unten; je tiefer die Klippe, desto bereitwilliger fallen sie.',
+      why: ['Vorher: Die Basiszone war zu dick, die meisten Elektronen fielen unterwegs ins Loch, und beim Kollektor kam kaum etwas an.', 'Die Elektronen erreichen die Klippe, bevor sie ins Loch fallen; der größte Teil wird vom Kollektor aufgefangen.', 'Alltag: Verstärkertransistoren in Hörgeräten und Radios | Industrie: Die Stromausgangsstufe von 4–20-mA-Messumformern'],
+      note: 'Das „dünn“ im Bild ist nur relativ: Eine echte Basiszone ist weniger als 1 Mikrometer dick und damit noch viel dünner als dargestellt. Das „Wusch“ zeigt nur an, dass ein Elektron über die Klippe gestürzt ist.',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ xJC: THICK, UBE: 0.65, UCE: 5, warm: 3, view: { eRoute: true } }); this.done = false; },
       tick(t) {
@@ -129,102 +129,102 @@
       }
     });
     S.push({
-      sec: 'B Dünne Basiszone', title: '掉坑的少数 = 基极电流，β 由此而来',
-      q: '那剩下那一小点 I_B 是什么？',
-      body: '还是有少数电子在穿过薄基区时<b>掉进了空穴</b>。每掉一个，基区就少一个空穴，基极电池就得从基区抽走一个电子、补上一个空穴——<b>这就是基极电流 I_B</b>。<br>所以三块表之间有一条铁律：<b>I_E = I_B + I_C</b>（进来的电子，要么掉坑、要么掉崖）。<br>而"掉崖的"和"掉坑的"之比由基区多薄决定，是个大致固定的数，叫<b>电流放大系数 β = I_C / I_B</b>。为什么固定：每个电子穿过基区时掉坑的机会都一样，出发的人多了，掉崖的和掉坑的就按同样比例一起多。',
-      why: ['上一步还剩一小点 I_B，需要说清三股电流之间是什么关系。', '只要知道 β，就能由 I_B 算出 I_C，反过来也行。', '日常：遥控车里单片机经三极管驱动电机，按 I_C ÷ β 选基极电阻｜工业现场：PLC 晶体管输出驱动电磁阀线圈，同样按 β 选基极电阻'],
-      one: 'I_E = I_B + I_C；β = I_C / I_B 由基区结构决定。', next: '那谁能控制有多少电子出发？',
-      hard: '发射区掺得浓（注入效率高）、基区薄且掺得淡（复合少）、集电结面积大（收得全），这三条就是三极管的结构要求。所以 E 和 C 不能对调使用：对调后 β 会小很多。',
-      mis: 'β 是基极电流"产生"集电极电流的放大倍数——I_B 并不生出 I_C，两者都是发射区出发的同一批电子，只是去向不同。',
-      note: '这只演示管的 β 约 15（为了让掉坑的过程看得见），真实小功率三极管 β 一般是 100–300。快进 3 倍。',
+      sec: 'B Dünne Basiszone', title: 'Die wenigen, die ins Loch fallen = Basisstrom; daher kommt β',
+      q: 'Und was ist dann der winzige Rest I_B?',
+      body: 'Einige wenige Elektronen <b>fallen auf ihrem Weg durch die dünne Basiszone in ein Loch</b>. Für jedes davon fehlt der Basiszone ein Loch; die Basisbatterie muss ein Elektron aus der Basiszone abziehen und ein Loch nachliefern – <b>das ist der Basisstrom I_B</b>.<br>Damit gilt zwischen den drei Messgeräten eine eiserne Regel: <b>I_E = I_B + I_C</b> (Jedes ankommende Elektron fällt entweder ins Loch oder über die Klippe).<br>Das Verhältnis von „über die Klippe“ zu „ins Loch“ hängt davon ab, wie dünn die Basiszone ist. Es ist eine ziemlich feste Zahl und heißt <b>Stromverstärkung β = I_C / I_B</b>. Warum ist sie fest? Jedes Elektron hat beim Durchqueren der Basiszone dieselbe Chance, in ein Loch zu fallen. Starten mehr Elektronen, wachsen die Zahlen derer, die über die Klippe stürzen, und derer, die ins Loch fallen, im selben Verhältnis.',
+      why: ['Vorher blieb ein kleiner Rest I_B; jetzt müssen wir klären, wie die drei Ströme zusammenhängen.', 'Kennst du β, kannst du aus I_B auf I_C schließen – und umgekehrt.', 'Alltag: Treibt ein Mikrocontroller im ferngesteuerten Auto über den Transistor einen Motor an, wählt man den Basiswiderstand nach I_C ÷ β | Industrie: Auch wenn ein Transistorausgang einer SPS eine Magnetventilspule schaltet, wird der Basiswiderstand nach β gewählt'],
+      one: 'I_E = I_B + I_C; β = I_C / I_B wird durch den Aufbau der Basiszone bestimmt.', next: 'Und wer steuert nun, wie viele Elektronen starten?',
+      hard: 'Die Emitterzone ist stark dotiert (hoher Injektionswirkungsgrad), die Basiszone dünn und schwach dotiert (wenig Rekombination), der Basis-Kollektor-Übergang großflächig (damit alles aufgefangen wird) – diese drei Punkte sind die konstruktiven Anforderungen an den Bipolartransistor. Deshalb darf man E und C nicht vertauschen: Dann wäre β viel kleiner.',
+      mis: 'β sei der Verstärkungsfaktor, mit dem der Basisstrom den Kollektorstrom „erzeugt“ – doch I_B erzeugt kein I_C: Beide entstehen aus denselben Elektronen, die in der Emitterzone starten; nur ihr Weg ist verschieden.',
+      note: 'Dieser Demonstrationstransistor hat β ≈ 15 (damit das Fallen in die Löcher sichtbar bleibt); bei echten Kleinleistungstransistoren liegt β meist bei 100–300. 3-fache Wiedergabegeschwindigkeit.',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.65, UCE: 5, warm: 3, speed: 3, hero: true, view: { eRoute: true } }); },
       tick() {
         const c = counts(), R = sim.real();
-        W.info = `数个数：出发 <b>${c.IE}</b> = 掉崖 <b>${c.IC}</b> + 掉坑 <b>${c.rec}</b>${c.rec ? `，比值 ≈ <b>${(c.IC / c.rec).toFixed(1)}</b>` : ''}<br>真实读数：I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}，β = <b>${(R.IC / R.IB).toFixed(0)}</b>`;
+        W.info = `Zähl mit: gestartet <b>${c.IE}</b> = über die Klippe <b>${c.IC}</b> + ins Loch <b>${c.rec}</b>${c.rec ? `, Verhältnis ≈ <b>${(c.IC / c.rec).toFixed(1)}</b>` : ''}<br>Echte Messwerte: I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}, β = <b>${(R.IC / R.IB).toFixed(0)}</b>`;
       }
     });
 
     /* ================= C 谁控制谁 ================= */
     S.push({
-      sec: 'C Was steuert was?', title: 'U_BE 控制小坎：指数控制',
-      q: '那谁能控制有多少电子出发？',
-      body: '出发的电子数只看<b>小坎有多高</b>，小坎的高度由 <b>U_BE</b> 决定。和上一章一样，坎低一点，翻过去的电子就<b>成倍增加</b>（每 60 mV 十倍）——因为能量越高的电子越稀少，坎每低一点，够得着坎顶的电子就按比例多出一截。而 I_B 和 I_C 是同一批电子按固定比例分出来的，所以它们<b>一起</b>按指数变，<b>比值 β 几乎不变</b>。下面 U_BE 一级一级往上加，看表格。',
-      one: 'U_BE 管出发人数，β 管分配比例。', next: '那 U_CE 呢？悬崖更深会怎样？',
-      hard: 'i_C ≈ I_S·e^{u_BE/U_T}，i_B = i_C/β。所以输入特性 i_B–u_BE 就是一条二极管曲线。',
-      mis: '三极管是"基极电流控制集电极电流"，所以 I_B 是原因——从物理上讲，是 U_BE 同时决定了两者；电路分析里常把 I_B 当输入，只是因为它们成正比，用起来方便。',
-      note: '画面温度被调高，所以画面里的人数增长没有真实器件那么陡；表格右三列是真实器件的数值。',
-      why: ['上一步：β 只管怎么分，还缺一个东西决定一共出发多少电子。', 'U_BE 改一点点，电流就成倍变化——这就是控制三极管的"把手"。', '日常：话筒放大器里，信号叠在 U_BE 上被放大，估算常取硅管 U_BE ≈ 0.7 V｜工业现场：传感器变送器的前级放大，信号也是叠在 U_BE 上'],
+      sec: 'C Was steuert was?', title: 'U_BE steuert die kleine Stufe: exponentielle Steuerung',
+      q: 'Und wer steuert nun, wie viele Elektronen starten?',
+      body: 'Die Zahl der startenden Elektronen hängt nur davon ab, <b>wie hoch die kleine Stufe ist</b>, und deren Höhe bestimmt <b>U_BE</b>. Wie im letzten Kapitel gilt: Wird die Stufe etwas niedriger, <b>vervielfacht sich</b> die Zahl der Elektronen, die darüberkommen (je 60 mV um den Faktor zehn) – denn Elektronen mit höherer Energie sind seltener, und sinkt die Stufe, wächst der Anteil, der bis zur Stufe hinaufreicht, entsprechend an. I_B und I_C werden aus denselben Elektronen im festen Verhältnis gebildet, deshalb ändern sie sich <b>gemeinsam</b> exponentiell und <b>ihr Verhältnis β bleibt fast konstant</b>. Gleich wird U_BE Stufe für Stufe erhöht – schau auf die Tabelle.',
+      one: 'U_BE bestimmt, wie viele starten; β bestimmt, wie sie sich aufteilen.', next: 'Und U_CE? Was passiert, wenn die Klippe tiefer wird?',
+      hard: 'i_C ≈ I_S·e^{u_BE/U_T}, i_B = i_C/β. Die Eingangskennlinie i_B–u_BE ist also eine Diodenkennlinie.',
+      mis: 'Der Bipolartransistor werde vom Basisstrom gesteuert, I_B sei also die Ursache – physikalisch bestimmt jedoch U_BE beide Ströme zugleich. In der Schaltungsanalyse nimmt man I_B gern als Eingang, weil beide proportional sind und sich so bequem rechnen lässt.',
+      note: 'Im Bild ist die Temperatur erhöht; deshalb wächst die Zahl der startenden Elektronen dort nicht so steil wie bei einem echten Bauelement. Die drei rechten Tabellenspalten zeigen die Werte eines echten Bauelements.',
+      why: ['Vorher: β regelte nur die Aufteilung; es fehlte noch etwas, das bestimmt, wie viele Elektronen insgesamt starten.', 'Ändert sich U_BE ein wenig, vervielfacht sich der Strom – das ist der „Griff“, mit dem man den Bipolartransistor steuert.', 'Alltag: Im Mikrofonverstärker wird das Signal auf U_BE aufgesetzt und verstärkt; als Faustwert nimmt man bei Siliziumtransistoren U_BE ≈ 0.7 V | Industrie: Auch in der Vorverstärkerstufe eines Sensor-Messumformers liegt das Signal auf U_BE'],
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.55, UCE: 5, warm: 3, speed: 2, hero: true }); this.st = [0.55, 0.6, 0.65, 0.7]; this.k = -1; this.rows = []; },
       tick(t) {
         const k = Math.min(3, Math.floor(t / 12)); const cnt = () => sim.stats.IE;
         if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE, c0: cnt(), t0: t }; }
         const r = this.rows[k]; r.rate = Math.max(0, (cnt() - r.c0) / Math.max(1, t - r.t0)); r.R = sim.real();
-        W.info = '<table class="stair"><tr><th>U_BE</th><th>画面：每秒出发</th><th>真实 I_B</th><th>真实 I_C</th><th>β</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('') + '</table>';
+        W.info = '<table class="stair"><tr><th>U_BE</th><th>Bild: Start pro Sekunde</th><th>Echt I_B</th><th>Echt I_C</th><th>β</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('') + '</table>';
       }
     });
     S.push({
-      sec: 'C Was steuert was?', title: 'U_CE 加大，I_C 几乎不变：恒流', g: { q: 'I_B 不变，把 U_CE 从 2 V 加到 6 V（三倍）。I_C 会怎样？', o: ['几乎不变', '也变成大约三倍：电压大了电流就大', '变小：电压都被管子吃掉了'], a: 0, why: '电子能不能出发由 U_BE（小坎）决定；U_CE 只是把悬崖挖得更深，掉下去的人数不变。所以 I_C 几乎不随 U_CE 变，集电极像一个恒流源——这和电阻“电压大电流就大”完全不同。' },
-      q: '那 U_CE 呢？悬崖更深会怎样？',
-      body: 'U_BE 不动，把 U_CE 从 1 V 慢慢加到 5 V。展板上<b>悬崖越来越深</b>，可掉下去的电子数<b>几乎没变</b>——因为一个电子只要走到悬崖边就一定会掉下去，悬崖再深也不会让更多电子出发。出发多少，由小坎说了算。<br>所以在这个区域，集电极像一个<b>恒流源</b>（不管两端电压多大，电流都一样）：I_C 由 U_BE（或 I_B）决定，<b>几乎不随 U_CE 变化</b>。这叫<b>放大区</b>。',
-      one: '放大区里，I_C 只看 U_BE，不看 U_CE。', next: '如果 U_CE 太小，悬崖没了会怎样？',
-      hard: '实际上 U_CE 增大会让集电结耗尽层变宽、有效基区变薄，I_C 略增，这叫基区宽度调制（厄利效应）：i_C ≈ I_S e^{u_BE/U_T}(1 + u_CE/U_A)。',
-      mis: '集电极电压越高，电子被"吸"得越多——电子只要到了悬崖边都会掉下去，多加的电压只是让悬崖更深。',
-      why: ['上一步只讲了 U_BE 管出发，还不知道集电极那边的电压起不起作用。', 'I_C 不随 U_CE 变，集电极就像恒流源：外面电路怎么分电压，电流都由 U_BE 说了算。', '日常：LED 恒流驱动也用三极管这个性质｜工业现场：4–20 mA 变送器的电流输出级，电流不随负载变'],
-      note: '画面里掉崖人数完全不变；真实器件 U_CE 加大时 I_C 会略微增加（厄利效应，见"显示公式"）。',
+      sec: 'C Was steuert was?', title: 'U_CE erhöhen, I_C bleibt fast gleich: Konstantstrom', g: { q: 'I_B bleibt konstant; U_CE wird von 2 V auf 6 V erhöht (dreifach). Was passiert mit I_C?', o: ['Bleibt nahezu unverändert', 'Wird ebenfalls etwa dreimal so groß: mehr Spannung, mehr Strom', 'Wird kleiner: Der Transistor „verbraucht“ die ganze Spannung'], a: 0, why: 'Ob Elektronen starten, entscheidet U_BE (die kleine Stufe); U_CE gräbt nur die Klippe tiefer, die Zahl der Hinunterfallenden bleibt gleich. Deshalb ändert sich I_C kaum mit U_CE: Der Kollektor verhält sich wie eine Konstantstromquelle – ganz anders als ein Widerstand, bei dem „mehr Spannung, mehr Strom“ gilt.' },
+      q: 'Und U_CE? Was passiert, wenn die Klippe tiefer wird?',
+      body: 'U_BE bleibt fest; erhöhe U_CE langsam von 1 V auf 5 V. Auf der Tafel wird die <b>Klippe immer tiefer</b>, doch die Zahl der hinunterfallenden Elektronen <b>ändert sich kaum</b> – denn ein Elektron, das am Klippenrand ankommt, fällt auf jeden Fall hinunter; eine noch tiefere Klippe lässt nicht mehr Elektronen starten. Wie viele starten, entscheidet die kleine Stufe.<br>In diesem Bereich wirkt der Kollektor also wie eine <b>Konstantstromquelle</b> (unabhängig von der anliegenden Spannung fließt derselbe Strom): I_C wird von U_BE (oder I_B) bestimmt und <b>hängt kaum von U_CE ab</b>. Das heißt <b>Verstärkerbereich</b>.',
+      one: 'Im Verstärkerbereich richtet sich I_C nur nach U_BE, nicht nach U_CE.', next: 'Was passiert, wenn U_CE zu klein wird und die Klippe verschwindet?',
+      hard: 'Tatsächlich verbreitert ein größeres U_CE die Raumladungszone des Basis-Kollektor-Übergangs und verkleinert damit die wirksame Basisbreite; I_C steigt etwas an. Das heißt Basisweitenmodulation (Early-Effekt): i_C ≈ I_S e^{u_BE/U_T}(1 + u_CE/U_A).',
+      mis: 'Je höher die Kollektorspannung, desto stärker würden die Elektronen „angezogen“ – doch jedes Elektron, das an den Klippenrand gelangt, fällt ohnehin hinunter; die zusätzliche Spannung macht die Klippe nur tiefer.',
+      why: ['Vorher haben wir nur gesehen, dass U_BE das Starten steuert; offen war, ob die Spannung auf der Kollektorseite eine Rolle spielt.', 'I_C ändert sich nicht mit U_CE, der Kollektor wirkt wie eine Konstantstromquelle: Wie die äußere Schaltung die Spannung aufteilt, ist egal – den Strom bestimmt U_BE.', 'Alltag: Auch die Konstantstrom-Ansteuerung von LEDs nutzt diese Eigenschaft des Transistors | Industrie: In der Stromausgangsstufe von 4–20-mA-Messumformern bleibt der Strom trotz wechselnder Last konstant'],
+      note: 'Im Bild bleibt die Zahl der über die Klippe stürzenden Elektronen völlig gleich; bei einem echten Bauelement steigt I_C mit größerem U_CE leicht an (Early-Effekt, siehe „Formel anzeigen“).',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.65, UCE: 1, warm: 3, hero: true }); },
-      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_C = <b>${fI(R.IC)}</b> · I_B = ${fI(R.IB)}`; }
+      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · Echter I_C = <b>${fI(R.IC)}</b> · I_B = ${fI(R.IB)}`; }
     });
     S.push({
-      sec: 'C Was steuert was?', title: '饱和：悬崖变浅，电子往回爬', g: { q: '把 U_CE 一路降到只剩 0.2 V 左右，I_C 还等于 β·I_B 吗？', o: ['不等于了，I_C 比 β·I_B 小，由外电路限住', '还等于，β 是三极管的固定参数', '比 β·I_B 更大'], a: 0, why: '悬崖太浅，集电结抓不住电子，I_C 不再听 I_B 的，只剩外电路（电源和电阻）允许的那么多。I_C = β·I_B 只在放大区成立——这时管子像一个闭合的开关，叫饱和。' },
-      q: '如果 U_CE 太小，悬崖没了会怎样？',
-      body: '把 U_CE 降到 0.2 V 以下。这时集电区的电位已经<b>低于</b>基区（U_BC > 0），集电结也变成了<b>正偏</b>：悬崖变浅，集电区那边的电子也能<b>反过来爬进基区</b>。两股电子对冲，I_C 不再跟着 I_B 走，<b>I_C < β·I_B</b>。这叫<b>饱和区</b>，三极管像一个<b>闭合的开关</b>，C-E 之间只剩零点几伏。',
-      one: '饱和：两个结都正偏，I_C 不再受 I_B 控制。', next: '反过来，U_BE 太小呢？',
-      hard: '饱和压降 U_CE(sat) 小功率管约 0.1–0.3 V。临界饱和条件 u_CE = u_BE（即 u_BC = 0）。',
-      mis: '饱和就是电流大到"饱和"了——饱和指的是 I_C 不再随 I_B 增大，是因为 U_CE 不够，不是电流到了上限。',
-      why: ['上一步的恒流要靠一道够深的悬崖；U_CE 太小时，悬崖就撑不住了。', '饱和时 C-E 之间只剩零点几伏，三极管就是一个"闭合的开关"。', '日常：遥控车、玩具里单片机经三极管开灯和电机，“开”就是饱和｜工业现场：PLC 晶体管输出驱动继电器线圈、指示灯，“开”就是饱和'],
-      note: '画面只画了集电区的电子往回爬，没画基区空穴往集电区跑的那一股；饱和时基区里还会囤积多余的电子，所以从饱和关断要多花一点时间。',
+      sec: 'C Was steuert was?', title: 'Sättigung: Die Klippe wird flach, Elektronen klettern zurück', g: { q: 'Wenn du U_CE bis auf etwa 0.2 V senkst: Gilt dann noch I_C = β·I_B?', o: ['Nein, I_C ist kleiner als β·I_B und wird von der äußeren Schaltung begrenzt', 'Ja, β ist eine feste Kenngröße des Bipolartransistors', 'I_C wird größer als β·I_B'], a: 0, why: 'Die Klippe ist zu flach, der Basis-Kollektor-Übergang kann die Elektronen nicht mehr fassen: I_C folgt nicht mehr I_B, sondern nur dem, was die äußere Schaltung (Versorgung und Widerstände) zulässt. I_C = β·I_B gilt nur im Verstärkerbereich – jetzt wirkt der Transistor wie ein geschlossener Schalter; das nennt man Sättigung.' },
+      q: 'Was passiert, wenn U_CE zu klein wird und die Klippe verschwindet?',
+      body: 'Senke U_CE unter 0.2 V. Dann liegt das Potenzial der Kollektorzone bereits <b>unter</b> dem der Basiszone (U_BC > 0), und auch der Basis-Kollektor-Übergang wird <b>in Durchlassrichtung vorgespannt</b>: Die Klippe wird flach, und Elektronen aus der Kollektorzone können <b>umgekehrt in die Basiszone hinaufklettern</b>. Zwei Elektronenströme laufen gegeneinander, I_C folgt nicht mehr I_B, <b>I_C < β·I_B</b>. Das heißt <b>Sättigungsbereich</b>: Der Bipolartransistor wirkt wie ein <b>geschlossener Schalter</b>, zwischen C und E bleiben nur wenige Zehntelvolt.',
+      one: 'Sättigung: Beide Übergänge liegen in Durchlassrichtung, I_C gehorcht nicht mehr I_B.', next: 'Und umgekehrt: Was passiert, wenn U_BE zu klein wird?',
+      hard: 'Die Sättigungsspannung U_CE(sat) liegt bei Kleinleistungstransistoren bei etwa 0.1–0.3 V. Die Bedingung für die Grenze zur Sättigung lautet u_CE = u_BE (also u_BC = 0).',
+      mis: 'Sättigung heißt nicht, dass der Strom „gesättigt“ ist – gemeint ist, dass I_C nicht mehr mit I_B wächst, weil U_CE nicht ausreicht, und nicht, dass der Strom an eine Obergrenze stößt.',
+      why: ['Der Konstantstrom von vorhin braucht eine ausreichend tiefe Klippe; ist U_CE zu klein, trägt sie nicht mehr.', 'Bei Sättigung bleiben zwischen C und E nur wenige Zehntelvolt – der Bipolartransistor ist ein „geschlossener Schalter“.', 'Alltag: Schaltet ein Mikrocontroller im ferngesteuerten Auto oder Spielzeug über den Transistor Lampen und Motoren, bedeutet „ein“ Sättigung | Industrie: Treibt ein Transistorausgang einer SPS Relaisspulen oder Leuchtanzeigen an, bedeutet „ein“ ebenfalls Sättigung'],
+      note: 'Das Bild zeigt nur die Elektronen, die aus der Kollektorzone zurückklettern; der Strom der Löcher von der Basiszone in die Kollektorzone fehlt. Bei Sättigung sammeln sich außerdem überschüssige Elektronen in der Basiszone an, deshalb dauert das Abschalten aus der Sättigung etwas länger.',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.66, UCE: 3, warm: 3, hero: true }); },
-      tick(t) { sim.UCE = 3 - 2.92 * seg(t, 1, 7); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_C = <b>${fI(R.IC)}</b> · β·I_B = ${fI(R.IB * sim.beta())} · 比值 I_C/I_B = <b>${(R.IC / R.IB).toFixed(1)}</b>`; }
+      tick(t) { sim.UCE = 3 - 2.92 * seg(t, 1, 7); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_C = <b>${fI(R.IC)}</b> · β·I_B = ${fI(R.IB * sim.beta())} · Verhältnis I_C/I_B = <b>${(R.IC / R.IB).toFixed(1)}</b>`; }
     });
     S.push({
-      sec: 'C Was steuert was?', title: '截止：小坎太高，没人出发',
-      q: '反过来，U_BE 太小呢？',
-      body: '把 U_BE 降到 0.3 V 以下。小坎几乎恢复成原来那道高坡，<b>几乎没有电子翻得过去</b>（小蓝冲上去又滑回来）。没人出发，就没人掉坑、也没人掉崖：<b>I_B ≈ 0、I_C ≈ 0</b>。三极管像一个<b>断开的开关</b>，这叫<b>截止区</b>。',
-      one: '截止：发射结不够正偏，三路电流都≈0。', next: '自己动手试试三个区。',
-      hard: '截止时集电极只剩 I_CEO = (1+β)I_CBO 的穿透电流，硅管在 nA 量级，锗管大得多。',
-      mis: 'U_BE 只要大于 0 就会有明显电流——电流随 U_BE 按指数变，0.3 V 时小到可以忽略，硅管要到 0.6–0.7 V 才明显导通。',
-      why: ['开关有"闭合"也得有"断开"：U_BE 太小时会怎样？', '截止时三路电流都约为 0，三极管就是一个"断开的开关"。', '日常：玩具蜂鸣器、遥控车的灯，IO 输出低电平就关断｜工业现场：PLC 晶体管输出关断，电磁阀线圈断电'],
-      note: '"0.3 V 以下"只是粗略的界线；真实电流随 U_BE 连续地按指数减小，没有一刀切的开关点。',
+      sec: 'C Was steuert was?', title: 'Sperren: Die kleine Stufe ist zu hoch, niemand startet',
+      q: 'Und umgekehrt: Was passiert, wenn U_BE zu klein wird?',
+      body: 'Senke U_BE unter 0.3 V. Die kleine Stufe wird fast wieder zu dem hohen Hang von zuvor, <b>kaum ein Elektron kommt noch darüber</b> (der kleine Blaue stürmt hinauf und rutscht wieder zurück). Startet niemand, fällt auch niemand ins Loch oder über die Klippe: <b>I_B ≈ 0, I_C ≈ 0</b>. Der Bipolartransistor wirkt wie ein <b>geöffneter Schalter</b>; das heißt <b>Sperrbereich</b>.',
+      one: 'Sperren: Der Emitter-Basis-Übergang ist nicht ausreichend in Durchlassrichtung vorgespannt, alle drei Ströme sind ≈ 0.', next: 'Probier die drei Bereiche selbst aus.',
+      hard: 'Im Sperrbereich bleibt am Kollektor nur der Reststrom I_CEO = (1+β)I_CBO; bei Silizium liegt er in der Größenordnung von nA, bei Germanium ist er deutlich größer.',
+      mis: 'Sobald U_BE größer als 0 ist, fließt angeblich ein deutlicher Strom – tatsächlich ändert sich der Strom exponentiell mit U_BE: Bei 0.3 V ist er vernachlässigbar klein, bei Silizium wird er erst ab etwa 0.6–0.7 V deutlich.',
+      why: ['Ein Schalter muss nicht nur „geschlossen“, sondern auch „offen“ sein können: Was passiert bei zu kleinem U_BE?', 'Im Sperrbereich sind alle drei Ströme ungefähr 0; der Bipolartransistor ist ein „geöffneter Schalter“.', 'Alltag: Spielzeug-Summer und Lampen im ferngesteuerten Auto werden abgeschaltet, sobald der IO-Ausgang Low ausgibt | Industrie: Ist der Transistorausgang einer SPS gesperrt, ist die Magnetventilspule stromlos'],
+      note: '„Unter 0.3 V“ ist nur eine grobe Grenze; in Wirklichkeit sinkt der Strom mit U_BE kontinuierlich exponentiell – einen scharf definierten Schaltpunkt gibt es nicht.',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.65, UCE: 5, warm: 3, hero: true }); },
       tick(t) { sim.UBE = 0.65 - 0.4 * seg(t, 1, 5); const R = sim.real(); W.info = `U_BE = <b>${sim.UBE.toFixed(2)} V</b> · I_B = <b>${fI(R.IB)}</b> · I_C = <b>${fI(R.IC)}</b>`; }
     });
     S.push({
-      sec: 'C Was steuert was?', title: '自己玩：开头那张电路图', play: 'C',
-      q: '亲手试试：回到开头那张电路图，自己拧电源。',
-      body: '现在的电路和开头那张图一模一样：<b>V_BB</b> 经开关和 <b>R_B</b> 接基极，<b>V_CC</b> 经<b>灯泡</b>接集电极，发射极是公共端。你拧的是<b>外部电源和电阻</b>，三极管两端的 U_BE、U_CE 由电路自己"算"出来——这才是真实电路里的样子。<br>试试：① 开关断开 → 截止，灯灭；② 慢慢加大 V_BB → 放大区，灯越来越亮；③ V_BB 继续加大 → 灯不再变亮，U_CE 掉到零点几伏 → 饱和；④ 把基区换成厚的，看 I_C 掉到比 I_B 还小、灯几乎不亮。',
-      one: '外部电源和电阻决定工作点；三极管自己"落"到放大、饱和或截止。', next: '下一步：把这些读数画成特性曲线。',
-      hard: '基极回路：V_BB = I_B·R_B + U_BE；集电极回路：V_CC = I_C·R_C + U_CE（R_C 就是灯泡）。饱和的条件：β·I_B·R_C > V_CC − U_CE(sat)。',
-      mis: 'V_BB 越大，灯一直越来越亮——不会，灯两端最多只能分到 V_CC 减去零点几伏，三极管饱和后电流就被 R_C 限死了。',
-      note: '演示管 β ≈ 16（真实管 100–300）；灯泡按固定电阻 2 kΩ 计算；三极管的电流用 Ebers–Moll 模型。',
+      sec: 'C Was steuert was?', title: 'Selbst ausprobieren: der Schaltplan von Anfang', play: 'C',
+      q: 'Probier es selbst aus: Geh zurück zum Schaltplan von Anfang und dreh selbst an den Spannungsquellen.',
+      body: 'Die Schaltung ist jetzt genau dieselbe wie am Anfang: <b>V_BB</b> gelangt über einen Schalter und <b>R_B</b> an die Basis, <b>V_CC</b> über die <b>Lampe</b> an den Kollektor, und der Emitter ist der gemeinsame Bezugspunkt. Du drehst an den <b>äußeren Spannungsquellen und Widerständen</b>; U_BE und U_CE am Bipolartransistor „rechnet“ die Schaltung selbst aus – so ist es auch in einer echten Schaltung.<br>Probier es aus: ① Schalter offen → Sperren, Lampe aus; ② V_BB langsam erhöhen → Verstärkerbereich, Lampe wird immer heller; ③ V_BB weiter erhöhen → Lampe wird nicht mehr heller, U_CE fällt auf wenige Zehntelvolt → Sättigung; ④ Basiszone auf dick stellen und beobachten, wie I_C unter I_B fällt und die Lampe kaum noch leuchtet.',
+      one: 'Äußere Spannungsquellen und Widerstände bestimmen den Arbeitspunkt; der Bipolartransistor „landet“ von selbst im Verstärker-, Sättigungs- oder Sperrbereich.', next: 'Weiter geht es: Aus diesen Messwerten zeichnen wir Kennlinien.',
+      hard: 'Basiskreis: V_BB = I_B·R_B + U_BE; Kollektorkreis: V_CC = I_C·R_C + U_CE (R_C ist die Lampe). Bedingung für Sättigung: β·I_B·R_C > V_CC − U_CE(sat).',
+      mis: 'Je größer V_BB, desto heller die Lampe – nein: An der Lampe können höchstens V_CC minus ein paar Zehntelvolt abfallen; sobald der Transistor sättigt, wird der Strom von R_C begrenzt.',
+      note: 'Demonstrationstransistor β ≈ 16 (echte Transistoren 100–300); die Lampe wird als fester Widerstand von 2 kΩ gerechnet; die Transistorströme folgen dem Ebers–Moll-Modell.',
       labels: LB.concat(LC, ['rb', 'lampL']), cam: cams.all,
       enter() { setup({ UBE: 0.65, UCE: 4, warm: 2, hero: true, view: { full: true } }); Object.assign(W.circ, { VBB: 2, RB: 22e3, VCC: 6, RC: 2e3, sw: true }); W.solve(); },
       tick() {
-        W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? '截止（灯灭）' : sim.UBC() > 0 ? '饱和（灯最亮，再加 V_BB 也不变）' : '放大（I_C ≈ β·I_B）';
-        W.info = `U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>状态：<b>${st}</b>`;
+        W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? 'Sperren (Lampe aus)' : sim.UBC() > 0 ? 'Sättigung (Lampe am hellsten, mehr V_BB ändert nichts)' : 'Verstärkung (I_C ≈ β·I_B)';
+        W.info = `U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>Zustand: <b>${st}</b>`;
       },
       knobs: [
-        { type: 'chips', label: '开关 S', opts: [['on', '闭合'], ['off', '断开']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
+        { type: 'chips', label: 'Schalter S', opts: [['on', 'geschlossen'], ['off', 'offen']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
         { k: 'VBB', label: 'V_BB', min: 0, max: 5, step: 0.05, get: () => W.circ.VBB, set: v => W.circ.VBB = v, fmt: v => v.toFixed(2) + ' V' },
         { k: 'RB', label: 'R_B', min: 5, max: 200, step: 1, get: () => W.circ.RB / 1e3, set: v => W.circ.RB = v * 1e3, fmt: v => v.toFixed(0) + ' kΩ' },
         { k: 'VCC', label: 'V_CC', min: 0, max: 12, step: 0.1, get: () => W.circ.VCC, set: v => W.circ.VCC = v, fmt: v => v.toFixed(1) + ' V' },
-        { type: 'chips', label: '基区', opts: [['thin', '薄'], ['thick', '厚']], cur: () => sim.xJC < 0 ? 'thin' : 'thick', on: v => { sim.xJC = v === 'thin' ? THIN : THICK; sim.fit(); W.hero = null; } },
-        { k: 'Tc', label: '温度', min: -20, max: 120, step: 1, fmt: v => v + ' °C' },
-        { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
+        { type: 'chips', label: 'Basiszone', opts: [['thin', 'dünn'], ['thick', 'dick']], cur: () => sim.xJC < 0 ? 'thin' : 'thick', on: v => { sim.xJC = v === 'thin' ? THIN : THICK; sim.fit(); W.hero = null; } },
+        { k: 'Tc', label: 'Temperatur', min: -20, max: 120, step: 1, fmt: v => v + ' °C' },
+        { k: 'speed', label: 'Wiedergabegeschwindigkeit', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
 
     /* ================= D 从电子到曲线 ================= */
@@ -233,14 +233,14 @@
     let curveSet = null; const curves = () => curveSet || (curveSet = [15e-6, 30e-6, 45e-6, 60e-6].map(ubeFor));
     function iAt(ube, uce) { const a = sim.UBE, b = sim.UCE; sim.UBE = ube; sim.UCE = uce; const R = sim.real(); sim.UBE = a; sim.UCE = b; return R; }
     S.push({
-      sec: 'D Von Elektronen zur Kennlinie', title: '输出特性曲线是怎么画出来的',
-      q: '把这些读数画下来，会是什么形状？',
-      body: '把能量展板换成一块<b>记录板</b>。固定一个 U_BE（也就是固定一个 I_B），把 U_CE 从 0 扫到 5 V，每一时刻记下 I_C，就描出一条线；换一个 U_BE 再扫一条。<br>每条线都是：<b>开头陡升</b>（饱和区，悬崖还没形成）→ <b>然后几乎水平</b>（放大区，恒流）。线和线之间的间距由 β 决定；最下面贴着横轴的是<b>截止区</b>。',
-      one: '输出特性 = 每个 I_B 一条"先陡后平"的线。', next: '这么平的线，怎么拿来放大信号？',
-      hard: '每条线都有轻微上翘，延长线交于横轴负方向的 −U_A（厄利电压，常见几十到上百伏）。',
-      mis: '"饱和区"在曲线最上面、电流最大的地方——饱和区是每条线左边陡升的那一小段（U_CE 很小）；电流最大的地方其实在放大区。',
-      why: ['上一步：三个区的读数东一个西一个，需要一张图一眼看全。', '从图上直接读出任一 I_B、U_CE 下的 I_C，看出管子在哪个区。', '日常：收音机、助听器的放大电路，在图上选工作点｜工业现场：设计传感器变送器的前级放大时，先查管子数据手册的输出特性曲线'],
-      note: '按等间距的 I_B（15/30/45/60 µA）画了四条线，所以线也等距；真实曲线每只管子都不一样，温度一变整组曲线都会移动。',
+      sec: 'D Von Elektronen zur Kennlinie', title: 'So entstehen die Ausgangskennlinien',
+      q: 'Welche Form ergibt sich, wenn man diese Messwerte aufzeichnet?',
+      body: 'Ersetze die Energietafel durch eine <b>Aufzeichnungstafel</b>. Halte U_BE fest (also auch I_B) und fahre U_CE von 0 bis 5 V; zu jedem Zeitpunkt wird I_C notiert, und es entsteht eine Linie. Dann nimmst du ein anderes U_BE und fährst die nächste.<br>Jede Linie beginnt <b>steil ansteigend</b> (Sättigungsbereich, die Klippe ist noch nicht ausgebildet) und wird <b>dann fast waagerecht</b> (Verstärkerbereich, Konstantstrom). Den Abstand zwischen den Linien bestimmt β; ganz unten liegt an der waagerechten Achse der <b>Sperrbereich</b>.',
+      one: 'Ausgangskennlinie = für jedes I_B eine Linie, die erst steil ansteigt und dann flach wird.', next: 'Wie kann man mit so flachen Linien ein Signal verstärken?',
+      hard: 'Jede Linie steigt leicht an; verlängert man sie, schneiden sie die waagerechte Achse auf der negativen Seite bei −U_A (Early-Spannung, typisch einige zehn bis hundert Volt).',
+      mis: 'Der „Sättigungsbereich“ liegt angeblich ganz oben bei den größten Strömen – tatsächlich ist er das kurze steil ansteigende Stück links an jeder Linie (sehr kleines U_CE); die größten Ströme gehören zum Verstärkerbereich.',
+      why: ['Vorher lagen die Messwerte der drei Bereiche verstreut umher; jetzt brauchen wir eine Grafik, die alles auf einen Blick zeigt.', 'Aus der Grafik lässt sich I_C für jedes I_B und U_CE direkt ablesen, und man erkennt, in welchem Bereich der Transistor gerade arbeitet.', 'Alltag: In Verstärkerschaltungen von Radios und Hörgeräten wählt man den Arbeitspunkt aus der Grafik | Industrie: Wer die Vorverstärkerstufe eines Sensor-Messumformers entwirft, sieht zuerst im Datenblatt des Transistors die Ausgangskennlinien nach'],
+      note: 'Gezeichnet sind vier Linien für gleichmäßig abgestufte I_B (15/30/45/60 µA), deshalb liegen auch sie gleichmäßig auseinander. Echte Kennlinien unterscheiden sich von Exemplar zu Exemplar, und bei einer Temperaturänderung verschiebt sich die ganze Kurvenschar.',
       labels: ['vbb', 'vcc', 'amE', 'amB', 'amC'], cam: cams.chart,
       enter() { setup({ UBE: 0.6, UCE: 0, warm: 2, view: { chartMode: 'curve' } }); W.chart.ymax = iAt(curves()[3], 5).IC * 1.2; this.k = -1; },
       tick(t) {
@@ -253,14 +253,14 @@
       }
     });
     S.push({
-      sec: 'D Von Elektronen zur Kennlinie', title: '放大：基极晃一点，集电极晃很多',
-      q: '这么平的线，怎么拿来放大信号？',
-      body: '让 U_BE 在 0.64 V 附近<b>轻轻晃动 ±8 mV</b>（这就是要放大的小信号）。小坎跟着一高一低，出发的电子一多一少；I_B 和 I_C 一起晃，<b>I_C 的晃动幅度是 I_B 的 β 倍</b>（同一批电子按固定比例分，晃动也就按同一比例分）。示波器上把 i_B 乘以 β 画（实线），和 i_C（虚线）完全重合。<br>只要在集电极串一个电阻，这个大幅晃动的电流就变成大幅晃动的电压——这就是<b>共射放大电路</b>，第 4 章的内容。',
-      one: '小 u_BE 变化 → 小 i_B 变化 → β 倍的 i_C 变化。', next: '回放：三极管是怎么一步步长出来的。',
-      hard: '小信号下 Δi_C = g_m·Δu_BE，g_m = I_C/U_T；Δi_C = β·Δi_B，所以 r_be = β/g_m = βU_T/I_C。怎么来的：指数曲线 I_S·e^{u/U_T} 的斜率正好等于它自己除以 U_T，所以 g_m = I_C/U_T。',
-      mis: '三极管自己产生了能量——放大的能量来自集电极电池 V_CC，三极管只是一个被 U_BE 控制的"阀门"。',
-      why: ['真实信号（话筒、天线、传感器）往往只有几毫伏，推不动喇叭和表头。', '让 u_BE 的微小变化，变成 β 倍的集电极电流变化。', '日常：话筒前置放大、收音机、助听器里的第一级｜工业现场：传感器变送器的前级放大'],
-      note: '示波器上只画了电流；要得到电压放大，还要在集电极串一个电阻（第 4 章）。±8 mV 很小，波形才仍是正弦；晃得太大，指数关系会让波形变形（失真）。',
+      sec: 'D Von Elektronen zur Kennlinie', title: 'Verstärkung: Die Basis wackelt ein wenig, der Kollektor heftig',
+      q: 'Wie kann man mit so flachen Linien ein Signal verstärken?',
+      body: 'Lass U_BE um 0.64 V herum <b>leicht um ±8 mV schwanken</b> (das ist das kleine Signal, das verstärkt werden soll). Die kleine Stufe geht mit: mal höher, mal tiefer, und es starten mal mehr, mal weniger Elektronen. I_B und I_C schwanken gemeinsam, und <b>die Schwankungsamplitude von I_C ist β-mal so groß wie die von I_B</b> (dieselben Elektronen, im festen Verhältnis aufgeteilt – also schwanken sie auch im selben Verhältnis). Im Oszilloskop wird i_B mit β multipliziert dargestellt (durchgezogene Linie) und deckt sich vollständig mit i_C (gestrichelte Linie).<br>Ein in Reihe zum Kollektor geschalteter Widerstand macht aus diesem stark schwankenden Strom eine stark schwankende Spannung – das ist die <b>Emitterschaltung als Verstärker</b>, Thema von Kapitel 4.',
+      one: 'Kleine Änderung von u_BE → kleine Änderung von i_B → β-mal so große Änderung von i_C.', next: 'Wiederholung: Wie ist der Bipolartransistor Schritt für Schritt entstanden?',
+      hard: 'Für kleine Signale gilt Δi_C = g_m·Δu_BE mit g_m = I_C/U_T; außerdem Δi_C = β·Δi_B, also r_be = β/g_m = βU_T/I_C. Woher kommt das? Die Steigung der Exponentialkurve I_S·e^{u/U_T} ist genau ihr eigener Wert geteilt durch U_T, daher g_m = I_C/U_T.',
+      mis: 'Der Bipolartransistor erzeugt die Energie selbst – die Verstärkerenergie kommt aus der Kollektorbatterie V_CC; der Transistor ist nur ein von U_BE gesteuertes „Ventil“.',
+      why: ['Echte Signale (Mikrofon, Antenne, Sensor) haben oft nur wenige Millivolt und treiben weder Lautsprecher noch Zeigerinstrumente an.', 'Eine winzige Änderung von u_BE wird zu einer β-mal so großen Änderung des Kollektorstroms.', 'Alltag: Mikrofonvorverstärker und die erste Stufe in Radios und Hörgeräten | Industrie: Die Vorverstärkerstufe von Sensor-Messumformern'],
+      note: 'Im Oszilloskop sind nur Ströme dargestellt; für eine Spannungsverstärkung braucht man zusätzlich einen Widerstand in Reihe zum Kollektor (Kapitel 4). ±8 mV sind so klein, dass die Kurve noch sinusförmig bleibt; bei zu großer Auslenkung verzerrt die Exponentialbeziehung die Wellenform (Verzerrung).',
       labels: LB.concat(['vbb', 'vcc', 'amB', 'amC']), cam: cams.chart,
       enter() { setup({ UBE: 0.64, UCE: 5, warm: 3, hero: true, view: { board: 0, chart: 1, chartMode: 'scope' } }); const R = sim.real(); W.chart.betaDraw = R.IC / R.IB; this.ts = 0; },
       tick(t) {
@@ -272,10 +272,10 @@
 
     /* ================= E 回放 ================= */
     S.push({
-      sec: 'E Wiederholung', title: '回放：三极管是怎么长出来的',
-      q: '回头看：三极管是怎么一步步长出来的？',
-      body: '<b>一个 PN 结</b>（正偏时电子注入 P 区，迟早掉坑）→ <b>背后再贴一块 N</b>（两个结，展板上一座小山）→ <b>两块电池</b>（小坎压低、悬崖加深）→ <b>基区做薄</b>（电子来不及掉坑就掉崖）→ <b>掉坑的少数 = I_B</b>（I_E = I_B + I_C，β = I_C/I_B）→ <b>U_BE 管出发人数</b>（指数）→ <b>悬崖管收走</b>（恒流；太浅就饱和）→ <b>画成曲线</b>（输出特性）。',
-      one: '每一个新零件，都回答了上一步留下的一个问题。', next: '下一章：场效应管——用电压"吸"出一条电子通道。',
+      sec: 'E Wiederholung', title: 'Wiederholung: So ist der Bipolartransistor entstanden',
+      q: 'Rückblick: Wie ist der Bipolartransistor Schritt für Schritt entstanden?',
+      body: '<b>Ein PN-Übergang</b> (bei Vorwärtsspannung werden Elektronen in die p-Zone injiziert und fallen früher oder später ins Loch) → <b>hinten noch ein n-Bereich</b> (zwei Übergänge, auf der Tafel ein kleiner Hügel) → <b>zwei Batterien</b> (die kleine Stufe wird flach gedrückt, die Klippe tiefer) → <b>dünne Basiszone</b> (die Elektronen stürzen über die Klippe, bevor sie ins Loch fallen) → <b>die wenigen ins Loch Gefallenen = I_B</b> (I_E = I_B + I_C, β = I_C/I_B) → <b>U_BE bestimmt, wie viele starten</b> (exponentiell) → <b>die Klippe fängt sie auf</b> (Konstantstrom; zu flach → Sättigung) → <b>als Kennlinien gezeichnet</b> (Ausgangskennlinien).',
+      one: 'Jedes neue Bauteil beantwortet eine Frage, die der vorherige Schritt offen ließ.', next: 'Nächstes Kapitel: Feldeffekttransistoren – mit einer Spannung einen Elektronenkanal „herbeiziehen“.',
       labels: ['E', 'B', 'C', 'jE', 'jC', 'bump', 'cliff'], cam: cams.all,
       enter() { setup({ hasC: false, xJC: THICK, UBE: 0, UCE: 0, warm: 2, view: { cReveal: 0, circuit: false } }); this.s = 0; this.cam2 = false; },
       tick(t) {

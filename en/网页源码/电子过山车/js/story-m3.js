@@ -18,128 +18,128 @@
 
     S.push(wrap(0));
     S.push({
-      sec: '0 Overview', title: '钻进去：两座台子中间夹一座高台', phys: [1],
-      q: '它凭什么不要电流就能控制？钻进去看看。',
-      body: '推近 MOS 管，外壳变透明，里面还是一张弹珠台：<br>• 左边<b>源区台 S</b>、右边<b>漏区台 D</b>，堆满<b>弹珠</b>（电子）<br>• 中间一座长长的<b>高台</b>（P 区），弹珠爬不上去<br>• 高台下面一块<b>电磁铁</b>（栅极），和台子<b>隔着一道空隙</b>，不碰台子',
-      one: 'MOS 管里面 ≈ 两座弹珠台夹一座高台，高台下面有一块不接触的电磁铁。', next: '先不通电：漏区台放低一些，弹珠能过去吗？',
-      mis: '电磁铁贴着高台，把弹珠送进去——它和台子隔着空隙，一颗弹珠也送不过去。',
-      note: '和三极管比：这里没有“养路工”那根线，控制全靠隔空的电磁铁。',
+      sec: '0 Overview', title: 'Go inside: two platforms with a high platform between them', phys: [1],
+      q: 'How can it control current without drawing any? Let us look inside.',
+      body: 'Push in on the MOSFET and its case turns transparent: inside is a pinball table again:<br>• on the left the <b>source platform S</b>, on the right the <b>drain platform D</b>, both piled with <b>marbles</b> (electrons)<br>• in the middle a long <b>high platform</b> (the P region) that the marbles cannot climb<br>• under the high platform an <b>electromagnet</b> (the gate), <b>separated by a gap</b> and never touching the platform',
+      one: 'Inside a MOSFET ≈ two pinball platforms with a high platform between them, and a non-touching electromagnet underneath.', next: 'No power yet: lower the drain platform a little — can the marbles get through?',
+      mis: 'The electromagnet sits against the high platform and feeds the marbles in — it is separated from the platform by a gap and cannot deliver a single marble.',
+      note: 'Compared with a BJT: there is no "road worker" wire here; control comes entirely from the electromagnet acting across the gap.',
       labels: [], cam: cams.slide,
       enter() { mset({ UGS: 0, UDS: 0, warm: 2 }, {}); W.ov.show({ dive: true, endCam: cams.slide, onArrive: () => W.showStepLabels(['bE', 'bB', 'bC', 'bJ1']) }); }
     });
     S.push({
-      sec: '1 Platform and Electromagnet', title: '中间一座高台：漏区放低也过不去', phys: [2],
-      q: '先不通电：漏区台放低一些，弹珠能过去吗？',
-      body: '用千斤顶把<b>漏区台放低</b>（加 U_DS = 3 V，漏极对源极的电压）。可中间隔着一座<b>高台</b>，源区的弹珠爬不上去，传送带不动，<b>I_D ≈ 0</b>。<br>漏区台放低，只是让高台<b>右边</b>那道坡变成悬崖；<b>左边</b>、弹珠要爬的那道坡一点没变，像上一章二极管里的坡，挡得死死的。',
-      one: '中间的高台挡住了弹珠：没有栅压，MOS 管不通。', next: '高台下面那块电磁铁通上电会怎样？',
-      mis: '漏区台放得够低，弹珠总能冲过去——漏区台再低，源区那边的坡还是一样高，电流还是约等于 0。',
-      note: '比喻不准的地方：真实的“高台”是 P 型硅，上面有很多坑，这里没画。',
+      sec: '1 Platform and Electromagnet', title: 'A high platform in the middle: lowering the drain still will not get past it', phys: [2],
+      q: 'No power yet: lower the drain platform a little — can the marbles get through?',
+      body: 'Use the jack to <b>lower the drain platform</b> (apply U_DS = 3 V, the drain-to-source voltage). But a <b>high platform</b> stands in the middle, the source marbles cannot climb it, the conveyor belt does not move, and <b>I_D ≈ 0</b>.<br>Lowering the drain platform only turns the slope on the <b>right</b> of the high platform into a cliff; the slope on the <b>left</b> that the marbles have to climb is unchanged, still blocking them like the hill in the diode chapter.',
+      one: 'The high platform blocks the marbles: with no gate voltage, the MOSFET does not conduct.', next: 'What happens when the electromagnet under the high platform is powered?',
+      mis: 'Lower the drain platform enough and the marbles will surely get through — however low the drain platform goes, the slope on the source side stays the same height and the current stays close to 0.',
+      note: 'Where the analogy fails: the real "high platform" is P-type silicon and is full of holes; they are not drawn here.',
       labels: ['bE', 'bB', 'bC', 'bBump', 'bJ2'], cam: cams.slide,
       enter() { mset({ UGS: 0, UDS: 0, warm: 2 }, { jacks: true }); },
-      tick(t) { sim.UCE = 3 * seg(t, 1, 4); W.info = `千斤顶 U_DS = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_D = <b>${fI(sim.real().IC)}</b>`; }
+      tick(t) { sim.UCE = 3 * seg(t, 1, 4); W.info = `Jack U_DS = <b>${sim.UCE.toFixed(2)} V</b> · actual I_D = <b>${fI(sim.real().IC)}</b>`; }
     });
     S.push({
-      sec: '1 Platform and Electromagnet', title: '通电：电磁铁把高台吸下去，弹珠流进来铺成一条河', phys: [3, 4],
-      q: '高台下面那块电磁铁通上电会怎样？',
-      body: '给电磁铁通电（加 <b>U_GS</b>，栅极对源极的电压），电压越大吸力越强。高台被<b>隔空吸下去</b>，和源区台差不多平。<br>源区的弹珠滚上高台，铺成薄薄一层，把源区和漏区连起来，这条“弹珠河”就是<b>导电沟道</b>。<br>电磁铁<b>从头到尾不碰台子</b>，没有弹珠流进去：<b>栅极没有电流</b>。',
-      one: '电磁铁（栅压）隔空把高台吸下去，弹珠流进来铺成沟道；栅极没有电流。', next: '电磁铁要多强，高台才会沉下去？',
-      mis: '河里的弹珠是电磁铁放出来的——一颗也不是，它们全从源区台（和漏区台）流过来。',
-      why: ['高台挡路，要把它压下去，又不想像三极管那样派养路工往里补。', '电磁铁隔空把高台吸下去，弹珠铺成一条河，源区和漏区就通了。', '日常里：手机、电脑芯片里几十亿个"隔空开关"，几乎不费电｜工厂里：开关电源模块里的主开关管、低压伺服驱动板 H 桥里的管子，也是这样被电压"隔空"打开'],
-      note: '比喻不准的地方：真实里栅极靠电场把电子吸到氧化层下面，“高台下沉”是把电子能量画成了高度。',
+      sec: '1 Platform and Electromagnet', title: 'Power on: the electromagnet pulls the high platform down and marbles flow in to form a river', phys: [3, 4],
+      q: 'What happens when the electromagnet under the high platform is powered?',
+      body: 'Power the electromagnet (apply <b>U_GS</b>, the gate-to-source voltage): the higher the voltage, the stronger the pull. The high platform is <b>pulled down across the gap</b> until it is nearly level with the source platform.<br>Marbles from the source roll onto the high platform and spread into a thin layer connecting source and drain; this "river of marbles" is the <b>conducting channel</b>.<br>The electromagnet <b>never touches the platform</b>, and no marbles flow into it: <b>the gate carries no current</b>.',
+      one: 'The electromagnet (gate voltage) pulls the high platform down across the gap and marbles flow in to form a channel; the gate carries no current.', next: 'How strong must the electromagnet be for the high platform to sink?',
+      mis: 'The marbles in the river come from the electromagnet — not one of them does; they all flow in from the source platform (and the drain platform).',
+      why: ['The high platform is in the way; we want to press it down without sending a road worker in to fill holes the way a BJT does.', 'The electromagnet pulls the high platform down across the gap, the marbles spread into a river, and source and drain are connected.', 'Everyday: billions of "remote switches" in phone and computer chips, using almost no power｜Factory: the main switch in a switching power supply module and the transistors in an H-bridge on a low-voltage servo drive board are also "remotely" turned on by voltage in this way'],
+      note: 'Where the analogy fails: in reality the gate pulls electrons under the oxide with an electric field, while "the high platform sinking" draws electron energy as height.',
       labels: BL, cam: cams.slide,
       enter() { mset({ UGS: 0, UDS: 0, warm: 2, speed: 2 }, {}); },
-      tick(t) { sim.UBE = 2.5 * seg(t, 1, 7); W.info = `电磁铁 U_GS = <b>${sim.UBE.toFixed(2)} V</b> · 河里的弹珠 <b>${chanN()}</b> 颗 · 栅极电流 <b>0</b>`; }
+      tick(t) { sim.UBE = 2.5 * seg(t, 1, 7); W.info = `Electromagnet U_GS = <b>${sim.UBE.toFixed(2)} V</b> · marbles in the river: <b>${chanN()}</b> · gate current <b>0</b>`; }
     });
     S.push({
-      sec: '1 Platform and Electromagnet', title: '吸力不够，高台不下沉（阈值电压）', phys: [5],
-      q: '电磁铁要多强，高台才会沉下去？',
-      body: '电磁铁一级一级加电。吸力小时，高台几乎不动，河里没有弹珠，I_D ≈ 0（<b>夹断区</b>）。<br>超过某个电压，高台突然沉下去，河一下子形成。这个电压叫<b>开启电压 U_th</b>（这只约 1 V）。<br>有门槛，是因为吸力先得把高台压到和源区台一样平，这部分力气“白花”了；剩下的才用来铺河。',
-      one: 'U_GS < U_th：高台不沉，没有河；超过 U_th：河形成。', next: '河形成了，漏区台再放低会怎样？',
-      why: ['电磁铁的电压慢慢加，河并不是一开始就出现。', '低于 U_th 是“关”，高于 U_th 是“开”，一看就知道开关状态。', '日常里：手机里 3 V 左右的小电压能不能把 MOS 管打开｜工厂里：选低压伺服驱动板、负载开关里的 MOS 管时，要看这个门槛，控制信号的电压够不够把它打开'],
-      mis: '电磁铁一通电，高台就开始沉、河就有了——吸力不够时高台几乎不动，过了 U_th 才形成河。',
-      note: '比喻不准的地方：“突然沉下去”是简化，真实电流在 U_th 附近是连续变大的。',
+      sec: '1 Platform and Electromagnet', title: 'Not enough pull: the high platform stays up (threshold voltage)', phys: [5],
+      q: 'How strong must the electromagnet be for the high platform to sink?',
+      body: 'Power the electromagnet one notch at a time. With little pull the high platform barely moves, there are no marbles in the river, and I_D ≈ 0 (<b>cutoff region</b>).<br>Above a certain voltage the high platform suddenly sinks and the river forms all at once. That voltage is the <b>turn-on voltage U_th</b> (about 1 V for this one).<br>There is a threshold because the pull first has to press the high platform down level with the source platform, and that effort is "spent for nothing"; only what is left goes into forming the river.',
+      one: 'U_GS < U_th: the platform stays up, no river; above U_th: the river forms.', next: 'Now that the river exists, what happens if the drain platform is lowered further?',
+      why: ['As the electromagnet voltage rises slowly, the river does not appear from the start.', 'Below U_th it is "off", above U_th it is "on": you can tell the switching state at a glance.', 'Everyday: can a small voltage of about 3 V in a phone turn the MOSFET on?｜Factory: when choosing MOSFETs for low-voltage servo drive boards or load switches, check this threshold — is the control-signal voltage enough to turn it on?'],
+      mis: 'Power the electromagnet and the high platform starts to sink and the river appears — with too little pull the high platform barely moves, and the river only forms above U_th.',
+      note: 'Where the analogy fails: "sinks suddenly" is a simplification; the real current grows continuously around U_th.',
       labels: BL, cam: cams.slide,
       enter() { mset({ UGS: 0.6, UDS: 1, warm: 2, speed: 2, hero: true }, {}); this.st = [0.6, 0.9, 1.2, 1.5, 2.0]; this.k = -1; this.rows = []; },
       tick(t) {
         const k = Math.min(4, Math.floor(t / 8)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.n = chanN(); r.I = sim.real().IC;
-        W.info = '<table class="stair"><tr><th>电磁铁 U_GS</th><th>画面：河里的弹珠</th><th>真实 I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${x.n}</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
+        W.info = '<table class="stair"><tr><th>Electromagnet U_GS</th><th>On screen: marbles in the river</th><th>Actual I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${x.n}</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
       }
     });
     S.push({
-      sec: '2 River and Waterfall', title: '漏区台放低一点：河水流起来', phys: [6],
-      q: '河形成了，漏区台再放低会怎样？',
-      body: '电磁铁保持 2 V。把漏区台<b>稍稍放低</b>（U_DS 从 0 加到 0.3 V）：河面变成<b>平缓的斜坡</b>，弹珠顺坡往漏区流，传送带开始转。<br>放得越低，坡越斜，流得越快：<b>I_D 随 U_DS 差不多成正比地增大</b>，河像一段电阻（<b>可变电阻区</b>）。',
-      one: '漏区放低一点：河面变斜，流量跟着 U_DS 一起增大。', next: '漏区台再放低呢？',
-      why: ['河铺好了，还不知道漏区台放低以后弹珠怎么流。', '漏区放低一点时，河像一段水管，电磁铁越强，水管越粗。', '日常里：手机快充的开关管"打开"时几乎不挡电流、不发烫｜工厂里：电池管理（BMS）里的保护开关、负载开关导通时也是这样'],
-      mis: '河像一根粗细固定的水管——其实电磁铁越强，河越深，阻力越小。',
-      note: '比喻不准的地方：这里把整条河当成一样深；其实漏区台一放低，靠漏区那头的河就开始变浅。',
+      sec: '2 River and Waterfall', title: 'Lower the drain platform a little: the river starts to flow', phys: [6],
+      q: 'Now that the river exists, what happens if the drain platform is lowered further?',
+      body: 'Keep the electromagnet at 2 V. <b>Lower the drain platform slightly</b> (U_DS from 0 to 0.3 V): the river surface becomes a <b>gentle slope</b>, marbles run down it toward the drain, and the conveyor belt starts to turn.<br>The lower you go, the steeper the slope and the faster the flow: <b>I_D grows roughly in proportion to U_DS</b>, and the river acts like a resistor (<b>variable-resistance region</b>).',
+      one: 'Lower the drain a little: the river tilts and the flow grows with U_DS.', next: 'What if the drain platform goes lower still?',
+      why: ['The river is ready, but we do not yet know how the marbles flow once the drain platform is lowered.', 'With the drain lowered a little, the river acts like a pipe, and the stronger the electromagnet, the thicker the pipe.', 'Everyday: the switch in a phone fast charger is "on" with almost no resistance to current and no heating｜Factory: protection switches and load switches in battery management systems (BMS) behave the same way when conducting'],
+      mis: 'The river is like a pipe of fixed thickness — in fact the stronger the electromagnet, the deeper the river and the lower the resistance.',
+      note: 'Where the analogy fails: here the whole river is treated as equally deep; in reality, as soon as the drain platform is lowered, the river gets shallower at the drain end.',
       labels: BL.concat(['bBelt']), cam: cams.wide,
       enter() { mset({ UGS: 2, UDS: 0, warm: 2, hero: true }, { belt: true, gate: true }); },
       tick(t) { sim.UCE = 0.3 * seg(t, 1, 8); W.info = `U_DS = <b>${sim.UCE.toFixed(3)} V</b> · I_D = <b>${fI(sim.real().IC)}</b>`; }
     });
     S.push({
-      sec: '2 River and Waterfall', title: '再放低：河尾变成瀑布，流量不再变', g: { q: '电磁铁不动，把漏区台一直往下放。河的流量会怎样？', o: ['先变大，后来几乎不变', '一直按比例变大', '放到某处河就断了，一颗都不流'], a: 0, why: '河尾一旦变成瀑布，流量就只看上游河道送来多少（电磁铁吸得多深），下游再低也只是瀑布更高。河没断，只是流量不再变了。' }, phys: [7],
-      q: '漏区台再放低呢？',
-      body: '继续把漏区台往下放（U_DS 加到 3 V）。靠近漏区那头的河越来越<b>浅</b>，放到一定程度，河尾变成一道<b>瀑布</b>（<b>预夹断</b>）。<br>再往下放，瀑布只是更高，<b>上游流来的水量不变</b>，I_D 几乎不再增加，这叫<b>恒流区</b>。就像水库开闸，下游瀑布再高，流量也由闸口决定。',
-      one: '预夹断后，漏区再低也只是瀑布更高，流量不变。', next: '那流量由谁决定？',
-      mis: '"夹断"就是河断了、没有电流了——弹珠照样冲下瀑布，电流还在，只是不再增加。',
-      why: ['河面斜着时，流量跟着漏区台变；再放低会怎样？', '河尾一成瀑布，流量只听电磁铁的，不管漏区台多低，这是放大的前提。', '日常里：音箱、耳机里做放大用的 MOS 管｜工厂里：测量仪器（示波器、数据采集卡）输入放大里的 MOS 管，都让它待在"有瀑布"的状态'],
-      note: '比喻不准的地方：很多教材把这个区叫“饱和区”，和三极管的饱和区意思正好相反。',
+      sec: '2 River and Waterfall', title: 'Lower still: the river ends in a waterfall and the flow stops changing', g: { q: 'With the electromagnet fixed, keep lowering the drain platform. What happens to the flow?', o: ['It grows first, then stays almost constant', 'It keeps growing in proportion', 'At some point the river breaks off and not a single marble flows'], a: 0, why: 'Once the river ends in a waterfall, the flow depends only on how much the upstream channel delivers (how deep the electromagnet pulls it); lowering the downstream further just makes the waterfall taller. The river does not break off — the flow simply stops changing.' }, phys: [7],
+      q: 'What if the drain platform goes lower still?',
+      body: 'Keep lowering the drain platform (U_DS up to 3 V). The river gets <b>shallower</b> toward the drain end, and at some point the tail of the river turns into a <b>waterfall</b> (<b>pre-pinch-off</b>).<br>Lower it further and the waterfall only gets taller while <b>the amount of water coming from upstream stays the same</b>, so I_D barely increases any more — this is the <b>constant-current region</b>. It is like opening a reservoir gate: however tall the waterfall downstream, the flow is set by the gate.',
+      one: 'Past pre-pinch-off, lowering the drain only makes the waterfall taller; the flow stays the same.', next: 'So what sets the flow?',
+      mis: '"Pinch-off" means the river breaks and the current stops — the marbles still plunge down the waterfall and the current keeps flowing, it just stops increasing.',
+      why: ['While the river is tilted, the flow follows the drain platform; what happens if it goes lower?', 'Once the river ends in a waterfall, the flow obeys only the electromagnet, however low the drain platform goes — this is the prerequisite for amplification.', 'Everyday: the MOSFETs that amplify in speakers and headphones｜Factory: the MOSFETs in the input amplifiers of test instruments (oscilloscopes, data acquisition cards) are all kept in the "has a waterfall" state'],
+      note: 'Where the analogy fails: many textbooks call this region the "saturation region", which means the exact opposite of saturation in a BJT.',
       labels: BL.concat(['bBelt']), cam: cams.wide,
       enter() { mset({ UGS: 2, UDS: 0.3, warm: 2, hero: true }, { belt: true, gate: true }); },
-      tick(t) { sim.UCE = 0.3 + 2.7 * seg(t, 1, 9); const pin = sim.UCE >= sim.Vov(); W.info = `U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · <b>${pin ? '河尾成了瀑布：恒流区' : '还是一条斜河：可变电阻区'}</b>`; }
+      tick(t) { sim.UCE = 0.3 + 2.7 * seg(t, 1, 9); const pin = sim.UCE >= sim.Vov(); W.info = `U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · <b>${pin ? 'the river ends in a waterfall: constant-current region' : 'still a sloping river: variable-resistance region'}</b>`; }
     });
     S.push({
-      sec: '2 River and Waterfall', title: '电磁铁越强，河越深，流量越大', phys: [8],
-      q: '那流量由谁决定？',
-      body: '漏区台放得很低（恒流区），电磁铁一级一级加电。吸力越强，高台沉得越深，河越深、弹珠越多，流量越大。<br>流量涨得比电压快：大约是“超出开启电压那部分”的平方。<br>所以：<b>电磁铁（栅压）管流量，漏区放多低几乎无所谓</b>。',
-      one: '恒流区的电流由电磁铁（U_GS）决定。', next: '自己动手：回到开头那张电路图。',
-      why: ['瀑布以后流量不再看漏区台，那到底由谁定、按什么规律？', '知道电磁铁的电压，就能知道流量；想要多大流量，也能反推电压。', '日常里：设计耳机放大器里的 MOS 管｜工厂里：设计测量仪器输入放大里的 MOS 管时，工程师都用这个平方关系来定电磁铁"开多大"'],
-      mis: '漏区台放得越低，流量越大——到了有瀑布的时候，漏区再低也只是瀑布更高，流量只看电磁铁。',
-      note: '比喻不准的地方：平方关系在画面里看不太出来，看表格里的数。',
+      sec: '2 River and Waterfall', title: 'Stronger electromagnet, deeper river, bigger flow', phys: [8],
+      q: 'So what sets the flow?',
+      body: 'With the drain platform set very low (constant-current region), power the electromagnet one notch at a time. The stronger the pull, the deeper the high platform sinks, the deeper the river, the more marbles, and the bigger the flow.<br>The flow rises faster than the voltage: roughly as the square of "the part above the turn-on voltage".<br>So: <b>the electromagnet (gate voltage) sets the flow, and it hardly matters how low the drain platform is</b>.',
+      one: 'In the constant-current region the current is set by the electromagnet (U_GS).', next: 'Your turn: go back to the circuit diagram from the start.',
+      why: ['Beyond the waterfall the flow no longer follows the drain platform — so what sets it, and by what law?', 'Know the electromagnet voltage and you know the flow; want a certain flow and you can work back to the voltage.', 'Everyday: designing the MOSFETs in a headphone amplifier｜Factory: when designing MOSFETs for the input amplifiers of test instruments, engineers use this square relation to decide how strongly to "turn on" the electromagnet'],
+      mis: 'The lower the drain platform, the bigger the flow — once there is a waterfall, lowering the drain only makes the waterfall taller and the flow depends only on the electromagnet.',
+      note: 'Where the analogy fails: the square relation is hard to see on screen; look at the numbers in the table.',
       labels: BL.concat(['bBelt']), cam: cams.wide,
       enter() { mset({ UGS: 1.5, UDS: 3, warm: 2, speed: 2, hero: true }, { belt: true, gate: true }); this.st = [1.5, 2.0, 2.5]; this.k = -1; this.rows = []; },
       tick(t) {
         const k = Math.min(2, Math.floor(t / 10)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.I = sim.real().IC;
-        W.info = '<table class="stair"><tr><th>电磁铁 U_GS</th><th>真实 I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
+        W.info = '<table class="stair"><tr><th>Electromagnet U_GS</th><th>Actual I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
       }
     });
     S.push({
-      sec: '2 River and Waterfall', title: '自己玩：开头那张电路图', play: 'M', phys: [9],
-      q: '亲手试试：回到开头那张电路图，自己拧电源。',
-      body: '电路和开头那张图一样：<b>V_GG</b> 经开关给电磁铁通电，<b>V_DD</b> 经<b>灯泡</b>接漏极。你拧外部电源，电磁铁和千斤顶自己调到电路允许的位置。<br>试试：① 断开开关：高台浮起来，灯灭。② 慢慢加 V_GG：河形成，灯变亮。③ V_GG 再加：灯泡分走大部分电压，漏区台被抬高，瀑布没了（可变电阻区），MOS 管像闭合的开关。',
-      one: '栅压决定工作点；电磁铁始终不碰台子，栅极没有电流。', next: '轻轻晃电磁铁，会怎样？',
-      note: '灯泡按固定电阻 2 kΩ 计算。',
+      sec: '2 River and Waterfall', title: 'Hands on: the circuit diagram from the start', play: 'M', phys: [9],
+      q: 'Try it yourself: go back to the circuit diagram from the start and turn the supplies yourself.',
+      body: 'The circuit is the same as at the start: <b>V_GG</b> powers the electromagnet through a switch, and <b>V_DD</b> goes through a <b>lamp</b> to the drain. You turn the external supplies; the electromagnet and the jack settle themselves to wherever the circuit allows.<br>Try it: ① open the switch: the high platform floats up and the lamp goes dark. ② slowly raise V_GG: the river forms and the lamp brightens. ③ raise V_GG further: the lamp takes most of the voltage, the drain platform is pushed up, the waterfall disappears (variable-resistance region), and the MOSFET acts like a closed switch.',
+      one: 'The gate voltage sets the operating point; the electromagnet never touches the platform, and the gate carries no current.', next: 'What happens if we wobble the electromagnet gently?',
+      note: 'The lamp is modelled as a fixed 2 kΩ resistor.',
       labels: BL.concat(['bBelt', 'bLamp']), cam: cams.wide,
       enter() { mset({ UGS: 2, UDS: 3, warm: 2, hero: true, view: { full: true } }, { belt: true, lamp: true, gate: true }); Object.assign(W.circ, { VBB: 2, RB: 0, VCC: 6, RC: 2e3, sw: true }); W.solve(); },
-      tick() { W.solve(); const st = sim.Vov() <= 0.02 ? '夹断区（灯灭）' : sim.UCE >= sim.Vov() ? '恒流区' : '可变电阻区（像闭合的开关）'; W.info = `U_GS = <b>${sim.UBE.toFixed(2)} V</b> · U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · 栅极电流 <b>0</b><br>状态：<b>${st}</b>`; },
+      tick() { W.solve(); const st = sim.Vov() <= 0.02 ? 'cutoff region (lamp off)' : sim.UCE >= sim.Vov() ? 'constant-current region' : 'variable-resistance region (like a closed switch)'; W.info = `U_GS = <b>${sim.UBE.toFixed(2)} V</b> · U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · gate current <b>0</b><br>State: <b>${st}</b>`; },
       knobs: [
-        { type: 'chips', label: '开关 S', opts: [['on', '闭合'], ['off', '断开']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
+        { type: 'chips', label: 'Switch S', opts: [['on', 'Closed'], ['off', 'Open']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
         { k: 'VBB', label: 'V_GG', min: 0, max: 4, step: 0.05, get: () => W.circ.VBB, set: v => W.circ.VBB = v, fmt: v => v.toFixed(2) + ' V' },
         { k: 'VCC', label: 'V_DD', min: 0, max: 12, step: 0.1, get: () => W.circ.VCC, set: v => W.circ.VCC = v, fmt: v => v.toFixed(1) + ' V' },
-        { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
+        { k: 'speed', label: 'Playback speed', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
     S.push({
-      sec: '3 Amplification and Comparison', title: '轻轻晃电磁铁，灯泡大幅闪', phys: [10, 11],
-      q: '轻轻晃电磁铁，会怎样？这有什么用？',
-      body: '让电磁铁的电压<b>轻轻上下晃</b>（U_GS 晃 ±50 mV）。高台一沉一浮，河里的弹珠一多一少，漏极电流<b>大幅</b>晃动，灯泡一亮一暗，这就是<b>放大</b>。<br>能量来自 V_DD 那节大电池。电磁铁只管“开多大”，而且<b>自己一点电流都不用</b>。',
-      one: '小小晃动栅压 → 漏极电流大幅晃动；栅极不吃电流。', next: '最后：和真实晶体对照。',
-      why: ['要放大信号，得知道电磁铁晃一点，流量跟着晃多少。', '电磁铁晃一点，流量晃很多；电磁铁越强，同样一晃，流量晃得越多。', '日常里：手机收信号、耳机放音乐，MOS 管把微弱的晃动放大｜工厂里：数据采集卡、示波器的输入放大，也靠 MOS 管把微弱的晃动放大'],
-      mis: 'MOS 管放大时栅极也要吃一点电流——电磁铁不碰台子，栅极电流始终是 0，所以它几乎不给前面的电路添负担。',
-      note: '比喻不准的地方：晃得太大，流量就不再按同样比例跟着晃，波形会变形。',
+      sec: '3 Amplification and Comparison', title: 'Wobble the electromagnet slightly, the lamp flickers widely', phys: [10, 11],
+      q: 'What happens when the electromagnet wobbles gently? What is it good for?',
+      body: 'Let the electromagnet voltage <b>wobble gently up and down</b> (U_GS swings ±50 mV). The high platform sinks and rises, the marbles in the river go up and down in number, the drain current swings <b>widely</b>, and the lamp brightens and dims — that is <b>amplification</b>.<br>The energy comes from the big V_DD battery. The electromagnet only decides "how wide open", and <b>uses no current itself</b>.',
+      one: 'A small gate-voltage wobble → a large swing in drain current; the gate draws no current.', next: 'Finally: compare with the real crystal.',
+      why: ['To amplify a signal, we need to know how much the flow swings when the electromagnet wobbles a little.', 'The electromagnet wobbles a little and the flow swings a lot; the stronger the electromagnet, the bigger the flow swing for the same wobble.', 'Everyday: when a phone receives a signal or headphones play music, MOSFETs amplify the faint wobble｜Factory: the input amplifiers of data acquisition cards and oscilloscopes also rely on MOSFETs to amplify the faint wobble'],
+      mis: 'A MOSFET draws a little gate current when amplifying — the electromagnet never touches the platform, so gate current is always 0, and it adds almost no load to the preceding circuit.',
+      note: 'Where the analogy fails: wobble too much and the flow no longer follows in proportion; the waveform distorts.',
       labels: BL.concat(['bLamp']), cam: cams.wide,
       enter() { mset({ UGS: 2, UDS: 4, warm: 2, hero: true }, { lamp: true, gate: true }); Object.assign(W.circ, { RC: 2e3 }); },
       tick(t) { sim.UBE = 2 + 0.05 * Math.sin(2 * Math.PI * t / 4); W.info = `u_GS = <b>${(sim.UBE * 1000).toFixed(0)} mV</b> · i_D = <b>${fI(sim.real().IC)}</b> · i_G = <b>0</b>`; }
     });
     S.push({
-      sec: '3 Amplification and Comparison', title: '对照：弹珠台背后，就是真实的晶体', phys: [12],
-      q: '弹珠台和真实的 MOS 管到底怎么对应？',
-      body: '<b>前面</b>是硬核里的真实晶体，<b>后面</b>是弹珠台，两边跑的是<b>同一批</b>电子。<br>对照表：<b>弹珠 = 电子</b>，<b>源区台 / 漏区台 = 源区 / 漏区</b>，<b>高台 = P 型衬底</b>，<b>电磁铁 = 栅极</b>，<b>空隙 = 氧化层</b>（所以没有栅极电流），<b>弹珠河 = 导电沟道</b>，<b>千斤顶 = U_DS</b>，<b>瀑布 = 预夹断</b>。',
-      one: '软核和硬核是同一个模型的两种画法。', next: '三种器件都学完了：二极管、三极管、MOS 管。',
-      mis: '栅极靠磁场吸电子——真实栅极靠的是电场（电压），不是磁场；比喻成"电磁铁"只是因为它也能隔空吸东西。',
-      note: '比喻不准的地方："高台下沉"其实是电子能量降低；真实沟道只在氧化层下面几纳米，不是整个高台都沉下去。',
+      sec: '3 Amplification and Comparison', title: 'Comparison: behind the pinball table is the real crystal', phys: [12],
+      q: 'How exactly does the pinball table map onto a real MOSFET?',
+      body: '<b>In front</b> is the real crystal from the hard-core version, <b>behind</b> is the pinball table, and <b>the same</b> electrons run through both.<br>Mapping: <b>marbles = electrons</b>, <b>source platform / drain platform = source / drain</b>, <b>high platform = P-type substrate</b>, <b>electromagnet = gate</b>, <b>gap = oxide layer</b> (hence no gate current), <b>river of marbles = conducting channel</b>, <b>jack = U_DS</b>, <b>waterfall = pre-pinch-off</b>.',
+      one: 'The soft-core and hard-core versions are two drawings of the same model.', next: 'That completes all three devices: diode, BJT, and MOSFET.',
+      mis: 'The gate pulls electrons with a magnetic field — the real gate uses an electric field (voltage), not a magnetic field; it is likened to an "electromagnet" only because that can also pull things across a gap.',
+      note: 'Where the analogy fails: "the high platform sinking" is really the electron energy dropping; the real channel is only a few nanometres under the oxide, not the whole high platform sinking.',
       labels: ['bHero', 'E', 'B', 'C', 'hero', 'gate', 'bB', 'bJ1'], cam: cams.cmp,
       enter() { mset({ UGS: 2, UDS: 3, warm: 3, hero: true }, { gate: false }); W.V.circuit = true; },
       tick(t) { M.compare = seg(t, 0.5, 3); }

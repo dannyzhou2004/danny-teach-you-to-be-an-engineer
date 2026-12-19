@@ -21,7 +21,7 @@
       sim.events.length = 0; for (const k in sim.rate) sim.rate[k] = 0;
       W.cnt0 = Object.assign({}, sim.stats); W.info = ''; W.timeScale = o.speed || 1;
       W.chart.curves = []; W.chart.live = null; W.chart.scope = []; W.chartDirty = true;
-      ctx.label('E', '发射区 E（N 型，掺得很多）'); ctx.label('B', '基区 B（P 型）'); ctx.label('C', '集电区 C（N 型）');
+      ctx.label('E', 'Emitter E (N-type, heavily doped)'); ctx.label('B', 'Base B (P-type)'); ctx.label('C', 'Collector C (N-type)');
       if (o.hero) { W.autoHero = true; W.autoLaunch = true; W.pickHero(); }
     }
     const fI = I => W.fmtI(I);
@@ -32,64 +32,64 @@
 
     /* ================= 0 总览 ================= */
     S.push({
-      sec: '0 Overview', title: '三极管在电路里：小电流开大电流',
-      q: '先别管里面，三极管在电路里干什么？',
-      body: '三极管有三只脚：<b>基极 B、集电极 C、发射极 E</b>。左边小电池经开关和电阻接基极，右边大电池经灯泡接集电极，两路共用发射极回到电池 −。<br>开关断开时，<b>灯不亮</b>。开关一闭合，基极只流进 <b>20 µA</b>，集电极却流过 <b>2 mA</b>，灯亮了。两股电流在发射极汇合流出：<b>I_E = I_B + I_C</b>。',
-      one: '基极的小电流，控制集电极的大电流。', next: '它里面发生了什么？钻进去看看。',
-      hard: '这里用的是一只普通小功率管，β = I_C/I_B = 100。开关反复通断，就是三极管当"开关"用；如果基极电流连续变化，就是"放大"。',
-      mis: '集电极的大电流是从基极"放大"出来的——它其实来自右边的大电池，基极只是在控制它。',
-      why: ['二极管只能单向放行，没法让一路小电流去指挥另一路大电流。', '基极几十微安就能开关、调节集电极几毫安甚至几安的电流。', '日常：遥控车、玩具里单片机驱动电机和灯｜工业现场：PLC 晶体管输出驱动小继电器、电磁阀线圈'],
-      whyS: ['上一章的弹珠台只会单向放行，没法用小力气去管大流量。', '基极这边轻轻一推，集电极那边就放过一大股弹珠：小力气管大流量。', '日常里：遥控车、玩具里的小芯片靠三极管去开电机和灯｜工厂里：PLC 的晶体管输出靠它去推小继电器和指示灯'],
-      note: '灯泡当成固定电阻；"20 µA / 2 mA"是按 β = 100 取的示意数字，真实三极管每只的 β 都不一样。',
-      noteS: '这一步还没开始比喻，看的是真实电路图；灯泡当成固定电阻，"20 µA / 2 mA"只是示意数字。',
+      sec: '0 Overview', title: 'A transistor in a circuit: a small current controls a large one',
+      q: 'Forget the inside for now — what does a transistor do in a circuit?',
+      body: 'A transistor has three legs: <b>base B, collector C, emitter E</b>. On the left, a small battery connects to the base through a switch and a resistor; on the right, a big battery connects to the collector through a lamp. Both paths share the emitter and return to the battery −.<br>With the switch open, <b>the lamp is off</b>. Close the switch and only <b>20 µA</b> flows into the base, yet <b>2 mA</b> flows through the collector, and the lamp lights. The two currents meet and leave through the emitter: <b>I_E = I_B + I_C</b>.',
+      one: 'A small base current controls a large collector current.', next: 'What happens inside? Let’s go in and see.',
+      hard: 'This is an ordinary small-power transistor with β = I_C/I_B = 100. Flipping the switch on and off uses the transistor as a “switch”; varying the base current continuously is “amplification”.',
+      mis: 'The big collector current is “amplified” out of the base — in fact it comes from the big battery on the right; the base only controls it.',
+      why: ['A diode only lets current through one way; it can’t make one small current direct another large current.', 'A few tens of microamps at the base can switch or control milliamps, even amps, at the collector.', 'Everyday: in RC cars and toys, a microcontroller drives motors and lamps through transistors. In industry: PLC transistor outputs drive small relays and solenoid coils.'],
+      whyS: ['The pinball table from the last chapter only lets marbles through one way; it can’t use a small push to control a large flow.', 'A gentle push on the base side lets a big stream of marbles through on the collector side: a small force controls a big flow.', 'Everyday: in RC cars and toys, a little chip uses a transistor to switch motors and lamps. In factories: a PLC’s transistor output uses one to drive small relays and indicator lamps.'],
+      note: 'Treat the lamp as a fixed resistor; “20 µA / 2 mA” is an illustrative figure based on β = 100 — every real transistor has its own β.',
+      noteS: 'This step hasn’t started the analogy yet; you’re looking at the real circuit. The lamp is treated as a fixed resistor, and “20 µA / 2 mA” is only illustrative.',
       labels: [], cam: W.ov.cam,
       enter() { setup({ UBE: 0, UCE: 5, view: { circuit: false, board: 0 } }); W.ov.show({ baseOn: false, k: 0 }); },
       tick(t) { const ph = t % 9, on = ph > 2.5 && ph < 8; W.ov.state.baseOn = on; W.ov.state.k = on ? Math.min(1, (ph - 2.5) / 0.8) : 0; }
     });
     S.push({
-      sec: '0 Overview', title: '钻进三极管里面',
-      q: '它里面发生了什么？钻进去看看。',
-      body: '镜头推近电路图里的三极管：真实元件是一个<b>黑色半圆柱</b>，三根腿从左到右是 <b>E、B、C</b>。让外壳变透明，里面是一小块硅晶体，分成三段：<b>发射区</b>（接 E）、很薄的<b>基区</b>（接 B）、<b>集电区</b>（接 C）——一块 <b>N-P-N 三明治</b>。<br>接下来的所有故事都发生在这块晶体里。先从你已经认识的部分开始：左半边的 PN 结。',
-      one: '三极管里面 = 一块 N-P-N 三明治晶体。', next: '先从认识的部分开始：左半边那个 PN 结是什么样？',
-      mis: '三段一样厚、一样"浓"，所以 E 和 C 可以随便对调——三段做得很不一样：发射区杂质最多，基区非常薄，集电区面积最大（后面会讲为什么）。',
-      note: '画面里的腿序 E-B-C 是常见 TO-92 封装小功率 NPN 管的一种排列；不同型号排列不同，以数据手册为准。',
+      sec: '0 Overview', title: 'Go inside the transistor',
+      q: 'What happens inside? Let’s go in and see.',
+      body: 'The camera pushes into the transistor in the circuit diagram: the real part is a <b>black half-cylinder</b>, with three legs <b>E, B, C</b> from left to right. Make the case transparent: inside is a small silicon crystal in three sections: the <b>emitter region</b> (connected to E), a very thin <b>base region</b> (connected to B), and the <b>collector region</b> (connected to C) — an <b>N-P-N sandwich</b>.<br>Everything that follows happens inside this crystal. Let’s start with the part you already know: the PN junction on the left.',
+      one: 'Inside a transistor = an N-P-N sandwich crystal.', next: 'Start with what we know: what does the PN junction on the left look like?',
+      mis: 'All three sections are the same thickness and equally “heavily doped”, so E and C can be swapped freely — actually the three sections are very different: the emitter region is the most heavily doped, the base region is very thin, and the collector region has the largest area (we’ll see why later).',
+      note: 'The lead order E-B-C shown here is one common arrangement for small-power NPN transistors in TO-92 packages; other types differ, so check the datasheet.',
       labels: [], cam: W.ov.cam,
       enter() { setup({ UBE: 0, UCE: 0, warm: 2, view: { circuit: false, board: 0 } }); W.ov.show({ dive: true, endCam: cams.crysB, onArrive: () => W.showStepLabels(['E', 'B', 'C', 'jE', 'jC']) }); }
     });
 
     /* ================= A 从二极管出发 ================= */
     S.push({
-      sec: 'A Start with a Diode', title: '回顾：一个 PN 结',
-      q: '先从认识的部分开始：左半边那个 PN 结是什么样？',
-      body: '先只拿出上一章的老朋友：左边 <b>N 型</b>（橙色 ⊕ 杂质，多电子），右边 <b>P 型</b>（紫色 ⊖ 杂质，多空穴）。后面的能量展板上，交界处是一道<b>坡</b>，电子要往右走就得往上爬。现在没加电压，两边相安无事。',
-      one: '三极管的左半边，就是一个普通的 PN 结。', next: '给它正偏，电子冲进 P 区以后会怎样？',
-      hard: '本章把左边这个 N 区叫"发射区"，它比 P 区掺得多得多（N⁺P 结），所以正偏时几乎全是电子从左往右注入，空穴从右往左注入可以忽略。',
-      mis: '不加电压时，N 区的电子会一直往 P 区流——交界处那道坡挡着，往右爬和往左滚的电子一样多，净电流是 0（上一章的零偏）。',
-      note: '本章简化：只画电子从发射区注入基区，忽略空穴从基区注入发射区的那一小部分。',
+      sec: 'A Start with a Diode', title: 'Recap: a PN junction',
+      q: 'Start with what we know: what does the PN junction on the left look like?',
+      body: 'First take only the old friend from the last chapter: on the left <b>N-type</b> (orange ⊕ dopants, lots of electrons), on the right <b>P-type</b> (purple ⊖ dopants, lots of holes). On the energy board behind, the boundary is a <b>slope</b>; electrons have to climb it to go right. With no voltage applied, both sides live in peace.',
+      one: 'The left half of a transistor is just an ordinary PN junction.', next: 'Apply forward bias — what happens after electrons rush into the P region?',
+      hard: 'In this chapter the left N region is called the “emitter region”. It is doped much more heavily than the P region (an N⁺P junction), so under forward bias almost all the injection is electrons going left to right; holes injected from right to left can be neglected.',
+      mis: 'With no voltage applied, the electrons in the N region keep flowing into the P region — the slope at the boundary blocks them: as many electrons climb right as roll left, so the net current is 0 (zero bias, as in the last chapter).',
+      note: 'Simplification in this chapter: we only draw electrons injected from the emitter region into the base region and ignore the small fraction of holes injected from the base region into the emitter region.',
       labels: ['E', 'B', 'jE', 'bAxE', 'bump', 'vbb', 'rail', 'amE', 'amB', 'flowB'], cam: cams.diode,
-      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2 }); ctx.label('B', 'P 型（之后叫"基区"）'); ctx.label('E', 'N 型（之后叫"发射区"）'); }
+      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2 }); ctx.label('B', 'P-type (later called the “base region”)'); ctx.label('E', 'N-type (later called the “emitter region”)'); }
     });
     S.push({
-      sec: 'A Start with a Diode', title: '正偏：电子冲进 P 区，然后掉坑',
-      q: '给它正偏，电子冲进 P 区以后会怎样？',
-      body: '电池 <b>+ 接 P、− 接 N</b>，坡被压低，电子大批翻过来。可一到 P 区，电子就成了<b>少数派</b>，四周全是空穴（红圈）。它边乱走边找，<b>走不了多远就掉进一个空穴</b>（闪一下，叫复合）。每复合一次，电池就得从 P 端抽走一个电子、补上一个新空穴——所以两块表读数一样：<b>流进来多少，就流出去多少</b>。',
-      one: '注入 P 区的电子，迟早会掉进空穴。', next: '要是在它们掉坑之前，有个地方把它们接走呢？',
-      hard: '注入的少子边扩散边复合，浓度按 e^{−x/L_n} 衰减，L_n 叫扩散长度（硅里几十微米）。怎么来的：每往前走同样一小段，都有同样比例的电子掉坑，剩下的就按指数减少。',
-      mis: '电子翻过坡就算"导通"了，后面怎样无所谓——其实二极管电流的大小，就取决于这些电子在 P 区里掉坑的速度。',
-      note: '电子在 P 区里的乱走画成了平面上的走动，真实是在三维晶体里扩散；空穴从 P 区往左注入的那一小股也没画。',
+      sec: 'A Start with a Diode', title: 'Forward bias: electrons rush into the P region and fall into pits',
+      q: 'Apply forward bias — what happens after electrons rush into the P region?',
+      body: 'Connect the battery with <b>+ to P and − to N</b>: the slope is pressed down and electrons pour across in crowds. But once in the P region, electrons are the <b>minority</b>, surrounded by holes (red circles). They wander around looking for a spot, and <b>before they get far they fall into a hole</b> (a flash, called recombination). For each recombination, the battery has to take one electron out of the P terminal and supply a new hole — so both meters read the same: <b>as much flows in as flows out</b>.',
+      one: 'Electrons injected into the P region eventually fall into holes.', next: 'What if something picked them up before they fell into a pit?',
+      hard: 'Injected minority carriers diffuse and recombine as they go; their concentration decays as e^{−x/L_n}, where L_n is the diffusion length (tens of microns in silicon). Where it comes from: in every equal small step forward the same fraction of electrons falls into pits, so the survivors decrease exponentially.',
+      mis: 'Once electrons get over the slope, that’s “conduction” and what happens later doesn’t matter — actually the diode current is set by how fast these electrons fall into pits in the P region.',
+      note: 'The random walk of electrons in the P region is drawn as motion in a plane; in reality they diffuse in a three-dimensional crystal. The small stream of holes injected leftward from the P region isn’t drawn either.',
       labels: ['E', 'B', 'jE', 'bAxE', 'bump', 'vbb', 'rail', 'amE', 'amB', 'flowB', 'hero'], cam: cams.diode,
-      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2, view: { counters: true, eRoute: true } }); ctx.label('B', 'P 型（之后叫"基区"）'); ctx.label('E', 'N 型（之后叫"发射区"）'); },
+      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2, view: { counters: true, eRoute: true } }); ctx.label('B', 'P-type (later called the “base region”)'); ctx.label('E', 'N-type (later called the “emitter region”)'); },
       tick(t) { sim.UBE = 0.65 * seg(t, 0.8, 3.5); if (t > 3.5 && !W.autoHero) { W.cnt0 = Object.assign({}, sim.stats); W.autoHero = W.autoLaunch = true; W.pickHero(); } }
     });
     S.push({
-      sec: 'A Start with a Diode', title: '在 P 区背后再接一块 N',
-      q: '要是在它们掉坑之前，有个地方把它们接走呢？',
-      body: '在 P 区背后再贴一块 <b>N 型</b>，晶体就变成 <b>N-P-N</b> 三明治，这就是 NPN 三极管。三块各有名字：<b>发射区 E</b>（发出电子）、<b>基区 B</b>（夹在中间）、<b>集电区 C</b>（收集电子）。两个交界：<b>发射结</b>（E-B）和<b>集电结</b>（B-C）。先不加电压，看展板：电子从左往右，先<b>上一道坎</b>，再<b>下一道坡</b>——一座<b>小山</b>。',
-      one: '三极管 = 两个 PN 结背靠背，展板上是一座小山。', next: '发射结正偏、集电结反偏，电子能过山吗？',
-      hard: '右边这道坡就是集电结的内建势垒，高度和发射结的一样（都是 qV_bi），只是方向相反。',
-      mis: '三极管就是两个二极管反向串起来——两个分立二极管串起来不能放大，关键在于中间那层 P 必须做在同一块晶体里，而且要薄（后面会看到）。',
-      why: ['上一步：注入 P 区的电子迟早掉坑，全变成了普通二极管电流。', '在电子掉坑之前，由第二个结把它们接走，送进另一个电极（集电极）。', '日常：收音机、助听器里的小功率放大管｜工业现场：接近开关、光电传感器的输出级'],
-      note: '展板上的"小山"只画了电子的能量（导带底）；空穴那条能量线没画。两个结也画得一样大，真实集电结面积大得多。',
+      sec: 'A Start with a Diode', title: 'Attach another N region behind the P region',
+      q: 'What if something picked them up before they fell into a pit?',
+      body: 'Stick another piece of <b>N-type</b> behind the P region and the crystal becomes an <b>N-P-N</b> sandwich: an NPN transistor. Each of the three pieces has a name: <b>emitter region E</b> (emits electrons), <b>base region B</b> (sandwiched in the middle), and <b>collector region C</b> (collects electrons). Two boundaries: the <b>emitter junction</b> (E-B) and the <b>collector junction</b> (B-C). With no voltage applied, look at the board: electrons going left to right first <b>climb a step</b>, then <b>roll down a slope</b> — a <b>little hill</b>.',
+      one: 'A transistor = two PN junctions back to back, a little hill on the board.', next: 'Forward-bias the emitter junction and reverse-bias the collector junction — can electrons get over the hill?',
+      hard: 'The slope on the right is the built-in potential barrier of the collector junction, the same height as the emitter junction’s (both qV_bi), just pointing the other way.',
+      mis: 'A transistor is just two diodes connected back to back in reverse — two discrete diodes in series can’t amplify. The key is that the middle P layer must be made in the same crystal and must be thin (we’ll see why later).',
+      why: ['Last step: electrons injected into the P region eventually fall into pits and all become ordinary diode current.', 'Before they fall into a pit, a second junction picks them up and delivers them to another electrode (the collector).', 'Everyday: small-power amplifier transistors in radios and hearing aids. In industry: the output stage of proximity switches and photoelectric sensors.'],
+      note: 'The “little hill” on the board plots only electron energy (the conduction-band edge); the energy line for holes isn’t drawn. Both junctions are drawn the same size, though a real collector junction is much larger.',
       labels: ['E', 'B', 'C', 'jE', 'jC', 'bAxE', 'bump', 'cliff'], cam: cams.all,
       enter() { setup({ hasC: false, xJC: THICK, UBE: 0, UCE: 0, warm: 2, view: { cReveal: 0, circuit: false } }); this.done = false; },
       tick(t) {
@@ -98,14 +98,14 @@
       }
     });
     S.push({
-      sec: 'A Start with a Diode', title: '加两块电池：小坎压低，悬崖加深',
-      q: '发射结正偏、集电结反偏，电子能过山吗？',
-      body: '接上两块电池，两块电池都以发射极为<b>公共端</b>（前面那根深蓝线），所以叫<b>共射接法</b>：<br>• 左边电池让 <b>U_BE</b>（基极对发射极的电压）≈ 0.65 V：发射结正偏，左边那道坎被<b>压低成小坎</b>；<br>• 右边电池让 <b>U_CE</b>（集电极对发射极的电压）= 5 V：集电结反偏，右边那道坡被<b>拉成悬崖</b>。<br>电子翻过小坎进入基区……可这块基区<b>很厚</b>，大部分电子还没走到悬崖边就<b>掉坑了</b>，只有少数掉下悬崖。看三块电流表：<b>I_C 比 I_B 还小</b>。',
-      one: '基区太厚，电子大多在半路掉坑，集电极收不到多少。', next: '如果把基区做得很薄呢？',
-      hard: '厚基区（W_B ≫ L_n）时，这只"管子"就是两个背靠背的二极管：α = I_C/I_E ≈ e^{−W_B/L_n} 很小，没有放大作用（就是上一步那条按指数减少的曲线，走到 W_B 处还剩多少）。',
-      mis: '接上两块电池，三极管就能放大了——基区太厚时它只是两个背靠背的二极管，I_C 比 I_B 还小，什么也放大不了。',
-      why: ['上一步：光有三明治、不加电压，电子翻不过左边那道坎。', '左边电池让电子出发（发射结正偏），右边电池挖好悬崖接电子（集电结反偏）。', '日常：收音机、话筒放大器的第一级，都先设好偏置｜工业现场：传感器变送器的前级放大，也先设偏置'],
-      note: '两块电池画成直接加在两个结上，没有电阻；"厚基区"只是为了对比，真实三极管没有这样做的。',
+      sec: 'A Start with a Diode', title: 'Add two batteries: lower the small step, deepen the cliff',
+      q: 'Forward-bias the emitter junction and reverse-bias the collector junction — can electrons get over the hill?',
+      body: 'Connect two batteries, both using the emitter as the <b>common terminal</b> (that dark blue wire from before), which is why it’s called a <b>common-emitter connection</b>:<br>• The left battery sets <b>U_BE</b> (the base-to-emitter voltage) ≈ 0.65 V: the emitter junction is forward-biased, and the step on the left is <b>pressed down into a small step</b>;<br>• The right battery sets <b>U_CE</b> (the collector-to-emitter voltage) = 5 V: the collector junction is reverse-biased, and the slope on the right is <b>pulled down into a cliff</b>.<br>Electrons climb over the small step into the base region… but this base region is <b>very thick</b>, so most electrons <b>fall into pits</b> before reaching the edge of the cliff; only a few go off the cliff. Look at the three ammeters: <b>I_C is even smaller than I_B</b>.',
+      one: 'The base region is too thick: most electrons fall into pits halfway, and the collector doesn’t collect much.', next: 'What if we made the base region very thin?',
+      hard: 'With a thick base (W_B ≫ L_n), this “transistor” is just two diodes back to back: α = I_C/I_E ≈ e^{−W_B/L_n} is tiny, so there’s no amplification (it’s the exponential decay curve from the last step — how much is left by the time you reach W_B).',
+      mis: 'Connect two batteries and the transistor amplifies — with a thick base it’s just two diodes back to back, I_C is even smaller than I_B, and nothing is amplified.',
+      why: ['Last step: a sandwich alone, with no voltage, won’t get electrons over the step on the left.', 'The left battery gets electrons moving (emitter junction forward-biased); the right battery digs a cliff to catch them (collector junction reverse-biased).', 'Everyday: the first stage of a radio or microphone amplifier sets its bias first. In industry: the front-end amplifier of a sensor transmitter sets its bias first too.'],
+      note: 'The two batteries are drawn connected directly across the two junctions, with no resistors; the “thick base” is only for comparison — real transistors aren’t made that way.',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ xJC: THICK, UBE: 0, UCE: 0, warm: 2, view: { counters: true, eRoute: true } }); },
       tick(t) { sim.UBE = 0.65 * seg(t, 0.8, 3); sim.UCE = 0.65 * seg(t, 0.8, 3) + 4.35 * seg(t, 3, 5); if (t > 5 && !W.autoHero) { W.cnt0 = Object.assign({}, sim.stats); W.autoHero = W.autoLaunch = true; W.pickHero(); } }
@@ -113,14 +113,14 @@
 
     /* ================= B 薄基区 ================= */
     S.push({
-      sec: 'B Thin Base', title: '把基区做薄：电子来不及掉坑',
-      q: '如果把基区做得很薄呢？',
-      body: '把基区压到<b>很薄</b>（真实器件不到 1 微米）。电子翻过小坎后，<b>还没来得及碰上空穴，就已经走到悬崖边，一头栽进集电区</b>（听见"咻"一声）。掉下悬崖的电子再也爬不回来，只能顺着集电极的导线流走。现在看电流表：<b>I_C 一下子变得和 I_E 差不多大</b>，I_B 只剩一点点。',
-      one: '基区薄，电子几乎全部掉下悬崖被集电区收走。', next: '那剩下那一小点 I_B 是什么？',
-      hard: 'α = I_C/I_E ≈ 1 − W_B²/(2L_n²)，基区越薄 α 越接近 1。怎么来的：电子是乱走着穿过基区的，乱走穿过宽度 W_B 要花的时间和 W_B² 成正比，路上掉坑的比例也就跟 W_B² 走。',
-      mis: '集电结反偏，所以不该有电流过去——反偏只挡住"想从 N 往 P 爬"的电子；从基区过来的电子是往下掉，悬崖越深掉得越干脆。',
-      why: ['上一步：基区太厚，电子大多半路掉坑，集电极收不到多少。', '电子来不及掉坑就到了悬崖边，绝大部分被集电极收走。', '日常：助听器、收音机里的放大管｜工业现场：4–20 mA 变送器的电流输出级'],
-      note: '画面里的"薄"只是相对的：真实基区不到 1 微米，比画面里还要薄得多。"咻"一声只是提示有电子掉崖。',
+      sec: 'B Thin Base', title: 'Make the base thin: electrons don’t have time to fall into pits',
+      q: 'What if we made the base region very thin?',
+      body: 'Squeeze the base region down to <b>very thin</b> (less than 1 micron in real devices). After climbing over the small step, <b>before they can even touch a hole, electrons reach the edge of the cliff and tumble straight into the collector region</b> (with a “whoosh”). Electrons that fall off the cliff can never climb back; they simply flow away along the collector wire. Now look at the ammeters: <b>I_C suddenly becomes almost as large as I_E</b>, and I_B is only a tiny bit.',
+      one: 'With a thin base, almost all electrons drop off the cliff and are collected by the collector region.', next: 'So what is that tiny leftover I_B?',
+      hard: 'α = I_C/I_E ≈ 1 − W_B²/(2L_n²); the thinner the base, the closer α gets to 1. Where it comes from: electrons random-walk across the base region, and the time to random-walk across a width W_B is proportional to W_B², so the fraction that falls into pits along the way scales with W_B² too.',
+      mis: 'The collector junction is reverse-biased, so no current should pass — reverse bias only blocks electrons “trying to climb from N to P”; electrons arriving from the base region are falling downward, and the deeper the cliff, the more readily they fall.',
+      why: ['Last step: the base region is too thick, so most electrons fall into pits halfway and the collector doesn’t collect much.', 'Electrons reach the edge of the cliff before they have time to fall into pits, and the great majority are collected by the collector.', 'Everyday: amplifier transistors in hearing aids and radios. In industry: the current output stage of 4–20 mA transmitters.'],
+      note: 'The “thin” in the picture is only relative: a real base region is less than 1 micron, far thinner than shown. The “whoosh” is just a hint that electrons are falling off the cliff.',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ xJC: THICK, UBE: 0.65, UCE: 5, warm: 3, view: { eRoute: true } }); this.done = false; },
       tick(t) {
@@ -129,102 +129,102 @@
       }
     });
     S.push({
-      sec: 'B Thin Base', title: '掉坑的少数 = 基极电流，β 由此而来',
-      q: '那剩下那一小点 I_B 是什么？',
-      body: '还是有少数电子在穿过薄基区时<b>掉进了空穴</b>。每掉一个，基区就少一个空穴，基极电池就得从基区抽走一个电子、补上一个空穴——<b>这就是基极电流 I_B</b>。<br>所以三块表之间有一条铁律：<b>I_E = I_B + I_C</b>（进来的电子，要么掉坑、要么掉崖）。<br>而"掉崖的"和"掉坑的"之比由基区多薄决定，是个大致固定的数，叫<b>电流放大系数 β = I_C / I_B</b>。为什么固定：每个电子穿过基区时掉坑的机会都一样，出发的人多了，掉崖的和掉坑的就按同样比例一起多。',
-      why: ['上一步还剩一小点 I_B，需要说清三股电流之间是什么关系。', '只要知道 β，就能由 I_B 算出 I_C，反过来也行。', '日常：遥控车里单片机经三极管驱动电机，按 I_C ÷ β 选基极电阻｜工业现场：PLC 晶体管输出驱动电磁阀线圈，同样按 β 选基极电阻'],
-      one: 'I_E = I_B + I_C；β = I_C / I_B 由基区结构决定。', next: '那谁能控制有多少电子出发？',
-      hard: '发射区掺得浓（注入效率高）、基区薄且掺得淡（复合少）、集电结面积大（收得全），这三条就是三极管的结构要求。所以 E 和 C 不能对调使用：对调后 β 会小很多。',
-      mis: 'β 是基极电流"产生"集电极电流的放大倍数——I_B 并不生出 I_C，两者都是发射区出发的同一批电子，只是去向不同。',
-      note: '这只演示管的 β 约 15（为了让掉坑的过程看得见），真实小功率三极管 β 一般是 100–300。快进 3 倍。',
+      sec: 'B Thin Base', title: 'The minority that fall into pits = base current; that’s where β comes from',
+      q: 'So what is that tiny leftover I_B?',
+      body: 'A few electrons still <b>fall into holes</b> while crossing the thin base region. Each one that falls in uses up a hole in the base region, so the base battery has to take one electron out of the base region and supply a new hole — <b>that’s the base current I_B</b>.<br>So there is an iron law among the three meters: <b>I_E = I_B + I_C</b> (the electrons that came in either fell into a pit or went off the cliff).<br>And the ratio of those that “go off the cliff” to those that “fall into pits” is set by how thin the base is; it’s a roughly fixed number called the <b>current gain β = I_C / I_B</b>. Why is it fixed? Every electron has the same chance of falling into a pit while crossing the base; with more electrons setting out, the cliff-fallers and the pit-fallers grow in the same proportion.',
+      why: ['Last step leaves a tiny leftover I_B; we need to explain how the three currents relate.', 'Knowing β lets you calculate I_C from I_B, and the other way round.', 'Everyday: a microcontroller in an RC car drives a motor through a transistor; pick the base resistor from I_C ÷ β. In industry: a PLC transistor output drives a solenoid coil, again picking the base resistor from β.'],
+      one: 'I_E = I_B + I_C; β = I_C / I_B is set by the base-region structure.', next: 'So who controls how many electrons set out?',
+      hard: 'Heavy emitter doping (high injection efficiency), a thin, lightly doped base (little recombination), and a large collector-junction area (collects them all) — these three are the structural requirements of a transistor. That’s why E and C can’t be swapped: swapped, β becomes much smaller.',
+      mis: 'β is how much the base current “amplifies” to produce the collector current — I_B doesn’t generate I_C; both are the same batch of electrons starting from the emitter region, just taking different routes.',
+      note: 'This demo transistor has β about 15 (so you can see the pit-falling happen); real small-power transistors usually have β = 100–300. Running at 3× speed.',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.65, UCE: 5, warm: 3, speed: 3, hero: true, view: { eRoute: true } }); },
       tick() {
         const c = counts(), R = sim.real();
-        W.info = `数个数：出发 <b>${c.IE}</b> = 掉崖 <b>${c.IC}</b> + 掉坑 <b>${c.rec}</b>${c.rec ? `，比值 ≈ <b>${(c.IC / c.rec).toFixed(1)}</b>` : ''}<br>真实读数：I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}，β = <b>${(R.IC / R.IB).toFixed(0)}</b>`;
+        W.info = `Count: set out <b>${c.IE}</b> = off the cliff <b>${c.IC}</b> + into pits <b>${c.rec}</b>${c.rec ? `, ratio ≈ <b>${(c.IC / c.rec).toFixed(1)}</b>` : ''}<br>Actual readings: I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}, β = <b>${(R.IC / R.IB).toFixed(0)}</b>`;
       }
     });
 
     /* ================= C 谁控制谁 ================= */
     S.push({
-      sec: 'C What Controls What?', title: 'U_BE 控制小坎：指数控制',
-      q: '那谁能控制有多少电子出发？',
-      body: '出发的电子数只看<b>小坎有多高</b>，小坎的高度由 <b>U_BE</b> 决定。和上一章一样，坎低一点，翻过去的电子就<b>成倍增加</b>（每 60 mV 十倍）——因为能量越高的电子越稀少，坎每低一点，够得着坎顶的电子就按比例多出一截。而 I_B 和 I_C 是同一批电子按固定比例分出来的，所以它们<b>一起</b>按指数变，<b>比值 β 几乎不变</b>。下面 U_BE 一级一级往上加，看表格。',
-      one: 'U_BE 管出发人数，β 管分配比例。', next: '那 U_CE 呢？悬崖更深会怎样？',
-      hard: 'i_C ≈ I_S·e^{u_BE/U_T}，i_B = i_C/β。所以输入特性 i_B–u_BE 就是一条二极管曲线。',
-      mis: '三极管是"基极电流控制集电极电流"，所以 I_B 是原因——从物理上讲，是 U_BE 同时决定了两者；电路分析里常把 I_B 当输入，只是因为它们成正比，用起来方便。',
-      note: '画面温度被调高，所以画面里的人数增长没有真实器件那么陡；表格右三列是真实器件的数值。',
-      why: ['上一步：β 只管怎么分，还缺一个东西决定一共出发多少电子。', 'U_BE 改一点点，电流就成倍变化——这就是控制三极管的"把手"。', '日常：话筒放大器里，信号叠在 U_BE 上被放大，估算常取硅管 U_BE ≈ 0.7 V｜工业现场：传感器变送器的前级放大，信号也是叠在 U_BE 上'],
+      sec: 'C What Controls What?', title: 'U_BE controls the small step: exponential control',
+      q: 'So who controls how many electrons set out?',
+      body: 'The number of electrons setting out depends only on <b>how high the small step is</b>, and the step height is set by <b>U_BE</b>. As in the last chapter, lower the step a little and the electrons getting over it <b>multiply</b> (tenfold per 60 mV) — because higher-energy electrons are rarer, so lowering the step a bit lets a proportional extra slice of electrons reach its top. And I_B and I_C come from splitting the same batch of electrons in a fixed ratio, so they <b>both</b> change exponentially, while <b>their ratio β stays almost constant</b>. Below, U_BE is raised step by step; watch the table.',
+      one: 'U_BE controls how many set out; β sets the split ratio.', next: 'What about U_CE? What happens if the cliff gets deeper?',
+      hard: 'i_C ≈ I_S·e^{u_BE/U_T}, i_B = i_C/β. So the input characteristic i_B–u_BE is just a diode curve.',
+      mis: 'A transistor is “base current controlling collector current”, so I_B is the cause — physically, U_BE determines both at once; circuit analysis often takes I_B as the input just because the two are proportional, which is convenient.',
+      note: 'The temperature in the animation is turned up, so the counts grow less steeply than in a real device; the three right-hand columns of the table are values for a real device.',
+      why: ['Last step: β only governs how they split; we still need something that decides how many electrons set out in total.', 'Change U_BE a little and the current changes by a factor — this is the “handle” that controls the transistor.', 'Everyday: in a microphone amplifier, the signal is superimposed on U_BE and amplified; estimates usually take U_BE ≈ 0.7 V for silicon. In industry: the front-end amplifier of a sensor transmitter superimposes its signal on U_BE in the same way.'],
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.55, UCE: 5, warm: 3, speed: 2, hero: true }); this.st = [0.55, 0.6, 0.65, 0.7]; this.k = -1; this.rows = []; },
       tick(t) {
         const k = Math.min(3, Math.floor(t / 12)); const cnt = () => sim.stats.IE;
         if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE, c0: cnt(), t0: t }; }
         const r = this.rows[k]; r.rate = Math.max(0, (cnt() - r.c0) / Math.max(1, t - r.t0)); r.R = sim.real();
-        W.info = '<table class="stair"><tr><th>U_BE</th><th>画面：每秒出发</th><th>真实 I_B</th><th>真实 I_C</th><th>β</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('') + '</table>';
+        W.info = '<table class="stair"><tr><th>U_BE</th><th>Animation: set out per second</th><th>Actual I_B</th><th>Actual I_C</th><th>β</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('') + '</table>';
       }
     });
     S.push({
-      sec: 'C What Controls What?', title: 'U_CE 加大，I_C 几乎不变：恒流', g: { q: 'I_B 不变，把 U_CE 从 2 V 加到 6 V（三倍）。I_C 会怎样？', o: ['几乎不变', '也变成大约三倍：电压大了电流就大', '变小：电压都被管子吃掉了'], a: 0, why: '电子能不能出发由 U_BE（小坎）决定；U_CE 只是把悬崖挖得更深，掉下去的人数不变。所以 I_C 几乎不随 U_CE 变，集电极像一个恒流源——这和电阻“电压大电流就大”完全不同。' },
-      q: '那 U_CE 呢？悬崖更深会怎样？',
-      body: 'U_BE 不动，把 U_CE 从 1 V 慢慢加到 5 V。展板上<b>悬崖越来越深</b>，可掉下去的电子数<b>几乎没变</b>——因为一个电子只要走到悬崖边就一定会掉下去，悬崖再深也不会让更多电子出发。出发多少，由小坎说了算。<br>所以在这个区域，集电极像一个<b>恒流源</b>（不管两端电压多大，电流都一样）：I_C 由 U_BE（或 I_B）决定，<b>几乎不随 U_CE 变化</b>。这叫<b>放大区</b>。',
-      one: '放大区里，I_C 只看 U_BE，不看 U_CE。', next: '如果 U_CE 太小，悬崖没了会怎样？',
-      hard: '实际上 U_CE 增大会让集电结耗尽层变宽、有效基区变薄，I_C 略增，这叫基区宽度调制（厄利效应）：i_C ≈ I_S e^{u_BE/U_T}(1 + u_CE/U_A)。',
-      mis: '集电极电压越高，电子被"吸"得越多——电子只要到了悬崖边都会掉下去，多加的电压只是让悬崖更深。',
-      why: ['上一步只讲了 U_BE 管出发，还不知道集电极那边的电压起不起作用。', 'I_C 不随 U_CE 变，集电极就像恒流源：外面电路怎么分电压，电流都由 U_BE 说了算。', '日常：LED 恒流驱动也用三极管这个性质｜工业现场：4–20 mA 变送器的电流输出级，电流不随负载变'],
-      note: '画面里掉崖人数完全不变；真实器件 U_CE 加大时 I_C 会略微增加（厄利效应，见"显示公式"）。',
+      sec: 'C What Controls What?', title: 'Raise U_CE and I_C barely changes: constant current', g: { q: 'With I_B fixed, raise U_CE from 2 V to 6 V (three times as much). What happens to I_C?', o: ['Almost unchanged', 'It also becomes about three times as large: more voltage means more current', 'It gets smaller: the transistor swallows all the voltage'], a: 0, why: 'Whether electrons can set out is decided by U_BE (the small step); U_CE only digs the cliff deeper, and the number falling off doesn’t change. So I_C hardly changes with U_CE, and the collector behaves like a constant-current source — completely unlike a resistor, where “more voltage means more current”.' },
+      q: 'What about U_CE? What happens if the cliff gets deeper?',
+      body: 'Hold U_BE fixed and slowly raise U_CE from 1 V to 5 V. On the board the <b>cliff gets deeper and deeper</b>, yet the number of electrons falling off <b>hardly changes</b> — once an electron reaches the edge of the cliff it will fall, and a deeper cliff doesn’t make more electrons set out. How many set out is decided by the small step.<br>So in this region the collector behaves like a <b>constant-current source</b> (the current is the same no matter what voltage is across it): I_C is set by U_BE (or I_B) and <b>hardly changes with U_CE</b>. This is called the <b>forward-active region</b>.',
+      one: 'In the forward-active region, I_C depends only on U_BE, not on U_CE.', next: 'What happens if U_CE is too small and the cliff disappears?',
+      hard: 'In reality, raising U_CE widens the collector-junction depletion layer and effectively thins the base, so I_C increases slightly; this is base-width modulation (the Early effect): i_C ≈ I_S e^{u_BE/U_T}(1 + u_CE/U_A).',
+      mis: 'The higher the collector voltage, the more electrons get “sucked” off — electrons fall off as soon as they reach the edge of the cliff; extra voltage only makes the cliff deeper.',
+      why: ['Last step covered only how U_BE controls setting out; we don’t yet know whether the voltage on the collector side matters.', 'I_C doesn’t change with U_CE, so the collector is like a constant-current source: no matter how the external circuit divides the voltage, U_BE decides the current.', 'Everyday: LED constant-current drivers use this property of transistors too. In industry: the current output stage of 4–20 mA transmitters, whose current doesn’t change with the load.'],
+      note: 'In the animation the number falling off the cliff doesn’t change at all; in a real device I_C rises slightly as U_CE increases (the Early effect — see “Show formulas”).',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.65, UCE: 1, warm: 3, hero: true }); },
-      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_C = <b>${fI(R.IC)}</b> · I_B = ${fI(R.IB)}`; }
+      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · Actual I_C = <b>${fI(R.IC)}</b> · I_B = ${fI(R.IB)}`; }
     });
     S.push({
-      sec: 'C What Controls What?', title: '饱和：悬崖变浅，电子往回爬', g: { q: '把 U_CE 一路降到只剩 0.2 V 左右，I_C 还等于 β·I_B 吗？', o: ['不等于了，I_C 比 β·I_B 小，由外电路限住', '还等于，β 是三极管的固定参数', '比 β·I_B 更大'], a: 0, why: '悬崖太浅，集电结抓不住电子，I_C 不再听 I_B 的，只剩外电路（电源和电阻）允许的那么多。I_C = β·I_B 只在放大区成立——这时管子像一个闭合的开关，叫饱和。' },
-      q: '如果 U_CE 太小，悬崖没了会怎样？',
-      body: '把 U_CE 降到 0.2 V 以下。这时集电区的电位已经<b>低于</b>基区（U_BC > 0），集电结也变成了<b>正偏</b>：悬崖变浅，集电区那边的电子也能<b>反过来爬进基区</b>。两股电子对冲，I_C 不再跟着 I_B 走，<b>I_C < β·I_B</b>。这叫<b>饱和区</b>，三极管像一个<b>闭合的开关</b>，C-E 之间只剩零点几伏。',
-      one: '饱和：两个结都正偏，I_C 不再受 I_B 控制。', next: '反过来，U_BE 太小呢？',
-      hard: '饱和压降 U_CE(sat) 小功率管约 0.1–0.3 V。临界饱和条件 u_CE = u_BE（即 u_BC = 0）。',
-      mis: '饱和就是电流大到"饱和"了——饱和指的是 I_C 不再随 I_B 增大，是因为 U_CE 不够，不是电流到了上限。',
-      why: ['上一步的恒流要靠一道够深的悬崖；U_CE 太小时，悬崖就撑不住了。', '饱和时 C-E 之间只剩零点几伏，三极管就是一个"闭合的开关"。', '日常：遥控车、玩具里单片机经三极管开灯和电机，“开”就是饱和｜工业现场：PLC 晶体管输出驱动继电器线圈、指示灯，“开”就是饱和'],
-      note: '画面只画了集电区的电子往回爬，没画基区空穴往集电区跑的那一股；饱和时基区里还会囤积多余的电子，所以从饱和关断要多花一点时间。',
+      sec: 'C What Controls What?', title: 'Saturation: the cliff gets shallow and electrons climb back', g: { q: 'Lower U_CE all the way to about 0.2 V. Does I_C still equal β·I_B?', o: ['No — I_C is smaller than β·I_B, limited by the external circuit', 'Yes, β is a fixed parameter of the transistor', 'Bigger than β·I_B'], a: 0, why: 'The cliff is too shallow for the collector junction to catch electrons; I_C no longer obeys I_B and is only as large as the external circuit (supply and resistors) allows. I_C = β·I_B holds only in the forward-active region — here the transistor is like a closed switch, called saturation.' },
+      q: 'What happens if U_CE is too small and the cliff disappears?',
+      body: 'Lower U_CE below 0.2 V. Now the collector region’s potential is already <b>below</b> the base region’s (U_BC > 0), so the collector junction also becomes <b>forward-biased</b>: the cliff turns shallow, and electrons on the collector side can <b>climb back into the base region</b>. The two streams of electrons push against each other; I_C no longer follows I_B, and <b>I_C < β·I_B</b>. This is the <b>saturation region</b>: the transistor is like a <b>closed switch</b>, with only a few tenths of a volt left between C and E.',
+      one: 'Saturation: both junctions are forward-biased and I_C is no longer controlled by I_B.', next: 'Conversely, what if U_BE is too small?',
+      hard: 'The saturation voltage U_CE(sat) is about 0.1–0.3 V for small-power transistors. The edge-of-saturation condition is u_CE = u_BE (that is, u_BC = 0).',
+      mis: 'Saturation means the current has grown until it’s “saturated” — saturation means I_C stops increasing with I_B because U_CE is too small, not that the current has hit an upper limit.',
+      why: ['The constant current of the last step needs a deep enough cliff; when U_CE is too small, the cliff can’t hold up.', 'In saturation only a few tenths of a volt remain between C and E; the transistor is a “closed switch”.', 'Everyday: in RC cars and toys, a microcontroller turns lamps and motors on through transistors; “on” means saturation. In industry: a PLC transistor output drives relay coils and indicator lamps; “on” means saturation.'],
+      note: 'The animation only shows electrons climbing back from the collector region; it doesn’t show the stream of holes from the base region into the collector region. In saturation, extra electrons also pile up in the base region, so turning off from saturation takes a little longer.',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.66, UCE: 3, warm: 3, hero: true }); },
-      tick(t) { sim.UCE = 3 - 2.92 * seg(t, 1, 7); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_C = <b>${fI(R.IC)}</b> · β·I_B = ${fI(R.IB * sim.beta())} · 比值 I_C/I_B = <b>${(R.IC / R.IB).toFixed(1)}</b>`; }
+      tick(t) { sim.UCE = 3 - 2.92 * seg(t, 1, 7); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_C = <b>${fI(R.IC)}</b> · β·I_B = ${fI(R.IB * sim.beta())} · ratio I_C/I_B = <b>${(R.IC / R.IB).toFixed(1)}</b>`; }
     });
     S.push({
-      sec: 'C What Controls What?', title: '截止：小坎太高，没人出发',
-      q: '反过来，U_BE 太小呢？',
-      body: '把 U_BE 降到 0.3 V 以下。小坎几乎恢复成原来那道高坡，<b>几乎没有电子翻得过去</b>（小蓝冲上去又滑回来）。没人出发，就没人掉坑、也没人掉崖：<b>I_B ≈ 0、I_C ≈ 0</b>。三极管像一个<b>断开的开关</b>，这叫<b>截止区</b>。',
-      one: '截止：发射结不够正偏，三路电流都≈0。', next: '自己动手试试三个区。',
-      hard: '截止时集电极只剩 I_CEO = (1+β)I_CBO 的穿透电流，硅管在 nA 量级，锗管大得多。',
-      mis: 'U_BE 只要大于 0 就会有明显电流——电流随 U_BE 按指数变，0.3 V 时小到可以忽略，硅管要到 0.6–0.7 V 才明显导通。',
-      why: ['开关有"闭合"也得有"断开"：U_BE 太小时会怎样？', '截止时三路电流都约为 0，三极管就是一个"断开的开关"。', '日常：玩具蜂鸣器、遥控车的灯，IO 输出低电平就关断｜工业现场：PLC 晶体管输出关断，电磁阀线圈断电'],
-      note: '"0.3 V 以下"只是粗略的界线；真实电流随 U_BE 连续地按指数减小，没有一刀切的开关点。',
+      sec: 'C What Controls What?', title: 'Cutoff: the small step is too high; nobody sets out',
+      q: 'Conversely, what if U_BE is too small?',
+      body: 'Lower U_BE below 0.3 V. The small step almost returns to the original high slope, and <b>hardly any electrons can get over it</b> (the little blue one rushes up and slides back down). If nobody sets out, nobody falls into a pit or goes off the cliff: <b>I_B ≈ 0, I_C ≈ 0</b>. The transistor is like an <b>open switch</b>; this is the <b>cutoff region</b>.',
+      one: 'Cutoff: the emitter junction isn’t forward-biased enough; all three currents are ≈ 0.', next: 'Try the three regions yourself.',
+      hard: 'At cutoff the collector has only the leakage current I_CEO = (1+β)I_CBO; it’s on the order of nA for silicon transistors and much larger for germanium ones.',
+      mis: 'Any U_BE above 0 gives a noticeable current — current varies exponentially with U_BE; at 0.3 V it’s negligibly small, and a silicon transistor needs 0.6–0.7 V to conduct noticeably.',
+      why: ['A switch needs an “open” as well as a “closed”: what happens when U_BE is too small?', 'At cutoff all three currents are about 0, and the transistor is an “open switch”.', 'Everyday: toy buzzers and RC-car lamps shut off when the IO output goes low. In industry: a PLC transistor output turns off and the solenoid coil loses power.'],
+      note: '“Below 0.3 V” is only a rough boundary; real current falls exponentially and continuously with U_BE — there’s no sharp switching point.',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.65, UCE: 5, warm: 3, hero: true }); },
       tick(t) { sim.UBE = 0.65 - 0.4 * seg(t, 1, 5); const R = sim.real(); W.info = `U_BE = <b>${sim.UBE.toFixed(2)} V</b> · I_B = <b>${fI(R.IB)}</b> · I_C = <b>${fI(R.IC)}</b>`; }
     });
     S.push({
-      sec: 'C What Controls What?', title: '自己玩：开头那张电路图', play: 'C',
-      q: '亲手试试：回到开头那张电路图，自己拧电源。',
-      body: '现在的电路和开头那张图一模一样：<b>V_BB</b> 经开关和 <b>R_B</b> 接基极，<b>V_CC</b> 经<b>灯泡</b>接集电极，发射极是公共端。你拧的是<b>外部电源和电阻</b>，三极管两端的 U_BE、U_CE 由电路自己"算"出来——这才是真实电路里的样子。<br>试试：① 开关断开 → 截止，灯灭；② 慢慢加大 V_BB → 放大区，灯越来越亮；③ V_BB 继续加大 → 灯不再变亮，U_CE 掉到零点几伏 → 饱和；④ 把基区换成厚的，看 I_C 掉到比 I_B 还小、灯几乎不亮。',
-      one: '外部电源和电阻决定工作点；三极管自己"落"到放大、饱和或截止。', next: '下一步：把这些读数画成特性曲线。',
-      hard: '基极回路：V_BB = I_B·R_B + U_BE；集电极回路：V_CC = I_C·R_C + U_CE（R_C 就是灯泡）。饱和的条件：β·I_B·R_C > V_CC − U_CE(sat)。',
-      mis: 'V_BB 越大，灯一直越来越亮——不会，灯两端最多只能分到 V_CC 减去零点几伏，三极管饱和后电流就被 R_C 限死了。',
-      note: '演示管 β ≈ 16（真实管 100–300）；灯泡按固定电阻 2 kΩ 计算；三极管的电流用 Ebers–Moll 模型。',
+      sec: 'C What Controls What?', title: 'Try it yourself: the circuit diagram from the start', play: 'C',
+      q: 'Hands on: go back to the circuit diagram from the start and turn the supplies yourself.',
+      body: 'The circuit now is exactly the same as the diagram at the start: <b>V_BB</b> goes through a switch and <b>R_B</b> to the base, <b>V_CC</b> goes through a <b>lamp</b> to the collector, and the emitter is the common terminal. What you turn is the <b>external supplies and resistors</b>; the transistor’s U_BE and U_CE are “worked out” by the circuit itself — that’s how it is in a real circuit.<br>Try: ① open the switch → cutoff, lamp off; ② slowly raise V_BB → forward-active region, the lamp gets brighter; ③ keep raising V_BB → the lamp stops brightening and U_CE drops to a few tenths of a volt → saturation; ④ switch the base region to thick and watch I_C drop below I_B, with the lamp barely lit.',
+      one: 'The external supplies and resistors set the operating point; the transistor itself “settles” into the forward-active region, saturation, or cutoff.', next: 'Next: plot these readings as characteristic curves.',
+      hard: 'Base loop: V_BB = I_B·R_B + U_BE; collector loop: V_CC = I_C·R_C + U_CE (R_C is the lamp). Saturation condition: β·I_B·R_C > V_CC − U_CE(sat).',
+      mis: 'The larger V_BB, the brighter the lamp forever — no: the lamp can get at most V_CC minus a few tenths of a volt, and once the transistor saturates the current is limited by R_C.',
+      note: 'Demo transistor β ≈ 16 (real ones 100–300); the lamp is calculated as a fixed 2 kΩ resistor; the transistor currents use the Ebers–Moll model.',
       labels: LB.concat(LC, ['rb', 'lampL']), cam: cams.all,
       enter() { setup({ UBE: 0.65, UCE: 4, warm: 2, hero: true, view: { full: true } }); Object.assign(W.circ, { VBB: 2, RB: 22e3, VCC: 6, RC: 2e3, sw: true }); W.solve(); },
       tick() {
-        W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? '截止（灯灭）' : sim.UBC() > 0 ? '饱和（灯最亮，再加 V_BB 也不变）' : '放大（I_C ≈ β·I_B）';
-        W.info = `U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>状态：<b>${st}</b>`;
+        W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? 'Cutoff (lamp off)' : sim.UBC() > 0 ? 'Saturation (lamp at its brightest; raising V_BB further doesn’t change it)' : 'Forward-active (I_C ≈ β·I_B)';
+        W.info = `U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>Status: <b>${st}</b>`;
       },
       knobs: [
-        { type: 'chips', label: '开关 S', opts: [['on', '闭合'], ['off', '断开']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
+        { type: 'chips', label: 'Switch S', opts: [['on', 'Closed'], ['off', 'Open']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
         { k: 'VBB', label: 'V_BB', min: 0, max: 5, step: 0.05, get: () => W.circ.VBB, set: v => W.circ.VBB = v, fmt: v => v.toFixed(2) + ' V' },
         { k: 'RB', label: 'R_B', min: 5, max: 200, step: 1, get: () => W.circ.RB / 1e3, set: v => W.circ.RB = v * 1e3, fmt: v => v.toFixed(0) + ' kΩ' },
         { k: 'VCC', label: 'V_CC', min: 0, max: 12, step: 0.1, get: () => W.circ.VCC, set: v => W.circ.VCC = v, fmt: v => v.toFixed(1) + ' V' },
-        { type: 'chips', label: '基区', opts: [['thin', '薄'], ['thick', '厚']], cur: () => sim.xJC < 0 ? 'thin' : 'thick', on: v => { sim.xJC = v === 'thin' ? THIN : THICK; sim.fit(); W.hero = null; } },
-        { k: 'Tc', label: '温度', min: -20, max: 120, step: 1, fmt: v => v + ' °C' },
-        { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
+        { type: 'chips', label: 'Base region', opts: [['thin', 'Thin'], ['thick', 'Thick']], cur: () => sim.xJC < 0 ? 'thin' : 'thick', on: v => { sim.xJC = v === 'thin' ? THIN : THICK; sim.fit(); W.hero = null; } },
+        { k: 'Tc', label: 'Temperature', min: -20, max: 120, step: 1, fmt: v => v + ' °C' },
+        { k: 'speed', label: 'Playback speed', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
 
     /* ================= D 从电子到曲线 ================= */
@@ -233,14 +233,14 @@
     let curveSet = null; const curves = () => curveSet || (curveSet = [15e-6, 30e-6, 45e-6, 60e-6].map(ubeFor));
     function iAt(ube, uce) { const a = sim.UBE, b = sim.UCE; sim.UBE = ube; sim.UCE = uce; const R = sim.real(); sim.UBE = a; sim.UCE = b; return R; }
     S.push({
-      sec: 'D From Electrons to Curves', title: '输出特性曲线是怎么画出来的',
-      q: '把这些读数画下来，会是什么形状？',
-      body: '把能量展板换成一块<b>记录板</b>。固定一个 U_BE（也就是固定一个 I_B），把 U_CE 从 0 扫到 5 V，每一时刻记下 I_C，就描出一条线；换一个 U_BE 再扫一条。<br>每条线都是：<b>开头陡升</b>（饱和区，悬崖还没形成）→ <b>然后几乎水平</b>（放大区，恒流）。线和线之间的间距由 β 决定；最下面贴着横轴的是<b>截止区</b>。',
-      one: '输出特性 = 每个 I_B 一条"先陡后平"的线。', next: '这么平的线，怎么拿来放大信号？',
-      hard: '每条线都有轻微上翘，延长线交于横轴负方向的 −U_A（厄利电压，常见几十到上百伏）。',
-      mis: '"饱和区"在曲线最上面、电流最大的地方——饱和区是每条线左边陡升的那一小段（U_CE 很小）；电流最大的地方其实在放大区。',
-      why: ['上一步：三个区的读数东一个西一个，需要一张图一眼看全。', '从图上直接读出任一 I_B、U_CE 下的 I_C，看出管子在哪个区。', '日常：收音机、助听器的放大电路，在图上选工作点｜工业现场：设计传感器变送器的前级放大时，先查管子数据手册的输出特性曲线'],
-      note: '按等间距的 I_B（15/30/45/60 µA）画了四条线，所以线也等距；真实曲线每只管子都不一样，温度一变整组曲线都会移动。',
+      sec: 'D From Electrons to Curves', title: 'How the output characteristic curves are drawn',
+      q: 'If we plot these readings, what shape do we get?',
+      body: 'Replace the energy board with a <b>recording sheet</b>. Fix a U_BE (which fixes an I_B) and sweep U_CE from 0 to 5 V, noting I_C at each moment: you trace one line. Change U_BE and sweep another.<br>Each line <b>rises steeply at first</b> (saturation region, before the cliff has formed) → <b>then is almost flat</b> (forward-active region, constant current). The spacing between lines is set by β; the lowest one, hugging the horizontal axis, is the <b>cutoff region</b>.',
+      one: 'Output characteristic = one “steep then flat” line for each I_B.', next: 'With lines this flat, how do we amplify a signal?',
+      hard: 'Each line tilts up slightly, and the extended lines meet the horizontal axis on the negative side at −U_A (the Early voltage, typically tens to hundreds of volts).',
+      mis: 'The “saturation region” is at the top of the curves, where the current is largest — the saturation region is the short steep part on the left of each line (small U_CE); the largest currents are actually in the forward-active region.',
+      why: ['Last step: the readings for the three regions are scattered here and there; we need one graph that shows them all at a glance.', 'Read I_C directly off the graph for any I_B and U_CE, and see which region the transistor is in.', 'Everyday: pick an operating point on the graph when designing a radio or hearing-aid amplifier. In industry: when designing the front-end amplifier of a sensor transmitter, check the transistor datasheet’s output characteristic curves first.'],
+      note: 'Four lines are drawn at equally spaced I_B values (15/30/45/60 µA), so the lines are equally spaced too; real curves differ from transistor to transistor, and the whole family shifts when temperature changes.',
       labels: ['vbb', 'vcc', 'amE', 'amB', 'amC'], cam: cams.chart,
       enter() { setup({ UBE: 0.6, UCE: 0, warm: 2, view: { chartMode: 'curve' } }); W.chart.ymax = iAt(curves()[3], 5).IC * 1.2; this.k = -1; },
       tick(t) {
@@ -253,14 +253,14 @@
       }
     });
     S.push({
-      sec: 'D From Electrons to Curves', title: '放大：基极晃一点，集电极晃很多',
-      q: '这么平的线，怎么拿来放大信号？',
-      body: '让 U_BE 在 0.64 V 附近<b>轻轻晃动 ±8 mV</b>（这就是要放大的小信号）。小坎跟着一高一低，出发的电子一多一少；I_B 和 I_C 一起晃，<b>I_C 的晃动幅度是 I_B 的 β 倍</b>（同一批电子按固定比例分，晃动也就按同一比例分）。示波器上把 i_B 乘以 β 画（实线），和 i_C（虚线）完全重合。<br>只要在集电极串一个电阻，这个大幅晃动的电流就变成大幅晃动的电压——这就是<b>共射放大电路</b>，第 4 章的内容。',
-      one: '小 u_BE 变化 → 小 i_B 变化 → β 倍的 i_C 变化。', next: '回放：三极管是怎么一步步长出来的。',
-      hard: '小信号下 Δi_C = g_m·Δu_BE，g_m = I_C/U_T；Δi_C = β·Δi_B，所以 r_be = β/g_m = βU_T/I_C。怎么来的：指数曲线 I_S·e^{u/U_T} 的斜率正好等于它自己除以 U_T，所以 g_m = I_C/U_T。',
-      mis: '三极管自己产生了能量——放大的能量来自集电极电池 V_CC，三极管只是一个被 U_BE 控制的"阀门"。',
-      why: ['真实信号（话筒、天线、传感器）往往只有几毫伏，推不动喇叭和表头。', '让 u_BE 的微小变化，变成 β 倍的集电极电流变化。', '日常：话筒前置放大、收音机、助听器里的第一级｜工业现场：传感器变送器的前级放大'],
-      note: '示波器上只画了电流；要得到电压放大，还要在集电极串一个电阻（第 4 章）。±8 mV 很小，波形才仍是正弦；晃得太大，指数关系会让波形变形（失真）。',
+      sec: 'D From Electrons to Curves', title: 'Amplification: a small wiggle at the base, a big one at the collector',
+      q: 'With lines this flat, how do we amplify a signal?',
+      body: 'Let U_BE <b>wiggle gently by ±8 mV</b> around 0.64 V (that’s the small signal we want to amplify). The small step rises and falls with it, so more and fewer electrons set out; I_B and I_C wiggle together, and <b>the wiggle in I_C is β times the wiggle in I_B</b> (the same batch of electrons split in a fixed ratio, so the wiggles split in the same ratio too). On the oscilloscope, β times i_B (solid line) lies exactly on top of i_C (dashed line).<br>Put a resistor in series with the collector and this large wiggling current becomes a large wiggling voltage — that’s the <b>common-emitter amplifier</b>, the subject of Chapter 4.',
+      one: 'A small change in u_BE → a small change in i_B → a change in i_C that is β times as large.', next: 'Replay: how the transistor grew step by step.',
+      hard: 'For small signals, Δi_C = g_m·Δu_BE with g_m = I_C/U_T; and Δi_C = β·Δi_B, so r_be = β/g_m = βU_T/I_C. Where it comes from: the slope of the exponential I_S·e^{u/U_T} is exactly itself divided by U_T, hence g_m = I_C/U_T.',
+      mis: 'The transistor generates energy by itself — the amplified energy comes from the collector battery V_CC; the transistor is only a “valve” controlled by U_BE.',
+      why: ['Real signals (microphones, antennas, sensors) are often only a few millivolts — not enough to drive a speaker or a meter movement.', 'Turn a tiny change in u_BE into a collector-current change β times as large.', 'Everyday: microphone preamplifiers, radios, and the first stage of hearing aids. In industry: the front-end amplifier of a sensor transmitter.'],
+      note: 'Only currents are plotted on the oscilloscope; to get voltage amplification you also need a resistor in series with the collector (Chapter 4). ±8 mV is small enough that the waveform stays sinusoidal; wiggle much more and the exponential relationship distorts the waveform (distortion).',
       labels: LB.concat(['vbb', 'vcc', 'amB', 'amC']), cam: cams.chart,
       enter() { setup({ UBE: 0.64, UCE: 5, warm: 3, hero: true, view: { board: 0, chart: 1, chartMode: 'scope' } }); const R = sim.real(); W.chart.betaDraw = R.IC / R.IB; this.ts = 0; },
       tick(t) {
@@ -272,10 +272,10 @@
 
     /* ================= E 回放 ================= */
     S.push({
-      sec: 'E Recap', title: '回放：三极管是怎么长出来的',
-      q: '回头看：三极管是怎么一步步长出来的？',
-      body: '<b>一个 PN 结</b>（正偏时电子注入 P 区，迟早掉坑）→ <b>背后再贴一块 N</b>（两个结，展板上一座小山）→ <b>两块电池</b>（小坎压低、悬崖加深）→ <b>基区做薄</b>（电子来不及掉坑就掉崖）→ <b>掉坑的少数 = I_B</b>（I_E = I_B + I_C，β = I_C/I_B）→ <b>U_BE 管出发人数</b>（指数）→ <b>悬崖管收走</b>（恒流；太浅就饱和）→ <b>画成曲线</b>（输出特性）。',
-      one: '每一个新零件，都回答了上一步留下的一个问题。', next: '下一章：场效应管——用电压"吸"出一条电子通道。',
+      sec: 'E Recap', title: 'Replay: how the transistor grew',
+      q: 'Looking back: how did the transistor grow step by step?',
+      body: '<b>A PN junction</b> (under forward bias, electrons inject into the P region and eventually fall into pits) → <b>attach another N region behind it</b> (two junctions, a little hill on the board) → <b>two batteries</b> (lower the small step, deepen the cliff) → <b>make the base thin</b> (electrons go off the cliff before they can fall into pits) → <b>the few that fall into pits = I_B</b> (I_E = I_B + I_C, β = I_C/I_B) → <b>U_BE controls how many set out</b> (exponential) → <b>the cliff controls collection</b> (constant current; too shallow and it saturates) → <b>plot the curves</b> (output characteristic).',
+      one: 'Each new piece answers a question left open by the previous step.', next: 'Next chapter: field-effect transistors — using a voltage to “attract” a channel of electrons.',
       labels: ['E', 'B', 'C', 'jE', 'jC', 'bump', 'cliff'], cam: cams.all,
       enter() { setup({ hasC: false, xJC: THICK, UBE: 0, UCE: 0, warm: 2, view: { cReveal: 0, circuit: false } }); this.s = 0; this.cam2 = false; },
       tick(t) {

@@ -11,55 +11,55 @@
       cmp: { target: [-1.6, 0.8, -2.6], r: 32, th: 0, ph: 0.4 }
     };
     /* 先用硬核的方式设好仿真（同一个 sim），再设比喻场景 */
-    function mset(o, mv) { setup(Object.assign({ warm: 2 }, o)); W.V.circuit = false; W.V.board = 0; M.defaults(); Object.assign(V, mv || {}); M.compare = 0; M.resetCounts(); ctx.label('bB', '窄桥：桥面有坑（基区 B）'); }
+    function mset(o, mv) { setup(Object.assign({ warm: 2 }, o)); W.V.circuit = false; W.V.board = 0; M.defaults(); Object.assign(V, mv || {}); M.compare = 0; M.resetCounts(); ctx.label('bB', 'Schmale Brücke: Die Brücke hat Löcher (Basiszone B)'); }
     const S = [], wrap = (i, x) => Object.assign({}, P[i], { phys: [i] }, x || {});
     const BL = ['bE', 'bB', 'bC', 'bBump', 'bCliff', 'bJ1', 'bJ2', 'bHero'];
 
     /* ================= 0 总览 ================= */
     S.push(wrap(0));
     S.push({
-      sec: '0 Überblick', title: '钻进去：里面是一条弹珠滑道', phys: [1],
-      q: '它里面发生了什么？钻进去看看。',
-      body: '推近三极管，外壳变透明。和上一章一样，里面想成一条<b>木板滑道</b>：<br>• 左边<b>发射台</b>（发射区 E）堆满<b>弹珠</b>（电子）<br>• 中间一段<b>窄桥</b>（基区 B），桥面上有些<b>坑</b>（空穴）<br>• 右边一道<b>悬崖</b>，崖下是<b>集电台</b>（集电区 C）<br>高度还是弹珠的能量。下面从上一章的二极管出发，一段一段拼出来。',
-      one: '三极管里面 ≈ 发射台 → 窄桥 → 悬崖 → 集电台。', next: '先只看左半边：它和上一章的二极管一模一样。',
-      mis: '三段台子差不多大，可以随便对调——其实三段很不一样：发射台弹珠最多，窄桥非常短，集电台最宽。',
-      note: '滑道的形状，就是硬核里能量展板上的那条线。',
+      sec: '0 Überblick', title: 'Hinein: Darin liegt eine Murmelbahn', phys: [1],
+      q: 'Was passiert in seinem Inneren? Schau mal hinein.',
+      body: 'Fahre näher an den Bipolartransistor heran und mach das Gehäuse transparent. Wie im letzten Kapitel stellst du dir sein Inneres als <b>Holzrutsche</b> vor:<br>• Links die <b>Startrampe</b> (Emitterzone E), voll mit <b>Murmeln</b> (Elektronen)<br>• In der Mitte eine <b>schmale Brücke</b> (Basiszone B) mit ein paar <b>Löchern</b> (Elektronenlöcher) auf der Fahrbahn<br>• Rechts eine <b>Klippe</b>, unten davor die <b>Auffangplattform</b> (Kollektorzone C)<br>Die Höhe steht wieder für die Energie der Murmeln. Wir setzen die Bahn nun Stück für Stück zusammen, ausgehend von der Diode aus dem letzten Kapitel.',
+      one: 'Im Bipolartransistor ≈ Startrampe → schmale Brücke → Klippe → Auffangplattform.', next: 'Schau zunächst nur auf die linke Hälfte: Sie ist genau wie die Diode aus dem letzten Kapitel.',
+      mis: 'Die drei Abschnitte sind ungefähr gleich groß und beliebig vertauschbar – tatsächlich sind sie sehr verschieden: Auf der Startrampe liegen die meisten Murmeln, die schmale Brücke ist extrem kurz, und die Auffangplattform ist am breitesten.',
+      note: 'Die Form der Rutsche entspricht genau der Linie auf der Energietafel im Hard-Core-Modus.',
       labels: [], cam: cams.slide,
       enter() { mset({ UBE: 0.65, UCE: 5, warm: 2, hero: true }, { gate: true }); W.ov.show({ dive: true, endCam: cams.slide, onArrive: () => W.showStepLabels(['bE', 'bB', 'bC', 'bBump', 'bCliff']) }); }
     });
 
     /* ================= 1 从二极管出发 ================= */
     S.push({
-      sec: '1 Von der Diode aus', title: '左半边就是上一章的二极管', phys: [2, 3],
-      q: '先只看左半边：它和上一章的二极管一模一样。',
-      body: '左边是弹珠多的<b>发射台</b>（N），右边是坑多的 <b>P 台</b>，中间一道坡，就是上一章的二极管。<br>用<b>千斤顶①</b>把 P 台往下放（正接，加 U_BE，基极对发射极的电压）：坡变成<b>小坎</b>，弹珠成群翻过去。<br>可 P 台到处是坑，弹珠走不远就<b>掉进坑</b>。养路工赶紧补一个新坑：<b>补了多少次，基极就流过多少电流</b>。',
-      one: '翻过小坎的弹珠，在 P 台上迟早掉坑；养路工补坑 = 电流。', next: '要是在它们掉坑之前，有个地方把它们接走呢？',
-      mis: '弹珠翻过坎就"通了"——二极管的电流其实取决于弹珠在 P 台上掉坑有多快。',
-      note: '比喻不准的地方：养路工补坑，真实里是基极导线把多出来的电子抽走、把空穴补回来。',
+      sec: '1 Von der Diode aus', title: 'Die linke Hälfte ist die Diode aus dem letzten Kapitel', phys: [2, 3],
+      q: 'Schau zunächst nur auf die linke Hälfte: Sie ist genau wie die Diode aus dem letzten Kapitel.',
+      body: 'Links liegt die <b>Startrampe</b> mit vielen Murmeln (N), rechts die <b>P-Plattform</b> mit vielen Löchern, dazwischen ein Hang – das ist die Diode aus dem letzten Kapitel.<br>Mit <b>Wagenheber ①</b> senkst du die P-Plattform ab (in Durchlassrichtung, U_BE angelegt, die Basis-Emitter-Spannung): Der Hang wird zur <b>kleinen Stufe</b>, die Murmeln kullern in Scharen hinüber.<br>Doch die P-Plattform ist voller Löcher, die Murmeln fallen <b>schon nach kurzem Weg hinein</b>. Der Straßenarbeiter füllt rasch ein neues Loch auf: <b>So oft er auffüllt, so viel Strom fließt durch die Basis</b>.',
+      one: 'Murmeln, die über die kleine Stufe kommen, fallen auf der P-Plattform früher oder später ins Loch; Auffüllen durch den Straßenarbeiter = Strom.', next: 'Was wäre, wenn sie vorher von irgendwo aufgefangen würden, bevor sie ins Loch fallen?',
+      mis: 'Sind die Murmeln erst über die Stufe, ist der Übergang „leitend“ – tatsächlich hängt der Diodenstrom davon ab, wie schnell die Murmeln auf der P-Plattform in Löcher fallen.',
+      note: 'Wo der Vergleich hinkt: Das Auffüllen durch den Straßenarbeiter entspricht in Wirklichkeit der Basisleitung, die überschüssige Elektronen abzieht und Löcher wieder auffüllt.',
       labels: ['bE', 'bBump', 'bJ1', 'bWorker', 'bHero', 'bMarble', 'bPit'], cam: cams.slide,
-      enter() { mset({ hasC: false, xJC: L, UBE: 0, UCE: 0, warm: 2 }, { gate: true }); ctx.label('bB', 'P 台：坑很多（之后叫基区）'); this.go = false; },
+      enter() { mset({ hasC: false, xJC: L, UBE: 0, UCE: 0, warm: 2 }, { gate: true }); ctx.label('bB', 'P-Plattform: viele Löcher (später Basiszone genannt)'); this.go = false; },
       tick(t) { sim.UBE = 0.65 * seg(t, 0.8, 3.5); if (t > 3.5 && !this.go) { this.go = true; M.resetCounts(); W.autoHero = W.autoLaunch = true; W.pickHero(); } }
     });
     S.push({
-      sec: '1 Von der Diode aus', title: '在 P 台后面接一道悬崖', phys: [4],
-      q: '要是在弹珠掉坑之前，有个地方把它们接走呢？',
-      body: '在 P 台尽头接一段<b>往下的滑板</b>，再接一块<b>集电台</b>（又一块 N）。滑道变成：<b>发射台 → 小坎 → P 台 → 往下 → 集电台</b>。<br>集电台下面还有千斤顶②：往下放，那段坡就越陡、越深，变成一道<b>悬崖</b>。',
-      one: '三极管 = 两个二极管背靠背：一道往上的坎，一道往下的崖。', next: '加上两个千斤顶，弹珠能跑到集电台吗？',
-      why: ['翻过小坎的弹珠在 P 台上迟早掉坑，白白浪费。', '在它们掉坑之前，用一道往下的坡接走，送进另一条路。', '日常里：遥控车、收音机板子上三条腿的小黑豆子｜工厂里：PLC 晶体管输出、接近开关输出级里的三极管，里面都是这样"一道坎 + 一道崖"'],
-      mis: '把两个二极管背靠背焊在一起就是三极管——不行，中间那段 P 台必须是同一块，而且要非常短。',
-      note: '比喻不准的地方：真实的“坡”是第二个 PN 结处的电场，不是一块木板。',
+      sec: '1 Von der Diode aus', title: 'Hinter die P-Plattform kommt eine Klippe', phys: [4],
+      q: 'Was wäre, wenn sie vorher von irgendwo aufgefangen würden, bevor sie ins Loch fallen?',
+      body: 'Ans Ende der P-Plattform schließt du ein <b>abschüssiges Brett</b> an und daran eine <b>Auffangplattform</b> (noch ein N-Bereich). Die Bahn lautet nun: <b>Startrampe → kleine Stufe → P-Plattform → abwärts → Auffangplattform</b>.<br>Unter der Auffangplattform sitzt außerdem Wagenheber ②: Lässt du ihn ab, wird der Hang steiler und tiefer – eine <b>Klippe</b>.',
+      one: 'Bipolartransistor = zwei Dioden Rücken an Rücken: eine Stufe hinauf, eine Klippe hinunter.', next: 'Kommen die Murmeln mit den beiden Wagenhebern bis zur Auffangplattform?',
+      why: ['Murmeln, die über die kleine Stufe kommen, fallen auf der P-Plattform früher oder später ins Loch und sind verloren.', 'Bevor sie ins Loch fallen, fängt sie ein abwärts führender Hang auf und leitet sie auf einen anderen Weg.', 'Alltag: Die kleinen schwarzen Käfer mit drei Beinen auf Platinen von ferngesteuerten Autos und Radios | Fabrik: Bipolartransistoren in Transistorausgängen einer SPS und in Ausgangsstufen von Näherungsschaltern – in ihnen steckt genauso „eine Stufe + eine Klippe“'],
+      mis: 'Zwei Dioden Rücken an Rücken zu löten ergibt noch keinen Bipolartransistor – nein: Die mittlere P-Plattform muss Teil desselben Kristalls und sehr kurz sein.',
+      note: 'Wo der Vergleich hinkt: Der „Hang“ ist in Wirklichkeit das elektrische Feld am zweiten PN-Übergang, kein Holzbrett.',
       labels: BL, cam: cams.slide,
       enter() { mset({ hasC: false, xJC: THICK, UBE: 0, UCE: 0, warm: 2, view: { cReveal: 0 } }, {}); this.done = false; },
       tick(t) { W.V.cReveal = seg(t, 0.8, 3.2); if (t > 3.3 && !this.done) { this.done = true; sim.hasC = true; sim.fit(); sim.events.length = 0; Engine.audio.pop(); } }
     });
     S.push({
-      sec: '1 Von der Diode aus', title: '两个千斤顶：小坎压低，悬崖加深', phys: [5],
-      q: '加上两个千斤顶，弹珠能跑到集电台吗？',
-      body: '千斤顶①往下放（U_BE ≈ 0.65 V）：小坎变矮，弹珠成群出发。<br>千斤顶②往下放（U_CE = 5 V，集电极对发射极的电压）：集电台降得很低，悬崖又高又陡。<br>可这座桥<b>很长</b>（基区很厚），大部分弹珠没走到崖边就<b>掉坑</b>了，只有少数掉下悬崖。看计数牌：<b>掉坑的比掉崖的还多</b>。',
-      one: '桥太长，弹珠大多在半路掉坑，集电台收不到多少。', next: '如果把桥做得很短呢？',
-      why: ['光搭好滑道、千斤顶不动，弹珠翻不过左边那道坎。', '千斤顶①让弹珠出发，千斤顶②把悬崖挖深好接弹珠。', '日常里：收音机、助听器里的三极管通电后｜工厂里：接近开关、光电传感器输出级里的三极管通电后，都先把两个"千斤顶"摆到这样的位置'],
-      mis: '两个千斤顶都放下，三极管就能放大了——桥太长时，弹珠大多掉坑，掉崖的比掉坑的少，什么也放大不了。',
-      note: '比喻不准的地方：“长桥”只是为了对比，真实三极管的基区都做得很薄。',
+      sec: '1 Von der Diode aus', title: 'Zwei Wagenheber: die kleine Stufe wird flach gedrückt, die Klippe tiefer', phys: [5],
+      q: 'Kommen die Murmeln mit den beiden Wagenhebern bis zur Auffangplattform?',
+      body: 'Wagenheber ① ablassen (U_BE ≈ 0.65 V): Die kleine Stufe wird niedriger, die Murmeln starten in Scharen.<br>Wagenheber ② ablassen (U_CE = 5 V, die Kollektor-Emitter-Spannung): Die Auffangplattform sinkt tief ab, die Klippe wird hoch und steil.<br>Doch diese Brücke ist <b>sehr lang</b> (die Basiszone ist dick): Die meisten Murmeln <b>fallen ins Loch</b>, bevor sie den Klippenrand erreichen; nur wenige stürzen hinunter. Schau auf die Zähltafel: <b>Mehr fallen ins Loch als über die Klippe</b>.',
+      one: 'Die Brücke ist zu lang: Die meisten Murmeln fallen unterwegs ins Loch, auf der Auffangplattform kommt kaum etwas an.', next: 'Was wäre, wenn du die Brücke sehr kurz machst?',
+      why: ['Selbst wenn die Bahn fertig gebaut ist, kommen die Murmeln nicht über die linke Stufe, solange kein Wagenheber bewegt wird.', 'Wagenheber ① bringt die Murmeln ins Rollen, Wagenheber ② gräbt die Klippe tief genug, um sie aufzufangen.', 'Alltag: Ist der Bipolartransistor im Radio oder Hörgerät eingeschaltet | Fabrik: Ist der Bipolartransistor in der Ausgangsstufe eines Näherungsschalters oder optoelektronischen Sensors unter Spannung, werden zuerst beide „Wagenheber“ in diese Stellung gebracht'],
+      mis: 'Sind beide Wagenheber abgelassen, verstärkt der Bipolartransistor doch – nein: Bei zu langer Brücke fallen die meisten Murmeln ins Loch, weniger stürzen über die Klippe, und verstärkt wird nichts.',
+      note: 'Wo der Vergleich hinkt: Die „lange Brücke“ dient nur dem Vergleich; bei echten Bipolartransistoren ist die Basiszone immer sehr dünn.',
       labels: BL.concat(['bWorker']), cam: cams.slide,
       enter() { mset({ xJC: THICK, UBE: 0, UCE: 0, warm: 2 }, { gate: true }); this.go = false; },
       tick(t) { sim.UBE = 0.65 * seg(t, 0.8, 3); sim.UCE = 0.65 * seg(t, 0.8, 3) + 4.35 * seg(t, 3, 5); if (t > 5 && !this.go) { this.go = true; M.resetCounts(); W.autoHero = W.autoLaunch = true; W.pickHero(); } }
@@ -67,13 +67,13 @@
 
     /* ================= 2 窄桥 ================= */
     S.push({
-      sec: '2 Schmale Brücke', title: '把桥缩短：弹珠来不及掉坑就掉下悬崖', phys: [6],
-      q: '如果把桥做得很短呢？',
-      body: '把桥缩得<b>很短</b>（真实的基区不到 1 微米）。弹珠翻过小坎，<b>还没碰上坑</b>就到了崖边，一头栽下去，落在集电台上，再也爬不回来。<br>为什么短桥管用？弹珠在桥上乱滚，待得越久越容易碰上坑；桥一短，没滚几下就到崖边了。<br>现在计数牌上，<b>掉崖的远远多于掉坑的</b>。',
-      one: '桥短，弹珠几乎全部掉下悬崖。', next: '那还会掉坑的那一小部分，有什么用？',
-      why: ['桥太长，弹珠大多半路掉坑，集电台收不到多少。', '桥缩短后，弹珠来不及掉坑就到崖边，几乎全被集电台接走。', '日常里：收音机、助听器里的三极管｜工厂里：PLC 晶体管输出里的三极管，"桥"都比头发丝细上百倍，要用很精密的工艺才做得出来'],
-      note: '比喻不准的地方：真实电子是乱走（扩散）到集电结边上，被那里的电场拉过去；“悬崖”其实是电场。',
-      mis: '悬崖那边是“反着接”的，所以弹珠过不去——反接只挡往上爬的弹珠；从桥上来的弹珠是往下掉，崖越深掉得越干脆。',
+      sec: '2 Schmale Brücke', title: 'Kurze Brücke: Die Murmeln stürzen über die Klippe, bevor sie ins Loch fallen', phys: [6],
+      q: 'Was wäre, wenn du die Brücke sehr kurz machst?',
+      body: 'Mach die Brücke ganz <b>kurz</b> (eine echte Basiszone ist weniger als 1 Mikrometer dick). Die Murmeln überwinden die kleine Stufe und sind <b>am Klippenrand, noch bevor sie auf ein Loch treffen</b>. Sie stürzen kopfüber hinunter, landen auf der Auffangplattform und können nicht mehr heraufklettern.<br>Warum hilft die kurze Brücke? Die Murmeln rollen ungeordnet über die Brücke; je länger sie unterwegs sind, desto eher treffen sie ein Loch. Ist die Brücke kurz, erreichen sie den Rand nach wenigen Rollen.<br>Jetzt zeigt die Zähltafel: <b>Weit mehr stürzen über die Klippe als ins Loch</b>.',
+      one: 'Kurze Brücke: Fast alle Murmeln stürzen über die Klippe.', next: 'Und wozu taugt der kleine Teil, der noch ins Loch fällt?',
+      why: ['Die Brücke war zu lang: Die meisten Murmeln fielen unterwegs ins Loch, auf der Auffangplattform kam kaum etwas an.', 'Nach dem Kürzen der Brücke erreichen die Murmeln den Klippenrand, bevor sie ins Loch fallen, und werden fast alle von der Auffangplattform aufgefangen.', 'Alltag: Bipolartransistoren in Radios und Hörgeräten | Fabrik: In den Transistoren von SPS-Transistorausgängen ist die „Brücke“ über hundertmal dünner als ein Haar und lässt sich nur mit höchster Präzision fertigen'],
+      note: 'Wo der Vergleich hinkt: Echte Elektronen gelangen durch ungeordnete Bewegung (Diffusion) an den Basis-Kollektor-Übergang und werden vom dortigen elektrischen Feld hinübergezogen; die „Klippe“ ist in Wahrheit dieses Feld.',
+      mis: 'Die Klippe liegt angeblich „verkehrt herum“, deshalb kämen die Murmeln nicht hinüber – doch die Sperrrichtung hält nur Murmeln auf, die hinaufklettern wollen. Murmeln, die von der Brücke kommen, fallen nach unten; je tiefer die Klippe, desto bereitwilliger fallen sie.',
       labels: BL.concat(['bWorker']), cam: cams.slide,
       enter() { mset({ xJC: THICK, UBE: 0.65, UCE: 5, warm: 3 }, {}); this.done = false; },
       tick(t) {
@@ -82,112 +82,112 @@
       }
     });
     S.push({
-      sec: '2 Schmale Brücke', title: '养路工补坑 = 基极电流，β 由此而来', phys: [7],
-      q: '那还会掉坑的那一小部分，有什么用？',
-      body: '还是有少数弹珠在桥上<b>掉进坑</b>。每掉一个，养路工补一个新坑，这就是<b>基极电流 I_B</b>。<br>出发的弹珠，要么掉崖（I_C），要么掉坑（I_B）：出发的总数 I_E 就是这两样加起来。<br>桥有多短，决定“掉崖 : 掉坑”的比值，这个比值就是<b>电流放大系数 β</b>。每颗弹珠过桥掉坑的机会都一样，所以它大致固定。',
-      why: ['还剩一小股掉坑的弹珠，要说清出发、掉崖、掉坑三者的关系。', '知道了“掉崖 : 掉坑”，看养路工补了几个坑，就知道掉崖的有多少。', '日常里：收音机、助听器里的三极管，说明书上印的"放大倍数"就是这个比值｜工厂里：PLC 晶体管输出驱动小继电器线圈时，要按这个比值算基极该给多大电流'],
-      one: 'β = 掉崖的 : 掉坑的，由桥的长短决定。', next: '那谁能控制有多少弹珠出发？',
-      mis: '养路工补坑“产生”了大电流——他不产生弹珠，弹珠都是从发射台出发的；他只是个“计数员”。',
-      note: '演示管的 β 约 15（为了让掉坑看得见），真实的一般是 100–300。快进 3 倍。',
+      sec: '2 Schmale Brücke', title: 'Auffüllen durch den Straßenarbeiter = Basisstrom; daher kommt β', phys: [7],
+      q: 'Und wozu taugt der kleine Teil, der noch ins Loch fällt?',
+      body: 'Einige wenige Murmeln <b>fallen auf der Brücke in ein Loch</b>. Für jede davon füllt der Straßenarbeiter ein neues Loch auf – das ist der <b>Basisstrom I_B</b>.<br>Die gestarteten Murmeln stürzen entweder über die Klippe (I_C) oder fallen ins Loch (I_B); die Gesamtzahl I_E ist die Summe beider.<br>Wie kurz die Brücke ist, bestimmt das Verhältnis „über die Klippe : ins Loch“, und dieses Verhältnis ist die <b>Stromverstärkung β</b>. Jede Murmel hat dieselbe Chance, beim Überqueren ins Loch zu fallen; deshalb ist β ungefähr fest.',
+      why: ['Ein kleiner Strom fällt noch ins Loch; nun müssen wir das Verhältnis von Starten, Über-die-Klippe-Stürzen und Ins-Loch-Fallen klären.', 'Kennst du „über die Klippe : ins Loch“, kannst du aus der Zahl der aufgefüllten Löcher ablesen, wie viele über die Klippe gestürzt sind.', 'Alltag: Der auf dem Datenblatt von Transistoren in Radios und Hörgeräten angegebene „Verstärkungsfaktor“ ist genau dieses Verhältnis | Fabrik: Treibt ein Transistorausgang einer SPS eine kleine Relaisspule an, berechnet man mit diesem Verhältnis den nötigen Basisstrom'],
+      one: 'β = über die Klippe : ins Loch – bestimmt durch die Länge der Brücke.', next: 'Und wer steuert nun, wie viele Murmeln starten?',
+      mis: 'Der Straßenarbeiter „erzeugt“ mit dem Auffüllen den großen Strom – nein: Er erzeugt keine Murmeln; alle starten von der Startrampe. Er ist nur der „Zähler“.',
+      note: 'Der Demonstrationstransistor hat β ≈ 15 (damit man das Fallen in die Löcher sieht); bei echten liegt β meist bei 100–300. 3-fache Wiedergabegeschwindigkeit.',
       labels: BL.concat(['bWorker', 'bBelt']), cam: cams.wide,
       enter() { mset({ UBE: 0.65, UCE: 5, warm: 3, speed: 3, hero: true }, { gate: true, belt: true }); W.V.circuit = true; },
-      tick() { const d = k => sim.stats[k] - M.cnt0[k], R = sim.real(); W.info = `数个数：出发 <b>${d('IE')}</b> · 掉崖 <b>${d('IC')}</b> · 掉坑 <b>${d('rec')}</b>${d('rec') ? `，比值 ≈ <b>${(d('IC') / d('rec')).toFixed(1)}</b>` : ''}<br>真实读数：I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}，β = <b>${(R.IC / R.IB).toFixed(0)}</b>`; }
+      tick() { const d = k => sim.stats[k] - M.cnt0[k], R = sim.real(); W.info = `Zähl mit: gestartet <b>${d('IE')}</b> · über die Klippe <b>${d('IC')}</b> · ins Loch <b>${d('rec')}</b>${d('rec') ? `, Verhältnis ≈ <b>${(d('IC') / d('rec')).toFixed(1)}</b>` : ''}<br>Echte Messwerte: I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}, β = <b>${(R.IC / R.IB).toFixed(0)}</b>`; }
     });
 
     /* ================= 3 谁控制谁 ================= */
     S.push({
-      sec: '3 Was steuert was?', title: '千斤顶①管出发人数（指数）', phys: [8],
-      q: '那谁能控制有多少弹珠出发？',
-      body: '出发多少，只看<b>小坎有多高</b>，也就是千斤顶① U_BE。和上一章一样，坎每矮一点，翻过去的弹珠就<b>成倍</b>增加。<br>掉崖的和掉坑的是同一批弹珠按固定比例分的，所以它们<b>一起</b>成倍增加，比值 β 几乎不变。',
-      one: '千斤顶① 管出发人数；桥的长短管分配比例。', next: '那千斤顶②呢？悬崖更深会怎样？',
-      hard: 'i_C ≈ I_S·e^{u_BE/U_T}，i_B = i_C/β。',
-      why: ['β 只管弹珠怎么分，还缺一个东西决定一共出发多少。', '千斤顶①动一点点，出发的弹珠就成倍变化，这是控制三极管的“把手”。', '日常里：收音机、话筒放大器里要放大的声音信号，轻轻推这个千斤顶①｜工厂里：传感器变送器前级放大里的微弱信号，也是用来轻轻推它的'],
-      mis: '是养路工补坑多了（I_B 大了）才让弹珠出发——其实是千斤顶①压低了小坎，I_B 只是跟着一起变。',
-      note: '比喻不准的地方：真实里千斤顶①每压低 60 mV，出发人数就多 10 倍；画面里没这么陡。',
+      sec: '3 Was steuert was?', title: 'Wagenheber ① steuert, wie viele starten (exponentiell)', phys: [8],
+      q: 'Und wer steuert nun, wie viele Murmeln starten?',
+      body: 'Wie viele starten, hängt nur davon ab, <b>wie hoch die kleine Stufe ist</b>, also von Wagenheber ① und U_BE. Wie im letzten Kapitel gilt: Wird die Stufe etwas niedriger, <b>vervielfacht</b> sich die Zahl der hinüberrollenden Murmeln.<br>Die über die Klippe stürzenden und die ins Loch fallenden Murmeln sind dieselbe Schar, im festen Verhältnis aufgeteilt; deshalb <b>vervielfachen sie sich gemeinsam</b>, und das Verhältnis β bleibt fast konstant.',
+      one: 'Wagenheber ① bestimmt, wie viele starten; die Länge der Brücke bestimmt die Aufteilung.', next: 'Und Wagenheber ②? Was passiert, wenn die Klippe tiefer wird?',
+      hard: 'i_C ≈ I_S·e^{u_BE/U_T}, i_B = i_C/β.',
+      why: ['β regelt nur die Aufteilung der Murmeln; es fehlt noch etwas, das bestimmt, wie viele insgesamt starten.', 'Bewegt sich Wagenheber ① nur ein wenig, vervielfacht sich die Zahl der startenden Murmeln – das ist der „Griff“, mit dem man den Bipolartransistor steuert.', 'Alltag: Das zu verstärkende Audiosignal im Radio oder Mikrofonverstärker drückt diesen Wagenheber ① ganz leicht | Fabrik: Auch das schwache Signal in der Vorverstärkerstufe eines Sensor-Messumformers drückt ihn nur ganz leicht'],
+      mis: 'Angeblich starten die Murmeln erst, weil der Straßenarbeiter mehr Löcher auffüllt (I_B größer wird) – tatsächlich senkt Wagenheber ① die kleine Stufe, und I_B ändert sich nur mit.',
+      note: 'Wo der Vergleich hinkt: In Wirklichkeit wird die Zahl der Startenden bei jedem Absenken von Wagenheber ① um 60 mV um den Faktor 10 größer; im Bild ist der Anstieg nicht so steil.',
       labels: BL.concat(['bWorker']), cam: cams.slide,
       enter() { mset({ UBE: 0.55, UCE: 5, warm: 3, speed: 2, hero: true }, { gate: true }); this.k = -1; this.st = [0.55, 0.6, 0.65, 0.7]; this.rows = []; },
       tick(t) {
         const k = Math.min(3, Math.floor(t / 12));
         if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE, c0: sim.stats.IE, t0: t }; }
         const r = this.rows[k]; r.rate = Math.max(0, (sim.stats.IE - r.c0) / Math.max(1, t - r.t0)); r.R = sim.real();
-        W.info = '<table class="stair"><tr><th>千斤顶① U_BE</th><th>画面：每秒出发</th><th>真实 I_B</th><th>真实 I_C</th><th>β</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('') + '</table>';
+        W.info = '<table class="stair"><tr><th>Wagenheber ① U_BE</th><th>Bild: Start pro Sekunde</th><th>Echt I_B</th><th>Echt I_C</th><th>β</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('') + '</table>';
       }
     });
     S.push({
-      sec: '3 Was steuert was?', title: '千斤顶②再往下放，掉崖的人数也不变（恒流）', g: { q: '千斤顶①不动，把千斤顶②再往下放，悬崖更深。每秒掉崖的弹珠会怎样？', o: ['几乎不变', '变多：悬崖越深掉得越多', '变少'], a: 0, why: '每秒出发多少弹珠，只看千斤顶①把小坎压多低；悬崖再深，只是让它们掉得更狠，人数不变。这就是“恒流”。' }, phys: [9],
-      q: '那千斤顶②呢？悬崖更深会怎样？',
-      body: '千斤顶①不动，把千斤顶②往下放（U_CE 从 1 V 加到 5 V）：悬崖越来越深，可掉下去的弹珠数<b>几乎不变</b>。<br>弹珠走到崖边就一定会掉，悬崖再深也不会让更多弹珠出发。<br>所以这时集电极像一个<b>恒流源</b>：I_C 只看千斤顶①。这叫<b>放大区</b>。',
-      one: '放大区：I_C 只看小坎（U_BE），不看悬崖多深（U_CE）。', next: '如果千斤顶②抬得太高，悬崖没了呢？',
-      why: ['上一步只讲千斤顶①管出发，还不知道千斤顶②管不管用。', '悬崖深浅不影响流量，掉崖的人数只听千斤顶①的。', '日常里：有些 LED 灯用三极管稳住电流，电池电压慢慢掉，亮度也不太变｜工厂里：4–20 mA 变送器的电流输出级，负载变了电流也不变'],
-      mis: '千斤顶②放得越低，弹珠被"吸"下去得越多——弹珠只要到了崖边就会掉，悬崖再深也不会让更多弹珠出发。',
-      note: '比喻不准的地方：真实里悬崖加深会让桥稍微变短，I_C 略微增加（厄利效应）。',
+      sec: '3 Was steuert was?', title: 'Wagenheber ② weiter ablassen: Die Zahl der über die Klippe Stürzenden bleibt gleich (Konstantstrom)', g: { q: 'Wagenheber ① bleibt stehen; Wagenheber ② wird weiter abgelassen, die Klippe tiefer. Was passiert mit den Murmeln, die pro Sekunde über die Klippe stürzen?', o: ['Sie bleiben nahezu gleich', 'Es werden mehr: Je tiefer die Klippe, desto mehr fallen hinunter', 'Es werden weniger'], a: 0, why: 'Wie viele Murmeln pro Sekunde starten, hängt nur davon ab, wie tief Wagenheber ① die kleine Stufe drückt. Eine tiefere Klippe lässt sie nur heftiger fallen – die Zahl bleibt gleich. Das ist der „Konstantstrom“.' }, phys: [9],
+      q: 'Und Wagenheber ②? Was passiert, wenn die Klippe tiefer wird?',
+      body: 'Wagenheber ① bleibt stehen; lässt du Wagenheber ② ab (U_CE steigt von 1 V auf 5 V), wird die Klippe immer tiefer, doch die Zahl der hinunterfallenden Murmeln <b>ändert sich kaum</b>.<br>Eine Murmel, die an den Klippenrand gelangt, fällt auf jeden Fall hinunter; eine noch tiefere Klippe lässt nicht mehr Murmeln starten.<br>In diesem Bereich wirkt der Kollektor also wie eine <b>Konstantstromquelle</b>: I_C hängt nur von Wagenheber ① ab. Das heißt <b>Verstärkerbereich</b>.',
+      one: 'Verstärkerbereich: I_C hängt nur von der kleinen Stufe (U_BE) ab, nicht davon, wie tief die Klippe ist (U_CE).', next: 'Was passiert, wenn Wagenheber ② zu hoch angehoben wird und die Klippe verschwindet?',
+      why: ['Vorher war nur geklärt, dass Wagenheber ① das Starten steuert; offen war, ob Wagenheber ② eine Rolle spielt.', 'Die Tiefe der Klippe beeinflusst den Durchfluss nicht; wie viele über die Klippe stürzen, bestimmt allein Wagenheber ①.', 'Alltag: Manche LED-Leuchten halten den Strom mit einem Transistor stabil; sinkt die Batteriespannung langsam, ändert sich die Helligkeit kaum | Fabrik: In der Stromausgangsstufe von 4–20-mA-Messumformern bleibt der Strom trotz wechselnder Last konstant'],
+      mis: 'Je tiefer Wagenheber ② steht, desto mehr Murmeln würden „hinuntergesaugt“ – doch jede Murmel, die an den Klippenrand gelangt, fällt ohnehin; eine noch tiefere Klippe lässt nicht mehr starten.',
+      note: 'Wo der Vergleich hinkt: In Wirklichkeit wird die Brücke bei tieferer Klippe etwas kürzer und I_C steigt leicht an (Early-Effekt).',
       labels: BL, cam: cams.slide,
       enter() { mset({ UBE: 0.65, UCE: 1, warm: 3, hero: true }, { gate: true }); },
-      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = `千斤顶② U_CE = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_C = <b>${fI(R.IC)}</b>`; }
+      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = `Wagenheber ② U_CE = <b>${sim.UCE.toFixed(2)} V</b> · Echter I_C = <b>${fI(R.IC)}</b>`; }
     });
     S.push({
-      sec: '3 Was steuert was?', title: '集电台抬得太高：弹珠又滚回来（饱和）', phys: [10],
-      q: '如果千斤顶②抬得太高，悬崖没了呢？',
-      body: '把千斤顶②往上抬（U_CE 降到 0.2 V 以下）：集电台抬到<b>快和桥一样高</b>，悬崖变成<b>浅坡</b>，集电台上的弹珠也能<b>滚回桥上</b>。<br>两股弹珠对冲，掉崖的净数变少。这叫<b>饱和区</b>，三极管像一个<b>闭合的开关</b>。',
-      one: '饱和：悬崖没了，弹珠来回滚，I_C 不再受 I_B 控制。', next: '反过来，千斤顶①抬得太高呢？',
-      why: ['恒流要靠一道够深的悬崖；千斤顶②抬太高，悬崖就没了。', '这时集电台和发射台几乎一样高，三极管像一个“闭合的开关”。', '日常里：遥控车里芯片说"开"，三极管就进入饱和，电机全速转｜工厂里：PLC 晶体管输出驱动小继电器线圈、报警指示灯时，导通状态就是饱和'],
-      mis: '"饱和"是弹珠太多、滑道装满了——其实是悬崖没了（U_CE 太小），弹珠来回滚，掉崖的净数上不去。',
-      note: '比喻不准的地方：真实饱和时，C 和 E 之间还剩 0.1–0.3 V。',
+      sec: '3 Was steuert was?', title: 'Auffangplattform zu hoch: Die Murmeln rollen zurück (Sättigung)', phys: [10],
+      q: 'Was passiert, wenn Wagenheber ② zu hoch angehoben wird und die Klippe verschwindet?',
+      body: 'Hebe Wagenheber ② an (U_CE sinkt unter 0.2 V): Die Auffangplattform steigt, bis sie <b>fast so hoch liegt wie die Brücke</b>; aus der Klippe wird ein <b>flacher Hang</b>, und Murmeln von der Auffangplattform können <b>auf die Brücke zurückrollen</b>.<br>Die beiden Murmelströme laufen einander entgegen, der Nettoanteil, der über die Klippe stürzt, sinkt. Das heißt <b>Sättigungsbereich</b>: Der Bipolartransistor wirkt wie ein <b>geschlossener Schalter</b>.',
+      one: 'Sättigung: Die Klippe ist weg, die Murmeln rollen hin und zurück, I_C gehorcht nicht mehr I_B.', next: 'Und umgekehrt: Was passiert, wenn Wagenheber ① zu hoch angehoben wird?',
+      why: ['Der Konstantstrom braucht eine ausreichend tiefe Klippe; wird Wagenheber ② zu hoch angehoben, ist sie weg.', 'Dann liegt die Auffangplattform fast so hoch wie die Startrampe, und der Bipolartransistor ist wie ein „geschlossener Schalter“.', 'Alltag: Sagt der Chip im ferngesteuerten Auto „ein“, geht der Bipolartransistor in Sättigung und der Motor läuft mit voller Drehzahl | Fabrik: Schaltet ein Transistorausgang einer SPS kleine Relaisspulen oder Alarmleuchten, ist der leitende Zustand die Sättigung'],
+      mis: '„Sättigung“ heißt angeblich, dass zu viele Murmeln die Bahn verstopfen – tatsächlich ist die Klippe verschwunden (U_CE zu klein), die Murmeln rollen hin und her, und der Nettoanteil über die Klippe kommt nicht hoch.',
+      note: 'Wo der Vergleich hinkt: In echter Sättigung bleiben zwischen C und E noch 0.1–0.3 V.',
       labels: BL, cam: cams.low,
       enter() { mset({ UBE: 0.66, UCE: 3, warm: 3, hero: true }, { gate: true }); },
       tick(t) { sim.UCE = 3 - 2.92 * seg(t, 1, 7); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_C = <b>${fI(R.IC)}</b> · β·I_B = ${fI(R.IB * sim.beta())}`; }
     });
     S.push({
-      sec: '3 Was steuert was?', title: '小坎太高：没有弹珠出发（截止）', phys: [11],
-      q: '反过来，千斤顶①抬得太高呢？',
-      body: '把千斤顶①往上抬（U_BE 降到 0.3 V 以下）：小坎变回高坡，<b>几乎没有弹珠翻得过去</b>。<br>没人出发，就没人掉坑、也没人掉崖：<b>I_B 和 I_C 都约等于 0</b>。三极管像一个<b>断开的开关</b>，这叫<b>截止区</b>。',
-      one: '截止：小坎太高，三路电流都≈0。', next: '自己动手：回到开头那张电路图。',
-      why: ['开关有“闭合”也得有“断开”：千斤顶①抬太高会怎样？', '没有弹珠出发，三路都没流量，三极管像一个“断开的开关”。', '日常里：遥控车里芯片说"停"，三极管就截止，电机停转、灯灭｜工厂里：PLC 晶体管输出关断时，小继电器线圈断电、指示灯熄灭'],
-      mis: '千斤顶①只要放下一点（U_BE 大于 0），弹珠就成群出发——要压到约 0.6 V 才明显有弹珠翻过去，0.3 V 时几乎没有。',
-      note: '比喻不准的地方：“没人出发”不是绝对的，真实三极管截止时还有一点点漏电流。',
+      sec: '3 Was steuert was?', title: 'Kleine Stufe zu hoch: Keine Murmel startet (Sperren)', phys: [11],
+      q: 'Und umgekehrt: Was passiert, wenn Wagenheber ① zu hoch angehoben wird?',
+      body: 'Hebe Wagenheber ① an (U_BE sinkt unter 0.3 V): Die kleine Stufe wird wieder zum hohen Hang, <b>kaum eine Murmel kommt noch hinüber</b>.<br>Startet niemand, fällt auch niemand ins Loch oder über die Klippe: <b>I_B und I_C sind beide ungefähr 0</b>. Der Bipolartransistor wirkt wie ein <b>geöffneter Schalter</b>; das heißt <b>Sperrbereich</b>.',
+      one: 'Sperren: Die kleine Stufe ist zu hoch, alle drei Ströme sind ≈ 0.', next: 'Selbst ausprobieren: Zurück zum Schaltplan von Anfang.',
+      why: ['Ein Schalter muss nicht nur „geschlossen“, sondern auch „offen“ sein können: Was passiert, wenn Wagenheber ① zu hoch steht?', 'Startet keine Murmel, fließt nirgends etwas, und der Bipolartransistor ist wie ein „geöffneter Schalter“.', 'Alltag: Sagt der Chip im ferngesteuerten Auto „aus“, sperrt der Bipolartransistor, der Motor bleibt stehen und die Lampen gehen aus | Fabrik: Wird ein Transistorausgang einer SPS gesperrt, ist die kleine Relaisspule stromlos und die Leuchtanzeige erlischt'],
+      mis: 'Sobald Wagenheber ① ein wenig abgelassen wird (U_BE größer als 0), sollen die Murmeln in Scharen starten – tatsächlich muss er auf etwa 0.6 V gedrückt werden, damit merklich Murmeln hinüberkommen; bei 0.3 V gibt es fast keine.',
+      note: 'Wo der Vergleich hinkt: „Niemand startet“ gilt nicht absolut; ein echter Bipolartransistor hat im Sperrbereich noch einen winzigen Leckstrom.',
       labels: BL, cam: cams.slide,
       enter() { mset({ UBE: 0.65, UCE: 5, warm: 3, hero: true }, { gate: true }); },
       tick(t) { sim.UBE = 0.65 - 0.4 * seg(t, 1, 5); const R = sim.real(); W.info = `U_BE = <b>${sim.UBE.toFixed(2)} V</b> · I_B = <b>${fI(R.IB)}</b> · I_C = <b>${fI(R.IC)}</b>`; }
     });
     S.push({
-      sec: '3 Was steuert was?', title: '自己玩：开头那张电路图', play: 'M', phys: [12],
-      q: '亲手试试：回到开头那张电路图，自己拧电源。',
-      body: '电路和开头那张图一样：<b>V_BB</b> 经开关和 R_B 接基极，<b>V_CC</b> 经<b>灯泡</b>接集电极。你拧外部电源，两个千斤顶会自己升降。<br>试试：① 开关断开：没人出发，灯灭。② 慢慢加大 V_BB：小坎变矮，灯越来越亮。③ V_BB 继续加：悬崖消失，灯不再变亮（饱和）。④ 把桥换成长的：掉崖的比掉坑的还少，灯几乎不亮。',
-      one: '外部电源和电阻决定两个千斤顶的位置；三极管自己落到放大、饱和或截止。', next: '轻轻晃千斤顶①，会怎样？',
-      hard: 'V_BB = I_B·R_B + U_BE；V_CC = I_C·R_C + U_CE。',
-      note: '演示管 β ≈ 16；灯泡按 2 kΩ 计算。',
+      sec: '3 Was steuert was?', title: 'Selbst ausprobieren: der Schaltplan von Anfang', play: 'M', phys: [12],
+      q: 'Probier es selbst aus: Geh zurück zum Schaltplan von Anfang und dreh selbst an den Spannungsquellen.',
+      body: 'Die Schaltung ist wie am Anfang: <b>V_BB</b> gelangt über einen Schalter und R_B an die Basis, <b>V_CC</b> über die <b>Lampe</b> an den Kollektor. Du drehst an den äußeren Spannungsquellen, und die beiden Wagenheber heben und senken sich von selbst.<br>Probier es aus: ① Schalter offen: Niemand startet, Lampe aus. ② V_BB langsam erhöhen: Die kleine Stufe wird niedriger, die Lampe immer heller. ③ V_BB weiter erhöhen: Die Klippe verschwindet, die Lampe wird nicht mehr heller (Sättigung). ④ Brücke auf lang stellen: Weniger stürzen über die Klippe als ins Loch, die Lampe leuchtet kaum.',
+      one: 'Äußere Spannungsquellen und Widerstände bestimmen die Stellung der beiden Wagenheber; der Bipolartransistor landet von selbst im Verstärker-, Sättigungs- oder Sperrbereich.', next: 'Was passiert, wenn du Wagenheber ① ganz leicht hin und her bewegst?',
+      hard: 'V_BB = I_B·R_B + U_BE; V_CC = I_C·R_C + U_CE.',
+      note: 'Demonstrationstransistor β ≈ 16; die Lampe wird als fester Widerstand von 2 kΩ behandelt.',
       labels: BL.concat(['bWorker', 'bBelt', 'bLamp']), cam: cams.wide,
       enter() { mset({ UBE: 0.65, UCE: 4, warm: 2, hero: true, view: { full: true } }, { gate: true, belt: true, lamp: true }); W.V.circuit = true; Object.assign(W.circ, { VBB: 2, RB: 22e3, VCC: 6, RC: 2e3, sw: true }); W.solve(); },
-      tick() { W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? '截止（灯灭）' : sim.UBC() > 0 ? '饱和（灯最亮）' : '放大'; W.info = `U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>状态：<b>${st}</b>`; },
+      tick() { W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? 'Sperren (Lampe aus)' : sim.UBC() > 0 ? 'Sättigung (Lampe am hellsten)' : 'Verstärkung'; W.info = `U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>Zustand: <b>${st}</b>`; },
       knobs: [
-        { type: 'chips', label: '开关 S', opts: [['on', '闭合'], ['off', '断开']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
+        { type: 'chips', label: 'Schalter S', opts: [['on', 'geschlossen'], ['off', 'offen']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
         { k: 'VBB', label: 'V_BB', min: 0, max: 5, step: 0.05, get: () => W.circ.VBB, set: v => W.circ.VBB = v, fmt: v => v.toFixed(2) + ' V' },
         { k: 'RB', label: 'R_B', min: 5, max: 200, step: 1, get: () => W.circ.RB / 1e3, set: v => W.circ.RB = v * 1e3, fmt: v => v.toFixed(0) + ' kΩ' },
         { k: 'VCC', label: 'V_CC', min: 0, max: 12, step: 0.1, get: () => W.circ.VCC, set: v => W.circ.VCC = v, fmt: v => v.toFixed(1) + ' V' },
-        { type: 'chips', label: '桥', opts: [['thin', '短'], ['thick', '长']], cur: () => sim.xJC < 0 ? 'thin' : 'thick', on: v => { sim.xJC = v === 'thin' ? THIN : THICK; sim.fit(); W.hero = null; } },
-        { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
+        { type: 'chips', label: 'Brücke', opts: [['thin', 'kurz'], ['thick', 'lang']], cur: () => sim.xJC < 0 ? 'thin' : 'thick', on: v => { sim.xJC = v === 'thin' ? THIN : THICK; sim.fit(); W.hero = null; } },
+        { k: 'speed', label: 'Wiedergabegeschwindigkeit', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
 
     /* ================= 4 放大与对照 ================= */
     S.push({
-      sec: '4 Verstärkung und Vergleich', title: '轻轻晃千斤顶①，灯泡大幅闪', phys: [13, 14],
-      q: '轻轻晃千斤顶①，会怎样？这有什么用？',
-      body: '让千斤顶①<b>轻轻上下晃</b>（U_BE 只晃 ±8 mV，这就是要放大的小信号）。小坎一高一低，出发的弹珠一多一少，掉崖的也跟着一多一少，灯泡明显地一亮一暗。<br>能量来自<b>千斤顶②那一路的大电池 V_CC</b>。三极管只是被千斤顶①控制的<b>阀门</b>，就像轻轻转动<b>水龙头</b>手柄，就能控制一大股水流。这就是<b>放大</b>。',
-      one: '小信号晃小坎 → 出发人数晃 → 集电极电流 β 倍地晃。', next: '最后：和真实晶体对照。',
-      mis: '三极管自己产生了能量——能量来自 V_CC，三极管只是阀门。',
-      why: ['话筒、天线送来的信号太弱，只能轻轻晃千斤顶①，推不动喇叭。', '千斤顶①晃一点，掉崖的弹珠流就大幅晃：小晃动变成大晃动。', '日常里：收音机、助听器、话筒放大器，把微弱的声音变大｜工厂里：传感器变送器的前级放大，把微弱的传感器信号变大'],
-      note: '比喻不准的地方：晃得太大，流量就不再按比例跟着晃，声音会变形（失真）。',
+      sec: '4 Verstärkung und Vergleich', title: 'Wagenheber ① leicht bewegen: Die Lampe schwankt stark', phys: [13, 14],
+      q: 'Was passiert, wenn du Wagenheber ① ganz leicht hin und her bewegst? Wozu ist das gut?',
+      body: 'Lass Wagenheber ① <b>leicht auf und ab wackeln</b> (U_BE schwankt nur um ±8 mV – das ist das kleine Signal, das verstärkt werden soll). Die kleine Stufe ist mal hoch, mal niedrig: mal starten mehr Murmeln, mal weniger, und auch die Zahl derer, die über die Klippe stürzen, schwankt mit. Die Lampe wird sichtbar mal hell, mal dunkel.<br>Die Energie kommt aus <b>der großen Batterie V_CC im Kreis von Wagenheber ②</b>. Der Bipolartransistor ist nur ein <b>Ventil</b>, das Wagenheber ① steuert – so wie du am <b>Wasserhahn</b> nur leicht drehst und damit einen großen Wasserstrom regelst. Das ist <b>Verstärkung</b>.',
+      one: 'Kleines Signal bewegt die kleine Stufe → die Zahl der Startenden schwankt → der Kollektorstrom schwankt β-mal so stark.', next: 'Zum Schluss: der Vergleich mit dem echten Kristall.',
+      mis: 'Der Bipolartransistor erzeugt die Energie selbst – die Energie kommt aus V_CC; der Transistor ist nur das Ventil.',
+      why: ['Das Signal vom Mikrofon oder von der Antenne ist zu schwach: Es bewegt Wagenheber ① nur ganz leicht und treibt keinen Lautsprecher an.', 'Bewegt sich Wagenheber ① ein wenig, schwankt der Murmelstrom über die Klippe stark: Aus kleinem Wackeln wird großes Wackeln.', 'Alltag: Radios, Hörgeräte und Mikrofonverstärker machen leise Töne laut | Fabrik: Die Vorverstärkerstufe eines Sensor-Messumformers verstärkt das schwache Sensorsignal'],
+      note: 'Wo der Vergleich hinkt: Wackelt es zu stark, schwankt der Durchfluss nicht mehr proportional mit, und der Klang verzerrt (Verzerrung).',
       labels: BL.concat(['bLamp']), cam: cams.wide,
       enter() { mset({ UBE: 0.64, UCE: 5, warm: 3, hero: true }, { gate: true, lamp: true }); Object.assign(W.circ, { RC: 2e3 }); },
       tick(t) { sim.UBE = 0.64 + 0.008 * Math.sin(2 * Math.PI * t / 4); const R = sim.real(); W.info = `u_BE = <b>${(sim.UBE * 1000).toFixed(0)} mV</b> · i_B = ${fI(R.IB)} · i_C = <b>${fI(R.IC)}</b>`; }
     });
     S.push({
-      sec: '4 Verstärkung und Vergleich', title: '对照：滑道背后，就是真实的晶体', phys: [15],
-      q: '弹珠滑道和真实的三极管到底怎么对应？',
-      body: '<b>前面</b>是硬核里的真实晶体，<b>后面</b>是弹珠滑道，两边跑的是<b>同一批</b>电子，虚线连着同一个小蓝。<br>对照表：<b>弹珠 = 电子</b>，<b>坑 = 空穴</b>，<b>发射台 = 发射区</b>，<b>窄桥 = 基区</b>，<b>小坎 = 发射结</b>，<b>悬崖 = 集电结</b>，<b>千斤顶① = U_BE</b>，<b>千斤顶② = U_CE</b>，<b>养路工补坑 = I_B</b>，<b>掉崖 : 掉坑 = β</b>。<br>想看“为什么”，切到顶栏的<b>硬核</b>。',
-      one: '软核和硬核是同一个模型的两种画法。', next: '下一章：场效应管。',
-      mis: '弹珠滑道和真实晶体是两套不同的说法，结论可能不一样——两边跑的是同一批电子、同一个仿真，只是画法不同。',
-      note: '比喻不准的地方：滑道把坑画成不动的，真实的空穴也会移动。',
+      sec: '4 Verstärkung und Vergleich', title: 'Vergleich: Hinter der Rutsche steckt der echte Kristall', phys: [15],
+      q: 'Wie genau entspricht die Murmelbahn dem echten Bipolartransistor?',
+      body: '<b>Vorn</b> siehst du den echten Kristall aus dem Hard-Core-Modus, <b>hinten</b> die Murmelbahn; in beiden läuft <b>dieselbe Schar</b> Elektronen, und gestrichelte Linien verbinden denselben kleinen Blauen.<br>Die Zuordnung: <b>Murmel = Elektron</b>, <b>Loch in der Brücke = Loch (Defektelektron)</b>, <b>Startrampe = Emitterzone</b>, <b>schmale Brücke = Basiszone</b>, <b>kleine Stufe = Emitter-Basis-Übergang</b>, <b>Klippe = Basis-Kollektor-Übergang</b>, <b>Wagenheber ① = U_BE</b>, <b>Wagenheber ② = U_CE</b>, <b>Auffüllen durch den Straßenarbeiter = I_B</b>, <b>über die Klippe : ins Loch = β</b>.<br>Willst du das „Warum“ sehen, wechsle oben in der Leiste zum <b>Hard-Core-Modus</b>.',
+      one: 'Soft-Core und Hard-Core sind zwei Darstellungen desselben Modells.', next: 'Nächstes Kapitel: Feldeffekttransistoren.',
+      mis: 'Murmelbahn und echter Kristall seien zwei verschiedene Erklärungen mit womöglich anderen Ergebnissen – tatsächlich laufen in beiden dieselben Elektronen in derselben Simulation, nur die Darstellung ist anders.',
+      note: 'Wo der Vergleich hinkt: Die Rutsche zeigt die Löcher als unbeweglich; echte Löcher bewegen sich ebenfalls.',
       labels: ['bHero', 'E', 'B', 'C', 'hero', 'bB', 'bBump', 'bCliff'], cam: cams.cmp,
       enter() { mset({ UBE: 0.65, UCE: 5, warm: 3, hero: true }, { gate: false, worker: false }); },
       tick(t) { M.compare = seg(t, 0.5, 3); }

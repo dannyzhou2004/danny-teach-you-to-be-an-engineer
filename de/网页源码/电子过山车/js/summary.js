@@ -10,19 +10,19 @@
       { k: 'hill', t: 'PN-Übergang', d: 'Diffusion erzeugt ein inneres Feld. Barriere bremst. Gleichgewicht.', s: 'Am Übergang bildet sich eine Rampe.', f: 'V_bi ≈ 0.7 V' },
       { k: 'fwd', t: 'Durchlass / Sperre', d: 'Flache Rampe: exponentieller Anstieg von I. Steil: Minderheit.', s: 'Der Wagenheber senkt oder hebt die Rampe.', f: 'I = I_S(e^{U/U_T} − 1)' }
     ] },
-    2: { t: '三极管：小电流控制大电流', f: [
-      { k: 'np', t: '再贴一块 N', d: 'PN 结背后多一个集电结，展板上一座小山', s: '弹珠台后面接一道悬崖' },
-      { k: 'thin', t: '基区做薄', d: '电子来不及复合，大多数掉下集电结', s: '窄桥：大多掉崖，少数掉坑' },
-      { k: 'beta', t: 'I_E = I_B + I_C', d: '掉崖 : 掉坑 = β', f: 'I_C = β·I_B' },
-      { k: 'ctrl', t: 'U_BE 管多少，U_CE 不管', d: 'U_BE 指数控制 I_C；U_CE 够大后 I_C 几乎不变', s: '千斤顶①管出发人数，②只管崖多深' },
-      { k: 'amp', t: '放大', d: '基极晃一点，集电极电流大幅跟着晃', s: '轻晃千斤顶①，灯泡大幅闪', f: 'Δi_C = β·Δi_B' }
+    2: { t: 'Bipolartransistor: kleiner Strom steuert großen Strom', f: [
+      { k: 'np', t: 'Noch ein N anfügen', d: 'Hinter dem PN-Übergang entsteht ein Kollektorübergang – ein kleiner Hügel auf der Tafel', s: 'Hinter dem Murmelbrett geht es eine Klippe hinunter' },
+      { k: 'thin', t: 'Basis dünn machen', d: 'Elektronen haben keine Zeit zu rekombinieren; die meisten stürzen über den Kollektorübergang', s: 'Schmale Brücke: die meisten fallen die Klippe hinab, nur wenige ins Loch' },
+      { k: 'beta', t: 'I_E = I_B + I_C', d: 'Klippe : Loch = β', f: 'I_C = β·I_B' },
+      { k: 'ctrl', t: 'U_BE bestimmt wie viele, U_CE nicht', d: 'U_BE steuert I_C exponentiell; ist U_CE groß genug, bleibt I_C fast unverändert', s: 'Wagenheber ① bestimmt die Startzahl, ② nur die Klippentiefe' },
+      { k: 'amp', t: 'Verstärkung', d: 'Ein kleiner Ausschlag an der Basis lässt den Kollektorstrom kräftig mitschwingen', s: 'Wagenheber ① leicht bewegen – die Lampe flackert stark', f: 'Δi_C = β·Δi_B' }
     ] },
-    3: { t: 'MOS 管：用电场开一条沟道', f: [
-      { k: 'np', t: 'N–P–N 不通', d: '两块 N 中间夹 P，背靠背两个结', s: '两座台子夹一座高台' },
-      { k: 'gate', t: '栅极 + 绝缘层', d: '隔着玻璃加电压，栅极不取电流', s: '电磁铁隔空吸', f: 'I_G = 0' },
-      { k: 'chan', t: '沟道（反型层）', d: '栅压超过阈值，吸出一层电子把两边连通', s: '高台被吸下，弹珠铺成河', f: 'U_GS > U_th' },
-      { k: 'pinch', t: '预夹断 → 恒流', d: 'U_DS 大到漏端变"瀑布"，电流不再随 U_DS 涨', s: '河尾变瀑布', f: 'I_D = K(U_GS − U_th)²' },
-      { k: 'amp', t: '放大', d: '栅压晃一点，漏极电流跟着晃', f: 'g_m = 2K(U_GS − U_th)' }
+    3: { t: 'MOSFET: mit dem elektrischen Feld einen Kanal öffnen', f: [
+      { k: 'np', t: 'N–P–N sperrt', d: 'Zwei N-Gebiete mit P dazwischen: zwei Übergänge Rücken an Rücken', s: 'Zwei Tische mit einem hohen Podest dazwischen' },
+      { k: 'gate', t: 'Gate + Isolierschicht', d: 'Spannung durch Glas anlegen – das Gate zieht keinen Strom', s: 'Ein Elektromagnet zieht über den Spalt hinweg', f: 'I_G = 0' },
+      { k: 'chan', t: 'Kanal (Inversionsschicht)', d: 'Gate-Spannung über der Schwelle zieht eine Elektronenschicht heraus, die beide Seiten verbindet', s: 'Das Podest wird heruntergezogen, die Murmeln bilden einen Fluss', f: 'U_GS > U_th' },
+      { k: 'pinch', t: 'Abschnürung → Konstantstrom', d: 'Wird U_DS groß genug, wird das Drainende zum „Wasserfall“; der Strom steigt nicht mehr mit U_DS', s: 'Der Fluss endet als Wasserfall', f: 'I_D = K(U_GS − U_th)²' },
+      { k: 'amp', t: 'Verstärkung', d: 'Ein kleiner Ausschlag der Gate-Spannung lässt den Drainstrom mitschwingen', f: 'g_m = 2K(U_GS − U_th)' }
     ] },
     4: { t: '共射放大电路是怎么长出来的', f: [
       { k: 'rc', t: '三极管 + R_C + V_CC', d: 'R_C 把电流变化变成电压变化', s: '阀门 + 细管 + 水泵' },

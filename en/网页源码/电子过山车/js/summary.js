@@ -10,19 +10,19 @@
       { k: 'hill', t: 'PN junction + barrier', d: 'Diffusion → ion field → barrier. Drift balances diffusion.', s: 'A hill rises at the junction.', f: 'V_bi ≈ 0.7 V' },
       { k: 'fwd', t: 'Forward / reverse', d: 'Low: exponential I. High: minority carriers only.', s: 'The jack lowers or raises the hill.', f: 'I = I_S(e^{U/U_T} − 1)' }
     ] },
-    2: { t: '三极管：小电流控制大电流', f: [
-      { k: 'np', t: '再贴一块 N', d: 'PN 结背后多一个集电结，展板上一座小山', s: '弹珠台后面接一道悬崖' },
-      { k: 'thin', t: '基区做薄', d: '电子来不及复合，大多数掉下集电结', s: '窄桥：大多掉崖，少数掉坑' },
-      { k: 'beta', t: 'I_E = I_B + I_C', d: '掉崖 : 掉坑 = β', f: 'I_C = β·I_B' },
-      { k: 'ctrl', t: 'U_BE 管多少，U_CE 不管', d: 'U_BE 指数控制 I_C；U_CE 够大后 I_C 几乎不变', s: '千斤顶①管出发人数，②只管崖多深' },
-      { k: 'amp', t: '放大', d: '基极晃一点，集电极电流大幅跟着晃', s: '轻晃千斤顶①，灯泡大幅闪', f: 'Δi_C = β·Δi_B' }
+    2: { t: 'BJT: a small current controls a large current', f: [
+      { k: 'np', t: 'Add another N', d: 'Behind the PN junction sits a collector junction — a small hill on the board', s: 'A cliff behind the marble board' },
+      { k: 'thin', t: 'Make the base thin', d: 'Electrons do not have time to recombine; most fall down the collector junction', s: 'Narrow bridge: most fall off the cliff, few fall into pits' },
+      { k: 'beta', t: 'I_E = I_B + I_C', d: 'falling off cliff : falling into pits = β', f: 'I_C = β·I_B' },
+      { k: 'ctrl', t: 'U_BE decides how many; U_CE does not', d: 'U_BE controls I_C exponentially; once U_CE is large enough I_C hardly changes', s: 'Jack ① sets how many start; ② only sets how deep the cliff is' },
+      { k: 'amp', t: 'Amplification', d: 'A tiny wobble of the base makes the collector current swing widely', s: 'Nudge jack ① a little; the lamp flashes a lot', f: 'Δi_C = β·Δi_B' }
     ] },
-    3: { t: 'MOS 管：用电场开一条沟道', f: [
-      { k: 'np', t: 'N–P–N 不通', d: '两块 N 中间夹 P，背靠背两个结', s: '两座台子夹一座高台' },
-      { k: 'gate', t: '栅极 + 绝缘层', d: '隔着玻璃加电压，栅极不取电流', s: '电磁铁隔空吸', f: 'I_G = 0' },
-      { k: 'chan', t: '沟道（反型层）', d: '栅压超过阈值，吸出一层电子把两边连通', s: '高台被吸下，弹珠铺成河', f: 'U_GS > U_th' },
-      { k: 'pinch', t: '预夹断 → 恒流', d: 'U_DS 大到漏端变"瀑布"，电流不再随 U_DS 涨', s: '河尾变瀑布', f: 'I_D = K(U_GS − U_th)²' },
-      { k: 'amp', t: '放大', d: '栅压晃一点，漏极电流跟着晃', f: 'g_m = 2K(U_GS − U_th)' }
+    3: { t: 'MOSFET: open a channel with an electric field', f: [
+      { k: 'np', t: 'N–P–N blocks current', d: 'Two N regions with P in between: two junctions back to back', s: 'Two tables with a raised platform between them' },
+      { k: 'gate', t: 'Gate + insulator', d: 'Apply a voltage through glass; the gate draws no current', s: 'An electromagnet pulls across a gap', f: 'I_G = 0' },
+      { k: 'chan', t: 'Channel (inversion layer)', d: 'Gate voltage above threshold pulls up a layer of electrons that connects both sides', s: 'The platform is pulled down and marbles spread into a river', f: 'U_GS > U_th' },
+      { k: 'pinch', t: 'Pinch-off → constant current', d: 'When U_DS is large enough, the drain end becomes a "waterfall" and current stops rising with U_DS', s: 'The river ends as a waterfall', f: 'I_D = K(U_GS − U_th)²' },
+      { k: 'amp', t: 'Amplification', d: 'A small wobble of the gate voltage makes the drain current wobble', f: 'g_m = 2K(U_GS − U_th)' }
     ] },
     4: { t: '共射放大电路是怎么长出来的', f: [
       { k: 'rc', t: '三极管 + R_C + V_CC', d: 'R_C 把电流变化变成电压变化', s: '阀门 + 细管 + 水泵' },

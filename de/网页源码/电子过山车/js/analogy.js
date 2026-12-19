@@ -15,23 +15,23 @@ window.Analogy = (function () {
       second: [['Rückschlagventil (Wasserrohr)', 'Durchlass in einer Richtung, Sperre in der anderen (Gleichrichtung, Verpolschutz)', 'Für die Temperaturabhängigkeit des Stroms und den exponentiellen Zusammenhang zwischen Strom und Spannung brauchst du wieder den Murmeltisch.']]
     },
     2: {
-      base: '弹珠滑道：悬崖 = 集电结，窄桥 = 薄基区，养路工补坑 = 基极电流，千斤顶①② = U_BE、U_CE',
+      base: 'Murmelbahn: Klippe = Kollektorübergang, schmale Brücke = dünne Basis, Bauarbeiter füllt Löcher = Basisstrom, Wagenheber ①② = U_BE, U_CE',
       rows: [
-        ['悬崖', '反偏的集电结', '悬崖再深，每秒掉下去的人数也不变（恒流）。别推成"悬崖越深掉得越多"，那是把 U_CE 当成了控制量。'],
-        ['窄桥', '薄基区', '决定 β 的是桥的"长度"（基区厚度），不是宽窄；越薄越多弹珠来不及掉坑。别推成"基区越宽越好"。'],
-        ['养路工补坑', '基极电流 I_B', '养路工只是在补掉进坑里的少数；真正决定出发人数的是千斤顶①（U_BE）。I_B 不是"推着" I_C 走的。'],
-        ['集电台抬高', '饱和', '弹珠滚回来了，I_C 不再是 β·I_B；这是管子"到头了"，不是坏了。']
+        ['Klippe', 'Kollektorübergang in Sperrrichtung', 'So tief die Klippe auch ist: Die Zahl derer, die pro Sekunde hinunterfallen, bleibt gleich (Konstantstrom). Leite daraus nicht ab „je tiefer die Klippe, desto mehr fallen hinunter“ – das würde U_CE zur Steuergröße machen.'],
+        ['Schmale Brücke', 'Dünne Basis', 'β wird von der „Länge“ der Brücke (Basisdicke) bestimmt, nicht von der Breite; je dünner, desto mehr Murmeln schaffen es, bevor sie ins Loch fallen. Leite nicht ab „je breiter die Basis, desto besser“.'],
+        ['Bauarbeiter füllt Löcher', 'Basisstrom I_B', 'Der Bauarbeiter ersetzt nur die wenigen, die ins Loch gefallen sind; wer wirklich bestimmt, wie viele starten, ist Wagenheber ① (U_BE). I_B „schiebt“ I_C nicht an.'],
+        ['Kollektor-Tisch anheben', 'Sättigung', 'Die Murmeln rollen zurück: I_C ist nicht mehr β·I_B. Der Transistor ist „am Limit“, nicht kaputt.']
       ],
-      second: [['水龙头 + 阀门', '讲"小水流控制大水流"（放大的基本想法）', '讲不了 β 为什么大致固定、I_C 为什么按指数跟 U_BE 走']]
+      second: [['Wasserhahn + Ventil', 'Zeigt „kleiner Fluss steuert großen Fluss“ (die Grundidee der Verstärkung)', 'Kann nicht erklären, warum β ungefähr fest ist und I_C exponentiell von U_BE abhängt']]
     },
     3: {
-      base: '弹珠台 + 电磁铁：电磁铁 = 栅极，高台被吸下去 = 沟道长出来，河 = 沟道里的电流，瀑布 = 预夹断',
+      base: 'Murmelbrett + Elektromagnet: Elektromagnet = Gate, das heruntergezogene Podest = gebildeter Kanal, Fluss = Strom im Kanal, Wasserfall = Abschnürung',
       rows: [
-        ['电磁铁', '栅极（靠电场）', '真实的栅极隔着绝缘层，靠电场而不是磁场，直流下几乎不取电流。别推成"栅极像磁铁线圈一样要通电"。'],
-        ['高台不下沉', '阈值电压 U_th', '低于阈值也有一点点电流（亚阈值，按指数很小）；"完全没有"只是近似。'],
-        ['河尾变瀑布', '预夹断', '夹断不是断开：河还在流，只是流量不再随漏区台降低而变。别推成"U_DS 再大电流变 0"。']
+        ['Elektromagnet', 'Gate (elektrisches Feld)', 'Ein echtes Gate liegt hinter einer Isolierschicht und arbeitet mit einem elektrischen Feld, nicht mit einem magnetischen; bei Gleichstrom zieht es fast keinen Strom. Leite nicht ab „das Gate braucht Strom wie eine Magnetspule“.'],
+        ['Podest sinkt nicht', 'Schwellenspannung U_th', 'Unterhalb der Schwelle fließt noch ein winziger Strom (Subthreshold, exponentiell klein); „gar keiner“ ist nur eine Näherung.'],
+        ['Flussende wird zum Wasserfall', 'Abschnürung', 'Abschnürung heißt nicht Abschalten: Der Fluss fließt weiter, aber seine Stärke ändert sich nicht mehr mit der Höhe des drainseitigen Tisches. Leite nicht ab „bei größerem U_DS wird der Strom null“.'],
       ],
-      second: [['水龙头开度', '讲"电压控制、到饱和后流量不再变"', '讲不了"栅极为什么不取电流"']]
+      second: [['Wasserhahn-Öffnung', 'Zeigt „Spannungssteuerung; nach der Sättigung ändert sich der Fluss nicht mehr“', 'Kann nicht erklären, „warum das Gate keinen Strom zieht“']]
     },
     4: {
       base: WATER + '；阀门 = 三极管，控制口 = 基极',

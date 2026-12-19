@@ -11,55 +11,55 @@
       cmp: { target: [-1.6, 0.8, -2.6], r: 32, th: 0, ph: 0.4 }
     };
     /* 先用硬核的方式设好仿真（同一个 sim），再设比喻场景 */
-    function mset(o, mv) { setup(Object.assign({ warm: 2 }, o)); W.V.circuit = false; W.V.board = 0; M.defaults(); Object.assign(V, mv || {}); M.compare = 0; M.resetCounts(); ctx.label('bB', '窄桥：桥面有坑（基区 B）'); }
+    function mset(o, mv) { setup(Object.assign({ warm: 2 }, o)); W.V.circuit = false; W.V.board = 0; M.defaults(); Object.assign(V, mv || {}); M.compare = 0; M.resetCounts(); ctx.label('bB', 'Narrow bridge: pits in the deck (base region B)'); }
     const S = [], wrap = (i, x) => Object.assign({}, P[i], { phys: [i] }, x || {});
     const BL = ['bE', 'bB', 'bC', 'bBump', 'bCliff', 'bJ1', 'bJ2', 'bHero'];
 
     /* ================= 0 总览 ================= */
     S.push(wrap(0));
     S.push({
-      sec: '0 Overview', title: '钻进去：里面是一条弹珠滑道', phys: [1],
-      q: '它里面发生了什么？钻进去看看。',
-      body: '推近三极管，外壳变透明。和上一章一样，里面想成一条<b>木板滑道</b>：<br>• 左边<b>发射台</b>（发射区 E）堆满<b>弹珠</b>（电子）<br>• 中间一段<b>窄桥</b>（基区 B），桥面上有些<b>坑</b>（空穴）<br>• 右边一道<b>悬崖</b>，崖下是<b>集电台</b>（集电区 C）<br>高度还是弹珠的能量。下面从上一章的二极管出发，一段一段拼出来。',
-      one: '三极管里面 ≈ 发射台 → 窄桥 → 悬崖 → 集电台。', next: '先只看左半边：它和上一章的二极管一模一样。',
-      mis: '三段台子差不多大，可以随便对调——其实三段很不一样：发射台弹珠最多，窄桥非常短，集电台最宽。',
-      note: '滑道的形状，就是硬核里能量展板上的那条线。',
+      sec: '0 Overview', title: 'Go inside: there’s a marble slide', phys: [1],
+      q: 'What happens inside? Let’s go in and see.',
+      body: 'Zoom in on the transistor and the case turns transparent. As in the last chapter, picture a <b>wooden marble slide</b> inside:<br>• On the left, a <b>launching platform</b> (emitter region E) piled with <b>marbles</b> (electrons)<br>• In the middle, a <b>narrow bridge</b> (base region B) with some <b>pits</b> (holes) in its deck<br>• On the right, a <b>cliff</b>, with a <b>collecting platform</b> (collector region C) below it<br>Height is still marble energy. Below we start from the diode of the last chapter and build it piece by piece.',
+      one: 'Inside a transistor ≈ launching platform → narrow bridge → cliff → collecting platform.', next: 'First look at only the left half: it’s exactly like the diode from the last chapter.',
+      mis: 'The three platforms are about the same size and freely interchangeable — actually they are very different: the launching platform has the most marbles, the narrow bridge is very short, and the collecting platform is the widest.',
+      note: 'The shape of the slide is the very line on the hard-core energy board.',
       labels: [], cam: cams.slide,
       enter() { mset({ UBE: 0.65, UCE: 5, warm: 2, hero: true }, { gate: true }); W.ov.show({ dive: true, endCam: cams.slide, onArrive: () => W.showStepLabels(['bE', 'bB', 'bC', 'bBump', 'bCliff']) }); }
     });
 
     /* ================= 1 从二极管出发 ================= */
     S.push({
-      sec: '1 Start with a Diode', title: '左半边就是上一章的二极管', phys: [2, 3],
-      q: '先只看左半边：它和上一章的二极管一模一样。',
-      body: '左边是弹珠多的<b>发射台</b>（N），右边是坑多的 <b>P 台</b>，中间一道坡，就是上一章的二极管。<br>用<b>千斤顶①</b>把 P 台往下放（正接，加 U_BE，基极对发射极的电压）：坡变成<b>小坎</b>，弹珠成群翻过去。<br>可 P 台到处是坑，弹珠走不远就<b>掉进坑</b>。养路工赶紧补一个新坑：<b>补了多少次，基极就流过多少电流</b>。',
-      one: '翻过小坎的弹珠，在 P 台上迟早掉坑；养路工补坑 = 电流。', next: '要是在它们掉坑之前，有个地方把它们接走呢？',
-      mis: '弹珠翻过坎就"通了"——二极管的电流其实取决于弹珠在 P 台上掉坑有多快。',
-      note: '比喻不准的地方：养路工补坑，真实里是基极导线把多出来的电子抽走、把空穴补回来。',
+      sec: '1 Start with a Diode', title: 'The left half is just the diode from the last chapter', phys: [2, 3],
+      q: 'First look at only the left half: it’s exactly like the diode from the last chapter.',
+      body: 'On the left is the <b>launching platform</b> (N) full of marbles; on the right is the <b>P platform</b> full of pits; the slope between them is the diode from the last chapter.<br>Use <b>jack ①</b> to lower the P platform (forward connection, applying U_BE, the base-to-emitter voltage): the slope becomes a <b>small step</b>, and marbles cross in crowds.<br>But the P platform is full of pits, so marbles <b>fall into a pit</b> before they get far. The road worker quickly patches in a new pit: <b>every patch lets one more unit of base current flow</b>.',
+      one: 'Marbles that get over the small step eventually fall into pits on the P platform; the road worker’s patches = current.', next: 'What if something picked them up before they fell into a pit?',
+      mis: 'Once a marble gets over the step it’s “through” — the diode current actually depends on how quickly marbles fall into pits on the P platform.',
+      note: 'Where the analogy falls short: the road worker patching pits is really the base wire carrying away extra electrons and supplying holes back.',
       labels: ['bE', 'bBump', 'bJ1', 'bWorker', 'bHero', 'bMarble', 'bPit'], cam: cams.slide,
-      enter() { mset({ hasC: false, xJC: L, UBE: 0, UCE: 0, warm: 2 }, { gate: true }); ctx.label('bB', 'P 台：坑很多（之后叫基区）'); this.go = false; },
+      enter() { mset({ hasC: false, xJC: L, UBE: 0, UCE: 0, warm: 2 }, { gate: true }); ctx.label('bB', 'P platform: lots of pits (later called the base region)'); this.go = false; },
       tick(t) { sim.UBE = 0.65 * seg(t, 0.8, 3.5); if (t > 3.5 && !this.go) { this.go = true; M.resetCounts(); W.autoHero = W.autoLaunch = true; W.pickHero(); } }
     });
     S.push({
-      sec: '1 Start with a Diode', title: '在 P 台后面接一道悬崖', phys: [4],
-      q: '要是在弹珠掉坑之前，有个地方把它们接走呢？',
-      body: '在 P 台尽头接一段<b>往下的滑板</b>，再接一块<b>集电台</b>（又一块 N）。滑道变成：<b>发射台 → 小坎 → P 台 → 往下 → 集电台</b>。<br>集电台下面还有千斤顶②：往下放，那段坡就越陡、越深，变成一道<b>悬崖</b>。',
-      one: '三极管 = 两个二极管背靠背：一道往上的坎，一道往下的崖。', next: '加上两个千斤顶，弹珠能跑到集电台吗？',
-      why: ['翻过小坎的弹珠在 P 台上迟早掉坑，白白浪费。', '在它们掉坑之前，用一道往下的坡接走，送进另一条路。', '日常里：遥控车、收音机板子上三条腿的小黑豆子｜工厂里：PLC 晶体管输出、接近开关输出级里的三极管，里面都是这样"一道坎 + 一道崖"'],
-      mis: '把两个二极管背靠背焊在一起就是三极管——不行，中间那段 P 台必须是同一块，而且要非常短。',
-      note: '比喻不准的地方：真实的“坡”是第二个 PN 结处的电场，不是一块木板。',
+      sec: '1 Start with a Diode', title: 'Attach a cliff after the P platform', phys: [4],
+      q: 'What if something picked up the marbles before they fell into pits?',
+      body: 'At the end of the P platform, attach a <b>downward ramp</b> and then another <b>collecting platform</b> (another N piece). The slide becomes: <b>launching platform → small step → P platform → downward slope → collecting platform</b>.<br>Under the collecting platform is jack ②: lower it and the slope gets steeper and deeper, turning into a <b>cliff</b>.',
+      one: 'A transistor = two diodes back to back: one step up, one cliff down.', next: 'With the two jacks in place, can the marbles reach the collecting platform?',
+      why: ['Marbles that get over the small step eventually fall into pits on the P platform, wasted for nothing.', 'Before they fall into pits, catch them on a downward slope and send them down another route.', 'Everyday: the little three-legged black beans on RC-car and radio boards. In factories: the transistors inside PLC transistor outputs and proximity-switch output stages all have this “one step + one cliff” inside.'],
+      mis: 'Soldering two diodes back to back makes a transistor — no: the middle P platform must be one and the same piece, and it must be very short.',
+      note: 'Where the analogy falls short: the real “slope” is the electric field at the second PN junction, not a wooden board.',
       labels: BL, cam: cams.slide,
       enter() { mset({ hasC: false, xJC: THICK, UBE: 0, UCE: 0, warm: 2, view: { cReveal: 0 } }, {}); this.done = false; },
       tick(t) { W.V.cReveal = seg(t, 0.8, 3.2); if (t > 3.3 && !this.done) { this.done = true; sim.hasC = true; sim.fit(); sim.events.length = 0; Engine.audio.pop(); } }
     });
     S.push({
-      sec: '1 Start with a Diode', title: '两个千斤顶：小坎压低，悬崖加深', phys: [5],
-      q: '加上两个千斤顶，弹珠能跑到集电台吗？',
-      body: '千斤顶①往下放（U_BE ≈ 0.65 V）：小坎变矮，弹珠成群出发。<br>千斤顶②往下放（U_CE = 5 V，集电极对发射极的电压）：集电台降得很低，悬崖又高又陡。<br>可这座桥<b>很长</b>（基区很厚），大部分弹珠没走到崖边就<b>掉坑</b>了，只有少数掉下悬崖。看计数牌：<b>掉坑的比掉崖的还多</b>。',
-      one: '桥太长，弹珠大多在半路掉坑，集电台收不到多少。', next: '如果把桥做得很短呢？',
-      why: ['光搭好滑道、千斤顶不动，弹珠翻不过左边那道坎。', '千斤顶①让弹珠出发，千斤顶②把悬崖挖深好接弹珠。', '日常里：收音机、助听器里的三极管通电后｜工厂里：接近开关、光电传感器输出级里的三极管通电后，都先把两个"千斤顶"摆到这样的位置'],
-      mis: '两个千斤顶都放下，三极管就能放大了——桥太长时，弹珠大多掉坑，掉崖的比掉坑的少，什么也放大不了。',
-      note: '比喻不准的地方：“长桥”只是为了对比，真实三极管的基区都做得很薄。',
+      sec: '1 Start with a Diode', title: 'Two jacks: lower the small step, deepen the cliff', phys: [5],
+      q: 'With the two jacks in place, can the marbles reach the collecting platform?',
+      body: 'Lower jack ① (U_BE ≈ 0.65 V): the small step gets lower and marbles set out in crowds.<br>Lower jack ② (U_CE = 5 V, the collector-to-emitter voltage): the collecting platform drops very low, and the cliff gets tall and steep.<br>But this bridge is <b>very long</b> (the base region is thick), so most marbles <b>fall into pits</b> before reaching the cliff’s edge, and only a few go off the cliff. Look at the counters: <b>more fall into pits than go off the cliff</b>.',
+      one: 'The bridge is too long: most marbles fall into pits halfway and the collecting platform doesn’t get much.', next: 'What if we made the bridge very short?',
+      why: ['With the slide assembled and the jacks untouched, marbles can’t get over the step on the left.', 'Jack ① gets the marbles moving; jack ② digs the cliff deep to catch them.', 'Everyday: the transistor inside a radio or hearing aid once it’s powered. In factories: the transistor inside a proximity switch or photoelectric sensor output stage, once powered — the two “jacks” are first set to positions like these.'],
+      mis: 'Lower both jacks and the transistor amplifies — with a bridge this long, most marbles fall into pits, fewer go off the cliff than fall into pits, and nothing is amplified.',
+      note: 'Where the analogy falls short: the “long bridge” is only for comparison; real transistor base regions are all made very thin.',
       labels: BL.concat(['bWorker']), cam: cams.slide,
       enter() { mset({ xJC: THICK, UBE: 0, UCE: 0, warm: 2 }, { gate: true }); this.go = false; },
       tick(t) { sim.UBE = 0.65 * seg(t, 0.8, 3); sim.UCE = 0.65 * seg(t, 0.8, 3) + 4.35 * seg(t, 3, 5); if (t > 5 && !this.go) { this.go = true; M.resetCounts(); W.autoHero = W.autoLaunch = true; W.pickHero(); } }
@@ -67,13 +67,13 @@
 
     /* ================= 2 窄桥 ================= */
     S.push({
-      sec: '2 Narrow Bridge', title: '把桥缩短：弹珠来不及掉坑就掉下悬崖', phys: [6],
-      q: '如果把桥做得很短呢？',
-      body: '把桥缩得<b>很短</b>（真实的基区不到 1 微米）。弹珠翻过小坎，<b>还没碰上坑</b>就到了崖边，一头栽下去，落在集电台上，再也爬不回来。<br>为什么短桥管用？弹珠在桥上乱滚，待得越久越容易碰上坑；桥一短，没滚几下就到崖边了。<br>现在计数牌上，<b>掉崖的远远多于掉坑的</b>。',
-      one: '桥短，弹珠几乎全部掉下悬崖。', next: '那还会掉坑的那一小部分，有什么用？',
-      why: ['桥太长，弹珠大多半路掉坑，集电台收不到多少。', '桥缩短后，弹珠来不及掉坑就到崖边，几乎全被集电台接走。', '日常里：收音机、助听器里的三极管｜工厂里：PLC 晶体管输出里的三极管，"桥"都比头发丝细上百倍，要用很精密的工艺才做得出来'],
-      note: '比喻不准的地方：真实电子是乱走（扩散）到集电结边上，被那里的电场拉过去；“悬崖”其实是电场。',
-      mis: '悬崖那边是“反着接”的，所以弹珠过不去——反接只挡往上爬的弹珠；从桥上来的弹珠是往下掉，崖越深掉得越干脆。',
+      sec: '2 Narrow Bridge', title: 'Shorten the bridge: marbles go off the cliff before they can fall into pits', phys: [6],
+      q: 'What if we made the bridge very short?',
+      body: 'Shrink the bridge to <b>very short</b> (a real base region is less than 1 micron). Marbles get over the small step and reach the cliff’s edge <b>before touching a pit</b>, tumble down, land on the collecting platform, and can never climb back.<br>Why does a short bridge work? Marbles roll around on the bridge; the longer they stay, the more likely they meet a pit. Shorten the bridge and they reach the cliff’s edge after only a few rolls.<br>Now the counters show <b>far more going off the cliff than falling into pits</b>.',
+      one: 'With a short bridge, almost all marbles go off the cliff.', next: 'So what use is that small fraction that still falls into pits?',
+      why: ['The bridge is too long: most marbles fall into pits halfway and the collecting platform doesn’t get much.', 'With a shorter bridge, marbles reach the cliff’s edge before falling into pits, and almost all are collected by the collecting platform.', 'Everyday: the transistors in radios and hearing aids. In factories: the transistor inside a PLC transistor output — the “bridge” is hundreds of times thinner than a hair, and only very precise processes can make it.'],
+      note: 'Where the analogy falls short: real electrons random-walk (diffuse) to the edge of the collector junction and are pulled across by the electric field there; the “cliff” is really an electric field.',
+      mis: 'The cliff side is connected “the other way”, so marbles can’t get through — reverse bias only blocks marbles climbing upward; marbles arriving from the bridge are going downward, and the deeper the cliff, the more readily they fall.',
       labels: BL.concat(['bWorker']), cam: cams.slide,
       enter() { mset({ xJC: THICK, UBE: 0.65, UCE: 5, warm: 3 }, {}); this.done = false; },
       tick(t) {
@@ -82,112 +82,112 @@
       }
     });
     S.push({
-      sec: '2 Narrow Bridge', title: '养路工补坑 = 基极电流，β 由此而来', phys: [7],
-      q: '那还会掉坑的那一小部分，有什么用？',
-      body: '还是有少数弹珠在桥上<b>掉进坑</b>。每掉一个，养路工补一个新坑，这就是<b>基极电流 I_B</b>。<br>出发的弹珠，要么掉崖（I_C），要么掉坑（I_B）：出发的总数 I_E 就是这两样加起来。<br>桥有多短，决定“掉崖 : 掉坑”的比值，这个比值就是<b>电流放大系数 β</b>。每颗弹珠过桥掉坑的机会都一样，所以它大致固定。',
-      why: ['还剩一小股掉坑的弹珠，要说清出发、掉崖、掉坑三者的关系。', '知道了“掉崖 : 掉坑”，看养路工补了几个坑，就知道掉崖的有多少。', '日常里：收音机、助听器里的三极管，说明书上印的"放大倍数"就是这个比值｜工厂里：PLC 晶体管输出驱动小继电器线圈时，要按这个比值算基极该给多大电流'],
-      one: 'β = 掉崖的 : 掉坑的，由桥的长短决定。', next: '那谁能控制有多少弹珠出发？',
-      mis: '养路工补坑“产生”了大电流——他不产生弹珠，弹珠都是从发射台出发的；他只是个“计数员”。',
-      note: '演示管的 β 约 15（为了让掉坑看得见），真实的一般是 100–300。快进 3 倍。',
+      sec: '2 Narrow Bridge', title: 'The road worker’s patches = base current; that’s where β comes from', phys: [7],
+      q: 'So what use is that small fraction that still falls into pits?',
+      body: 'A few marbles still <b>fall into pits</b> on the bridge. Each time one falls in, the road worker patches a new pit, and that’s the <b>base current I_B</b>.<br>Marbles that set out either go off the cliff (I_C) or fall into pits (I_B): the total that set out, I_E, is just the two added together.<br>How short the bridge is sets the “off the cliff : into pits” ratio, and that ratio is the <b>current gain β</b>. Every marble has the same chance of falling into a pit while crossing the bridge, so it’s roughly fixed.',
+      why: ['A small stream of marbles still falls into pits; we need to explain how setting out, going off the cliff, and falling into pits relate.', 'Once you know “off the cliff : into pits”, counting the road worker’s patches tells you how many went off the cliff.', 'Everyday: the “amplification factor” printed on the datasheet of a transistor in a radio or hearing aid is this ratio. In factories: when a PLC transistor output drives a small relay coil, use this ratio to work out how much base current to supply.'],
+      one: 'β = off the cliff : into pits, set by the length of the bridge.', next: 'So who controls how many marbles set out?',
+      mis: 'The road worker’s patching “produces” the large current — he doesn’t produce marbles; they all set out from the launching platform. He’s just a “counter”.',
+      note: 'The demo transistor has β about 15 (so you can see the pit-falling); real ones are usually 100–300. Running at 3× speed.',
       labels: BL.concat(['bWorker', 'bBelt']), cam: cams.wide,
       enter() { mset({ UBE: 0.65, UCE: 5, warm: 3, speed: 3, hero: true }, { gate: true, belt: true }); W.V.circuit = true; },
-      tick() { const d = k => sim.stats[k] - M.cnt0[k], R = sim.real(); W.info = `数个数：出发 <b>${d('IE')}</b> · 掉崖 <b>${d('IC')}</b> · 掉坑 <b>${d('rec')}</b>${d('rec') ? `，比值 ≈ <b>${(d('IC') / d('rec')).toFixed(1)}</b>` : ''}<br>真实读数：I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}，β = <b>${(R.IC / R.IB).toFixed(0)}</b>`; }
+      tick() { const d = k => sim.stats[k] - M.cnt0[k], R = sim.real(); W.info = `Count: set out <b>${d('IE')}</b> · off the cliff <b>${d('IC')}</b> · into pits <b>${d('rec')}</b>${d('rec') ? `, ratio ≈ <b>${(d('IC') / d('rec')).toFixed(1)}</b>` : ''}<br>Actual readings: I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}, β = <b>${(R.IC / R.IB).toFixed(0)}</b>`; }
     });
 
     /* ================= 3 谁控制谁 ================= */
     S.push({
-      sec: '3 What Controls What?', title: '千斤顶①管出发人数（指数）', phys: [8],
-      q: '那谁能控制有多少弹珠出发？',
-      body: '出发多少，只看<b>小坎有多高</b>，也就是千斤顶① U_BE。和上一章一样，坎每矮一点，翻过去的弹珠就<b>成倍</b>增加。<br>掉崖的和掉坑的是同一批弹珠按固定比例分的，所以它们<b>一起</b>成倍增加，比值 β 几乎不变。',
-      one: '千斤顶① 管出发人数；桥的长短管分配比例。', next: '那千斤顶②呢？悬崖更深会怎样？',
-      hard: 'i_C ≈ I_S·e^{u_BE/U_T}，i_B = i_C/β。',
-      why: ['β 只管弹珠怎么分，还缺一个东西决定一共出发多少。', '千斤顶①动一点点，出发的弹珠就成倍变化，这是控制三极管的“把手”。', '日常里：收音机、话筒放大器里要放大的声音信号，轻轻推这个千斤顶①｜工厂里：传感器变送器前级放大里的微弱信号，也是用来轻轻推它的'],
-      mis: '是养路工补坑多了（I_B 大了）才让弹珠出发——其实是千斤顶①压低了小坎，I_B 只是跟着一起变。',
-      note: '比喻不准的地方：真实里千斤顶①每压低 60 mV，出发人数就多 10 倍；画面里没这么陡。',
+      sec: '3 What Controls What?', title: 'Jack ① controls how many set out (exponential)', phys: [8],
+      q: 'So who controls how many marbles set out?',
+      body: 'How many set out depends only on <b>how high the small step is</b>, that is, jack ①, U_BE. As in the last chapter, each bit lower the step, the more marbles get over it, <b>multiplying</b>.<br>The ones going off the cliff and the ones falling into pits are the same batch of marbles split in a fixed ratio, so they grow by the same factor <b>together</b>, and the ratio β stays almost constant.',
+      one: 'Jack ① controls how many set out; the length of the bridge sets the split ratio.', next: 'What about jack ②? What happens if the cliff gets deeper?',
+      hard: 'i_C ≈ I_S·e^{u_BE/U_T}, i_B = i_C/β.',
+      why: ['β only governs how marbles split; we still need something that decides how many set out in total.', 'Move jack ① a tiny bit and the number of marbles setting out changes by a factor — this is the “handle” that controls the transistor.', 'Everyday: the sound signal to be amplified in a radio or microphone amplifier gives this jack ① a gentle push. In factories: the weak signal in the front-end amplifier of a sensor transmitter is used to give it a gentle push too.'],
+      mis: 'It’s because the road worker patches more pits (I_B gets larger) that marbles set out — actually it’s jack ① lowering the small step; I_B only changes along with it.',
+      note: 'Where the analogy falls short: in reality, every 60 mV you lower jack ① multiplies the number setting out by 10; the animation isn’t that steep.',
       labels: BL.concat(['bWorker']), cam: cams.slide,
       enter() { mset({ UBE: 0.55, UCE: 5, warm: 3, speed: 2, hero: true }, { gate: true }); this.k = -1; this.st = [0.55, 0.6, 0.65, 0.7]; this.rows = []; },
       tick(t) {
         const k = Math.min(3, Math.floor(t / 12));
         if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE, c0: sim.stats.IE, t0: t }; }
         const r = this.rows[k]; r.rate = Math.max(0, (sim.stats.IE - r.c0) / Math.max(1, t - r.t0)); r.R = sim.real();
-        W.info = '<table class="stair"><tr><th>千斤顶① U_BE</th><th>画面：每秒出发</th><th>真实 I_B</th><th>真实 I_C</th><th>β</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('') + '</table>';
+        W.info = '<table class="stair"><tr><th>Jack ① U_BE</th><th>Animation: set out per second</th><th>Actual I_B</th><th>Actual I_C</th><th>β</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('') + '</table>';
       }
     });
     S.push({
-      sec: '3 What Controls What?', title: '千斤顶②再往下放，掉崖的人数也不变（恒流）', g: { q: '千斤顶①不动，把千斤顶②再往下放，悬崖更深。每秒掉崖的弹珠会怎样？', o: ['几乎不变', '变多：悬崖越深掉得越多', '变少'], a: 0, why: '每秒出发多少弹珠，只看千斤顶①把小坎压多低；悬崖再深，只是让它们掉得更狠，人数不变。这就是“恒流”。' }, phys: [9],
-      q: '那千斤顶②呢？悬崖更深会怎样？',
-      body: '千斤顶①不动，把千斤顶②往下放（U_CE 从 1 V 加到 5 V）：悬崖越来越深，可掉下去的弹珠数<b>几乎不变</b>。<br>弹珠走到崖边就一定会掉，悬崖再深也不会让更多弹珠出发。<br>所以这时集电极像一个<b>恒流源</b>：I_C 只看千斤顶①。这叫<b>放大区</b>。',
-      one: '放大区：I_C 只看小坎（U_BE），不看悬崖多深（U_CE）。', next: '如果千斤顶②抬得太高，悬崖没了呢？',
-      why: ['上一步只讲千斤顶①管出发，还不知道千斤顶②管不管用。', '悬崖深浅不影响流量，掉崖的人数只听千斤顶①的。', '日常里：有些 LED 灯用三极管稳住电流，电池电压慢慢掉，亮度也不太变｜工厂里：4–20 mA 变送器的电流输出级，负载变了电流也不变'],
-      mis: '千斤顶②放得越低，弹珠被"吸"下去得越多——弹珠只要到了崖边就会掉，悬崖再深也不会让更多弹珠出发。',
-      note: '比喻不准的地方：真实里悬崖加深会让桥稍微变短，I_C 略微增加（厄利效应）。',
+      sec: '3 What Controls What?', title: 'Lower jack ② further and the number going off the cliff still doesn’t change (constant current)', g: { q: 'Leave jack ① alone and lower jack ② further, so the cliff gets deeper. What happens to the marbles going off the cliff each second?', o: ['Almost unchanged', 'More: the deeper the cliff, the more fall', 'Fewer'], a: 0, why: 'How many marbles set out each second depends only on how far jack ① presses the small step down; a deeper cliff only makes them fall harder, and the number doesn’t change. That’s “constant current”.' }, phys: [9],
+      q: 'What about jack ②? What happens if the cliff gets deeper?',
+      body: 'Leave jack ① alone and lower jack ② (U_CE from 1 V to 5 V): the cliff gets deeper and deeper, yet the number of marbles falling off <b>hardly changes</b>.<br>A marble that reaches the edge of the cliff will fall for sure, and a deeper cliff doesn’t make more marbles set out.<br>So the collector now behaves like a <b>constant-current source</b>: I_C depends only on jack ①. This is the <b>forward-active region</b>.',
+      one: 'Forward-active region: I_C depends only on the small step (U_BE), not on how deep the cliff is (U_CE).', next: 'What if jack ② is lifted too high and the cliff disappears?',
+      why: ['Last step covered only how jack ① controls setting out; we don’t yet know whether jack ② matters.', 'The depth of the cliff doesn’t affect the flow; the number going off the cliff listens only to jack ①.', 'Everyday: some LED lamps use a transistor to hold the current steady, so the brightness barely changes as the battery voltage slowly drops. In factories: the current output stage of 4–20 mA transmitters — the current doesn’t change when the load does.'],
+      mis: 'The lower jack ② is set, the more marbles get “sucked” down — a marble falls as soon as it reaches the cliff’s edge; a deeper cliff doesn’t make more marbles set out.',
+      note: 'Where the analogy falls short: in reality, deepening the cliff shortens the bridge slightly and I_C rises a little (the Early effect).',
       labels: BL, cam: cams.slide,
       enter() { mset({ UBE: 0.65, UCE: 1, warm: 3, hero: true }, { gate: true }); },
-      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = `千斤顶② U_CE = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_C = <b>${fI(R.IC)}</b>`; }
+      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = `Jack ② U_CE = <b>${sim.UCE.toFixed(2)} V</b> · Actual I_C = <b>${fI(R.IC)}</b>`; }
     });
     S.push({
-      sec: '3 What Controls What?', title: '集电台抬得太高：弹珠又滚回来（饱和）', phys: [10],
-      q: '如果千斤顶②抬得太高，悬崖没了呢？',
-      body: '把千斤顶②往上抬（U_CE 降到 0.2 V 以下）：集电台抬到<b>快和桥一样高</b>，悬崖变成<b>浅坡</b>，集电台上的弹珠也能<b>滚回桥上</b>。<br>两股弹珠对冲，掉崖的净数变少。这叫<b>饱和区</b>，三极管像一个<b>闭合的开关</b>。',
-      one: '饱和：悬崖没了，弹珠来回滚，I_C 不再受 I_B 控制。', next: '反过来，千斤顶①抬得太高呢？',
-      why: ['恒流要靠一道够深的悬崖；千斤顶②抬太高，悬崖就没了。', '这时集电台和发射台几乎一样高，三极管像一个“闭合的开关”。', '日常里：遥控车里芯片说"开"，三极管就进入饱和，电机全速转｜工厂里：PLC 晶体管输出驱动小继电器线圈、报警指示灯时，导通状态就是饱和'],
-      mis: '"饱和"是弹珠太多、滑道装满了——其实是悬崖没了（U_CE 太小），弹珠来回滚，掉崖的净数上不去。',
-      note: '比喻不准的地方：真实饱和时，C 和 E 之间还剩 0.1–0.3 V。',
+      sec: '3 What Controls What?', title: 'Collecting platform lifted too high: marbles roll back (saturation)', phys: [10],
+      q: 'What if jack ② is lifted too high and the cliff disappears?',
+      body: 'Raise jack ② (U_CE below 0.2 V): the collecting platform rises to <b>almost as high as the bridge</b>, the cliff turns into a <b>shallow slope</b>, and marbles on the collecting platform can <b>roll back onto the bridge</b>.<br>The two streams of marbles push against each other, and the net number going off the cliff drops. This is the <b>saturation region</b>: the transistor is like a <b>closed switch</b>.',
+      one: 'Saturation: the cliff is gone, marbles roll back and forth, and I_C is no longer controlled by I_B.', next: 'Conversely, what if jack ① is lifted too high?',
+      why: ['Constant current depends on a deep enough cliff; lift jack ② too high and the cliff is gone.', 'Now the collecting platform and the launching platform are almost the same height; the transistor is like a “closed switch”.', 'Everyday: when the chip in an RC car says “go”, the transistor goes into saturation and the motor runs at full speed. In factories: when a PLC transistor output drives a small relay coil or an alarm indicator lamp, the conducting state is saturation.'],
+      mis: '“Saturation” means too many marbles and the slide is full — actually the cliff is gone (U_CE too small), marbles roll back and forth, and the net number going off the cliff can’t rise.',
+      note: 'Where the analogy falls short: in real saturation, 0.1–0.3 V still remains between C and E.',
       labels: BL, cam: cams.low,
       enter() { mset({ UBE: 0.66, UCE: 3, warm: 3, hero: true }, { gate: true }); },
       tick(t) { sim.UCE = 3 - 2.92 * seg(t, 1, 7); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_C = <b>${fI(R.IC)}</b> · β·I_B = ${fI(R.IB * sim.beta())}`; }
     });
     S.push({
-      sec: '3 What Controls What?', title: '小坎太高：没有弹珠出发（截止）', phys: [11],
-      q: '反过来，千斤顶①抬得太高呢？',
-      body: '把千斤顶①往上抬（U_BE 降到 0.3 V 以下）：小坎变回高坡，<b>几乎没有弹珠翻得过去</b>。<br>没人出发，就没人掉坑、也没人掉崖：<b>I_B 和 I_C 都约等于 0</b>。三极管像一个<b>断开的开关</b>，这叫<b>截止区</b>。',
-      one: '截止：小坎太高，三路电流都≈0。', next: '自己动手：回到开头那张电路图。',
-      why: ['开关有“闭合”也得有“断开”：千斤顶①抬太高会怎样？', '没有弹珠出发，三路都没流量，三极管像一个“断开的开关”。', '日常里：遥控车里芯片说"停"，三极管就截止，电机停转、灯灭｜工厂里：PLC 晶体管输出关断时，小继电器线圈断电、指示灯熄灭'],
-      mis: '千斤顶①只要放下一点（U_BE 大于 0），弹珠就成群出发——要压到约 0.6 V 才明显有弹珠翻过去，0.3 V 时几乎没有。',
-      note: '比喻不准的地方：“没人出发”不是绝对的，真实三极管截止时还有一点点漏电流。',
+      sec: '3 What Controls What?', title: 'The small step is too high: no marbles set out (cutoff)', phys: [11],
+      q: 'Conversely, what if jack ① is lifted too high?',
+      body: 'Raise jack ① (U_BE below 0.3 V): the small step turns back into a high slope, and <b>hardly any marbles can get over it</b>.<br>If nobody sets out, nobody falls into pits or goes off the cliff: <b>I_B and I_C are both about 0</b>. The transistor is like an <b>open switch</b>; this is the <b>cutoff region</b>.',
+      one: 'Cutoff: the small step is too high; all three currents are ≈ 0.', next: 'Hands on: go back to the circuit diagram from the start.',
+      why: ['A switch needs an “open” as well as a “closed”: what happens if jack ① is lifted too high?', 'With no marbles setting out, none of the three paths has flow, and the transistor is an “open switch”.', 'Everyday: when the chip in an RC car says “stop”, the transistor cuts off, the motor stops and the lamp goes out. In factories: when a PLC transistor output turns off, the small relay coil loses power and the indicator lamp goes dark.'],
+      mis: 'Lower jack ① just a little (U_BE above 0) and marbles set out in crowds — you have to press down to about 0.6 V for marbles to noticeably get over, and at 0.3 V almost none do.',
+      note: 'Where the analogy falls short: “nobody sets out” isn’t absolute; a real transistor still has a tiny leakage current at cutoff.',
       labels: BL, cam: cams.slide,
       enter() { mset({ UBE: 0.65, UCE: 5, warm: 3, hero: true }, { gate: true }); },
       tick(t) { sim.UBE = 0.65 - 0.4 * seg(t, 1, 5); const R = sim.real(); W.info = `U_BE = <b>${sim.UBE.toFixed(2)} V</b> · I_B = <b>${fI(R.IB)}</b> · I_C = <b>${fI(R.IC)}</b>`; }
     });
     S.push({
-      sec: '3 What Controls What?', title: '自己玩：开头那张电路图', play: 'M', phys: [12],
-      q: '亲手试试：回到开头那张电路图，自己拧电源。',
-      body: '电路和开头那张图一样：<b>V_BB</b> 经开关和 R_B 接基极，<b>V_CC</b> 经<b>灯泡</b>接集电极。你拧外部电源，两个千斤顶会自己升降。<br>试试：① 开关断开：没人出发，灯灭。② 慢慢加大 V_BB：小坎变矮，灯越来越亮。③ V_BB 继续加：悬崖消失，灯不再变亮（饱和）。④ 把桥换成长的：掉崖的比掉坑的还少，灯几乎不亮。',
-      one: '外部电源和电阻决定两个千斤顶的位置；三极管自己落到放大、饱和或截止。', next: '轻轻晃千斤顶①，会怎样？',
-      hard: 'V_BB = I_B·R_B + U_BE；V_CC = I_C·R_C + U_CE。',
-      note: '演示管 β ≈ 16；灯泡按 2 kΩ 计算。',
+      sec: '3 What Controls What?', title: 'Try it yourself: the circuit diagram from the start', play: 'M', phys: [12],
+      q: 'Hands on: go back to the circuit diagram from the start and turn the supplies yourself.',
+      body: 'The circuit is the same as the diagram at the start: <b>V_BB</b> goes through a switch and R_B to the base, <b>V_CC</b> goes through a <b>lamp</b> to the collector. As you turn the external supply, the two jacks rise and fall on their own.<br>Try: ① open the switch: nobody sets out, lamp off. ② slowly raise V_BB: the small step gets lower, and the lamp gets brighter. ③ keep raising V_BB: the cliff disappears and the lamp stops brightening (saturation). ④ switch the bridge to long: fewer go off the cliff than fall into pits, and the lamp barely lights.',
+      one: 'The external supply and resistors set the positions of the two jacks; the transistor itself settles into the forward-active region, saturation, or cutoff.', next: 'What happens if you wiggle jack ① gently?',
+      hard: 'V_BB = I_B·R_B + U_BE; V_CC = I_C·R_C + U_CE.',
+      note: 'Demo transistor β ≈ 16; the lamp is calculated as 2 kΩ.',
       labels: BL.concat(['bWorker', 'bBelt', 'bLamp']), cam: cams.wide,
       enter() { mset({ UBE: 0.65, UCE: 4, warm: 2, hero: true, view: { full: true } }, { gate: true, belt: true, lamp: true }); W.V.circuit = true; Object.assign(W.circ, { VBB: 2, RB: 22e3, VCC: 6, RC: 2e3, sw: true }); W.solve(); },
-      tick() { W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? '截止（灯灭）' : sim.UBC() > 0 ? '饱和（灯最亮）' : '放大'; W.info = `U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>状态：<b>${st}</b>`; },
+      tick() { W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? 'Cutoff (lamp off)' : sim.UBC() > 0 ? 'Saturation (lamp at its brightest)' : 'Forward-active'; W.info = `U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>Status: <b>${st}</b>`; },
       knobs: [
-        { type: 'chips', label: '开关 S', opts: [['on', '闭合'], ['off', '断开']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
+        { type: 'chips', label: 'Switch S', opts: [['on', 'Closed'], ['off', 'Open']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
         { k: 'VBB', label: 'V_BB', min: 0, max: 5, step: 0.05, get: () => W.circ.VBB, set: v => W.circ.VBB = v, fmt: v => v.toFixed(2) + ' V' },
         { k: 'RB', label: 'R_B', min: 5, max: 200, step: 1, get: () => W.circ.RB / 1e3, set: v => W.circ.RB = v * 1e3, fmt: v => v.toFixed(0) + ' kΩ' },
         { k: 'VCC', label: 'V_CC', min: 0, max: 12, step: 0.1, get: () => W.circ.VCC, set: v => W.circ.VCC = v, fmt: v => v.toFixed(1) + ' V' },
-        { type: 'chips', label: '桥', opts: [['thin', '短'], ['thick', '长']], cur: () => sim.xJC < 0 ? 'thin' : 'thick', on: v => { sim.xJC = v === 'thin' ? THIN : THICK; sim.fit(); W.hero = null; } },
-        { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
+        { type: 'chips', label: 'Bridge', opts: [['thin', 'Short'], ['thick', 'Long']], cur: () => sim.xJC < 0 ? 'thin' : 'thick', on: v => { sim.xJC = v === 'thin' ? THIN : THICK; sim.fit(); W.hero = null; } },
+        { k: 'speed', label: 'Playback speed', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
 
     /* ================= 4 放大与对照 ================= */
     S.push({
-      sec: '4 Amplification and Comparison', title: '轻轻晃千斤顶①，灯泡大幅闪', phys: [13, 14],
-      q: '轻轻晃千斤顶①，会怎样？这有什么用？',
-      body: '让千斤顶①<b>轻轻上下晃</b>（U_BE 只晃 ±8 mV，这就是要放大的小信号）。小坎一高一低，出发的弹珠一多一少，掉崖的也跟着一多一少，灯泡明显地一亮一暗。<br>能量来自<b>千斤顶②那一路的大电池 V_CC</b>。三极管只是被千斤顶①控制的<b>阀门</b>，就像轻轻转动<b>水龙头</b>手柄，就能控制一大股水流。这就是<b>放大</b>。',
-      one: '小信号晃小坎 → 出发人数晃 → 集电极电流 β 倍地晃。', next: '最后：和真实晶体对照。',
-      mis: '三极管自己产生了能量——能量来自 V_CC，三极管只是阀门。',
-      why: ['话筒、天线送来的信号太弱，只能轻轻晃千斤顶①，推不动喇叭。', '千斤顶①晃一点，掉崖的弹珠流就大幅晃：小晃动变成大晃动。', '日常里：收音机、助听器、话筒放大器，把微弱的声音变大｜工厂里：传感器变送器的前级放大，把微弱的传感器信号变大'],
-      note: '比喻不准的地方：晃得太大，流量就不再按比例跟着晃，声音会变形（失真）。',
+      sec: '4 Amplification and Comparison', title: 'Wiggle jack ① gently and the lamp flashes brightly', phys: [13, 14],
+      q: 'What happens if you wiggle jack ① gently? What’s the use of that?',
+      body: 'Let jack ① <b>wiggle gently up and down</b> (U_BE only moves ±8 mV; that’s the small signal we want to amplify). The small step rises and falls, more and fewer marbles set out, and the marbles going off the cliff follow suit, so the lamp visibly brightens and dims.<br>The energy comes from <b>the big battery V_CC on jack ②’s side</b>. The transistor is only a <b>valve</b> controlled by jack ① — like turning the handle of a <b>faucet</b> gently to control a big stream of water. That’s <b>amplification</b>.',
+      one: 'A small signal wiggles the small step → the number setting out wiggles → the collector current wiggles β times as much.', next: 'Last: compare it with the real crystal.',
+      mis: 'The transistor generates energy by itself — the energy comes from V_CC; the transistor is only a valve.',
+      why: ['Signals from a microphone or antenna are too weak: they can only wiggle jack ① gently and can’t drive a speaker.', 'A tiny wiggle of jack ① makes the stream of marbles going off the cliff wiggle a lot: a small wiggle becomes a big one.', 'Everyday: radios, hearing aids, and microphone amplifiers make a faint voice louder. In factories: the front-end amplifier of a sensor transmitter makes a faint sensor signal larger.'],
+      note: 'Where the analogy falls short: wiggle too much and the flow no longer wiggles in proportion; the sound distorts (distortion).',
       labels: BL.concat(['bLamp']), cam: cams.wide,
       enter() { mset({ UBE: 0.64, UCE: 5, warm: 3, hero: true }, { gate: true, lamp: true }); Object.assign(W.circ, { RC: 2e3 }); },
       tick(t) { sim.UBE = 0.64 + 0.008 * Math.sin(2 * Math.PI * t / 4); const R = sim.real(); W.info = `u_BE = <b>${(sim.UBE * 1000).toFixed(0)} mV</b> · i_B = ${fI(R.IB)} · i_C = <b>${fI(R.IC)}</b>`; }
     });
     S.push({
-      sec: '4 Amplification and Comparison', title: '对照：滑道背后，就是真实的晶体', phys: [15],
-      q: '弹珠滑道和真实的三极管到底怎么对应？',
-      body: '<b>前面</b>是硬核里的真实晶体，<b>后面</b>是弹珠滑道，两边跑的是<b>同一批</b>电子，虚线连着同一个小蓝。<br>对照表：<b>弹珠 = 电子</b>，<b>坑 = 空穴</b>，<b>发射台 = 发射区</b>，<b>窄桥 = 基区</b>，<b>小坎 = 发射结</b>，<b>悬崖 = 集电结</b>，<b>千斤顶① = U_BE</b>，<b>千斤顶② = U_CE</b>，<b>养路工补坑 = I_B</b>，<b>掉崖 : 掉坑 = β</b>。<br>想看“为什么”，切到顶栏的<b>硬核</b>。',
-      one: '软核和硬核是同一个模型的两种画法。', next: '下一章：场效应管。',
-      mis: '弹珠滑道和真实晶体是两套不同的说法，结论可能不一样——两边跑的是同一批电子、同一个仿真，只是画法不同。',
-      note: '比喻不准的地方：滑道把坑画成不动的，真实的空穴也会移动。',
+      sec: '4 Amplification and Comparison', title: 'Comparison: behind the slide is the real crystal', phys: [15],
+      q: 'How does the marble slide correspond to a real transistor, exactly?',
+      body: '<b>In front</b> is the real crystal from the hard-core version, <b>behind</b> is the marble slide; the same batch of electrons runs around on both, and a dashed line links each to the same little blue electron.<br>Comparison table: <b>marble = electron</b>, <b>pit = hole</b>, <b>launching platform = emitter region</b>, <b>narrow bridge = base region</b>, <b>small step = emitter junction</b>, <b>cliff = collector junction</b>, <b>jack ① = U_BE</b>, <b>jack ② = U_CE</b>, <b>road worker patching pits = I_B</b>, <b>off the cliff : into pits = β</b>.<br>For the “why”, switch to <b>Hard-core</b> in the top bar.',
+      one: 'Soft-core and hard-core are two ways of drawing the same model.', next: 'Next chapter: field-effect transistors.',
+      mis: 'The marble slide and the real crystal are two different stories and could lead to different conclusions — the same batch of electrons and the same simulation run on both; only the drawing differs.',
+      note: 'Where the analogy falls short: the slide draws pits as fixed, but real holes move too.',
       labels: ['bHero', 'E', 'B', 'C', 'hero', 'bB', 'bBump', 'bCliff'], cam: cams.cmp,
       enter() { mset({ UBE: 0.65, UCE: 5, warm: 3, hero: true }, { gate: false, worker: false }); },
       tick(t) { M.compare = seg(t, 0.5, 3); }

@@ -75,10 +75,10 @@
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf2c9a0, roughness: 0.6 })); head.position.y = 0.62; worker.add(head);
     const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffd400, roughness: 0.4 })); helmet.position.y = 0.66; worker.add(helmet);
     const shovel = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.6, 0.04), standM); shovel.position.set(0.22, 0.3, 0); shovel.rotation.z = -0.4; worker.add(shovel);
-    const wTxt = ctx.textSprite('补坑 0 次', { color: '#fff', bg: '#c2410c', h: 0.42 }); wTxt.position.y = 1.15; worker.add(wTxt);
+    const wTxt = ctx.textSprite('pits refilled: 0', { color: '#fff', bg: '#c2410c', h: 0.42 }); wTxt.position.y = 1.15; worker.add(wTxt);
     let wJob = null, lastIB = 0;
     /* ---------- 计数牌、传送带、灯泡 ---------- */
-    const board = ctx.textSprite('出发 0 = 掉崖 0 + 掉坑 0', { color: '#fff', bg: '#374151', h: 0.5 }); root.add(board);
+    const board = ctx.textSprite('started 0 = cliff 0 + pits 0', { color: '#fff', bg: '#374151', h: 0.5 }); root.add(board);
     const ZBELT = ZF + 1.0, YBELT = YB + 0.5;
     const belt = new THREE.Group(); root.add(belt);
     const bb = new THREE.Mesh(new THREE.BoxGeometry(X1 - X0 + 0.6, 0.14, 0.62), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.8 })); bb.position.set(0, YBELT, ZBELT); belt.add(bb);
@@ -87,12 +87,12 @@
 
     /* ---------- 标签 ---------- */
     const lb = (id, t, cls) => ctx.label(id, t, cls);
-    if (MOS) { lb('bE', '源区台 S：弹珠很多', 'zone'); lb('bB', '沟道台：下面有一块电磁铁', 'zone'); lb('bC', '漏区台 D', 'zone'); }
-    else { lb('bE', '发射台：弹珠很多（发射区 E）', 'zone'); lb('bB', '窄桥：桥面有坑（基区 B）', 'zone'); lb('bC', '悬崖下的集电台（集电区 C）', 'zone'); }
-    lb('bBump', MOS ? '源端的坎' : '小坎（发射结）', 'warn'); lb('bCliff', MOS ? '漏端' : '悬崖（集电结）', 'warn');
-    lb('bJ1', MOS ? '电磁铁 = U_GS（隔空吸，不碰台子 → I_G = 0）' : '千斤顶① = U_BE：越往下放，小坎越矮', ''); lb('bJ2', MOS ? '千斤顶 = U_DS（越往下放，漏区台越低）' : '千斤顶② = U_CE：越往下放，悬崖越深', '');
-    lb('bWorker', '养路工：补一个坑 = I_B 走一份', ''); lb('bBelt', MOS ? '传送带 = 外电路（回到源区台）' : '传送带 = 外电路（回到发射台）', 'dim'); lb('bHero', '小蓝', 'hero'); lb('bLamp', '灯泡', 'dim');
-    lb('bMarble', '弹珠 = 电子', ''); lb('bPit', '坑 = 空穴', 'warn');
+    if (MOS) { lb('bE', 'Source table S: many marbles', 'zone'); lb('bB', 'Channel table: an electromagnet underneath', 'zone'); lb('bC', 'Drain table D', 'zone'); }
+    else { lb('bE', 'Emitter table: many marbles (emitter region E)', 'zone'); lb('bB', 'Narrow bridge: pits in the deck (base region B)', 'zone'); lb('bC', 'Collector table below the cliff (collector region C)', 'zone'); }
+    lb('bBump', MOS ? 'Source-side step' : 'Small step (emitter junction)', 'warn'); lb('bCliff', MOS ? 'Drain end' : 'Cliff (collector junction)', 'warn');
+    lb('bJ1', MOS ? 'Electromagnet = U_GS (pulls across the gap, never touches the table → I_G = 0)' : 'Jack ① = U_BE: the lower it goes, the smaller the step', ''); lb('bJ2', MOS ? 'Jack = U_DS (the lower it goes, the lower the drain table)' : 'Jack ② = U_CE: the lower it goes, the deeper the cliff', '');
+    lb('bWorker', 'Road worker: one pit refilled = one unit of I_B flows', ''); lb('bBelt', MOS ? 'Belt = external circuit (back to the source table)' : 'Belt = external circuit (back to the emitter table)', 'dim'); lb('bHero', 'Blue', 'hero'); lb('bLamp', 'Lamp', 'dim');
+    lb('bMarble', 'Marble = electron', ''); lb('bPit', 'Pit = hole', 'warn');
 
     M.posOf = function (c, out) {
       let y = H(c.x) + RM;
@@ -144,8 +144,8 @@
       else worker.position.copy(home);
       if ((M.t * 5 | 0) !== M._tt) {
         M._tt = M.t * 5 | 0; const d = k2 => sim.stats[k2] - (M.cnt0[k2] || 0);
-        wTxt.setText(`补坑 ${d('IB')} 次 = I_B`);
-        board.setText(MOS ? `从源区流进沟道 ${d('IE')} → 流到漏区 ${d('IC')}` : sim.hasC ? `出发 ${d('IE')} → 掉下悬崖 ${d('IC')} · 掉进坑 ${d('rec')}` : `出发 ${d('IE')} → 掉进坑 ${d('rec')}`);
+        wTxt.setText(`pits refilled ${d('IB')} = I_B`);
+        board.setText(MOS ? `from the source into the channel ${d('IE')} → to the drain ${d('IC')}` : sim.hasC ? `started ${d('IE')} → off the cliff ${d('IC')} · into pits ${d('rec')}` : `started ${d('IE')} → into pits ${d('rec')}`);
       }
       board.visible = V.gate; board.position.set(xBm + 1.5, Math.max(H(sim.xJE), H(xBm)) + 2.9, ZK);
       // 传送带：导线里的电子（W.wireDots）画成带上的弹珠，都回到发射台

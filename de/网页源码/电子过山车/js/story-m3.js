@@ -18,128 +18,128 @@
 
     S.push(wrap(0));
     S.push({
-      sec: '0 Überblick', title: '钻进去：两座台子中间夹一座高台', phys: [1],
-      q: '它凭什么不要电流就能控制？钻进去看看。',
-      body: '推近 MOS 管，外壳变透明，里面还是一张弹珠台：<br>• 左边<b>源区台 S</b>、右边<b>漏区台 D</b>，堆满<b>弹珠</b>（电子）<br>• 中间一座长长的<b>高台</b>（P 区），弹珠爬不上去<br>• 高台下面一块<b>电磁铁</b>（栅极），和台子<b>隔着一道空隙</b>，不碰台子',
-      one: 'MOS 管里面 ≈ 两座弹珠台夹一座高台，高台下面有一块不接触的电磁铁。', next: '先不通电：漏区台放低一些，弹珠能过去吗？',
-      mis: '电磁铁贴着高台，把弹珠送进去——它和台子隔着空隙，一颗弹珠也送不过去。',
-      note: '和三极管比：这里没有“养路工”那根线，控制全靠隔空的电磁铁。',
+      sec: '0 Überblick', title: 'Blick hinein: Zwischen zwei Tischen steht ein hohes Podest', phys: [1],
+      q: 'Wie kann es ohne Strom steuern? Schau hinein.',
+      body: 'Zoome an den MOS-Transistor heran, das Gehäuse wird durchsichtig – darin ist es wieder ein Murmelbahn-Aufbau:<br>• Links der <b>Source-Tisch S</b>, rechts der <b>Drain-Tisch D</b>, beide voller <b>Murmeln</b> (Elektronen)<br>• In der Mitte ein langes <b>Podest</b> (p-Gebiet), das die Murmeln nicht hinaufschaffen<br>• Unter dem Podest ein <b>Elektromagnet</b> (das Gate), der <b>durch einen Spalt getrennt</b> ist und das Podest nicht berührt',
+      one: 'Im MOS-Transistor ≈ zwei Murmeltische mit einem Podest dazwischen, darunter ein Elektromagnet ohne Berührung.', next: 'Erst ohne Spannung: Wenn du den Drain-Tisch tiefer stellst, kommen die Murmeln hinüber?',
+      mis: 'Der Elektromagnet klebt am Podest und schiebt die Murmeln hinein – er ist durch einen Spalt vom Tisch getrennt und kann keine einzige Murmel hineinschicken.',
+      note: 'Vergleich mit dem Bipolartransistor: Hier gibt es nicht das Kabel des „Straßenarbeiters“; die Steuerung läuft ganz über den berührungslosen Elektromagneten.',
       labels: [], cam: cams.slide,
       enter() { mset({ UGS: 0, UDS: 0, warm: 2 }, {}); W.ov.show({ dive: true, endCam: cams.slide, onArrive: () => W.showStepLabels(['bE', 'bB', 'bC', 'bJ1']) }); }
     });
     S.push({
-      sec: '1 Podest und Elektromagnet', title: '中间一座高台：漏区放低也过不去', phys: [2],
-      q: '先不通电：漏区台放低一些，弹珠能过去吗？',
-      body: '用千斤顶把<b>漏区台放低</b>（加 U_DS = 3 V，漏极对源极的电压）。可中间隔着一座<b>高台</b>，源区的弹珠爬不上去，传送带不动，<b>I_D ≈ 0</b>。<br>漏区台放低，只是让高台<b>右边</b>那道坡变成悬崖；<b>左边</b>、弹珠要爬的那道坡一点没变，像上一章二极管里的坡，挡得死死的。',
-      one: '中间的高台挡住了弹珠：没有栅压，MOS 管不通。', next: '高台下面那块电磁铁通上电会怎样？',
-      mis: '漏区台放得够低，弹珠总能冲过去——漏区台再低，源区那边的坡还是一样高，电流还是约等于 0。',
-      note: '比喻不准的地方：真实的“高台”是 P 型硅，上面有很多坑，这里没画。',
+      sec: '1 Podest und Elektromagnet', title: 'Ein hohes Podest in der Mitte: Auch ein tieferer Drain-Tisch hilft nicht', phys: [2],
+      q: 'Erst ohne Spannung: Wenn du den Drain-Tisch tiefer stellst, kommen die Murmeln hinüber?',
+      body: 'Senke den <b>Drain-Tisch</b> mit einem Wagenheber ab (U_DS = 3 V anlegen, die Spannung des Drains gegenüber der Source). Doch dazwischen steht ein <b>Podest</b>: Die Murmeln vom Source-Tisch schaffen es nicht hinauf, das Förderband steht still, <b>I_D ≈ 0</b>.<br>Der tiefere Drain-Tisch macht nur die Schräge <b>rechts</b> vom Podest zur Klippe; <b>links</b>, die Schräge, die die Murmeln hinaufmüssen, bleibt unverändert – wie die Schräge in der Diode aus dem letzten Kapitel, sie blockiert komplett.',
+      one: 'Das Podest in der Mitte hält die Murmeln auf: Ohne Gate-Spannung leitet der MOS-Transistor nicht.', next: 'Was passiert, wenn der Elektromagnet unter dem Podest Strom bekommt?',
+      mis: 'Stell den Drain-Tisch nur tief genug, dann kommen die Murmeln schon hinüber – egal wie tief, die Schräge am Source-Tisch bleibt gleich hoch, der Strom bleibt nahezu 0.',
+      note: 'Wo das Gleichnis hinkt: Das echte „Podest“ ist p-dotiertes Silizium mit vielen Löchern; die sind hier nicht gezeichnet.',
       labels: ['bE', 'bB', 'bC', 'bBump', 'bJ2'], cam: cams.slide,
       enter() { mset({ UGS: 0, UDS: 0, warm: 2 }, { jacks: true }); },
-      tick(t) { sim.UCE = 3 * seg(t, 1, 4); W.info = `千斤顶 U_DS = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_D = <b>${fI(sim.real().IC)}</b>`; }
+      tick(t) { sim.UCE = 3 * seg(t, 1, 4); W.info = `Wagenheber U_DS = <b>${sim.UCE.toFixed(2)} V</b> · realer I_D = <b>${fI(sim.real().IC)}</b>`; }
     });
     S.push({
-      sec: '1 Podest und Elektromagnet', title: '通电：电磁铁把高台吸下去，弹珠流进来铺成一条河', phys: [3, 4],
-      q: '高台下面那块电磁铁通上电会怎样？',
-      body: '给电磁铁通电（加 <b>U_GS</b>，栅极对源极的电压），电压越大吸力越强。高台被<b>隔空吸下去</b>，和源区台差不多平。<br>源区的弹珠滚上高台，铺成薄薄一层，把源区和漏区连起来，这条“弹珠河”就是<b>导电沟道</b>。<br>电磁铁<b>从头到尾不碰台子</b>，没有弹珠流进去：<b>栅极没有电流</b>。',
-      one: '电磁铁（栅压）隔空把高台吸下去，弹珠流进来铺成沟道；栅极没有电流。', next: '电磁铁要多强，高台才会沉下去？',
-      mis: '河里的弹珠是电磁铁放出来的——一颗也不是，它们全从源区台（和漏区台）流过来。',
-      why: ['高台挡路，要把它压下去，又不想像三极管那样派养路工往里补。', '电磁铁隔空把高台吸下去，弹珠铺成一条河，源区和漏区就通了。', '日常里：手机、电脑芯片里几十亿个"隔空开关"，几乎不费电｜工厂里：开关电源模块里的主开关管、低压伺服驱动板 H 桥里的管子，也是这样被电压"隔空"打开'],
-      note: '比喻不准的地方：真实里栅极靠电场把电子吸到氧化层下面，“高台下沉”是把电子能量画成了高度。',
+      sec: '1 Podest und Elektromagnet', title: 'Strom an: Der Elektromagnet zieht das Podest nach unten, die Murmeln fließen herein und bilden einen Fluss', phys: [3, 4],
+      q: 'Was passiert, wenn der Elektromagnet unter dem Podest Strom bekommt?',
+      body: 'Leg Spannung an den Elektromagneten (<b>U_GS</b>, die Gate-Source-Spannung): Je größer die Spannung, desto stärker die Anziehung. Das Podest wird <b>aus der Entfernung heruntergezogen</b> und liegt fast auf Höhe des Source-Tisches.<br>Die Murmeln vom Source-Tisch rollen auf das Podest und legen sich als dünne Schicht darüber; sie verbinden Source- und Drain-Gebiet – dieser „Murmelfluss“ ist der <b>leitende Kanal</b>.<br>Der Elektromagnet <b>berührt den Tisch von Anfang bis Ende nicht</b>, es fließt keine Murmel hinein: <b>Am Gate fließt kein Strom</b>.',
+      one: 'Der Elektromagnet (die Gate-Spannung) zieht das Podest aus der Entfernung herunter, die Murmeln fließen herein und bilden einen Kanal; am Gate fließt kein Strom.', next: 'Wie stark muss der Elektromagnet sein, damit das Podest sinkt?',
+      mis: 'Die Murmeln im Fluss stammen vom Elektromagneten – keine einzige; sie kommen alle vom Source-Tisch (und vom Drain-Tisch).',
+      why: ['Das Podest versperrt den Weg; du willst es absenken, aber keinen Straßenarbeiter hineinschicken wie beim Bipolartransistor.', 'Der Elektromagnet zieht das Podest aus der Entfernung herunter, die Murmeln bilden einen Fluss, Source- und Drain-Gebiet sind verbunden.', 'Im Alltag: Milliarden „berührungslose Schalter“ in Handys und Computerchips, die kaum Strom verbrauchen ｜ In der Fabrik: Hauptschalttransistoren in Schaltnetzteilmodulen und Transistoren in H-Brücken von Niederspannungs-Servo-Motortreibern werden ebenso per Spannung „aus der Ferne“ geöffnet'],
+      note: 'Wo das Gleichnis hinkt: In Wirklichkeit zieht das Gate die Elektronen per elektrischem Feld unter die Oxidschicht; das „Absinken des Podests“ stellt die Elektronenenergie als Höhe dar.',
       labels: BL, cam: cams.slide,
       enter() { mset({ UGS: 0, UDS: 0, warm: 2, speed: 2 }, {}); },
-      tick(t) { sim.UBE = 2.5 * seg(t, 1, 7); W.info = `电磁铁 U_GS = <b>${sim.UBE.toFixed(2)} V</b> · 河里的弹珠 <b>${chanN()}</b> 颗 · 栅极电流 <b>0</b>`; }
+      tick(t) { sim.UBE = 2.5 * seg(t, 1, 7); W.info = `Elektromagnet U_GS = <b>${sim.UBE.toFixed(2)} V</b> · Murmeln im Fluss: <b>${chanN()}</b> · Gate-Strom <b>0</b>`; }
     });
     S.push({
-      sec: '1 Podest und Elektromagnet', title: '吸力不够，高台不下沉（阈值电压）', phys: [5],
-      q: '电磁铁要多强，高台才会沉下去？',
-      body: '电磁铁一级一级加电。吸力小时，高台几乎不动，河里没有弹珠，I_D ≈ 0（<b>夹断区</b>）。<br>超过某个电压，高台突然沉下去，河一下子形成。这个电压叫<b>开启电压 U_th</b>（这只约 1 V）。<br>有门槛，是因为吸力先得把高台压到和源区台一样平，这部分力气“白花”了；剩下的才用来铺河。',
-      one: 'U_GS < U_th：高台不沉，没有河；超过 U_th：河形成。', next: '河形成了，漏区台再放低会怎样？',
-      why: ['电磁铁的电压慢慢加，河并不是一开始就出现。', '低于 U_th 是“关”，高于 U_th 是“开”，一看就知道开关状态。', '日常里：手机里 3 V 左右的小电压能不能把 MOS 管打开｜工厂里：选低压伺服驱动板、负载开关里的 MOS 管时，要看这个门槛，控制信号的电压够不够把它打开'],
-      mis: '电磁铁一通电，高台就开始沉、河就有了——吸力不够时高台几乎不动，过了 U_th 才形成河。',
-      note: '比喻不准的地方：“突然沉下去”是简化，真实电流在 U_th 附近是连续变大的。',
+      sec: '1 Podest und Elektromagnet', title: 'Die Anziehung reicht nicht: Das Podest sinkt nicht (Schwellenspannung)', phys: [5],
+      q: 'Wie stark muss der Elektromagnet sein, damit das Podest sinkt?',
+      body: 'Der Elektromagnet bekommt schrittweise mehr Spannung. Bei kleiner Anziehung bewegt sich das Podest kaum, im Fluss sind keine Murmeln, I_D ≈ 0 (<b>Sperrbereich</b>).<br>Über einer bestimmten Spannung sinkt das Podest plötzlich ab und der Fluss entsteht auf einmal. Diese Spannung heißt <b>Einsatzspannung U_th</b> (hier etwa 1 V).<br>Die Schwelle gibt es, weil die Anziehung das Podest zuerst auf die Höhe des Source-Tisches drücken muss – diese Kraft ist „verloren“; erst der Rest baut den Fluss.',
+      one: 'U_GS < U_th: Das Podest sinkt nicht, kein Fluss; über U_th: Der Fluss entsteht.', next: 'Der Fluss ist da – was passiert, wenn du den Drain-Tisch weiter absenkst?',
+      why: ['Die Spannung am Elektromagneten steigt langsam, aber der Fluss entsteht nicht von Anfang an.', 'Unter U_th ist „aus“, über U_th „an“ – so erkennst du den Schaltzustand sofort.', 'Im Alltag: Reicht eine kleine Spannung von etwa 3 V im Handy, um einen MOS-Transistor zu öffnen? ｜ In der Fabrik: Bei der Auswahl von MOS-Transistoren in Niederspannungs-Servo-Motortreibern und Lastschaltern musst du diese Schwelle prüfen – reicht die Spannung des Steuersignals, um ihn zu öffnen?'],
+      mis: 'Sobald der Elektromagnet Strom hat, sinkt das Podest und der Fluss ist da – bei zu schwacher Anziehung bewegt sich das Podest kaum, erst über U_th entsteht der Fluss.',
+      note: 'Wo das Gleichnis hinkt: „Plötzlich absinken“ ist vereinfacht; in Wirklichkeit wächst der Strom bei U_th stetig.',
       labels: BL, cam: cams.slide,
       enter() { mset({ UGS: 0.6, UDS: 1, warm: 2, speed: 2, hero: true }, {}); this.st = [0.6, 0.9, 1.2, 1.5, 2.0]; this.k = -1; this.rows = []; },
       tick(t) {
         const k = Math.min(4, Math.floor(t / 8)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.n = chanN(); r.I = sim.real().IC;
-        W.info = '<table class="stair"><tr><th>电磁铁 U_GS</th><th>画面：河里的弹珠</th><th>真实 I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${x.n}</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
+        W.info = '<table class="stair"><tr><th>Elektromagnet U_GS</th><th>Bild: Murmeln im Fluss</th><th>realer I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${x.n}</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
       }
     });
     S.push({
-      sec: '2 Fluss und Wasserfall', title: '漏区台放低一点：河水流起来', phys: [6],
-      q: '河形成了，漏区台再放低会怎样？',
-      body: '电磁铁保持 2 V。把漏区台<b>稍稍放低</b>（U_DS 从 0 加到 0.3 V）：河面变成<b>平缓的斜坡</b>，弹珠顺坡往漏区流，传送带开始转。<br>放得越低，坡越斜，流得越快：<b>I_D 随 U_DS 差不多成正比地增大</b>，河像一段电阻（<b>可变电阻区</b>）。',
-      one: '漏区放低一点：河面变斜，流量跟着 U_DS 一起增大。', next: '漏区台再放低呢？',
-      why: ['河铺好了，还不知道漏区台放低以后弹珠怎么流。', '漏区放低一点时，河像一段水管，电磁铁越强，水管越粗。', '日常里：手机快充的开关管"打开"时几乎不挡电流、不发烫｜工厂里：电池管理（BMS）里的保护开关、负载开关导通时也是这样'],
-      mis: '河像一根粗细固定的水管——其实电磁铁越强，河越深，阻力越小。',
-      note: '比喻不准的地方：这里把整条河当成一样深；其实漏区台一放低，靠漏区那头的河就开始变浅。',
+      sec: '2 Fluss und Wasserfall', title: 'Den Drain-Tisch ein Stück absenken: Der Fluss kommt in Gang', phys: [6],
+      q: 'Der Fluss ist da – was passiert, wenn du den Drain-Tisch weiter absenkst?',
+      body: 'Der Elektromagnet bleibt bei 2 V. Senke den Drain-Tisch <b>ein wenig ab</b> (U_DS von 0 auf 0.3 V): Die Oberfläche des Flusses wird zu einer <b>sanften Schräge</b>, die Murmeln fließen mit dem Gefälle zum Drain, das Förderband läuft an.<br>Je tiefer du absenkst, desto steiler die Schräge und desto schneller der Fluss: <b>I_D wächst nahezu proportional zu U_DS</b>, der Fluss wirkt wie ein Widerstand (<b>Widerstandsbereich</b>).',
+      one: 'Drain etwas tiefer: Die Flussoberfläche wird schräg, der Durchfluss wächst mit U_DS.', next: 'Was passiert, wenn du den Drain-Tisch noch tiefer stellst?',
+      why: ['Der Fluss ist gebaut; noch ist offen, wie die Murmeln fließen, wenn der Drain-Tisch tiefer liegt.', 'Liegt der Drain ein kleines Stück tiefer, wirkt der Fluss wie ein Wasserrohr: Je stärker der Elektromagnet, desto dicker das Rohr.', 'Im Alltag: Ist der Schalttransistor im Handy-Schnellladegerät „offen“, bremst er den Strom kaum und wird nicht heiß ｜ In der Fabrik: Ebenso verhält sich ein leitender Schutz- oder Lastschalter im Batteriemanagement (BMS)'],
+      mis: 'Der Fluss ist wie ein Rohr mit fester Dicke – in Wirklichkeit ist er bei stärkerem Elektromagneten tiefer und hat weniger Widerstand.',
+      note: 'Wo das Gleichnis hinkt: Hier gilt der ganze Fluss als gleich tief; in Wirklichkeit wird er am Drain-Ende flacher, sobald du den Drain-Tisch absenkst.',
       labels: BL.concat(['bBelt']), cam: cams.wide,
       enter() { mset({ UGS: 2, UDS: 0, warm: 2, hero: true }, { belt: true, gate: true }); },
       tick(t) { sim.UCE = 0.3 * seg(t, 1, 8); W.info = `U_DS = <b>${sim.UCE.toFixed(3)} V</b> · I_D = <b>${fI(sim.real().IC)}</b>`; }
     });
     S.push({
-      sec: '2 Fluss und Wasserfall', title: '再放低：河尾变成瀑布，流量不再变', g: { q: '电磁铁不动，把漏区台一直往下放。河的流量会怎样？', o: ['先变大，后来几乎不变', '一直按比例变大', '放到某处河就断了，一颗都不流'], a: 0, why: '河尾一旦变成瀑布，流量就只看上游河道送来多少（电磁铁吸得多深），下游再低也只是瀑布更高。河没断，只是流量不再变了。' }, phys: [7],
-      q: '漏区台再放低呢？',
-      body: '继续把漏区台往下放（U_DS 加到 3 V）。靠近漏区那头的河越来越<b>浅</b>，放到一定程度，河尾变成一道<b>瀑布</b>（<b>预夹断</b>）。<br>再往下放，瀑布只是更高，<b>上游流来的水量不变</b>，I_D 几乎不再增加，这叫<b>恒流区</b>。就像水库开闸，下游瀑布再高，流量也由闸口决定。',
-      one: '预夹断后，漏区再低也只是瀑布更高，流量不变。', next: '那流量由谁决定？',
-      mis: '"夹断"就是河断了、没有电流了——弹珠照样冲下瀑布，电流还在，只是不再增加。',
-      why: ['河面斜着时，流量跟着漏区台变；再放低会怎样？', '河尾一成瀑布，流量只听电磁铁的，不管漏区台多低，这是放大的前提。', '日常里：音箱、耳机里做放大用的 MOS 管｜工厂里：测量仪器（示波器、数据采集卡）输入放大里的 MOS 管，都让它待在"有瀑布"的状态'],
-      note: '比喻不准的地方：很多教材把这个区叫“饱和区”，和三极管的饱和区意思正好相反。',
+      sec: '2 Fluss und Wasserfall', title: 'Noch tiefer: Das Flussende wird zum Wasserfall, der Durchfluss ändert sich nicht mehr', g: { q: 'Der Elektromagnet bleibt gleich, der Drain-Tisch wird immer weiter abgesenkt. Was macht der Durchfluss?', o: ['Erst größer, später fast unverändert', 'Er wird ständig proportional größer', 'Irgendwann reißt der Fluss ab, keine Murmel fließt mehr'], a: 0, why: 'Sobald das Flussende zum Wasserfall wird, hängt der Durchfluss nur noch davon ab, wie viel der Oberlauf liefert (wie tief der Elektromagnet das Podest zieht); ein tieferer Unterlauf macht nur den Wasserfall höher. Der Fluss reißt nicht ab, der Durchfluss ändert sich nur nicht mehr.' }, phys: [7],
+      q: 'Was passiert, wenn du den Drain-Tisch noch tiefer stellst?',
+      body: 'Senke den Drain-Tisch weiter ab (U_DS bis 3 V). Der Fluss nahe dem Drain wird immer <b>flacher</b>; ab einem bestimmten Punkt wird das Flussende zum <b>Wasserfall</b> (<b>Voreinschnürung</b>).<br>Senkst du weiter ab, wird nur der Wasserfall höher, <b>die von oben zufließende Menge bleibt gleich</b>, I_D steigt kaum noch – das heißt <b>Konstantstrombereich</b>. Wie bei einem Stausee mit Schleuse: Egal wie hoch der Wasserfall stromabwärts ist, die Menge bestimmt die Schleuse.',
+      one: 'Nach der Voreinschnürung macht ein tieferer Drain nur den Wasserfall höher, der Durchfluss bleibt gleich.', next: 'Wer bestimmt dann die Menge?',
+      mis: '„Abschnürung“ heißt, der Fluss reißt und es fließt kein Strom mehr – die Murmeln stürzen weiter den Wasserfall hinunter, der Strom fließt, er steigt nur nicht mehr.',
+      why: ['Solange die Flussoberfläche geneigt ist, folgt der Durchfluss dem Drain-Tisch; was passiert bei weiterem Absenken?', 'Wird das Flussende zum Wasserfall, richtet sich der Durchfluss nur nach dem Elektromagneten – egal wie tief der Drain-Tisch liegt. Das ist die Voraussetzung fürs Verstärken.', 'Im Alltag: MOS-Transistoren in Lautsprechern und Kopfhörern zum Verstärken ｜ In der Fabrik: MOS-Transistoren in Eingangsverstärkern von Messgeräten (Oszilloskope, Datenerfassungskarten) arbeiten alle im Zustand „mit Wasserfall“'],
+      note: 'Wo das Gleichnis hinkt: Viele Lehrbücher nennen diesen Bereich „Sättigungsbereich“ – beim Bipolartransistor bedeutet Sättigung das Gegenteil.',
       labels: BL.concat(['bBelt']), cam: cams.wide,
       enter() { mset({ UGS: 2, UDS: 0.3, warm: 2, hero: true }, { belt: true, gate: true }); },
-      tick(t) { sim.UCE = 0.3 + 2.7 * seg(t, 1, 9); const pin = sim.UCE >= sim.Vov(); W.info = `U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · <b>${pin ? '河尾成了瀑布：恒流区' : '还是一条斜河：可变电阻区'}</b>`; }
+      tick(t) { sim.UCE = 0.3 + 2.7 * seg(t, 1, 9); const pin = sim.UCE >= sim.Vov(); W.info = `U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · <b>${pin ? 'Flussende wird zum Wasserfall: Konstantstrombereich' : 'Noch eine schräge Flussbahn: Widerstandsbereich'}</b>`; }
     });
     S.push({
-      sec: '2 Fluss und Wasserfall', title: '电磁铁越强，河越深，流量越大', phys: [8],
-      q: '那流量由谁决定？',
-      body: '漏区台放得很低（恒流区），电磁铁一级一级加电。吸力越强，高台沉得越深，河越深、弹珠越多，流量越大。<br>流量涨得比电压快：大约是“超出开启电压那部分”的平方。<br>所以：<b>电磁铁（栅压）管流量，漏区放多低几乎无所谓</b>。',
-      one: '恒流区的电流由电磁铁（U_GS）决定。', next: '自己动手：回到开头那张电路图。',
-      why: ['瀑布以后流量不再看漏区台，那到底由谁定、按什么规律？', '知道电磁铁的电压，就能知道流量；想要多大流量，也能反推电压。', '日常里：设计耳机放大器里的 MOS 管｜工厂里：设计测量仪器输入放大里的 MOS 管时，工程师都用这个平方关系来定电磁铁"开多大"'],
-      mis: '漏区台放得越低，流量越大——到了有瀑布的时候，漏区再低也只是瀑布更高，流量只看电磁铁。',
-      note: '比喻不准的地方：平方关系在画面里看不太出来，看表格里的数。',
+      sec: '2 Fluss und Wasserfall', title: 'Je stärker der Elektromagnet, desto tiefer und größer der Fluss', phys: [8],
+      q: 'Wer bestimmt dann die Menge?',
+      body: 'Der Drain-Tisch liegt ganz tief (Konstantstrombereich), der Elektromagnet bekommt schrittweise mehr Spannung. Je stärker die Anziehung, desto tiefer sinkt das Podest, desto tiefer und voller der Fluss mit Murmeln, desto größer der Durchfluss.<br>Der Durchfluss wächst schneller als die Spannung: etwa mit dem Quadrat des Teils, der über der Einsatzspannung liegt.<br>Also: <b>Der Elektromagnet (die Gate-Spannung) bestimmt den Durchfluss; wie tief der Drain liegt, ist fast egal</b>.',
+      one: 'Im Konstantstrombereich bestimmt der Elektromagnet (U_GS) den Strom.', next: 'Jetzt selbst ausprobieren: zurück zum Schaltplan vom Anfang.',
+      why: ['Nach dem Wasserfall richtet sich der Durchfluss nicht mehr nach dem Drain-Tisch – wer bestimmt ihn dann, und nach welcher Regel?', 'Kennst du die Spannung des Elektromagneten, kennst du den Durchfluss; willst du einen bestimmten Durchfluss, kannst du die Spannung zurückrechnen.', 'Im Alltag: MOS-Transistoren in Kopfhörerverstärkern auslegen ｜ In der Fabrik: Beim Auslegen von MOS-Transistoren in Eingangsverstärkern von Messgeräten nutzen Ingenieure diese quadratische Beziehung, um die „Öffnung“ des Elektromagneten festzulegen'],
+      mis: 'Je tiefer der Drain-Tisch, desto größer der Durchfluss – beim Wasserfall macht ein tieferer Drain nur den Wasserfall höher; der Durchfluss hängt nur vom Elektromagneten ab.',
+      note: 'Wo das Gleichnis hinkt: Die quadratische Beziehung ist im Bild kaum zu erkennen; schau auf die Zahlen in der Tabelle.',
       labels: BL.concat(['bBelt']), cam: cams.wide,
       enter() { mset({ UGS: 1.5, UDS: 3, warm: 2, speed: 2, hero: true }, { belt: true, gate: true }); this.st = [1.5, 2.0, 2.5]; this.k = -1; this.rows = []; },
       tick(t) {
         const k = Math.min(2, Math.floor(t / 10)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.I = sim.real().IC;
-        W.info = '<table class="stair"><tr><th>电磁铁 U_GS</th><th>真实 I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
+        W.info = '<table class="stair"><tr><th>Elektromagnet U_GS</th><th>realer I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
       }
     });
     S.push({
-      sec: '2 Fluss und Wasserfall', title: '自己玩：开头那张电路图', play: 'M', phys: [9],
-      q: '亲手试试：回到开头那张电路图，自己拧电源。',
-      body: '电路和开头那张图一样：<b>V_GG</b> 经开关给电磁铁通电，<b>V_DD</b> 经<b>灯泡</b>接漏极。你拧外部电源，电磁铁和千斤顶自己调到电路允许的位置。<br>试试：① 断开开关：高台浮起来，灯灭。② 慢慢加 V_GG：河形成，灯变亮。③ V_GG 再加：灯泡分走大部分电压，漏区台被抬高，瀑布没了（可变电阻区），MOS 管像闭合的开关。',
-      one: '栅压决定工作点；电磁铁始终不碰台子，栅极没有电流。', next: '轻轻晃电磁铁，会怎样？',
-      note: '灯泡按固定电阻 2 kΩ 计算。',
+      sec: '2 Fluss und Wasserfall', title: 'Selbst spielen: der Schaltplan vom Anfang', play: 'M', phys: [9],
+      q: 'Probier es selbst aus: Geh zurück zum Schaltplan vom Anfang und dreh selbst an den Spannungsquellen.',
+      body: 'Der Schaltkreis ist wie die Abbildung am Anfang: <b>V_GG</b> speist über einen Schalter den Elektromagneten, <b>V_DD</b> geht über eine <b>Glühlampe</b> an den Drain. Du drehst an der äußeren Spannungsquelle; Elektromagnet und Wagenheber stellen sich selbst so ein, wie es der Schaltkreis zulässt.<br>Probiere: ① Schalter öffnen: Das Podest hebt sich, die Lampe erlischt. ② V_GG langsam erhöhen: Der Fluss entsteht, die Lampe wird heller. ③ V_GG weiter erhöhen: Die Lampe nimmt den größten Teil der Spannung, der Drain-Tisch wird angehoben, der Wasserfall verschwindet (Widerstandsbereich), der MOS-Transistor wirkt wie ein geschlossener Schalter.',
+      one: 'Die Gate-Spannung bestimmt den Arbeitspunkt; der Elektromagnet berührt den Tisch nie, am Gate fließt kein Strom.', next: 'Was passiert, wenn du den Elektromagneten leicht wackeln lässt?',
+      note: 'Die Glühlampe wird als fester Widerstand von 2 kΩ gerechnet.',
       labels: BL.concat(['bBelt', 'bLamp']), cam: cams.wide,
       enter() { mset({ UGS: 2, UDS: 3, warm: 2, hero: true, view: { full: true } }, { belt: true, lamp: true, gate: true }); Object.assign(W.circ, { VBB: 2, RB: 0, VCC: 6, RC: 2e3, sw: true }); W.solve(); },
-      tick() { W.solve(); const st = sim.Vov() <= 0.02 ? '夹断区（灯灭）' : sim.UCE >= sim.Vov() ? '恒流区' : '可变电阻区（像闭合的开关）'; W.info = `U_GS = <b>${sim.UBE.toFixed(2)} V</b> · U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · 栅极电流 <b>0</b><br>状态：<b>${st}</b>`; },
+      tick() { W.solve(); const st = sim.Vov() <= 0.02 ? 'Sperrbereich (Lampe aus)' : sim.UCE >= sim.Vov() ? 'Konstantstrombereich' : 'Widerstandsbereich (wie ein geschlossener Schalter)'; W.info = `U_GS = <b>${sim.UBE.toFixed(2)} V</b> · U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · Gate-Strom <b>0</b><br>Zustand: <b>${st}</b>`; },
       knobs: [
-        { type: 'chips', label: '开关 S', opts: [['on', '闭合'], ['off', '断开']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
+        { type: 'chips', label: 'Schalter S', opts: [['on', 'geschlossen'], ['off', 'offen']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
         { k: 'VBB', label: 'V_GG', min: 0, max: 4, step: 0.05, get: () => W.circ.VBB, set: v => W.circ.VBB = v, fmt: v => v.toFixed(2) + ' V' },
         { k: 'VCC', label: 'V_DD', min: 0, max: 12, step: 0.1, get: () => W.circ.VCC, set: v => W.circ.VCC = v, fmt: v => v.toFixed(1) + ' V' },
-        { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
+        { k: 'speed', label: 'Wiedergabegeschwindigkeit', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
     S.push({
-      sec: '3 Verstärkung und Vergleich', title: '轻轻晃电磁铁，灯泡大幅闪', phys: [10, 11],
-      q: '轻轻晃电磁铁，会怎样？这有什么用？',
-      body: '让电磁铁的电压<b>轻轻上下晃</b>（U_GS 晃 ±50 mV）。高台一沉一浮，河里的弹珠一多一少，漏极电流<b>大幅</b>晃动，灯泡一亮一暗，这就是<b>放大</b>。<br>能量来自 V_DD 那节大电池。电磁铁只管“开多大”，而且<b>自己一点电流都不用</b>。',
-      one: '小小晃动栅压 → 漏极电流大幅晃动；栅极不吃电流。', next: '最后：和真实晶体对照。',
-      why: ['要放大信号，得知道电磁铁晃一点，流量跟着晃多少。', '电磁铁晃一点，流量晃很多；电磁铁越强，同样一晃，流量晃得越多。', '日常里：手机收信号、耳机放音乐，MOS 管把微弱的晃动放大｜工厂里：数据采集卡、示波器的输入放大，也靠 MOS 管把微弱的晃动放大'],
-      mis: 'MOS 管放大时栅极也要吃一点电流——电磁铁不碰台子，栅极电流始终是 0，所以它几乎不给前面的电路添负担。',
-      note: '比喻不准的地方：晃得太大，流量就不再按同样比例跟着晃，波形会变形。',
+      sec: '3 Verstärkung und Vergleich', title: 'Den Elektromagneten leicht wackeln, die Lampe flackert kräftig', phys: [10, 11],
+      q: 'Was passiert, wenn du den Elektromagneten leicht wackeln lässt? Wozu ist das gut?',
+      body: 'Lass die Spannung des Elektromagneten <b>leicht auf und ab schwanken</b> (U_GS um ±50 mV). Das Podest sinkt und steigt, mal mehr, mal weniger Murmeln im Fluss, der Drainstrom schwankt <b>kräftig</b>, die Lampe wird hell und dunkel – das ist <b>Verstärkung</b>.<br>Die Energie kommt aus der großen Batterie V_DD. Der Elektromagnet bestimmt nur, „wie weit geöffnet“ wird, und <b>braucht selbst keinen Strom</b>.',
+      one: 'Kleines Wackeln der Gate-Spannung → kräftiges Wackeln des Drainstroms; das Gate zieht keinen Strom.', next: 'Zum Schluss: Vergleich mit dem echten Kristall.',
+      why: ['Um ein Signal zu verstärken, musst du wissen, wie stark der Durchfluss wackelt, wenn der Elektromagnet ein wenig wackelt.', 'Der Elektromagnet wackelt ein wenig, der Durchfluss wackelt stark; je stärker der Elektromagnet, desto mehr wackelt der Durchfluss beim selben Wackeln.', 'Im Alltag: Wenn das Handy Signale empfängt oder Kopfhörer Musik spielen, verstärken MOS-Transistoren das schwache Wackeln ｜ In der Fabrik: Auch Eingangsverstärker von Datenerfassungskarten und Oszilloskopen verstärken schwache Signale mit MOS-Transistoren'],
+      mis: 'Beim Verstärken braucht das Gate des MOS-Transistors auch etwas Strom – der Elektromagnet berührt den Tisch nicht, der Gate-Strom ist immer 0, deshalb belastet es die vorhergehende Schaltung kaum.',
+      note: 'Wo das Gleichnis hinkt: Bei zu großem Ausschlag folgt der Durchfluss nicht mehr im selben Verhältnis, die Wellenform verzerrt.',
       labels: BL.concat(['bLamp']), cam: cams.wide,
       enter() { mset({ UGS: 2, UDS: 4, warm: 2, hero: true }, { lamp: true, gate: true }); Object.assign(W.circ, { RC: 2e3 }); },
       tick(t) { sim.UBE = 2 + 0.05 * Math.sin(2 * Math.PI * t / 4); W.info = `u_GS = <b>${(sim.UBE * 1000).toFixed(0)} mV</b> · i_D = <b>${fI(sim.real().IC)}</b> · i_G = <b>0</b>`; }
     });
     S.push({
-      sec: '3 Verstärkung und Vergleich', title: '对照：弹珠台背后，就是真实的晶体', phys: [12],
-      q: '弹珠台和真实的 MOS 管到底怎么对应？',
-      body: '<b>前面</b>是硬核里的真实晶体，<b>后面</b>是弹珠台，两边跑的是<b>同一批</b>电子。<br>对照表：<b>弹珠 = 电子</b>，<b>源区台 / 漏区台 = 源区 / 漏区</b>，<b>高台 = P 型衬底</b>，<b>电磁铁 = 栅极</b>，<b>空隙 = 氧化层</b>（所以没有栅极电流），<b>弹珠河 = 导电沟道</b>，<b>千斤顶 = U_DS</b>，<b>瀑布 = 预夹断</b>。',
-      one: '软核和硬核是同一个模型的两种画法。', next: '三种器件都学完了：二极管、三极管、MOS 管。',
-      mis: '栅极靠磁场吸电子——真实栅极靠的是电场（电压），不是磁场；比喻成"电磁铁"只是因为它也能隔空吸东西。',
-      note: '比喻不准的地方："高台下沉"其实是电子能量降低；真实沟道只在氧化层下面几纳米，不是整个高台都沉下去。',
+      sec: '3 Verstärkung und Vergleich', title: 'Vergleich: Hinter der Murmelbahn steckt der echte Kristall', phys: [12],
+      q: 'Wie entsprechen sich Murmelbahn und echter MOS-Transistor?',
+      body: '<b>Vorne</b> liegt der echte Kristall aus dem Hard-Core, <b>hinten</b> die Murmelbahn; in beiden laufen <b>dieselben</b> Elektronen.<br>Vergleichstabelle: <b>Murmeln = Elektronen</b>, <b>Source-Tisch / Drain-Tisch = Source-Gebiet / Drain-Gebiet</b>, <b>Podest = p-Substrat</b>, <b>Elektromagnet = Gate</b>, <b>Spalt = Oxidschicht</b> (daher kein Gate-Strom), <b>Murmelfluss = leitender Kanal</b>, <b>Wagenheber = U_DS</b>, <b>Wasserfall = Voreinschnürung</b>.',
+      one: 'Soft-Core und Hard-Core sind zwei Darstellungen desselben Modells.', next: 'Alle drei Bauelemente sind geschafft: Diode, Bipolartransistor, MOS-Transistor.',
+      mis: 'Das Gate zieht Elektronen mit einem Magnetfeld an – in Wirklichkeit wirkt das Gate über das elektrische Feld (die Spannung), nicht über ein Magnetfeld; das Gleichnis „Elektromagnet“ ist nur deshalb gewählt, weil er ebenfalls berührungslos anzieht.',
+      note: 'Wo das Gleichnis hinkt: „Das Podest sinkt“ bedeutet in Wirklichkeit eine Absenkung der Elektronenenergie; der echte Kanal liegt nur wenige Nanometer unter der Oxidschicht, nicht das ganze Podest sinkt ab.',
       labels: ['bHero', 'E', 'B', 'C', 'hero', 'gate', 'bB', 'bJ1'], cam: cams.cmp,
       enter() { mset({ UGS: 2, UDS: 3, warm: 3, hero: true }, { gate: false }); W.V.circuit = true; },
       tick(t) { M.compare = seg(t, 0.5, 3); }

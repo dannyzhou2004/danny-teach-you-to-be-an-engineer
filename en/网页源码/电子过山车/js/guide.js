@@ -10,8 +10,8 @@
   /* [需要先知道（文字, 章号；0 = 本站没有这一章）], [学完能回答] */
   const META = {
     1: [[['High school physics: current, voltage, conductors, and insulators', 0]], ['Why can holes carry current in a semiconductor, just like electrons?', 'How do we make P-type and N-type semiconductors?', 'Why does a diode let current flow in only one direction?']],
-    2: [[['PN 结、正偏和反偏', 1]], ['三极管里的电子怎样从发射区跑到集电区？', '为什么小小的基极电流能控制大得多的集电极电流？', '放大、饱和、截止三种状态各是什么样？']],
-    3: [[['PN 结', 1], ['三极管（对比着看）', 2]], ['栅极没有电流流进去，它怎么控制电流？', '沟道是怎么被"吸"出来的？阈值电压是什么？', '可变电阻区和恒流区有什么不同？']],
+    2: [[['PN junction, forward and reverse bias', 1]], ['How do electrons travel from the emitter to the collector in a BJT?', 'Why can a tiny base current control a much larger collector current?', 'What do the amplifier, saturation and cutoff regions look like?']],
+    3: [[['PN junction', 1], ['BJT (for comparison)', 2]], ['The gate draws no current — how does it control the current?', 'How is the channel pulled out? What is the threshold voltage?', 'How do the ohmic region and the constant-current region differ?']],
     4: [[['三极管的放大区和 β', 2], ['欧姆定律 U = IR', 0]], ['小信号是怎么被"放大"的？多出来的能量从哪来？', 'Q 点为什么要放在中间？', '耦合电容起什么作用？放大倍数怎么算？']],
     5: [[['放大电路、Q 点、固定偏置', 4]], ['为什么换个管子、温度一高，Q 点就跑了？', '分压偏置加 R_e 怎样把 Q 点钉住？', 'C_e 为什么能把放大倍数找回来？']],
     6: [[['共射放大电路', 4], ['分压偏置', 5]], ['共射、共集、共基，"共"的是哪个极？', '输入电阻、输出电阻为什么重要？', '什么时候该用射极跟随器？']],

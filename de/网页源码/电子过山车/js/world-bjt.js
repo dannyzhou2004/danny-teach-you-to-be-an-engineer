@@ -9,13 +9,13 @@
     const MOS = !!(opts && opts.kind === 'mos');
     /* 三极管和 MOS 管共用这个场景；文字和几个零件按种类切换 */
     const T = MOS ? {
-      E: '源区 S（N⁺ 型）', B: 'P 型衬底（沟道在这里形成）', C: '漏区 D（N⁺ 型）', jE: '源端', jC: '漏端',
-      amE: 'I_S 源极', amB: 'I_G 栅极', amC: 'I_D 漏极', iE: 'I_S', iB: 'I_G', iC: 'I_D', vB: 'U_GS', vC: 'U_DS', VB: 'V_GG', VC: 'V_DD',
-      flowC: 'I_D 回路：V_DD + → D → 沟道 → S → 回 −', rail: '公共端：接源极（共源接法）'
+      E: 'Source S (N⁺-dotiert)', B: 'P-Substrat (hier bildet sich der Kanal)', C: 'Drain D (N⁺-dotiert)', jE: 'Source-Ende', jC: 'Drain-Ende',
+      amE: 'I_S Source', amB: 'I_G Gate', amC: 'I_D Drain', iE: 'I_S', iB: 'I_G', iC: 'I_D', vB: 'U_GS', vC: 'U_DS', VB: 'V_GG', VC: 'V_DD',
+      flowC: 'I_D-Kreis: V_DD + → D → Kanal → S → zurück zu −', rail: 'Gemeinsamer Anschluss: an der Source (Sourceschaltung)'
     } : {
-      E: '发射区 E（N 型，掺得很多）', B: '基区 B（P 型）', C: '集电区 C（N 型）', jE: '发射结', jC: '集电结',
-      amE: 'I_E 发射极', amB: 'I_B 基极', amC: 'I_C 集电极', iE: 'I_E', iB: 'I_B', iC: 'I_C', vB: 'U_BE', vC: 'U_CE', VB: 'V_BB', VC: 'V_CC',
-      flowC: 'I_C 回路：V_CC + → C → 晶体 → E → 回 −', rail: '公共端：接发射极（共射接法）'
+      E: 'Emitter E (n-dotiert, stark dotiert)', B: 'Basis B (p-dotiert)', C: 'Kollektor C (n-dotiert)', jE: 'Emitterübergang', jC: 'Kollektorübergang',
+      amE: 'I_E Emitter', amB: 'I_B Basis', amC: 'I_C Kollektor', iE: 'I_E', iB: 'I_B', iC: 'I_C', vB: 'U_BE', vC: 'U_CE', VB: 'V_BB', VC: 'V_CC',
+      flowC: 'I_C-Kreis: V_CC + → C → Kristall → E → zurück zu −', rail: 'Gemeinsamer Anschluss: am Emitter (Emitterschaltung)'
     };
     const { scene } = ctx, sim = MOS ? new SimM() : new SimB(), root = new THREE.Group(); scene.add(root);
     const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -181,7 +181,7 @@
     const frameM = new THREE.MeshStandardMaterial({ color: 0x3b3330, roughness: 0.6 });
     [[0, YB0 + BH, BW + 0.3, 0.16], [0, YB0, BW + 0.3, 0.16], [-BW / 2, YB0 + BH / 2, 0.16, BH], [BW / 2, YB0 + BH / 2, 0.16, BH]].forEach(([x, y, w, h]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.18), frameM); m.position.set(x, y, ZB - 0.05); board.add(m); });
     [-BW / 2 + 0.8, BW / 2 - 0.8].forEach(x => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, YB0, 0.16), frameM); m.position.set(x, YB0 / 2, ZB - 0.05); board.add(m); });
-    const boardTitle = ctx.textSprite('能量展板：把同一块晶体里的电子按能量排队（这是图，不是电路）', { color: '#3b3330', h: 0.5 }); boardTitle.position.set(0, YB0 + BH + 0.55, ZB); board.add(boardTitle);
+    const boardTitle = ctx.textSprite('Energietafel: Elektronen im selben Kristall nach Energie geordnet (ein Diagramm, kein Stromkreis)', { color: '#3b3330', h: 0.5 }); boardTitle.position.set(0, YB0 + BH + 0.55, ZB); board.add(boardTitle);
     const EMIN = -12.1, Yb = E => YB0 + 0.4 + SB * (E - EMIN);
     const bAx = new THREE.ArrowHelper(v3(0, 1, 0), v3(-L - 0.5, YB0 + 0.3, ZB + 0.05), BH - 0.6, 0x3b3330, 0.4, 0.25); board.add(bAx);
     const NW = 140;
@@ -216,9 +216,9 @@
     /* ---------- 标签 ---------- */
     const Lb = (id, t, cls) => ctx.label(id, t, cls);
     Lb('E', T.E, 'term2'); Lb('B', T.B, 'term3'); Lb('C', T.C, 'term2');
-    Lb('jE', T.jE, 'warn'); Lb('jC', T.jC, 'warn'); Lb('gate', '栅极 G：金属板，隔着一层玻璃（氧化层）', ''); Lb('chan', '', 'curE');
-    Lb('hero', '小蓝', 'hero'); Lb('board', '能量展板（抽象出来的图）', 'axis'); Lb('bAxE', '↑ 电子能量', 'axis');
-    Lb('bump', '小坎：发射结（正偏，U_BE 控制它的高度）', 'warn'); Lb('cliff', '悬崖：集电结（反偏）', 'warn');
+    Lb('jE', T.jE, 'warn'); Lb('jC', T.jC, 'warn'); Lb('gate', 'Gate G: Metallplatte hinter einer Glasschicht (Oxid)', ''); Lb('chan', '', 'curE');
+    Lb('hero', 'Blau', 'hero'); Lb('board', 'Energietafel (abstraktes Diagramm)', 'axis'); Lb('bAxE', '↑ Elektronenenergie', 'axis');
+    Lb('bump', 'Kleine Stufe: Emitterübergang (in Durchlassrichtung; U_BE bestimmt ihre Höhe)', 'warn'); Lb('cliff', 'Klippe: Kollektorübergang (in Sperrrichtung)', 'warn');
     Lb('amE', '', 'meter'); Lb('amB', '', 'meter'); Lb('amC', '', 'meter'); Lb('vbb', '', 'dim'); Lb('vcc', '', 'dim'); Lb('rail', T.rail, 'dim');
     Lb('cnt', '', 'cnt'); Lb('flowC', '', 'curl'); Lb('flowB', '', 'curl'); Lb('rb', '', ''); Lb('lampL', '', ''); Lb('chart', '', 'axis');
 
@@ -228,7 +228,7 @@
       eM.color.set(s.e); eM.emissive.set(s.eEm); eM.emissiveIntensity = doc ? 0.9 : 0;
       holeM.color.set(s.hole); holeM.emissive.set(s.holeEm); heroM.color.set(s.hero); heroM.emissive.set(doc ? 0x2fb8ff : 0x00395f);
       boardM.color.set(doc ? 0x101626 : 0xfffdf8); frameM.color.set(doc ? 0x56627c : 0x3b3330); metalM.color.set(s.metal);
-      boardTitle.setText('能量展板：把同一块晶体里的电子按能量排队（这是图，不是电路）', doc ? '#dbe6ff' : '#3b3330'); bAx.setColor(doc ? 0xdbe6ff : 0x3b3330);
+      boardTitle.setText('Energietafel: Elektronen im selben Kristall nach Energie geordnet (ein Diagramm, kein Stromkreis)', doc ? '#dbe6ff' : '#3b3330'); bAx.setColor(doc ? 0xdbe6ff : 0x3b3330);
       W.chartDirty = true;
     };
 
@@ -240,27 +240,27 @@
       c.strokeStyle = mut; c.lineWidth = 3; c.beginPath(); c.moveTo(X0, 40); c.lineTo(X0, Y0); c.lineTo(X0 + PW, Y0); c.stroke();
       c.fillStyle = ink; c.font = '800 40px sans-serif'; c.textAlign = 'left';
       if (V.chartMode === 'curve') {
-        c.fillText(MOS ? '记录板：输出特性 i_D – u_DS（每条线固定一个 U_GS）' : '记录板：输出特性 i_C – u_CE（每条线固定一个 I_B）', X0, 44);
+        c.fillText(MOS ? 'Schreiber: Ausgangskennlinie i_D – u_DS (jede Kurve für ein festes U_GS)' : 'Schreiber: Ausgangskennlinie i_C – u_CE (jede Kurve für ein festes I_B)', X0, 44);
         c.font = '700 30px sans-serif'; c.fillStyle = mut; c.fillText(MOS ? 'u_DS / V' : 'u_CE / V', X0 + PW - 130, Y0 + 62); c.fillText(MOS ? 'i_D' : 'i_C', X0 - 120, 80);
         const xmax = 5, ymax = W.chart.ymax || 1.2e-3, X = u => X0 + u / xmax * PW, Yf = i => Y0 - i / ymax * PH;
         c.font = '600 28px sans-serif'; for (let u = 0; u <= 5; u++) { c.fillText(u, X(u) - 8, Y0 + 36); }
         c.textAlign = 'right'; for (let k = 1; k * 2e-4 < ymax; k++) { const yy = Yf(k * 2e-4); c.fillText((k * 0.2).toFixed(1) + ' mA', X0 - 10, yy + 10); c.strokeStyle = doc ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.06)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X0, yy); c.lineTo(X0 + PW, yy); c.stroke(); } c.textAlign = 'left';
         c.fillStyle = doc ? 'rgba(255,90,120,.12)' : 'rgba(153,15,61,.08)'; c.fillRect(X0, 40, X(0.25) - X0, Y0 - 40);
-        c.fillStyle = mut; c.font = '700 28px sans-serif'; if (MOS) { c.fillText('可变电阻区', X0 + 8, 100); c.fillText('恒流区：几乎水平', X(2.4), 100); c.fillText('夹断区（U_GS < U_th，i_D ≈ 0）', X(2.0), Y0 - 14); } else { c.fillText('饱和区', X0 + 8, 100); c.fillText('放大区：几乎水平', X(2.2), 100); c.fillText('截止区（I_B = 0，i_C ≈ 0）', X(2.4), Y0 - 14); }
+        c.fillStyle = mut; c.font = '700 28px sans-serif'; if (MOS) { c.fillText('Widerstandsbereich', X0 + 8, 100); c.fillText('Konstantstrombereich: fast waagerecht', X(2.4), 100); c.fillText('Sperrbereich (U_GS < U_th, i_D ≈ 0)', X(2.0), Y0 - 14); } else { c.fillText('Sättigungsbereich', X0 + 8, 100); c.fillText('Verstärkerbereich: fast waagerecht', X(2.2), 100); c.fillText('Sperrbereich (I_B = 0, i_C ≈ 0)', X(2.4), Y0 - 14); }
         const cols = ['#1f5fe0', '#0f766e', '#c2410c', '#7c3aed', '#be123c'];
         c.save(); c.beginPath(); c.rect(X0, 30, PW + 60, Y0 - 30); c.clip();
         W.chart.curves.forEach((cv, k) => { c.strokeStyle = cols[k % 5]; c.lineWidth = 8; c.beginPath(); cv.pts.forEach((pt, i) => i ? c.lineTo(X(pt[0]), Yf(pt[1])) : c.moveTo(X(pt[0]), Yf(pt[1]))); c.stroke(); const lp = cv.pts[cv.pts.length - 1]; if (lp) { c.fillStyle = cols[k % 5]; c.font = '800 30px sans-serif'; c.fillText(cv.label, Math.min(X(lp[0]) + 10, w - 250), Yf(lp[1]) - 12); } });
         c.restore();
         if (W.chart.live) { c.fillStyle = '#d97706'; c.beginPath(); c.arc(X(W.chart.live[0]), Yf(W.chart.live[1]), 14, 0, 7); c.fill(); }
       } else {
-        c.fillText(MOS ? '示波器：g_m × Δu_GS（实线）和 i_D（虚线）' : '示波器：β × i_B（实线）和 i_C（虚线）', X0, 44);
+        c.fillText(MOS ? 'Oszilloskop: g_m × Δu_GS (durchgezogen) und i_D (gestrichelt)' : 'Oszilloskop: β × i_B (durchgezogen) und i_C (gestrichelt)', X0, 44);
         const sc = W.chart.scope, n = sc.length; if (n > 1) {
           const ymax = Math.max(...sc.map(s => Math.max(s[1], s[2] * W.chart.betaDraw))) * 1.25 || 1;
           const Xs = i => X0 + i / 300 * PW, Ys = v => Y0 - v / ymax * PH;
           c.lineWidth = 9; c.strokeStyle = '#c2410c'; c.beginPath(); sc.forEach((s, i) => i ? c.lineTo(Xs(i), Ys(s[2] * W.chart.betaDraw)) : c.moveTo(Xs(i), Ys(s[2] * W.chart.betaDraw))); c.stroke();
           c.strokeStyle = '#1f5fe0'; c.lineWidth = 5; c.setLineDash([22, 14]); c.beginPath(); sc.forEach((s, i) => i ? c.lineTo(Xs(i), Ys(s[1])) : c.moveTo(Xs(i), Ys(s[1]))); c.stroke(); c.setLineDash([]);
-          c.font = '800 32px sans-serif'; c.fillStyle = '#c2410c'; c.fillText(MOS ? 'g_m × Δu_GS + I_D0' : `β × i_B（β = ${W.chart.betaDraw.toFixed(0)}）`, X0 + 20, 100); c.fillStyle = '#1f5fe0'; c.fillText('i_C（虚线）', X0 + 470, 100);
-          c.fillStyle = mut; c.font = '700 30px sans-serif'; c.fillText('时间 →', X0 + PW - 120, Y0 + 56);
+          c.font = '800 32px sans-serif'; c.fillStyle = '#c2410c'; c.fillText(MOS ? 'g_m × Δu_GS + I_D0' : `β × i_B（β = ${W.chart.betaDraw.toFixed(0)}）`, X0 + 20, 100); c.fillStyle = '#1f5fe0'; c.fillText('i_C (gestrichelt)', X0 + 470, 100);
+          c.fillStyle = mut; c.font = '700 30px sans-serif'; c.fillText('Zeit →', X0 + PW - 120, Y0 + 56);
         }
       }
       chTex.needsUpdate = true;
@@ -311,13 +311,13 @@
       wires.forEach(w => { if (!sim.hasC && w.position.x > L && w.parent === root) w.visible = false; });
       const R = sim.real();
       if (V.circuit) { amE.draw(R.IE); amB.draw(R.IB); if (sim.hasC) amC.draw(R.IC); }
-      ctx.label('amE', T.iE + ' = ' + fmtI(R.IE)).pos.set(xE, 0.1, ZA + 0.75); ctx.label('amB', T.iB + ' = ' + (MOS ? '0（绝缘）' : fmtI(R.IB))).pos.set(xBm, 0.1, ZA + 0.75); ctx.label('amC', T.iC + ' = ' + fmtI(R.IC)).pos.set(xC, 0.1, ZA + 0.75);
+      ctx.label('amE', T.iE + ' = ' + fmtI(R.IE)).pos.set(xE, 0.1, ZA + 0.75); ctx.label('amB', T.iB + ' = ' + (MOS ? '0 (isoliert)' : fmtI(R.IB))).pos.set(xBm, 0.1, ZA + 0.75); ctx.label('amC', T.iC + ' = ' + fmtI(R.IC)).pos.set(xC, 0.1, ZA + 0.75);
       ctx.label('amC').pos.x -= 0.9; ['amE', 'amB', 'amC'].forEach(k => { ctx.label(k).el.classList.add(k === 'amC' ? 'left' : 'right'); ctx.label(k).hide = !V.circuit; }); if (!sim.hasC) ctx.label('amC').hide = true;
       const F = V.full && V.circuit, kfmt = r => r >= 1e3 ? (r / 1e3).toFixed(r >= 1e4 ? 0 : 1) + ' kΩ' : r.toFixed(0) + ' Ω';
       ctx.label('vbb', F ? `${T.VB} = ${W.circ.VBB.toFixed(2)} V` : `${T.vB} = ${sim.UBE.toFixed(2)} V`).pos.set(xBm - 0.5, 0.45, ZBAT + 0.4); ctx.label('vcc', F ? `${T.VC} = ${W.circ.VCC.toFixed(2)} V` : `${T.vC} = ${sim.UCE.toFixed(2)} V`).pos.set(xC - 0.5, 0.45, ZBAT + 0.4);
       resB.visible = F && !MOS; lamp.visible = F && sim.hasC; lamp.setGlow(F ? R.IC * W.circ.RC / 6 : 0);
-      ctx.label('rb', `R_B = ${kfmt(W.circ.RB)}` + (W.circ.sw ? '' : '（开关断开）')).pos.set(xBm - 0.35, 0.2, 4.0); ctx.label('rb').el.classList.add('left'); ctx.label('rb').hide = !F;
-      ctx.label('lampL', `灯泡 R_C = ${kfmt(W.circ.RC)}`).pos.set(3.6, 1.45, ZR); ctx.label('lampL').hide = !(F && sim.hasC);
+      ctx.label('rb', `R_B = ${kfmt(W.circ.RB)}` + (W.circ.sw ? '' : '(Schalter offen)')).pos.set(xBm - 0.35, 0.2, 4.0); ctx.label('rb').el.classList.add('left'); ctx.label('rb').hide = !F;
+      ctx.label('lampL', `Lampe R_C = ${kfmt(W.circ.RC)}`).pos.set(3.6, 1.45, ZR); ctx.label('lampL').hide = !(F && sim.hasC);
       ctx.label('vbb').el.classList.add('left'); ctx.label('vcc').el.classList.add('left');
       ctx.label('rail').pos.set(0, 0.1, ZR + 1.1); ctx.label('rail').el.classList.add('below');
       ['vbb', 'vcc', 'rail'].forEach(k => ctx.label(k).hide = !V.circuit);
@@ -328,7 +328,7 @@
       drawFlow('C', R.IC, Imax, dt); drawFlow('B', R.IB, Imax, dt);
       const xBm2 = (sim.xJE + sim.xJC) / 2;
       ctx.label('flowC', T.flowC).pos.set(L * 0.55, YW, ZR + 0.2); ctx.label('flowC').el.classList.add('below'); ctx.label('flowC').hide = !(V.circuit && sim.hasC && Math.abs(R.IC) > 1e-9);
-      ctx.label('flowB', 'I_B 回路：V_BB + → B → 晶体 → E → 回 −').pos.set(-L * 0.55, YW, ZR + 0.2); ctx.label('flowB').el.classList.add('below'); ctx.label('flowB').hide = !(V.circuit && Math.abs(R.IB) > 1e-9);
+      ctx.label('flowB', 'I_B-Kreis: V_BB + → B → Kristall → E → zurück zu −').pos.set(-L * 0.55, YW, ZR + 0.2); ctx.label('flowB').el.classList.add('below'); ctx.label('flowB').hide = !(V.circuit && Math.abs(R.IB) > 1e-9);
       // 展板
       board.visible = V.board > 0.01; guide.visible = board.visible; board.position.y = (1 - Math.min(1, V.board)) * -12;
       const key = [sim.UBE, sim.UCE, sim.xJE, sim.xJC, sim.hasC, sim.bend].join();
@@ -346,25 +346,25 @@
       ctx.label('board').pos.set(-L + 2.5, YB0 + BH - 0.4 + by, ZB + 0.1); ctx.label('bAxE').pos.set(-L - 0.5, YB0 + BH - 0.2 + by, ZB + 0.1); ctx.label('bAxE').hide = !board.visible || V.board < 0.9;
       const xb = sim.xJE + 0.3, xc2 = sim.xJC + Math.min(1.5, sim.WC() * 0.6);
       ctx.label('bump').pos.set(xb, Yb(sim.Ec(xb)) + 0.95 + by, ZB + 0.1); ctx.label('cliff').pos.set(xc2, Yb(sim.Ec(xc2)) + 1.2 + by, ZB + 0.1); ctx.label('cliff').el.classList.add('below');
-      if (MOS) { const pin = sim.Vov() > 0 && sim.UCE >= sim.Vov(); ctx.label('bump', sim.Vov() <= 0 ? '源端的坎：还很高（U_GS 没到阈值，没有沟道）' : '源端的坎：被栅压压平了，电子流进沟道'); ctx.label('cliff', sim.UCE < 0.02 ? '漏端：没加 U_DS，两边一样高' : pin ? '漏端：预夹断——像瀑布一样落下去' : '漏端：沟道顺着往下斜（像一段电阻）'); }
-      else { ctx.label('bump', sim.UBE < 0.35 ? '发射结：坎还很高（U_BE 太小）' : '小坎：发射结（正偏，U_BE 控制它的高度）'); ctx.label('cliff', !sim.hasC ? '' : sim.UBC() > 0.05 ? '集电结也正偏了：悬崖变浅' : sim.UBC() > -0.05 ? '集电结（没加电压，只剩内建的坡）' : '悬崖：集电结（反偏）'); }
+      if (MOS) { const pin = sim.Vov() > 0 && sim.UCE >= sim.Vov(); ctx.label('bump', sim.Vov() <= 0 ? 'Stufe an der Source: noch hoch (U_GS unter der Schwelle, kein Kanal)' : 'Stufe an der Source: von der Gate-Spannung flachgedrückt, Elektronen fließen in den Kanal'); ctx.label('cliff', sim.UCE < 0.02 ? 'Drain-Ende: kein U_DS angelegt, beide Seiten gleich hoch' : pin ? 'Drain-Ende: Abschnürung – es fällt wie ein Wasserfall hinunter' : 'Drain-Ende: der Kanal fällt schräg ab (wie ein Widerstand)'); }
+      else { ctx.label('bump', sim.UBE < 0.35 ? 'Emitterübergang: die Stufe ist noch hoch (U_BE zu klein)' : 'Kleine Stufe: Emitterübergang (in Durchlassrichtung; U_BE bestimmt ihre Höhe)'); ctx.label('cliff', !sim.hasC ? '' : sim.UBC() > 0.05 ? 'Auch der Kollektorübergang ist in Durchlassrichtung: die Klippe wird flacher' : sim.UBC() > -0.05 ? 'Kollektorübergang (keine Spannung angelegt, nur die eingebaute Steigung)' : 'Klippe: Kollektorübergang (in Sperrrichtung)'); }
       ctx.label('bump').hide = ctx.label('cliff').hide = !board.visible; if (!sim.hasC) ctx.label('cliff').hide = true;
       // 区域标签
       ctx.label('E').pos.set((-L + sim.xJE) / 2, 0.1, -Z - 0.4); ctx.label('B').pos.set(xBm, 0.1, -Z - 0.4); ctx.label('C').pos.set((sim.xJC + L) / 2 + 1, 0.1, -Z - 0.4); ctx.label('C').hide = !sim.hasC && V.cReveal < 0.5;
       ctx.label('jE').pos.set(sim.xJE - 0.1, 0.2, Z + 0.45); ctx.label('jC').pos.set(sim.xJC + 0.1, 0.2, Z + 0.45); ctx.label('jE').el.classList.add('left'); ctx.label('jC').el.classList.add('right'); ctx.label('jC').hide = !sim.hasC;
-      if (MOS) { const ch = sim.e.filter(c => !c.dying && c.x > sim.xJE && c.x < sim.xJC).length; ctx.label('chan', sim.Vov() > 0.05 ? `沟道：栅极把电子吸到玻璃下面（此刻 ${ch} 个）` : '这里还没有沟道').pos.set(xBm + 0.5, 0.4, Z - 0.2); ctx.label('chan').el.classList.add('right'); }
+      if (MOS) { const ch = sim.e.filter(c => !c.dying && c.x > sim.xJE && c.x < sim.xJC).length; ctx.label('chan', sim.Vov() > 0.05 ? `Kanal: Das Gate zieht Elektronen unter das Glas (gerade ${ch})` : 'Hier gibt es noch keinen Kanal').pos.set(xBm + 0.5, 0.4, Z - 0.2); ctx.label('chan').el.classList.add('right'); }
       // 记录板
       chart.visible = V.chart > 0.01; chart.position.y = (1 - Math.min(1, V.chart)) * -14;
       if (chart.visible && (W.chartDirty || (W.t * 10 | 0) !== W._ct)) { W._ct = W.t * 10 | 0; W.chartDirty = false; drawChart(); }
       // 计数
-      if (V.counters && W.cnt0 && false) { const st = sim.stats, d = k => st[k] - W.cnt0[k]; ctx.label('cnt', sim.hasC ? `从发射区出发 ${d('IE')} 个 = 掉下悬崖 ${d('IC')} 个 + 在基区掉坑 ${d('rec')} 个（还有几个在路上）` : `从发射区出发 ${d('IE')} 个，在 P 区掉坑 ${d('rec')} 个（还有几个在路上）`).pos.set(0, 1.4, -Z - 0.2); ctx.label('cnt').hide = false; } else ctx.label('cnt').hide = true;
-      if (V.counters && W.cnt0) { const st = sim.stats, d = k => Math.max(0, st[k] - W.cnt0[k]); W.info = sim.hasC ? `数个数：从发射区出发 <b>${d('IE')}</b> 个 · 掉下悬崖 <b>${d('IC')}</b> 个 · 在基区掉坑 <b>${d('rec')}</b> 个<br><span style="color:var(--mut)">数得越久，出发 ≈ 掉崖 + 掉坑（有的还在路上）</span>` : `数个数：从 N 区出发 <b>${d('IE')}</b> 个 · 在 P 区掉坑 <b>${d('rec')}</b> 个<br><span style="color:var(--mut)">数得越久，两个数越接近（有的还在路上）</span>`; }
+      if (V.counters && W.cnt0 && false) { const st = sim.stats, d = k => st[k] - W.cnt0[k]; ctx.label('cnt', sim.hasC ? `Vom Emitter gestartet: ${d('IE')} = die Klippe hinab: ${d('IC')} + in der Basis ins Loch: ${d('rec')} (ein paar sind noch unterwegs)` : `Vom Emitter gestartet: ${d('IE')}, im P-Bereich ins Loch: ${d('rec')} (ein paar sind noch unterwegs)`).pos.set(0, 1.4, -Z - 0.2); ctx.label('cnt').hide = false; } else ctx.label('cnt').hide = true;
+      if (V.counters && W.cnt0) { const st = sim.stats, d = k => Math.max(0, st[k] - W.cnt0[k]); W.info = sim.hasC ? `Zählen: vom Emitter gestartet <b>${d('IE')}</b> · die Klippe hinab <b>${d('IC')}</b> · in der Basis ins Loch <b>${d('rec')}</b><br><span style="color:var(--mut)">Je länger du zählst, desto genauer: gestartet ≈ Klippe + Löcher (ein paar sind noch unterwegs)</span>` : `Zählen: aus dem N-Bereich gestartet <b>${d('IE')}</b> · im P-Bereich ins Loch <b>${d('rec')}</b><br><span style="color:var(--mut)">Je länger du zählst, desto näher liegen beide Zahlen beisammen (ein paar sind noch unterwegs)</span>`; }
       // 飞行
       W.fly = W.fly.filter(f => { f.t += dt; const k = Math.min(1, f.t / f.life); f.m.position.copy(f.a).lerp(f.b, k); if (k >= 1) { f.m.visible = false; return false; } return true; });
     };
 
     /* ---------- 事件 ---------- */
-    /* 导线里的电子只按"净"过界数走，且只有加了电压才走（零偏时绝不出现绕圈的电子） */
+    /* 导线里的电子只按"Netto"过界数走，且只有加了电压才走（零偏时绝不出现绕圈的电子） */
     W.netC = 0;
     W.handleEvents = function () {
       const R = sim.real(), onB = sim.UBE > 0.02, onC = sim.hasC && Math.abs(sim.UCE) > 0.02 && (onB || sim.UCE < -0.02);

@@ -9,16 +9,16 @@
       { q: 'At zero bias (no applied voltage), electrons move back and forth in the PN junction, yet the ammeter reads 0. Why?', o: ['Electrons do not move at all', 'Diffusion and drift cancel exactly', 'The ammeter is broken', 'Only holes move'], a: 1, e: 'At equilibrium, the diffusion current over the barrier and the drift current driven back by the electric field are equal and opposite. The net current is zero.' }
     ],
     2: [
-      { q: '三极管的基区为什么要做得很薄？', o: ['省材料', '让大部分电子来不及复合就到达集电结', '让基极电流更大', '让发射结更容易击穿'], a: 1, e: '基区薄，从发射区注入的电子大多直接穿过基区，被集电结"悬崖"收走，只有少数掉进空穴里形成基极电流，这才有了放大。' },
-      { q: '三个电流的关系是？', o: ['I_C = I_B + I_E', 'I_E = I_B + I_C', 'I_B = I_C + I_E', '三者相等'], a: 1, e: '从发射极出发的电子，要么到集电极（I_C），要么在基区复合（I_B）：I_E = I_B + I_C。' },
-      { q: '放大区里，集电极电流 I_C 主要由什么决定？', o: ['U_CE', 'U_BE（或 I_B）', '集电极电阻', '电源电压'], a: 1, e: '放大区里集电结像悬崖，到达的电子都掉下去，所以 I_C 几乎不随 U_CE 变，而由 U_BE（I_B）控制。' },
-      { q: '三极管饱和时有什么特点？', o: ['I_C = 0', 'U_CE 很小，I_C 不再随 I_B 增大', '发射结反偏', '放大倍数最大'], a: 1, e: '饱和时集电结也正偏（"悬崖"被抬平），U_CE 只剩零点几伏，I_C 被外电路限制，不再跟着 I_B 走。' }
+      { q: "Why is the base region of a BJT made so thin?", o: ["To save material", "So that most electrons reach the collector junction before they recombine", "To make the base current larger", "To make the emitter junction easier to break down"], a: 1, e: "Because the base is thin, most electrons injected from the emitter pass straight through it and are swept away by the collector junction \"cliff\". Only a few fall into holes and form the base current \u2014 that is what makes amplification possible." },
+      { q: "What is the relationship between the three currents?", o: ["I_C = I_B + I_E", "I_E = I_B + I_C", "I_B = I_C + I_E", "All three are equal"], a: 1, e: "Electrons leaving the emitter either reach the collector (I_C) or recombine in the base (I_B): I_E = I_B + I_C." },
+      { q: "In the active region, what mainly determines the collector current I_C?", o: ["U_CE", "U_BE (or I_B)", "The collector resistor", "The supply voltage"], a: 1, e: "In the active region the collector junction is like a cliff: every electron that arrives falls down. So I_C hardly depends on U_CE; it is controlled by U_BE (I_B)." },
+      { q: "What characterises a BJT in saturation?", o: ["I_C = 0", "U_CE is very small and I_C no longer rises with I_B", "The emitter junction is reverse-biased", "The current gain is at its maximum"], a: 1, e: "In saturation the collector junction is also forward-biased (the \"cliff\" is flattened): U_CE drops to a few tenths of a volt, and I_C is limited by the external circuit rather than following I_B." }
     ],
     3: [
-      { q: 'MOS 管的栅极电流约为多少？', o: ['几毫安', '和漏极电流一样大', '几乎为零', '取决于 U_DS'], a: 2, e: '栅极和沟道之间隔着一层二氧化硅绝缘层，几乎没有电流——这是 MOS 管和三极管最大的不同。' },
-      { q: '增强型 N 沟道 MOS 管的导电沟道是怎么形成的？', o: ['出厂时就有', 'U_GS 超过阈值电压，把电子吸到栅极下面形成反型层', '加 U_DS 冲出来的', '靠基极电流'], a: 1, e: '栅压超过 U_th 后，栅极下面的 P 区表面聚集了足够的电子，反型成一条 N 型沟道。' },
-      { q: '预夹断以后（恒流区），I_D 随 U_DS 怎样变？', o: ['成正比增大', '几乎不变', '迅速减小', '变为零'], a: 1, e: '漏端沟道被夹断成"瀑布"，再加大 U_DS 只是让瀑布更高，流过的电子数几乎不变，所以是恒流区。' },
-      { q: 'U_GS 小于阈值电压时，MOS 管处于？', o: ['可变电阻区', '恒流区', '截止（夹断）区', '击穿区'], a: 2, e: '没有沟道，漏源之间不导电，处于截止状态。' }
+      { q: "About how large is the gate current of a MOSFET?", o: ["A few milliamps", "As large as the drain current", "Almost zero", "It depends on U_DS"], a: 2, e: "A silicon-dioxide insulation layer separates the gate from the channel, so almost no current flows \u2014 that is the biggest difference between a MOSFET and a BJT." },
+      { q: "How does the conducting channel of an enhancement-mode N-channel MOSFET form?", o: ["It is there from the factory", "U_GS exceeds the threshold voltage and pulls electrons under the gate, forming an inversion layer", "U_DS sweeps it out", "It is driven by the base current"], a: 1, e: "Once the gate voltage exceeds U_th, enough electrons gather at the P-region surface under the gate and invert it into an N-type channel." },
+      { q: "After pinch-off (in the constant-current region), how does I_D change with U_DS?", o: ["It grows in proportion", "It stays almost constant", "It falls quickly", "It becomes zero"], a: 1, e: "The channel near the drain is pinched off into a \"waterfall\". Raising U_DS only makes the waterfall taller; the number of electrons flowing stays almost the same \u2014 hence the constant-current region." },
+      { q: "When U_GS is below the threshold voltage, the MOSFET is in ...?", o: ["the ohmic (variable-resistance) region", "the constant-current region", "the cutoff (pinch-off) region", "the breakdown region"], a: 2, e: "There is no channel, so no current flows between drain and source: the device is cut off." }
     ],
     4: [
       { q: '为什么信号源和基极之间要串一个电容 C_1？', o: ['放大信号', '隔直通交，不让信号源破坏静态工作点', '限制电流', '滤除高频'], a: 1, e: '直接连上，信号源会改变基极的直流电位，Q 点就乱了。电容挡住直流、放过交流。' },
