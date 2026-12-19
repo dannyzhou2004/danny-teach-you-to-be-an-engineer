@@ -125,6 +125,9 @@ python -m http.server 8000
 | `assets/vendor/` | `three.min.js`（0.160.0）+ `THREE-LICENSE.txt`（MIT） |
 | `assets/fonts/` | Libre Franklin、Archivo 的 woff2 子集 + `fonts.css` + OFL 许可文本 |
 | `docs/images/` | README 与首页截图（`hero-main-3d.jpg` 等 7 张）+ 社交预览图 `social-preview.png` |
+| `en/`、`de/` | 英语 / 德语翻译试点（P0）：`index.html` landing；后续 P1–P3 放同构的网页源码与讲义/答案 |
+| `README.en.md`、`README.de.md` | 英文 / 德文 README（根 README 顶部有语言切换） |
+| `docs/i18n/` | 中-英-德术语对照表 `glossary.md` 与多语言进度说明 |
 | `deploy/nginx.conf`、`Dockerfile`、`compose.yaml`、`.dockerignore` | 私有服务器 Docker 部署 |
 | `LICENSE`、`LICENSE-CONTENT`、`THIRD-PARTY-NOTICES.md` | 代码 MIT；教学内容 CC BY-NC-SA 4.0；第三方声明 |
 | `.github/workflows/pages.yml` | 推送到 `main` 后自动发布 GitHub Pages |
@@ -145,5 +148,6 @@ python -m http.server 8000
   `location.pathname` 自动区分两处位置）；以后改动需两边同步。
 - **GitHub Pages 配置**：`.nojekyll` 存在，workflow 的 `upload-pages-artifact` 设了 `include-hidden-files: true`（默认会排除 `.nojekyll`）。
 - **仓库展示**：README 已补横幅截图、状态徽章、在线入口表、2×2 截图、快速开始、目录树与各目录索引页（`网页源码/README.md`、`模电讲义/README.md`、`模电答案/README.md`、`assets/README.md`、`docs/README.md`）；首页加了 4 张截图与锚点（`#main` / `#leea` / `#lab`）。GitHub 的社交预览图需在仓库 **Settings → General → Social preview** 手动上传 `docs/images/social-preview.png`（API 不支持设置）；仓库 homepage、description、topics 已通过 CLI 设置。
+- **多语言（2026-12-19 起）**：已按用户决定采用「同仓库 + `en/`、`de/` 子目录，中文留根目录，共享 assets」；P0 试点已上线：`en/index.html`、`de/index.html`、`README.en.md`、`README.de.md`、中文/英文/德文 landing 互相切换、`docs/i18n/glossary.md`（中-英-德，约 230 条）。德文用 du 口吻。P1（游戏模电）→ P2（LE-EA）→ P3（讲义/答案）待做。
 - **上线验证（2026-12-19）**：GitHub Actions “Deploy static site to GitHub Pages” 已成功运行并发布；线上 9 条路由（首页、游戏模电首页/第 1 章/第 19 章/实验室、LE-EA 首页/第 1 章/实验室、旧版实验室）用 headless Chrome 检查：0 个报错、0 个 404、0 个外部主机请求，3D 与字体正常加载。
 - **仍未实测**：Docker 镜像构建与运行（本机未安装 Docker）、私有服务器真机部署；可在服务器上按上文 `docker compose up -d --build` 验收。

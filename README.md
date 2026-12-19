@@ -1,5 +1,7 @@
 <div align="center">
 
+**中文** · [English](README.en.md) · [Deutsch](README.de.md)
+
 # Danny teach you to be an engineer
 
 **把电路立起来看。** 电气工程师入门 · 可视化交互教程
@@ -94,11 +96,13 @@ docker compose up -d --build
 │   ├── vendor/three.min.js         # 自托管 three.js 0.160.0（MIT）
 │   └── fonts/                      # Libre Franklin / Archivo（OFL）+ fonts.css
 ├── docs/images/                    # README / 首页截图 & 社交预览图
+├── docs/i18n/                      # 中-英-德术语表与翻译进度（P0 试点）
+├── en/ · de/                       # 英语 / 德语版试点（landing、README；P1–P3 待做）
 ├── deploy/nginx.conf               # 私有服务器 nginx 配置
 ├── Dockerfile · compose.yaml       # 私有服务器一键启动
 ├── .github/workflows/pages.yml     # push main 自动发布 GitHub Pages
 ├── LICENSE · LICENSE-CONTENT · THIRD-PARTY-NOTICES.md
-└── README.md · PUBLISHING.md
+└── README.md · README.en.md · README.de.md · PUBLISHING.md
 ```
 
 各目录的索引页：[网页源码/README.md](网页源码/README.md) · [模电讲义/README.md](模电讲义/README.md) · [模电答案/README.md](模电答案/README.md) · [assets/README.md](assets/README.md) · [docs/README.md](docs/README.md)

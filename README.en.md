@@ -1,0 +1,137 @@
+<div align="center">
+
+[中文](README.md) · **English** · [Deutsch](README.de.md)
+
+# Danny teach you to be an engineer
+
+**See the circuit standing up.** An interactive, visual introduction to electrical engineering
+
+Two interactive tutorials and an old lab: start at a single PN junction and follow the current all the way to amplifiers, power electronics and motor drives — drag things, poke things, try every step for yourself.
+
+[![Deploy static site to GitHub Pages](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml/badge.svg)](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-1f5fe0?style=flat-square)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/)
+[![license: MIT](https://img.shields.io/badge/license-MIT-1f5fe0?style=flat-square)](LICENSE)
+[![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
+![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
+
+**[🌐 Live demo](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/)** · [📖 Lecture notes](模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Quick start](#quick-start) · [🐳 Self-hosting](#private-server--docker) · [📜 License](#license-and-copyright)
+
+</div>
+
+![Game Analog Electronics, chapter 8: integrated op-amps, step-by-step 3D walkthrough](docs/images/hero-main-3d.jpg)
+
+> **Translation pilot (P0):** this README and the landing page are available in English and German. The interactive tutorials, the lecture notes and the answers are still being translated (phases P1–P3); links below lead to the original Chinese versions until then.
+
+## What is this?
+
+**Danny teach you to be an engineer** is a collection of static, interactive tutorials for getting started in electrical engineering. Two main tutorials and an old lab run entirely in your browser: **soft-core** explains intuition with analogies, **hard-core** gives you derivations and worked examples, and the 3D scenes and plots are computed live in code. All scripts and fonts live in this repository — no external CDN, so it even works offline.
+
+## Try it online
+
+| Site | Subject | What's inside | Open |
+|:--|:--|:--|:--:|
+| **Game Analog Electronics** | Analog electronics | 19 chapters of step-by-step 3D explanations: inside the device → amplifiers → feedback → op-amps → power supply → MOS common source → real-world op-amp use → debugging and measurement → signal conditioning and ADC. Every chapter has interactive figures; the "Lab" button in the top bar opens the common-emitter bench | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
+| **Introduction to Power Electronics and Electrical Drives (LE-EA)** | Power electronics + electrical drives | 11 chapters (0–10) + an H-bridge DC motor four-quadrant drive bench + extra modules (PFC, complete converter systems, gate drive and protection, encoders, V/f and FOC, nameplate duty cycles, …) | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
+| **Analog Electronics Visual Lab (classic)** | Analog electronics · interactive figures | A graphical revision lab keyed to Tong Shibai's *Fundamentals of Analog Electronic Technology* (童诗白《模拟电子技术基础》): common-emitter bench, oscilloscope, load line and Q-point, plus 10 chapters of interactive figures. The new version lives inside "Lab" in Game Analog Electronics | [Open classic](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%A8%A1%E7%94%B5%E5%9B%BE%E8%A7%A3%E5%AE%9E%E9%AA%8C%E5%AE%A4/index.html) |
+
+> Main entry: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> ; for local preview see [Quick start](#quick-start).
+
+## Highlights
+
+- **Why first, then how** — every new concept starts by answering "why do we need it / what does it do / where is it used in engineering", tying the idea back to everyday life and industrial practice.
+- **Switch between soft-core and hard-core at any time** — soft-core uses analogies with no long derivations; hard-core adds formulas, derivations and worked examples, and compares how textbooks in different countries write things.
+- **Guess first, then watch** — at key moments you first guess (the options are the classic misconceptions); once you pick an answer, the animation continues by itself.
+- **19 chapters of step-by-step 3D** — Game Analog Electronics stands the circuit board up with "voltage = height", with an oscilloscope, a small schematic window and a draggable sandbox.
+- **11 chapters of LE-EA + the H-bridge bench** — the energy chain from grid to wheel; drag the duty cycle and the load to watch four-quadrant operation and regenerative braking.
+- **Lecture notes and answers** — 20 analog-electronics lecture notes + 11 answer sheets (Markdown; [notes index](模电讲义/README.md), [answers index](模电答案/README.md)).
+- **Offline-ready and self-hostable** — three.js 0.160.0 and the Libre Franklin / Archivo fonts all live in `assets/`; a single `docker compose up` gets it running on your own server.
+
+## More screenshots
+
+| <img src="docs/images/main-pn.jpg" width="420" alt="PN junction: why a diode conducts in only one direction"> | <img src="docs/images/le-ea-lab.jpg" width="420" alt="LE-EA lab: H-bridge DC motor four-quadrant drive"> |
+|:---:|:---:|
+| **PN junction · why a diode conducts in one direction**<br>3D circuit board + guess first + step cards | **LE-EA lab · H-bridge four-quadrant drive**<br>Drag duty cycle and load, watch energy flow back |
+| <img src="docs/images/le-ea-home.jpg" width="420" alt="LE-EA home: energy chain from grid to wheel"> | <img src="docs/images/lab.jpg" width="420" alt="Classic lab: common-emitter amplifier bench"> |
+| **LE-EA home · the energy chain**<br>From grid to wheel — see every loss | **Classic lab · common-emitter bench**<br>Drag the bias resistor and watch Q-point, load line and waveform change |
+
+## Quick start
+
+### Open it online
+
+Open **<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>** .
+
+### Run locally
+
+All you need is Python 3 (to serve static files):
+
+```bash
+git clone https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer.git
+cd danny-teach-you-to-be-an-engineer
+python -m http.server 8000
+# open http://localhost:8000/ in your browser
+```
+
+> You can also download a ZIP: **Code → Download ZIP** on the repository home page. Don't double-click the HTML files directly (browsers block some scripts under `file://`) — serve them with a local server instead.
+
+### Private server / Docker
+
+```bash
+docker compose up -d --build
+# open http://<server>:8080/ ; change the port: PORT=9000 docker compose up -d --build
+```
+
+More (GitHub Pages publishing, nginx config, known issues) in [PUBLISHING.md](PUBLISHING.md).
+
+## Repository layout
+
+```text
+.
+├── index.html                      # GitHub Pages entry (Chinese landing page)
+├── 网页源码/
+│   ├── 电子过山车/                  # Game Analog Electronics, 19 chapters (step-by-step 3D)
+│   │   └── lab/                    # embedded Analog Electronics Visual Lab
+│   ├── 电力电子与电气传动入门/       # LE-EA: 11 chapters + H-bridge bench + extra modules
+│   └── 模电图解实验室/               # classic lab entry
+├── 模电讲义/                        # 20 lecture notes (Markdown) + index README
+├── 模电答案/                        # 11 answer sheets (Markdown) + index README
+├── assets/
+│   ├── vendor/three.min.js         # self-hosted three.js 0.160.0 (MIT)
+│   └── fonts/                      # Libre Franklin / Archivo (OFL) + fonts.css
+├── docs/images/                    # screenshots for README / landing & social preview
+├── en/ · de/                       # English / German translation pilot (landing, README; P1–P3 pending)
+├── docs/i18n/glossary.md           # Chinese–English–German terminology glossary
+├── deploy/nginx.conf               # nginx config for a private server
+├── Dockerfile · compose.yaml       # one-command self-hosting
+├── .github/workflows/pages.yml     # push to main → GitHub Pages
+├── LICENSE · LICENSE-CONTENT · THIRD-PARTY-NOTICES.md
+└── README.md · README.en.md · README.de.md · PUBLISHING.md
+```
+
+Index pages: [网页源码/README.md](网页源码/README.md) · [模电讲义/README.md](模电讲义/README.md) · [模电答案/README.md](模电答案/README.md) · [assets/README.md](assets/README.md) · [docs/README.md](docs/README.md)
+
+## References and originality statement
+
+The lecture notes, diagrams and interactive pages in this repository are original teaching material written by the author. In preparing them the author **referred to** the chapter structure, knowledge framework and terminology of the following public textbooks and courses — **as background reading only; this is not a copy**: the explanations, the selection and ordering of examples, and all figures and interactive models were designed by the author. All graphics in the repository are drawn by code; no textbook images, scans or long verbatim passages are included. The "textbook cross-reference" at the end of each chapter is just an index for further reading; the textbooks themselves remain the property of their respective authors and publishers.
+
+- **Analog electronics**: Tong Shibai (童诗白), Hua Chengying (华成英), *Fundamentals of Analog Electronic Technology* (《模拟电子技术基础》, 5th edition).
+- **Power electronics and electrical drives**: Wang Zhao'an & Liu Jinjun, *Power Electronics* (《电力电子技术》); Li Fahai & Wang Yan, *Electric Machines and Drives* (《电机与拖动基础》); Chen Boshi, *Automatic Control Systems for Electric Drives* (《电力拖动自动控制系统》); Tang Yunqiu, *Electric Machinery* (《电机学》); Qiu Guanyuan, *Circuits* (《电路》); Mohan, Undeland & Robbins, *Power Electronics: Converters, Applications, and Design*; Mohan, *Electric Machines and Drives: A First Course*; Hughes, *Electric Motors and Drives*; Chapman, *Electric Machinery Fundamentals*; Krishnan, *Permanent Magnet Synchronous and Brushless DC Motor Drives*; Schröder, *Elektrische Antriebe – Grundlagen*, *Leistungselektronische Schaltungen*, *Leistungselektronische Bauelemente*, *Elektrische Antriebe – Regelung von Antriebssystemen*; Probst, *Leistungselektronik für Bachelors*; Specovius, *Grundkurs Leistungselektronik*; Fischer, *Elektrische Maschinen*; Riefenstahl, *Elektrische Antriebssysteme*; Lutz & Wendt, *Taschenbuch der Regelungstechnik*.
+
+## License and copyright
+
+Copyright (c) 2026 dannyzhou2004. The copyright is held by the repository owner.
+
+- **Code** (the HTML, CSS and JavaScript under `网页源码/`, the root `index.html`, `assets/`, and the deployment configuration): [MIT](LICENSE).
+- **Instructional content** (lecture notes in `模电讲义/` and `模电答案/`, the tutorial text and diagrams shown on the sites, and documents such as README and PUBLISHING): [CC BY-NC-SA 4.0](LICENSE-CONTENT).
+- **Third-party components** (three.js, Libre Franklin / Archivo fonts): see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+This tutorial was written and reviewed by Danny; AI tools were used as an aid during writing.
+
+## Acknowledgements
+
+- [three.js](https://github.com/mrdoob/three.js) 0.160.0 (MIT) — 3D scene rendering
+- [Libre Franklin](https://fonts.google.com/specimen/Libre+Franklin), [Archivo](https://fonts.google.com/specimen/Archivo) (SIL OFL 1.1) — interface fonts
+- Full license texts and notices: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md); local copies of the third-party licenses are in `assets/vendor/` and `assets/fonts/`.
+
+---
+
+<sub>If this project helps you, a Star ⭐ is appreciated; if you find a content or interaction problem, feel free to open an issue.</sub>
