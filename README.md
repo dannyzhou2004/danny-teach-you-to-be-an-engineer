@@ -1,55 +1,112 @@
+<div align="center">
+
 # Danny teach you to be an engineer
 
-电气工程师入门可视化教程。本仓库包含讲义、答案，以及两个教程网站的完整源码；所有脚本、字体都已随仓库托管，不请求外部 CDN，可离线运行，也可以部署到自己的私有服务器。
+**把电路立起来看。** 电气工程师入门 · 可视化交互教程
 
-> 在线入口是 [index.html](index.html)（GitHub Pages 自动发布仓库根目录）；发布步骤与私有服务器部署见 [PUBLISHING.md](PUBLISHING.md)。
+两套交互式教程 + 一间旧实验室：从一颗 PN 结出发，走到放大电路、电力电子和电机驱动 —— 每一步都能亲手拖一拖、点一点。
 
-## 网站入口
+[![Deploy static site to GitHub Pages](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml/badge.svg)](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-1f5fe0?style=flat-square)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/)
+[![license: MIT](https://img.shields.io/badge/license-MIT-1f5fe0?style=flat-square)](LICENSE)
+[![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
+![static site](https://img.shields.io/badge/static%20site-no%20build-2f855a?style=flat-square)
+![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
-| 网站 | 入口 | 内容 |
-|---|---|---|
-| **游戏模电** | [网页源码/电子过山车/index.html](网页源码/电子过山车/index.html) | 由电子过山车和模电图解实验室合并而成。19 章 3D 分步讲解（器件内部 → 放大 → 反馈 → 运放 → 电源 → MOS 共源 → 运放实际使用 → 调试与测量 → 信号调理链与 ADC）。顶栏"实验室"里是共射实验台和每章的交互图；每章卡片上的"拖一拖这一章的交互图"可以直接跳到对应的图。 |
-| 电力电子与电气传动入门（LE-EA） | [网页源码/电力电子与电气传动入门/index.html](网页源码/电力电子与电气传动入门/index.html) | 11 章 + 实验台 + 补充模块（PFC、变频器整机、驱动保护、编码器、V/f 与 FOC、铭牌工作制等） |
-| 模电图解实验室（旧版入口） | [网页源码/模电图解实验室/index.html](网页源码/模电图解实验室/index.html) | 原模电图解实验室网页保留；页面顶部提示"已并入游戏模电"，并附跳转到新版对应章节的按钮 |
+**[🌐 在线体验](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/)** · [📖 讲义目录](模电讲义/README.md) · [💡 功能亮点](#功能亮点) · [🚀 本地运行](#快速开始) · [🐳 私有部署](#私有服务器--docker) · [📜 许可](#许可与版权)
 
-讲义：`模电讲义/` 共 20 篇，包括 17 篇原讲义和 3 篇补充（4.2 运放的实际使用、11 调试与测量、12 信号调理链与 ADC）。讲义里的链接都指向本站《游戏模电》。答案在 `模电答案/`。
+</div>
 
-## 这一轮做了什么（2026-12-18 至 19）
-- **每个概念先讲"为什么"**：每个新概念的开头先写三句，分别是"为什么要它 / 有什么用 / 工程里"。"工程里"给两个例子，一个日常、一个工业。这三句放在最显眼的位置。
-- **软核更软**：软核里没有公式和推导，每段不超过 3 句；保留关键数字，写法是"比喻名 + 符号"；计算题默认收起。
-- **误解**：经典误解都改成"先猜再看"，讲义里的"易错点"也改成驳斥式写法。
-- **讲义**：新增"半完成例题"和"上节回顾"。
-- **知识点补充**：整理了可选知识点清单（内部过程文档，不随仓库公开）。
-- **播放倍速**：可选 0.1× 到 2×，也可以暂停。
+![《游戏模电》第 8 章 · 集成运放 · 3D 分步讲解](docs/images/hero-main-3d.jpg)
 
-## 还可以继续打磨的
-- 模电图解实验室的"量程与分辨率""探头补偿方波"两张交互图。
-- 新增工业例子的逐条查证。
-- 真人初学者试读：流程与记录表已整理（内部过程文档，不随仓库公开）。
-- 可选知识点：如隔离型 DC/DC、磁性元件、LC 振荡（内部清单，不随仓库公开）。
+## 这是什么
 
-## 目录
-- `模电讲义/`、`模电答案/`
-- `网页源码/电子过山车/`：游戏模电的源码，实验室部分在其中的 `lab/`。文件夹名没改，以免路径和已有引用失效。
-- `网页源码/电力电子与电气传动入门/`：LE-EA 的源码；`softfix/` 是软核文字补丁。
-- `网页源码/模电图解实验室/`：旧版实验室入口。
-- `assets/`：本地托管的 three.js `0.160.0`（`assets/vendor/`）与 Libre Franklin / Archivo 字体（`assets/fonts/`，附 OFL 许可文本）。
-- `deploy/`、`Dockerfile`、`compose.yaml`：私有服务器 / 本机 Docker 部署配置。
-- `PUBLISHING.md`：GitHub Pages 与私有服务器的发布说明。
+**Danny teach you to be an engineer** 是一个纯静态的电气工程入门交互教程库。两套主教程 + 一间旧实验室全部跑在浏览器里：**软核**用比喻讲直觉，**硬核**给推导和例题，3D 场景与图表由代码实时计算。所有脚本与字体都在仓库里，不请求外部 CDN，断网也能运行。
 
-## 本地运行
+## 在线体验
 
-页面用相对路径加载 `js/` 与 `../../assets/`（three.js、字体都在仓库里），不访问外部 CDN。在仓库根目录运行：
+| 站点 | 学什么 | 内容 | 立即进入 |
+|:--|:--|:--|:--:|
+| **游戏模电** | 模拟电子 | 19 章 3D 分步讲解：器件内部 → 放大 → 反馈 → 运放 → 电源 → MOS 共源 → 运放实际使用 → 调试与测量 → 信号调理链与 ADC。每章配交互图，顶栏「实验室」里是共射实验台 | [进入 →](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
+| **电力电子与电气传动入门（LE-EA）** | 电力电子 + 电气传动 | 11 章（0–10）+ H 桥直流电机四象限驱动实验台 + 补充模块（PFC、变频器整机、驱动保护、编码器、V/f 与 FOC、铭牌工作制等） | [进入 →](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
+| **模电图解实验室（旧版）** | 模拟电子 · 交互图 | 参考童诗白《模拟电子技术基础》的图解复习站：共射放大电路实验台、示波器、负载线与 Q 点，以及 10 章交互图。新版已并入《游戏模电》的「实验室」 | [打开旧版 →](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%A8%A1%E7%94%B5%E5%9B%BE%E8%A7%A3%E5%AE%9E%E9%AA%8C%E5%AE%A4/index.html) |
 
-```powershell
+> 总入口：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> ；本地预览见[快速开始](#快速开始)。
+
+## 功能亮点
+
+- **先问“为什么”再讲**：每个新概念先回答「为什么要它 / 有什么用 / 工程里」，并把原理放回日常与工业现场。
+- **软核 / 硬核随时切换**：软核用比喻、不写长推导；硬核给公式、推导与例题，还能对照国内外教材写法。
+- **先猜再看**：关键处先猜一猜（选项就是常见误解），选完答案，动画自动继续。
+- **19 章 3D 分步讲解**：《游戏模电》把电路板按「电压 = 高度」立起来，配示波器、电路图小窗与可拖拽沙盒。
+- **11 章 LE-EA + H 桥实验台**：从电网到车轮的能量链，拖动占空比与负载，观察四象限驱动与回馈制动。
+- **配套讲义与答案**：模电讲义 20 篇 + 分章答案 11 篇（Markdown，[讲义目录](模电讲义/README.md)、[答案目录](模电答案/README.md)）。
+- **可离线、可自托管**：three.js 0.160.0 与 Libre Franklin / Archivo 字体全部在 `assets/`；一条 `docker compose up` 即可在私有服务器上运行。
+
+## 更多截图
+
+| <img src="docs/images/main-pn.jpg" width="420" alt="PN 结：二极管为什么单向导电"> | <img src="docs/images/le-ea-lab.jpg" width="420" alt="LE-EA 实验台：H 桥直流电机四象限驱动"> |
+|:---:|:---:|
+| **PN 结 · 二极管为什么单向导电**<br>3D 电路板 + 先猜再看 + 分步卡片 | **LE-EA 实验台 · H 桥四象限驱动**<br>拖动占空比与负载，看能量怎么往回走 |
+| <img src="docs/images/le-ea-home.jpg" width="420" alt="LE-EA 首页：从电网到车轮的能量链"> | <img src="docs/images/lab.jpg" width="420" alt="旧版实验室：共射放大电路实验台"> |
+| **LE-EA 首页 · 能量链**<br>从电网到车轮，每一步损耗都能看见 | **旧版实验室 · 共射放大实验台**<br>拖偏置电阻，看 Q 点、负载线与波形怎么变 |
+
+## 快速开始
+
+### 直接在线看
+
+打开 **<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>** 。
+
+### 本地运行
+
+只需要 Python 3（用来起一个静态文件服务器）：
+
+```bash
+git clone https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer.git
+cd danny-teach-you-to-be-an-engineer
 python -m http.server 8000
+# 浏览器打开 http://localhost:8000/
 ```
 
-打开 http://localhost:8000/ ；也可以 `docker compose up -d --build` 后打开 http://localhost:8080/ 。私有服务器部署见 [PUBLISHING.md](PUBLISHING.md)。
+> 也可以直接下载 ZIP：仓库首页 **Code → Download ZIP**。请不要直接双击 HTML（`file://` 下浏览器会拦截部分脚本），用本地服务器访问即可。
+
+### 私有服务器 / Docker
+
+```bash
+docker compose up -d --build
+# 打开 http://<服务器地址>:8080/ ；改端口：PORT=9000 docker compose up -d --build
+```
+
+更多（GitHub Pages 发布、nginx 配置、已知事项）见 [PUBLISHING.md](PUBLISHING.md)。
+
+## 目录结构
+
+```text
+.
+├── index.html                      # GitHub Pages 总入口（首页）
+├── 网页源码/
+│   ├── 电子过山车/                  # 《游戏模电》19 章（3D 分步讲解）
+│   │   └── lab/                    # 内嵌的模电图解实验室
+│   ├── 电力电子与电气传动入门/       # LE-EA：11 章 + H 桥实验台 + 补充模块
+│   └── 模电图解实验室/               # 旧版实验室入口
+├── 模电讲义/                        # 20 篇讲义（Markdown）+ 目录 README
+├── 模电答案/                        # 11 篇答案（Markdown）+ 目录 README
+├── assets/
+│   ├── vendor/three.min.js         # 自托管 three.js 0.160.0（MIT）
+│   └── fonts/                      # Libre Franklin / Archivo（OFL）+ fonts.css
+├── docs/images/                    # README / 首页截图 & 社交预览图
+├── deploy/nginx.conf               # 私有服务器 nginx 配置
+├── Dockerfile · compose.yaml       # 私有服务器一键启动
+├── .github/workflows/pages.yml     # push main 自动发布 GitHub Pages
+├── LICENSE · LICENSE-CONTENT · THIRD-PARTY-NOTICES.md
+└── README.md · PUBLISHING.md
+```
+
+各目录的索引页：[网页源码/README.md](网页源码/README.md) · [模电讲义/README.md](模电讲义/README.md) · [模电答案/README.md](模电答案/README.md) · [assets/README.md](assets/README.md) · [docs/README.md](docs/README.md)
 
 ## 参考资料与原创声明
 
-本仓库的讲义、图解与交互页面是作者独立编写的原创教学内容。编写时**参考**了以下公开教材与课程的章节体系、知识框架和术语写法，**仅供参考阅读，不是照抄**：讲解文字、例题的选取与组织、图示与交互模型均由作者自行设计；仓库中的图形全部由代码绘制，没有收录教材的图片、扫描件或成段原文。各章末尾的"教材对照"只是方便对照阅读的索引，教材本身的版权归各作者与出版者所有。
+本仓库的讲义、图解与交互页面是作者独立编写的原创教学内容。编写时**参考**了以下公开教材与课程的章节体系、知识框架和术语写法，**仅供参考阅读，不是照抄**：讲解文字、例题的选取与组织、图示与交互模型均由作者自行设计；仓库中的图形全部由代码绘制，没有收录教材的图片、扫描件或成段原文。各章末尾的“教材对照”只是方便对照阅读的索引，教材本身的版权归各作者与出版者所有。
 
 - **模拟电子**：童诗白、华成英《模拟电子技术基础》（第 5 版）。
 - **电力电子与电气传动**：王兆安、刘进军《电力电子技术》；李发海、王岩《电机与拖动基础》；陈伯时《电力拖动自动控制系统》；汤蕴璆《电机学》；邱关源《电路》；Mohan、Undeland、Robbins《Power Electronics: Converters, Applications, and Design》；Mohan《Electric Machines and Drives: A First Course》；Hughes《Electric Motors and Drives》；Chapman《Electric Machinery Fundamentals》；Krishnan《Permanent Magnet Synchronous and Brushless DC Motor Drives》；Schröder《Elektrische Antriebe – Grundlagen》《Leistungselektronische Schaltungen》《Leistungselektronische Bauelemente》《Elektrische Antriebe – Regelung von Antriebssystemen》；Probst《Leistungselektronik für Bachelors》；Specovius《Grundkurs Leistungselektronik》；Fischer《Elektrische Maschinen》；Riefenstahl《Elektrische Antriebssysteme》；Lutz、Wendt《Taschenbuch der Regelungstechnik》。
@@ -63,3 +120,13 @@ Copyright (c) 2026 dannyzhou2004。版权归仓库所有者所有。
 - **第三方组件**（three.js、Libre Franklin / Archivo 字体）：许可见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 
 本教程由作者 Danny 原创编写与审校；编写过程中使用 AI 工具作为辅助。
+
+## 致谢与第三方
+
+- [three.js](https://github.com/mrdoob/three.js) 0.160.0（MIT）— 3D 场景渲染
+- [Libre Franklin](https://fonts.google.com/specimen/Libre+Franklin)、[Archivo](https://fonts.google.com/specimen/Archivo)（SIL OFL 1.1）— 界面字体
+- 许可原文与完整声明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)，第三方资源的本地许可文本在 `assets/vendor/`、`assets/fonts/`。
+
+---
+
+<sub>如果这个项目对你有帮助，欢迎点个 Star ⭐；发现内容或交互问题，欢迎开 Issue。</sub>

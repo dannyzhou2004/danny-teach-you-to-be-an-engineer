@@ -102,12 +102,24 @@ h1 em{font-style:normal;color:var(--blue)}
 .docs-links a:hover{border-color:var(--blue);color:var(--blue)}
 .docs-links a[hidden]{display:none}
 
+/* ---------- screenshots ---------- */
+.shots{margin-top:clamp(30px,5vw,52px)}
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:16px}
+.shots h2{margin:0;font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.01em}
+.shots .sub{margin:0;color:var(--mut);font-size:14.5px}
+.shots .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.shots figure{margin:0;background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.shots img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#ece3d5}
+.shots figcaption{padding:11px 16px 13px;font-size:14.5px;font-weight:700;color:#2c2621;line-height:1.45}
+.shots figcaption small{display:block;font-weight:400;color:var(--mut);font-size:12.5px;margin-top:3px}
+
 footer{margin-top:44px;color:var(--mut);font-size:13.5px;line-height:1.8}
 footer p{margin:0}
 footer a{color:var(--mut)}
 @media (max-width:760px){
   .cards{grid-template-columns:minmax(0,1fr)}
   .card.wide{grid-column:auto}
+  .shots .grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -127,7 +139,7 @@ footer a{color:var(--mut)}
 
   <section class="cards" aria-label="教程入口">
 
-    <article class="card main">
+    <article class="card main" id="main">
       <div class="tags"><span>模拟电子</span><span>19 章 · 3D 分步</span></div>
       <h2>游戏模电</h2>
       <p class="desc">把电路板按「电压 = 高度」立起来，从硅原子、PN 结、三极管、MOS 管一步步长出来，直到运放、频率响应、反馈、功放、直流电源、调试测量与 ADC。</p>
@@ -139,7 +151,7 @@ footer a{color:var(--mut)}
       <a class="go" href="网页源码/电子过山车/index.html"><span>进入《游戏模电》</span><span class="arrow" aria-hidden="true">→</span></a>
     </article>
 
-    <article class="card le">
+    <article class="card le" id="leea">
       <div class="tags"><span>电力电子 + 电气传动</span><span>LE-EA · 11 章</span></div>
       <h2>电力电子与电气传动入门</h2>
       <p class="desc">按德国本科课程把两门课合在一起讲：把电变成电机想要的样子，再让电机把负载转起来。</p>
@@ -151,13 +163,38 @@ footer a{color:var(--mut)}
       <a class="go" href="网页源码/电力电子与电气传动入门/index.html"><span>进入 LE-EA 入门</span><span class="arrow" aria-hidden="true">→</span></a>
     </article>
 
-    <article class="card old wide">
+    <article class="card old wide" id="lab">
       <div class="tags"><span>原版入口</span><span>旧实验室</span></div>
       <h2>模电图解实验室</h2>
-      <p class="desc">配合童诗白教材的图解复习站：可拖动参数的共射放大电路实验台、示波器、负载线与 Q 点，以及九张章节交互图。新版已并入《游戏模电》的「实验室」，旧入口仍然保留。</p>
+      <p class="desc">参考童诗白教材的图解复习站：可拖动参数的共射放大电路实验台、示波器、负载线与 Q 点，以及十张章节交互图。新版已并入《游戏模电》的「实验室」，旧入口仍然保留。</p>
       <a class="go" href="网页源码/模电图解实验室/index.html"><span>打开旧版实验室</span><span class="arrow" aria-hidden="true">→</span></a>
     </article>
 
+  </section>
+
+  <section class="shots" aria-label="界面截图">
+    <div class="shead">
+      <h2>先看一眼</h2>
+      <p class="sub">以下都是实际运行时的界面截图，不是效果图。</p>
+    </div>
+    <div class="grid">
+      <figure>
+        <img src="docs/images/main-pn.jpg" width="1280" height="800" loading="lazy" alt="《游戏模电》PN 结一章的 3D 电路板与先猜再看卡片">
+        <figcaption>PN 结：二极管为什么单向导电<small>3D 电路板 · 先猜再看 · 分步卡片</small></figcaption>
+      </figure>
+      <figure>
+        <img src="docs/images/le-ea-lab.jpg" width="1280" height="800" loading="lazy" alt="LE-EA 实验台：H 桥直流电机四象限驱动">
+        <figcaption>LE-EA 实验台：H 桥四象限驱动<small>拖动占空比与负载，看能量怎么往回走</small></figcaption>
+      </figure>
+      <figure>
+        <img src="docs/images/le-ea-home.jpg" width="1280" height="800" loading="lazy" alt="LE-EA 首页：从电网到车轮的能量链">
+        <figcaption>LE-EA 首页：从电网到车轮的能量链<small>拖动负载，看每一步损耗怎么变</small></figcaption>
+      </figure>
+      <figure>
+        <img src="docs/images/lab.jpg" width="1280" height="800" loading="lazy" alt="旧版模电图解实验室：共射放大电路实验台与示波器">
+        <figcaption>旧版实验室：共射放大电路实验台<small>拖偏置电阻，看 Q 点、负载线与波形怎么变</small></figcaption>
+      </figure>
+    </div>
   </section>
 
   <section class="docs" aria-label="讲义与答案">
