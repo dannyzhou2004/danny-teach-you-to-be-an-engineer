@@ -3,9 +3,11 @@
 本仓库是纯静态站点：没有构建步骤，所有脚本与字体都在仓库内（`assets/`），运行时不访问任何外部 CDN。
 根目录的 `index.html` 是总入口，三个站点在 `网页源码/` 下；`模电讲义/`、`模电答案/` 是 Markdown 原件。
 
-> 当前状态：本机已完成 `git init`（分支 `main`）和提交，**尚未创建远端仓库，也没有推送**。
-> 已确认（2026-12-19）：仓库名 `danny-teach-you-to-be-an-engineer`、**public**、启用 GitHub Pages 并开放下载；
-> 许可证为**代码 MIT + 教学内容 CC BY-NC-SA 4.0**，版权归仓库所有者；内部过程文档不进入公开仓库；推送暂缓。
+> 当前状态（2026-12-19 已上线）：公开仓库 <https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer>（public，默认分支 `main`），
+> GitHub Pages 由 Actions 自动发布：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> 。
+> 已确认并生效：仓库名 `danny-teach-you-to-be-an-engineer`、**public**、GitHub Pages 开放访问与下载（public 仓库默认支持 Code → Download ZIP）；
+> 许可证为**代码 MIT + 教学内容 CC BY-NC-SA 4.0**，版权归仓库所有者；内部过程文档不进入公开仓库。
+> 下文“首次发布”步骤保留作为记录 / 重建参考；日常更新只需 `git push`（推送到 `main` 会自动重新发布 Pages）。
 
 ## 一、GitHub Pages 发布
 
@@ -141,4 +143,5 @@ python -m http.server 8000
 - **重复代码**：`网页源码/电子过山车/lab/` 与 `网页源码/模电图解实验室/` 的 15 个文件仍逐字节相同（其中 `COASTER` 的路径表达式按
   `location.pathname` 自动区分两处位置）；以后改动需两边同步。
 - **GitHub Pages 配置**：`.nojekyll` 存在，workflow 的 `upload-pages-artifact` 设了 `include-hidden-files: true`（默认会排除 `.nojekyll`）。
-- **未实测项**：GitHub Actions 实跑与 Pages 部署、Docker 镜像构建（本机未安装 Docker 时）需在对应环境验证。
+- **上线验证（2026-12-19）**：GitHub Actions “Deploy static site to GitHub Pages” 已成功运行并发布；线上 9 条路由（首页、游戏模电首页/第 1 章/第 19 章/实验室、LE-EA 首页/第 1 章/实验室、旧版实验室）用 headless Chrome 检查：0 个报错、0 个 404、0 个外部主机请求，3D 与字体正常加载。
+- **仍未实测**：Docker 镜像构建与运行（本机未安装 Docker）、私有服务器真机部署；可在服务器上按上文 `docker compose up -d --build` 验收。
