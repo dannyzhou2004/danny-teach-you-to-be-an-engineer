@@ -60,6 +60,10 @@ body[data-skin=doc] .lbl.hero{color:#02131f}
 .brand{font-weight:800;font-size:18px;margin-right:6px}
 .brand span{font-weight:400;color:var(--mut);font-size:14px;margin-left:8px}
 .tb{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.langsw{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel)}
+.langsw a{font:inherit;font-size:12.5px;font-weight:800;color:var(--ink);text-decoration:none;padding:6px 8px;border-radius:7px;min-height:32px;display:inline-flex;align-items:center}
+.langsw a[aria-current=page]{background:var(--ink);color:var(--panel)}
+
 .btn{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:14px;white-space:nowrap}
 .btn:hover{border-color:var(--ink)}
 .btn[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
@@ -93,6 +97,7 @@ kbd{font:12px var(--F);border:1px solid var(--line);border-radius:4px;padding:0 
     <button class="btn" id="bFp" type="button" aria-pressed="false">第一人称 <kbd>F</kbd></button>
     <button class="btn" id="bLbl" type="button" aria-pressed="true">标签</button>
     <button class="btn" id="bSnd" type="button" aria-pressed="false">声音</button>
+    <nav class="langsw" id="langNav" aria-label="语言"><a href="./" data-lang="zh">中</a><a href="../../en/网页源码/电子过山车/index.html" data-lang="en">EN</a><a href="../../de/网页源码/电子过山车/index.html" data-lang="de">DE</a></nav>
   </div>
 </header>
 

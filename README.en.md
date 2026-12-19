@@ -14,7 +14,7 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 [![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
-**[🌐 Live demo](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/)** · [📖 Lecture notes](模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Quick start](#quick-start) · [🐳 Self-hosting](#private-server--docker) · [📜 License](#license-and-copyright)
+**[🌐 Live demo](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/)** · [📖 Lecture notes](模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Quick start](#quick-start) · [🐳 Self-hosting](#private-server--docker) · [📜 License](#license-and-copyright)
 
 </div>
 
@@ -34,7 +34,7 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 | **Introduction to Power Electronics and Electrical Drives (LE-EA)** | Power electronics + electrical drives | 11 chapters (0–10) + an H-bridge DC motor four-quadrant drive bench + extra modules (PFC, complete converter systems, gate drive and protection, encoders, V/f and FOC, nameplate duty cycles, …) | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
 | **Analog Electronics Visual Lab (classic)** | Analog electronics · interactive figures | A graphical revision lab keyed to Tong Shibai's *Fundamentals of Analog Electronic Technology* (童诗白《模拟电子技术基础》): common-emitter bench, oscilloscope, load line and Q-point, plus 10 chapters of interactive figures. The new version lives inside "Lab" in Game Analog Electronics | [Open classic](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%A8%A1%E7%94%B5%E5%9B%BE%E8%A7%A3%E5%AE%9E%E9%AA%8C%E5%AE%A4/index.html) |
 
-> Main entry: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> ; for local preview see [Quick start](#quick-start).
+> Language chooser: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> — 中文: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>zh/ · English: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>en/ · Deutsch: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>de/ ; for local preview see [Quick start](#quick-start).
 
 ## Highlights
 
@@ -86,7 +86,7 @@ More (GitHub Pages publishing, nginx config, known issues) in [PUBLISHING.md](PU
 
 ```text
 .
-├── index.html                      # GitHub Pages entry (Chinese landing page)
+├── index.html                      # GitHub Pages entry (language chooser: / → zh/ en/ de/)
 ├── 网页源码/
 │   ├── 电子过山车/                  # Game Analog Electronics, 19 chapters (step-by-step 3D)
 │   │   └── lab/                    # embedded Analog Electronics Visual Lab
@@ -98,7 +98,7 @@ More (GitHub Pages publishing, nginx config, known issues) in [PUBLISHING.md](PU
 │   ├── vendor/three.min.js         # self-hosted three.js 0.160.0 (MIT)
 │   └── fonts/                      # Libre Franklin / Archivo (OFL) + fonts.css
 ├── docs/images/                    # screenshots for README / landing & social preview
-├── en/ · de/                       # English / German translation pilot (landing, README; P1–P3 pending)
+├── zh/ · en/ · de/                  # three-language landings (zh landing moved to zh/; EN/DE site copies follow)
 ├── docs/i18n/glossary.md           # Chinese–English–German terminology glossary
 ├── deploy/nginx.conf               # nginx config for a private server
 ├── Dockerfile · compose.yaml       # one-command self-hosting

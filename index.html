@@ -3,245 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>电气工程师入门 · 可视化教程</title>
-<meta name="description" content="电气工程师入门可视化教程：游戏模电（19 章 3D 分步讲解）、电力电子与电气传动入门（LE-EA，11 章 + 实验台），以及原版模电图解实验室。">
+<title>Danny teach you to be an engineer · 选择语言 / Choose your language / Sprache wählen</title>
+<meta name="description" content="Danny teach you to be an engineer — interactive, visual electrical engineering tutorials. Choose your language: 中文 · English · Deutsch.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1b19'/%3E%3Cpath d='M9 32h13l6-15 10 30 6-15h11' fill='none' stroke='%23ffd36b' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{
   --paper:#f4ede2; --card:#fffaf2; --ink:#1d1b19; --mut:#6b625a; --line:#e0d3c2;
-  --blue:#1f5fe0; --red:#b3263f; --gold:#8a5a00; --dark:#1d1b19;
+  --blue:#1f5fe0; --red:#b3263f; --gold:#8a5a00;
   --shadow:0 14px 34px rgba(80,58,24,.10), 0 2px 4px rgba(80,58,24,.06);
   --font:"Libre Franklin","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{
-  margin:0; color:var(--ink); font:16px/1.65 var(--font);
+  margin:0; color:var(--ink); font:16px/1.65 var(--font); min-height:100vh;
   background:var(--paper);
   background-image:radial-gradient(rgba(120,100,70,.11) 1px, transparent 1px);
-  background-size:22px 22px;
-  -webkit-font-smoothing:antialiased;
+  background-size:22px 22px; -webkit-font-smoothing:antialiased;
 }
 a{color:var(--blue)}
-a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
-.wrap{max-width:1120px;margin:0 auto;padding:clamp(30px,6vw,74px) clamp(18px,4vw,40px) 56px}
-
-/* ---------- language switch & translation pilot ---------- */
-.langs{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 22px;font-size:13px;font-weight:700;letter-spacing:.02em}
-.langs a{color:var(--mut);text-decoration:none;padding:3px 12px;border:1.5px solid var(--line);border-radius:999px;background:rgba(255,250,242,.6)}
-.langs a:hover{border-color:var(--blue);color:var(--blue)}
-.langs a[aria-current]{color:#fff;background:var(--ink);border-color:var(--ink)}
-.pilot{max-width:48em;margin:14px 0 0;padding:10px 14px;border:1.5px dashed var(--line);border-radius:12px;background:rgba(255,250,242,.7);font-size:13.5px;line-height:1.6;color:#453f39}
-.pilot b{color:var(--ink)}
-
-/* ---------- hero ---------- */
-.kicker{
-  display:inline-flex;align-items:center;gap:10px;margin:0;
-  font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);
-}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(32px,7vw,90px) clamp(18px,4vw,40px) 48px}
+.kicker{display:inline-flex;align-items:center;gap:10px;margin:0;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
 .kicker::before{content:"";width:26px;height:2px;background:var(--red);border-radius:2px}
-h1{
-  margin:.22em 0 .18em; font-size:clamp(42px,7.4vw,82px); line-height:1.04;
-  letter-spacing:-.025em; font-weight:800;
-}
+h1{margin:.22em 0 .16em;font-size:clamp(40px,6.2vw,72px);line-height:1.04;letter-spacing:-.025em;font-weight:800}
 h1 em{font-style:normal;color:var(--blue)}
-.lede{max-width:46em;margin:0;font-size:clamp(17px,2.1vw,21px);color:#453f39;line-height:1.7}
-.lede b{color:var(--ink)}
-
-/* ---------- cards ---------- */
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:clamp(30px,5vw,52px)}
+.taglines{margin:0 0 6px;font-size:clamp(16px,2vw,20px);color:#453f39}
+.taglines span{display:block;margin:2px 0}
+.choose{margin:18px 0 22px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .card{
-  position:relative;display:flex;flex-direction:column;
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
   background:var(--card);border:1.5px solid var(--line);border-radius:20px;
-  padding:clamp(22px,3vw,34px);box-shadow:var(--shadow);
+  padding:26px 24px 24px;box-shadow:var(--shadow);
   transition:transform .18s ease, box-shadow .18s ease;
-  overflow:hidden;
 }
 .card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c,var(--blue))}
-.card:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(80,58,24,.15), 0 2px 4px rgba(80,58,24,.06)}
-.card.main{--c:var(--blue)}
-.card.le{--c:var(--red)}
-.card.old{--c:var(--gold)}
-.card.wide{grid-column:1 / -1}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
-.tags span{
-  font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--c,var(--blue));
-  background:color-mix(in srgb, var(--c,var(--blue)) 9%, #fff 91%);
-  border:1px solid color-mix(in srgb, var(--c,var(--blue)) 24%, #fff 76%);
-  padding:3px 10px;border-radius:999px;
-}
-.card h2{margin:0 0 8px;font-size:clamp(26px,3.4vw,36px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
-.card .desc{margin:0 0 16px;color:#453f39;font-size:16.5px}
-.card ul{margin:0 0 24px;padding:0;list-style:none;display:grid;gap:8px}
-.card li{position:relative;padding-left:22px;color:#3c3630;font-size:15px}
-.card li::before{
-  content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:2px;
-  background:var(--c,var(--blue));transform:rotate(45deg);
-}
-.card .grow{flex:1}
+.card:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(80,58,24,.15),0 2px 4px rgba(80,58,24,.06)}
+.card.zh{--c:var(--gold)}
+.card.en{--c:var(--blue)}
+.card.de{--c:var(--red)}
+.card .code{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--blue));margin:0 0 8px}
+.card h2{margin:0 0 10px;font-size:clamp(26px,3vw,34px);line-height:1.15;font-weight:800}
+.card p.desc{margin:0 0 22px;color:#453f39;font-size:15.5px;flex:1}
 .go{
-  display:inline-flex;align-items:center;gap:10px;align-self:flex-start;
-  padding:12px 22px;border-radius:999px;background:var(--dark);color:#fff;
+  display:inline-flex;align-items:center;justify-content:space-between;gap:10px;align-self:flex-start;
+  padding:12px 22px;border-radius:999px;background:var(--ink);color:#fff;
   text-decoration:none;font-weight:700;font-size:15.5px;letter-spacing:.01em;
   transition:transform .15s ease, background .15s ease;
 }
 .go:hover{background:var(--c,var(--blue));transform:translateX(3px)}
 .go .arrow{font-size:18px;line-height:1}
-.card.old .desc{margin-bottom:18px}
-.card.old .go{background:transparent;color:var(--gold);border:1.5px solid color-mix(in srgb, var(--gold) 45%, #fff 55%);padding:9px 18px}
-.card.old .go:hover{background:var(--gold);color:#fff}
-
-/* ---------- docs ---------- */
-.docs{
-  margin-top:clamp(30px,5vw,50px);padding:clamp(22px,3vw,32px);
-  border:1.5px dashed var(--line);border-radius:20px;background:rgba(255,250,242,.66);
-}
-.docs h2{margin:0 0 6px;font-size:22px;font-weight:800}
-.docs p{margin:0;color:#453f39;font-size:15px}
-.docs code{
-  font:13.5px/1.5 ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
-  background:#f0e6d8;border:1px solid var(--line);border-radius:6px;padding:1px 6px;
-}
-.docs-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px !important}
-.docs-links a{
-  text-decoration:none;font-weight:700;font-size:14.5px;color:var(--ink);
-  background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 16px;
-}
-.docs-links a:hover{border-color:var(--blue);color:var(--blue)}
-.docs-links a[hidden]{display:none}
-
-/* ---------- screenshots ---------- */
-.shots{margin-top:clamp(30px,5vw,52px)}
-.shead{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:16px}
-.shots h2{margin:0;font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.01em}
-.shots .sub{margin:0;color:var(--mut);font-size:14.5px}
-.shots .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.shots figure{margin:0;background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
-.shots img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#ece3d5}
-.shots figcaption{padding:11px 16px 13px;font-size:14.5px;font-weight:700;color:#2c2621;line-height:1.45}
-.shots figcaption small{display:block;font-weight:400;color:var(--mut);font-size:12.5px;margin-top:3px}
-
-footer{margin-top:44px;color:var(--mut);font-size:13.5px;line-height:1.8}
+footer{margin-top:44px;color:var(--mut);font-size:13px;line-height:1.8}
 footer p{margin:0}
-footer a{color:var(--mut)}
-@media (max-width:760px){
-  .cards{grid-template-columns:minmax(0,1fr)}
-  .card.wide{grid-column:auto}
-  .shots .grid{grid-template-columns:minmax(0,1fr)}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .card,.go{transition:none}
-  .card:hover{transform:none}
-}
+@media (max-width:900px){ .cards{grid-template-columns:minmax(0,1fr)} }
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} .card,.go{transition:none} .card:hover{transform:none} }
 </style>
 </head>
 <body>
 <main class="wrap">
-
-  <header class="hero">
-    <nav class="langs" aria-label="语言"><a href="./" aria-current="true">中文</a><a href="en/">English</a><a href="de/">Deutsch</a></nav>
+  <header>
     <p class="kicker">Danny teach you to be an engineer</p>
     <h1>把电路<em>立起来</em>看。</h1>
-    <p class="lede">两套交互式教程，加一间旧实验室：从一颗 PN 结出发，一路走到放大电路、电力电子和电机驱动。<b>每一步都能亲手拖一拖、点一点。</b></p>
+    <p class="taglines">
+      <span lang="zh-CN">电气工程师入门 · 可视化交互教程</span>
+      <span lang="en">An interactive, visual introduction to electrical engineering</span>
+      <span lang="de">Elektrotechnik für Einsteiger – visuell und interaktiv</span>
+    </p>
+    <p class="choose">选择语言 · Choose your language · Sprache wählen</p>
   </header>
 
-  <section class="cards" aria-label="教程入口">
-
-    <article class="card main" id="main">
-      <div class="tags"><span>模拟电子</span><span>19 章 · 3D 分步</span></div>
-      <h2>游戏模电</h2>
-      <p class="desc">把电路板按「电压 = 高度」立起来，从硅原子、PN 结、三极管、MOS 管一步步长出来，直到运放、频率响应、反馈、功放、直流电源、调试测量与 ADC。</p>
-      <ul class="grow">
-        <li>19 章 3D 分步讲解，每章卡片可跳到对应的交互图</li>
-        <li>顶栏「实验室」：共射实验台 + 每章交互图</li>
-        <li>软核 / 硬核随时切换，带小沙盒、找故障、小测验与术语表</li>
-      </ul>
-      <a class="go" href="网页源码/电子过山车/index.html"><span>进入《游戏模电》</span><span class="arrow" aria-hidden="true">→</span></a>
+  <section class="cards" aria-label="Language / 语言 / Sprache">
+    <article class="card zh" lang="zh-CN">
+      <p class="code">简体中文</p>
+      <h2>中文</h2>
+      <p class="desc">两套交互式教程，加一间旧实验室：从一颗 PN 结出发，一路走到放大电路、电力电子和电机驱动。每一步都能亲手拖一拖、点一点。</p>
+      <a class="go" href="zh/"><span>进入中文版</span><span class="arrow" aria-hidden="true">→</span></a>
     </article>
 
-    <article class="card le" id="leea">
-      <div class="tags"><span>电力电子 + 电气传动</span><span>LE-EA · 11 章</span></div>
-      <h2>电力电子与电气传动入门</h2>
-      <p class="desc">按德国本科课程把两门课合在一起讲：把电变成电机想要的样子，再让电机把负载转起来。</p>
-      <ul class="grow">
-        <li>H 桥直流电机四象限驱动实验台，可拖动占空比和负载</li>
-        <li>11 章（0–10）+ 补充模块：PFC、变频器整机、驱动保护、编码器、V/f 与 FOC…</li>
-        <li>可旋转视角的 3D 分步讲解；软核是水路和自行车比喻，硬核给推导与例题</li>
-      </ul>
-      <a class="go" href="网页源码/电力电子与电气传动入门/index.html"><span>进入 LE-EA 入门</span><span class="arrow" aria-hidden="true">→</span></a>
+    <article class="card en" lang="en">
+      <p class="code">English</p>
+      <h2>English</h2>
+      <p class="desc">Two interactive tutorials and an old lab: from a single PN junction to amplifiers, power electronics and motor drives. Drag things, poke things, try every step yourself. <em>(Translation in progress — the interface and Chapter 1 of Game Analog Electronics are already in English.)</em></p>
+      <a class="go" href="en/"><span>Enter English</span><span class="arrow" aria-hidden="true">→</span></a>
     </article>
 
-    <article class="card old wide" id="lab">
-      <div class="tags"><span>原版入口</span><span>旧实验室</span></div>
-      <h2>模电图解实验室</h2>
-      <p class="desc">参考童诗白教材的图解复习站：可拖动参数的共射放大电路实验台、示波器、负载线与 Q 点，以及十张章节交互图。新版已并入《游戏模电》的「实验室」，旧入口仍然保留。</p>
-      <a class="go" href="网页源码/模电图解实验室/index.html"><span>打开旧版实验室</span><span class="arrow" aria-hidden="true">→</span></a>
+    <article class="card de" lang="de">
+      <p class="code">Deutsch</p>
+      <h2>Deutsch</h2>
+      <p class="desc">Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang bis zu Verstärkern, Leistungselektronik und Motorantrieben. Zieh, klick und probier jeden Schritt selbst aus. <em>(Übersetzung läuft – Oberfläche und Kapitel 1 von Game Analog Electronics sind bereits auf Deutsch.)</em></p>
+      <a class="go" href="de/"><span>Auf Deutsch</span><span class="arrow" aria-hidden="true">→</span></a>
     </article>
-
-  </section>
-
-  <section class="shots" aria-label="界面截图">
-    <div class="shead">
-      <h2>先看一眼</h2>
-      <p class="sub">以下都是实际运行时的界面截图，不是效果图。</p>
-    </div>
-    <div class="grid">
-      <figure>
-        <img src="docs/images/main-pn.jpg" width="1280" height="800" loading="lazy" alt="《游戏模电》PN 结一章的 3D 电路板与先猜再看卡片">
-        <figcaption>PN 结：二极管为什么单向导电<small>3D 电路板 · 先猜再看 · 分步卡片</small></figcaption>
-      </figure>
-      <figure>
-        <img src="docs/images/le-ea-lab.jpg" width="1280" height="800" loading="lazy" alt="LE-EA 实验台：H 桥直流电机四象限驱动">
-        <figcaption>LE-EA 实验台：H 桥四象限驱动<small>拖动占空比与负载，看能量怎么往回走</small></figcaption>
-      </figure>
-      <figure>
-        <img src="docs/images/le-ea-home.jpg" width="1280" height="800" loading="lazy" alt="LE-EA 首页：从电网到车轮的能量链">
-        <figcaption>LE-EA 首页：从电网到车轮的能量链<small>拖动负载，看每一步损耗怎么变</small></figcaption>
-      </figure>
-      <figure>
-        <img src="docs/images/lab.jpg" width="1280" height="800" loading="lazy" alt="旧版模电图解实验室：共射放大电路实验台与示波器">
-        <figcaption>旧版实验室：共射放大电路实验台<small>拖偏置电阻，看 Q 点、负载线与波形怎么变</small></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="docs" aria-label="讲义与答案">
-    <h2>讲义与答案</h2>
-    <p><code>模电讲义/</code> 20 篇 · <code>模电答案/</code> 11 篇。仓库里的 Markdown 原件可以直接在 GitHub 上读。</p>
-    <p class="docs-links" id="docsLinks">
-      <a data-repo-link="tree/main/模电讲义" hidden>模电讲义（20 篇）</a>
-      <a data-repo-link="tree/main/模电答案" hidden>模电答案（11 篇）</a>
-      <a data-repo-link="" hidden>在 GitHub 上查看仓库</a>
-    </p>
   </section>
 
   <footer>
-    <p>© 2026 dannyzhou2004 · 代码 <a href="LICENSE">MIT</a>，讲义与讲解文字 <a href="LICENSE-CONTENT">CC BY-NC-SA 4.0</a> · 由 Danny 编写与审校。</p>
-    <p>纯静态站点，没有后端、没有统计脚本，也不请求外部 CDN：three.js 与字体都随仓库本地托管，可离线运行。</p>
-    <p>本地预览：在仓库根目录运行 <code>python -m http.server 8000</code>，再打开 http://localhost:8000/ 。发布与私有服务器部署见 <a href="PUBLISHING.md">PUBLISHING.md</a>；参考的教材与原创声明见 <a href="README.md">README.md</a>。</p>
+    <p>© 2026 dannyzhou2004 · Code MIT · Content CC BY-NC-SA 4.0</p>
   </footer>
-
 </main>
-<script>
-(function () {
-  // GitHub Pages（项目站点）上自动补全“到 GitHub 看原件”的链接；本地或其他托管环境不显示。
-  var host = location.hostname;
-  if (!/\.github\.io$/i.test(host)) return;
-  var user = host.split('.')[0];
-  var segments = location.pathname.split('/').filter(Boolean);
-  var repo = segments.length ? segments[0] : (user + '.github.io');
-  var base = 'https://github.com/' + user + '/' + repo;
-  var links = document.querySelectorAll('#docsLinks a[data-repo-link]');
-  for (var i = 0; i < links.length; i++) {
-    var a = links[i];
-    var rel = a.getAttribute('data-repo-link');
-    a.href = rel ? base + '/' + encodeURI(rel) : base;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.hidden = false;
-  }
-})();
-</script>
 </body>
 </html>

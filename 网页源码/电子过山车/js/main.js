@@ -21,8 +21,8 @@
   const stepsE = CIRC ? stepsP : CH === 1 ? StoryM1(W, M, ctx, stepsP) : CH === 2 ? StoryM2(W, M, ctx, stepsP) : StoryM3(W, M, ctx, stepsP);
   let steps = level === 'easy' ? stepsE : stepsP;
   $('brandSub').textContent = '第 ' + CH + ' 章 · ' + CHAPTERS[CH - 1][0];
-  { const sel = $('chSel'); sel.innerHTML = CHAPTERS.map((c, i) => `<option value="${i + 1}"${c[1] ? '' : ' disabled'}${i + 1 === CH ? ' selected' : ''}>第 ${i + 1} 章 · ${c[0]}${c[1] ? '' : '（制作中）'}</option>`).join(''); sel.addEventListener('change', () => { location.hash = '#ch' + sel.value; }); }
-  addEventListener('hashchange', () => { if (/^#lab/.test(location.hash)) { if (window.LabView) LabView.open(LabView.fromHash()); return; } location.reload(); });
+  { const sel = $('chSel'); sel.innerHTML = CHAPTERS.map((c, i) => `<option value="${i + 1}"${c[1] ? '' : ' disabled'}${i + 1 === CH ? ' selected' : ''}>第 ${i + 1} 章 · ${c[0]}${c[1] ? '' : '（制作中）'}</option>`).join(''); sel.addEventListener('change', () => { location.href = location.pathname + '#ch' + sel.value; }); }
+  addEventListener('hashchange', () => { if (/^#lab/.test(location.hash)) { if (window.LabView) LabView.open(LabView.fromHash()); return; } location.href = location.pathname + location.hash; });
   let idx = 0, stepT = 0, hard = store.get('hard', false), fp = false;
   W.timeScale = 1;
   /* 全局动画速度（顶栏拖动条）：所有动画、讲解节奏都乘上它；记在浏览器里，换章节不变 */
@@ -81,6 +81,7 @@
   /* [6,7,13,14,15,16] → "7–8、14–17" */
   function rangeTxt(a) { a = [...a].sort((x, y) => x - y); const out = []; let s0 = a[0], p = a[0]; for (let i = 1; i <= a.length; i++) { if (a[i] === p + 1) { p = a[i]; continue; } out.push(s0 === p ? `${s0 + 1}` : `${s0 + 1}–${p + 1}`); s0 = p = a[i]; } return out.join('、'); }
   function render() {
+    const trNote = $('trNote'); if (trNote) trNote.hidden = !(CH > 1);
     const st = steps[idx];
     $('cSec').textContent = st.sec + (st.fault ? '' : st.play ? ' · 小沙盒' : '') + (level === 'easy' && st.phys && !CIRC ? ` · 对应硬核第 ${rangeTxt(st.phys)} 步` : '');
     /* 软核：有专门写的 noteS 才叫"比喻不准的地方"；电路章节没写 noteS 时显示的是硬核那段，标题也要说"简化了什么" */
@@ -138,6 +139,15 @@
     for (let i = 0; i < 300; i++) sim.step(1 / 30); sim.events.length = 0; W.hero = null; W.heroHole = null;
   }
   function labelsFor(st) { return $('bLbl').getAttribute('aria-pressed') === 'true' && !fp && !guessing() ? st.labels : []; }
+  /* i18n: language switch — keeps chapter & step via ?step=N#chN */
+  const LANG = 'zh';
+  const LANG_URLS = { zh: './index.html', en: '../../en/网页源码/电子过山车/index.html', de: '../../de/网页源码/电子过山车/index.html' };
+  function syncLangLinks() {
+    var q = '?step=' + (idx + 1) + '#ch' + CH;
+    var box = document.getElementById('langNav');
+    if (box) { var as = box.querySelectorAll('a[data-lang]'); for (var i = 0; i < as.length; i++) { var k = as[i].getAttribute('data-lang'); if (LANG_URLS[k]) as[i].href = LANG_URLS[k] + q; as[i].setAttribute('aria-current', k === LANG ? 'page' : 'false'); } }
+    try { history.replaceState(null, '', location.pathname + q); } catch (e) { }
+  }
   function go(i) {
     idx = Math.max(0, Math.min(steps.length - 1, i)); stepT = 0; W.autoHero = false;
     const st = steps[idx]; OV.hide(); st.enter.call(st);
@@ -147,6 +157,7 @@
     if (!fp) ctx.goCam(st.cam);
     render(); $('card').scrollTop = 0; store.set('pos' + CH + level, idx);
     $('cSpeed').textContent = W.timeScale > 1.01 && !st.play ? `快进 ${W.timeScale}×` : '';
+    syncLangLinks();
   }
   $('bPrev').onclick = () => go(idx - 1);
   $('bReplay').onclick = () => go(idx);
@@ -203,10 +214,11 @@
     requestAnimationFrame(loop);
   }
   const lastPos = store.get('pos' + CH + level, 0);
-  go(0);
+  let startStep = null; try { const sp = new URLSearchParams(location.search).get('step'); if (sp) { const v = parseInt(sp, 10); if (v >= 1 && v <= steps.length) startStep = v - 1; } } catch (e) { }
+  go(startStep == null ? 0 : startStep);
   if (window.Guide) Guide.mount(CH, CIRC, level);
   /* 接着上次看：这一章上次看到第几步 */
-  { const k = 'pos' + CH + level, last = lastPos;
+  if (startStep == null) { const k = 'pos' + CH + level, last = lastPos;
     if (last > 0 && last < steps.length) {
       const t = document.createElement('div'); t.id = 'resume'; t.innerHTML = `上次看到第 ${last + 1} 步「${steps[last].title}」<button class="btn pri" type="button" data-r="go">接着看</button><button class="btn" type="button" data-r="x">从头开始</button>`;
       document.body.appendChild(t); store.set(k, last);

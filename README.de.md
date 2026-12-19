@@ -14,7 +14,7 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 [![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
-**[🌐 Live ansehen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/)** · [📖 Skript](模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Schnellstart](#schnellstart) · [🐳 Selbst hosten](#privater-server--docker) · [📜 Lizenz](#lizenz-und-copyright)
+**[🌐 Live ansehen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/)** · [📖 Skript](模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Schnellstart](#schnellstart) · [🐳 Selbst hosten](#privater-server--docker) · [📜 Lizenz](#lizenz-und-copyright)
 
 </div>
 
@@ -34,7 +34,7 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 | **Einführung in Leistungselektronik und Elektrische Antriebe (LE-EA)** | Leistungselektronik + Antriebstechnik | 11 Kapitel (0–10) + ein Vierquadranten-Prüfstand für den H-Brücken-Gleichstromantrieb + Zusatzmodule (PFC, komplette Umrichter, Ansteuerung und Schutz, Geber, U/f- und FOC-Regelung, Betriebsarten laut Typenschild, …) | [Öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
 | **Analog-Elektronik-Labor (klassische Version)** | Analogelektronik · interaktive Diagramme | Ein grafischer Wiederholungskurs nach Tong Shibai, *Grundlagen der analogen Elektroniktechnik* (童诗白《模拟电子技术基础》): Messplatz für die Emitterschaltung, Oszilloskop, Lastgerade und Arbeitspunkt sowie 10 Kapitel mit interaktiven Diagrammen. Die neue Version steckt im „Labor“ von Game Analog Electronics | [Klassiker öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%A8%A1%E7%94%B5%E5%9B%BE%E8%A7%A3%E5%AE%9E%E9%AA%8C%E5%AE%A4/index.html) |
 
-> Haupteingang: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> ; für die lokale Vorschau siehe [Schnellstart](#schnellstart).
+> Sprachauswahl: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> – 中文: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>zh/ · English: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>en/ · Deutsch: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>de/ ; für die lokale Vorschau siehe [Schnellstart](#schnellstart).
 
 ## Highlights
 
@@ -86,7 +86,7 @@ Mehr dazu (GitHub Pages, nginx-Konfiguration, bekannte Hinweise) in [PUBLISHING.
 
 ```text
 .
-├── index.html                      # Einstieg für GitHub Pages (chinesische Startseite)
+├── index.html                      # Einstieg für GitHub Pages (Sprachauswahl: / → zh/ en/ de/)
 ├── 网页源码/
 │   ├── 电子过山车/                  # Game Analog Electronics, 19 Kapitel (3D Schritt für Schritt)
 │   │   └── lab/                    # eingebettetes Analog-Elektronik-Labor
@@ -98,7 +98,7 @@ Mehr dazu (GitHub Pages, nginx-Konfiguration, bekannte Hinweise) in [PUBLISHING.
 │   ├── vendor/three.min.js         # selbst gehostetes three.js 0.160.0 (MIT)
 │   └── fonts/                      # Libre Franklin / Archivo (OFL) + fonts.css
 ├── docs/images/                    # Screenshots für README / Startseite & Social Preview
-├── en/ · de/                       # Englisch- / Deutsch-Übersetzungspilot (Startseite, README; P1–P3 folgen)
+├── zh/ · en/ · de/                  # dreisprachige Startseiten (zh-Startseite liegt jetzt in zh/; EN/DE-Seitenkopien folgen)
 ├── docs/i18n/glossary.md           # Glossar Chinesisch–Englisch–Deutsch
 ├── deploy/nginx.conf               # nginx-Konfiguration für einen privaten Server
 ├── Dockerfile · compose.yaml       # Selbst-Hosting mit einem Befehl

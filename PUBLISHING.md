@@ -117,7 +117,8 @@ python -m http.server 8000
 
 | 路径 | 内容 |
 |---|---|
-| `index.html` | GitHub Pages 首页（总入口） |
+| `index.html` | GitHub Pages 总入口：三语选择页（`/` → `zh/` `en/` `de/`） |
+| `zh/` | 中文 landing（原根目录 landing 已搬到 `zh/index.html`） |
 | `网页源码/电子过山车/` | 《游戏模电》源码（19 章）；`lab/` 是内嵌的模电图解实验室 |
 | `网页源码/电力电子与电气传动入门/` | LE-EA 源码（11 章 + 实验台 + 补充模块）；`softfix/` 是软核文字补丁 |
 | `网页源码/模电图解实验室/` | 旧版实验室入口（与 `电子过山车/lab/` 内容相同） |
@@ -125,7 +126,7 @@ python -m http.server 8000
 | `assets/vendor/` | `three.min.js`（0.160.0）+ `THREE-LICENSE.txt`（MIT） |
 | `assets/fonts/` | Libre Franklin、Archivo 的 woff2 子集 + `fonts.css` + OFL 许可文本 |
 | `docs/images/` | README 与首页截图（`hero-main-3d.jpg` 等 7 张）+ 社交预览图 `social-preview.png` |
-| `en/`、`de/` | 英语 / 德语翻译试点（P0）：`index.html` landing；后续 P1–P3 放同构的网页源码与讲义/答案 |
+| `en/`、`de/` | 英文 / 德文 landing + `网页源码/电子过山车/` 同构副本（P1 第一批：界面壳 + 第 1 章软核/硬核；2–19 章正文暂中文）。`lab/` 副本暂保留中文 |
 | `README.en.md`、`README.de.md` | 英文 / 德文 README（根 README 顶部有语言切换） |
 | `docs/i18n/` | 中-英-德术语对照表 `glossary.md` 与多语言进度说明 |
 | `deploy/nginx.conf`、`Dockerfile`、`compose.yaml`、`.dockerignore` | 私有服务器 Docker 部署 |
@@ -148,6 +149,6 @@ python -m http.server 8000
   `location.pathname` 自动区分两处位置）；以后改动需两边同步。
 - **GitHub Pages 配置**：`.nojekyll` 存在，workflow 的 `upload-pages-artifact` 设了 `include-hidden-files: true`（默认会排除 `.nojekyll`）。
 - **仓库展示**：README 已补横幅截图、状态徽章、在线入口表、2×2 截图、快速开始、目录树与各目录索引页（`网页源码/README.md`、`模电讲义/README.md`、`模电答案/README.md`、`assets/README.md`、`docs/README.md`）；首页加了 4 张截图与锚点（`#main` / `#leea` / `#lab`）。GitHub 的社交预览图需在仓库 **Settings → General → Social preview** 手动上传 `docs/images/social-preview.png`（API 不支持设置）；仓库 homepage、description、topics 已通过 CLI 设置。
-- **多语言（2026-12-19 起）**：已按用户决定采用「同仓库 + `en/`、`de/` 子目录，中文留根目录，共享 assets」；P0 试点已上线：`en/index.html`、`de/index.html`、`README.en.md`、`README.de.md`、中文/英文/德文 landing 互相切换、`docs/i18n/glossary.md`（中-英-德，约 230 条）。德文用 du 口吻。P1（游戏模电）→ P2（LE-EA）→ P3（讲义/答案）待做。
+- **多语言（2026-12-19 起）**：同仓库、`zh/` `en/` `de/` 三语 landing 并列，根 `/` 为三语选择页（三张等权卡片，不检测语言）；中文交互站与讲义留在根目录（原有深链接不变），共享 `assets/`、`docs/images/`。P0（README、landing、约 230 条中英德术语表）已上线。**P1 第一批已完成**：`en/网页源码/电子过山车/`、`de/网页源码/电子过山车/` 副本——全站界面壳（19 章名、小节名、新手指南、UI 文案等）+ 第 1 章软核 15 步与硬核 29 步全部文案（含第 1 章总结/比喻/小测验/89 条术语条目）。第 2–19 章正文保留中文并在卡片顶部显示“翻译中”提示；章节下拉保留可点。站内顶栏右侧有 中 · EN · DE 切换，保留当前章/步（`?step=N#chN`，N 为 1-based 显示步号）；中文/英文/德文页面均支持 `?step=`；切换章节会自动清掉旧的 `?step`。英文/德文 landing 的《游戏模电》按钮已指向对应语言版本，其它按钮暂指向中文原版。德文用 du 口吻；术语按 `docs/i18n/glossary.md`。⏳ 待做：P1 余下 16 章逐批、P2 LE-EA、P3 讲义/答案；截图替换待 P1/P2 完成后。
 - **上线验证（2026-12-19）**：GitHub Actions “Deploy static site to GitHub Pages” 已成功运行并发布；线上 9 条路由（首页、游戏模电首页/第 1 章/第 19 章/实验室、LE-EA 首页/第 1 章/实验室、旧版实验室）用 headless Chrome 检查：0 个报错、0 个 404、0 个外部主机请求，3D 与字体正常加载。
 - **仍未实测**：Docker 镜像构建与运行（本机未安装 Docker）、私有服务器真机部署；可在服务器上按上文 `docker compose up -d --build` 验收。
