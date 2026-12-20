@@ -61,27 +61,27 @@
       { node: 'n', pts: [[-3.6, 1.5], [-3.0, 1.5], [-3.0, -0.5]], cur: n => n.by.R2N.i, cond: m('sum') }
     ],
     comps: [
-      { id: 'V1', sym: 'u_I1', kind: 'S', na: 'gnd', pa: [-7.5, 2.4], nb: 'in1', pb: [-7.5, 0.4], label: () => has2() ? '输入 u_I1' : '输入 u_I', soft: () => has2() ? '活塞 1' : '活塞 u_I', lp: [-7.5, 1.4], lnode: 'in1', ldx: -0.6, lcls: 'left' },
-      { id: 'V2', sym: 'u_I2', kind: 'S', na: 'gnd', pa: [-6, 2.9], nb: 'in2', pb: [-6, 1.9], label: '输入 u_I2', soft: '活塞 2', lp: [-6, 2.4], lnode: 'in2', ldx: 0.001, ldz: 1.5, cond: has2 },
-      { id: 'R1', sym: 'R_1', kind: 'R', na: 'in1', pa: [-5.6, -0.5], nb: 'n', pb: [-3.6, -0.5], label: 'R_1', soft: '细管 R_1', lp: [-4.6, -1.0], lnode: 'n', ldx: 0.001, cond: () => P.mode !== 'dif' },
-      { id: 'CI', sym: 'C', kind: 'C', na: 'in1', pa: [-5.0, -0.5], nb: 'n', pb: [-4.2, -0.5], label: '电容 C', soft: '橡皮膜 C', lp: [-4.6, -1.1], lnode: 'n', ldx: 0, cond: m('dif'), memb: n => n.by.CI.i * 3000 },
-      { id: 'RF', sym: 'R_f', kind: 'R', na: 'out', pa: [1.4, -1.8], nb: 'n', pb: [-1.4, -1.8], label: 'R_f', soft: '回流细管 R_f', lp: [0, -2.3], lnode: 'n', ldx: 0, cond: () => P.mode !== 'int' },
-      { id: 'CF', sym: 'C', kind: 'C', na: 'out', pa: [0.4, -1.8], nb: 'n', pb: [-0.4, -1.8], label: '电容 C', soft: '回流橡皮膜 C', lp: [0, -2.4], lnode: 'n', ldx: 0, cond: m('int'), memb: n => n.by.CF.i * 3000 },
-      { id: 'R2N', sym: 'R_2', kind: 'R', na: 'in2', pa: [-5.2, 1.5], nb: 'n', pb: [-3.6, 1.5], label: 'R_2', soft: '细管 R_2', lp: [-4.4, 1.1], lnode: 'in2', ldx: 0.001, ldz: 1.5, cond: m('sum') },
-      { id: 'R2P', sym: 'R_2', kind: 'R', na: 'in2', pa: [-5.2, 1.5], nb: 'p', pb: [-3.6, 1.5], label: 'R_2', soft: '细管 R_2', lp: [-4.4, 1.1], lnode: 'in2', ldx: 0.001, ldz: 1.5, cond: m('sub') },
-      { id: 'R3', sym: 'R_3', sside: -1, kind: 'R', na: 'p', pa: [-1.8, 1.9], nb: 'gnd', pb: [-1.8, 3.0], label: 'R_3', soft: '细管 R_3', lp: [-1.8, 2.45], lnode: 'p', ldx: -0.5, lcls: 'left', cond: m('sub') },
-      { id: 'OA', kind: 'A', sym: 'A', np: 'p', pp: [-1, 0.5], nn: 'n', pn: [-1, -0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: '运放', soft: '超级阀门', lnode: 'out', ldx: 0.6, ldz: 0.7 },
-      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [4.2, 0.6], nb: 'gnd', pb: [4.2, 2.4], label: '负载 R_L', soft: '负载细管', lp: [4.2, 1.5], lnode: 'out', ldx: 0.5 }
+      { id: 'V1', sym: 'u_I1', kind: 'S', na: 'gnd', pa: [-7.5, 2.4], nb: 'in1', pb: [-7.5, 0.4], label: () => has2() ? 'Eingang u_I1' : 'Eingang u_I', soft: () => has2() ? 'Kolben 1' : 'Kolben u_I', lp: [-7.5, 1.4], lnode: 'in1', ldx: -0.6, lcls: 'left' },
+      { id: 'V2', sym: 'u_I2', kind: 'S', na: 'gnd', pa: [-6, 2.9], nb: 'in2', pb: [-6, 1.9], label: 'Eingang u_I2', soft: 'Kolben 2', lp: [-6, 2.4], lnode: 'in2', ldx: 0.001, ldz: 1.5, cond: has2 },
+      { id: 'R1', sym: 'R_1', kind: 'R', na: 'in1', pa: [-5.6, -0.5], nb: 'n', pb: [-3.6, -0.5], label: 'R_1', soft: 'dünnes Rohr R_1', lp: [-4.6, -1.0], lnode: 'n', ldx: 0.001, cond: () => P.mode !== 'dif' },
+      { id: 'CI', sym: 'C', kind: 'C', na: 'in1', pa: [-5.0, -0.5], nb: 'n', pb: [-4.2, -0.5], label: 'Kondensator C', soft: 'Gummimembran C', lp: [-4.6, -1.1], lnode: 'n', ldx: 0, cond: m('dif'), memb: n => n.by.CI.i * 3000 },
+      { id: 'RF', sym: 'R_f', kind: 'R', na: 'out', pa: [1.4, -1.8], nb: 'n', pb: [-1.4, -1.8], label: 'R_f', soft: 'Rücklaufrohr R_f', lp: [0, -2.3], lnode: 'n', ldx: 0, cond: () => P.mode !== 'int' },
+      { id: 'CF', sym: 'C', kind: 'C', na: 'out', pa: [0.4, -1.8], nb: 'n', pb: [-0.4, -1.8], label: 'Kondensator C', soft: 'Rücklaufmembran C', lp: [0, -2.4], lnode: 'n', ldx: 0, cond: m('int'), memb: n => n.by.CF.i * 3000 },
+      { id: 'R2N', sym: 'R_2', kind: 'R', na: 'in2', pa: [-5.2, 1.5], nb: 'n', pb: [-3.6, 1.5], label: 'R_2', soft: 'dünnes Rohr R_2', lp: [-4.4, 1.1], lnode: 'in2', ldx: 0.001, ldz: 1.5, cond: m('sum') },
+      { id: 'R2P', sym: 'R_2', kind: 'R', na: 'in2', pa: [-5.2, 1.5], nb: 'p', pb: [-3.6, 1.5], label: 'R_2', soft: 'dünnes Rohr R_2', lp: [-4.4, 1.1], lnode: 'in2', ldx: 0.001, ldz: 1.5, cond: m('sub') },
+      { id: 'R3', sym: 'R_3', sside: -1, kind: 'R', na: 'p', pa: [-1.8, 1.9], nb: 'gnd', pb: [-1.8, 3.0], label: 'R_3', soft: 'dünnes Rohr R_3', lp: [-1.8, 2.45], lnode: 'p', ldx: -0.5, lcls: 'left', cond: m('sub') },
+      { id: 'OA', kind: 'A', sym: 'A', np: 'p', pp: [-1, 0.5], nn: 'n', pn: [-1, -0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: 'OPV', soft: 'Superventil', lnode: 'out', ldx: 0.6, ldz: 0.7 },
+      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [4.2, 0.6], nb: 'gnd', pb: [4.2, 2.4], label: 'Last R_L', soft: 'Lastrohr', lp: [4.2, 1.5], lnode: 'out', ldx: 0.5 }
     ],
     grounds: [[1, 3.2]],
     schemText: [{ t: 'u_O', at: [3.4, -0.45], c: '#c2410c' }, { t: 'u_N', at: [-2.0, -0.95], c: '#0f766e' }],
     probes: [
-      { node: 'n', pt: [-2.0, -0.5], label: 'u_N', soft: '− 口水位', dz: 0.35 },
-      { node: 'out', pt: [3.4, 0], label: 'u_O', soft: '输出水位', dz: 0.4 },
-      { node: 'in1', pt: [-6.6, -0.5], label: 'u_I1', soft: '活塞 1 水位', dz: -0.35 }
+      { node: 'n', pt: [-2.0, -0.5], label: 'u_N', soft: 'Wasserstand am −-Eingang', dz: 0.35 },
+      { node: 'out', pt: [3.4, 0], label: 'u_O', soft: 'Wasserstand am Ausgang', dz: 0.4 },
+      { node: 'in1', pt: [-6.6, -0.5], label: 'u_I1', soft: 'Wasserstand von Kolben 1', dz: -0.35 }
     ],
     inLabel: () => P.mode === 'sum' || P.mode === 'sub' ? 'u_I1' : 'u_I', outLabel: () => 'u_O', thirdLabel: () => has2() ? 'u_I2' : '',
     probe(net, W) { return [W.t, net.v('in1'), net.v('out'), net.v('in2')]; }
   };
-  CircuitLayouts.op.variants = [{ label: '反相比例', P: { mode: 'inv' } }, { label: '求和', P: { mode: 'sum' } }, { label: '减法', P: { mode: 'sub' } }, { label: '积分', P: { mode: 'int' } }, { label: '微分', P: { mode: 'dif' } }];   // 电路图"并列对照"
+  CircuitLayouts.op.variants = [{ label: 'Invertierender Verstärker', P: { mode: 'inv' } }, { label: 'Summieren', P: { mode: 'sum' } }, { label: 'Subtrahieren', P: { mode: 'sub' } }, { label: 'Integrieren', P: { mode: 'int' } }, { label: 'Differenzieren', P: { mode: 'dif' } }];   // 电路图"并列对照"
 })();

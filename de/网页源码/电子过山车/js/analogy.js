@@ -1,4 +1,4 @@
-﻿/* 软核比喻对照表：每章一张。每个比喻都是"拐杖"——标出它对应真实里的什么，以及在哪类问题上会推错；
+/* 软核比喻对照表：每章一张。每个比喻都是"拐杖"——标出它对应真实里的什么，以及在哪类问题上会推错；
    关键地方再给第二个比喻，说清各自适用在哪、不适用在哪。出现在章末总结图的下方（"比喻对照表"）。
    rows：[比喻里的东西, 真实里对应, 在哪类问题上会推错]；second：[第二个比喻, 适合讲什么, 不适合讲什么]。 */
 window.Analogy = (function () {
@@ -53,130 +53,130 @@ window.Analogy = (function () {
       second: [['Thermostat', 'Zeigt die Idee „Abweichung automatisch korrigieren“', 'Erklärt nicht, dass mehrere Gleichstromgrößen gleichzeitig gelten: Dafür brauchst du Gleichungen']]
     },
     6: {
-      base: WATER + '；控制口接大膜 / 小膜 = 输入电阻大 / 小',
+      base: WATER + '; große / kleine Membran am Steueranschluss = großer / kleiner Eingangswiderstand',
       rows: [
-        ['接大膜', '输入电阻大', '"晃不动"只是对晃动；平时的水位仍在。别推成"共基输入端没有直流"。'],
-        ['0.7 V 的差', '共集：发射极跟着基极', '0.7 V 会随电流略变，所以跟随略小于 1，不是恰好等于 1。'],
-        ['不放大电压的"跟随"', '电流放大 + 阻抗变换', '别推成"共集没用"：它让重负载、高内阻信号源也能被带动。']
+        ['Große Membran anschließen', 'Großer Eingangswiderstand', '„Lässt sich kaum bewegen“ gilt nur für das Wackeln; der Wasserstand im Ruhezustand bleibt. Leite daraus nicht ab, dass „der Eingang der Basisschaltung keinen Gleichstrom hat“.'],
+        ['Der Unterschied von 0.7 V', 'Kollektorschaltung: Der Emitter folgt der Basis', 'Die 0.7 V ändern sich mit dem Strom ein wenig; deshalb ist die Verstärkung etwas kleiner als 1 und nicht genau gleich 1.'],
+        ['„Folgen“ ohne Spannungsverstärkung', 'Stromverstärkung + Impedanzwandlung', 'Leite daraus nicht ab, dass „die Kollektorschaltung nutzlos ist“: Sie treibt auch schwere Lasten und Quellen mit hohem Innenwiderstand an.']
       ],
-      second: [['变速箱（齿轮）', '讲阻抗变换：电压不变、换成大力气', '讲不了相位（同相 / 反相）']]
+      second: [['Getriebe (Zahnräder)', 'Erklärt die Impedanzwandlung: Die Spannung bleibt, die Kraft wird groß', 'Kann die Phase nicht erklären (phasengleich / phasenverkehrt)']]
     },
     7: {
-      base: WATER + '；两个水箱 = 两只管子，尾巴 = 共用的恒流水源',
+      base: WATER + '; zwei Wasserbehälter = zwei Transistoren, der Schwanz = die gemeinsame Konstantstromquelle',
       rows: [
-        ['两个水箱一起涨潮', '共模信号', '真实两管是独立的，只共用尾巴；水箱连通会拉平差别，电路里没有这回事。'],
-        ['一边升一边降', '差模信号', '差模能被放大，是因为尾巴电流不变，一边多一边少。'],
-        ['负的尾巴水位', '负电源 V_EE', '负电压并不神秘，只是比水池水面还低一层。']
+        ['Beide Behälter steigen gemeinsam', 'Gleichtaktsignal', 'In Wirklichkeit sind die beiden Transistoren getrennt und teilen nur den Schwanz; verbundene Behälter würden die Unterschiede ausgleichen – das gibt es in der Schaltung nicht.'],
+        ['Einer steigt, der andere sinkt', 'Gegentaktsignal', 'Gegentakt lässt sich verstärken, weil der Schwanzstrom gleich bleibt: Auf der einen Seite mehr, auf der anderen weniger.'],
+        ['Negativer Wasserstand am Schwanz', 'Negative Versorgung V_EE', 'Negative Spannung ist nichts Geheimnisvolles – sie liegt nur eine Ebene tiefer als der Wasserspiegel des Beckens.']
       ],
-      second: [['跷跷板', '讲"差模一上一下 / 共模整体抬高"最直观', '讲不了 K_CMR 的大小：那要看尾巴的内阻']]
+      second: [['Wippe', 'Macht „Gegentakt: einer rauf, einer runter / Gleichtakt: alles hebt sich gemeinsam“ am anschaulichsten', 'Kann die Größe von K_CMR nicht erklären: Dafür musst du den Innenwiderstand des Schwanzes ansehen']]
     },
     8: {
-      base: WATER + '；电流镜 = 共用一个手柄的两个水龙头',
+      base: WATER + '; Stromspiegel = zwei Wasserhähne mit einem gemeinsamen Griff',
       rows: [
-        ['共用手柄', '镜像电流源', '真实两只管子不完全一样，复制有 1%–2% 的误差，还受 β、输出电压影响；"一样大"只是近似。'],
-        ['自动调节的负载', '有源负载', '增益上千是因为"对直流压降小、对信号像很大的电阻"；别推成"负载越大越好"，直流压降会吃掉管子的电压。'],
-        ['超级阀门', '运放', '真实的运放要接正、负电源，输出到不了电源值，只能到约 ±11 V。']
+        ['Gemeinsamer Griff', 'Stromspiegel', 'In Wirklichkeit sind die beiden Transistoren nicht ganz gleich; das Kopieren hat einen Fehler von 1%–2% und hängt auch von β und der Ausgangsspannung ab; „gleich groß“ gilt nur näherungsweise.'],
+        ['Selbst einstellende Last', 'Aktive Last', 'Die Verstärkung in die Tausende kommt daher, dass sie „für Gleichstrom nur einen kleinen Spannungsabfall macht, für das Signal aber wie ein sehr großer Widerstand wirkt“; leite daraus nicht ab, dass „eine größere Last immer besser ist“ – der Gleichspannungsabfall frisst die Spannung des Transistors auf.'],
+        ['Superventil', 'OPV', 'Ein echter OPV braucht positive und negative Versorgung; der Ausgang erreicht die Versorgungsspannung nicht, sondern nur etwa ±11 V.']
       ],
-      second: [['复印机', '讲"电流镜 = 复制一份电流"', '讲不了"为什么复制的电流能当高阻值负载"']]
+      second: [['Fotokopierer', 'Erklärt „Stromspiegel = eine Kopie des Stroms“', 'Kann nicht erklären, „warum der kopierte Strom als hochohmige Last dienen kann“']]
     },
     9: {
-      base: WATER + '；橡皮膜 = 电容，水的惯性 = 频率上的延迟',
+      base: WATER + '; Gummimembran = Kondensator, Trägheit des Wassers = Verzögerung über der Frequenz',
       rows: [
-        ['水有惯性', '电容充放电需要时间', '电路里的电子几乎没有惯性；延迟全来自电容充放电，不要把"水的质量"当成原因。'],
-        ['小膜（结电容）', 'C_π、C_μ', '结电容拆不掉，还随电压变；水路里的膜拆得掉。'],
-        ['密勒放大', 'C_μ × (1+|A|)', '"放大 100 倍"其实是膜两边的压差大了约 101 倍；不是膜自己变大了。']
+        ['Das Wasser hat Trägheit', 'Laden und Entladen des Kondensators braucht Zeit', 'Die Elektronen im Stromkreis haben kaum Trägheit; die Verzögerung kommt allein vom Laden und Entladen der Kondensatoren. Schiebe nicht die „Masse des Wassers“ als Ursache vor.'],
+        ['Kleine Membran (Sperrschichtkapazität)', 'C_π, C_μ', 'Sperrschichtkapazitäten kannst du nicht ausbauen, und sie ändern sich mit der Spannung; die Membran im Wasserkreis schon.'],
+        ['Millerverstärkung', 'C_μ × (1+|A|)', '„100-fache Vergrößerung“ heißt in Wahrheit, dass die Spannungsdifferenz an der Membran etwa 101-mal so groß ist; die Membran selbst wird nicht größer.']
       ],
-      second: [['弹簧 + 重物', '讲"快了就跟不上"（高频下降）', '讲不了"放大倍数为什么还按指数 / 倍频程掉"']]
+      second: [['Feder + Masse', 'Erklärt „zu schnell kann nicht mehr folgen“ (Hochfrequenzabfall)', 'Kann nicht erklären, „warum die Verstärkung trotzdem exponentiell / pro Oktave fällt“']]
     },
     10: {
-      base: WATER + '；回流细管 = 反馈网络，超级阀门 = 运放',
+      base: WATER + '; Rücklaufrohr = Rückkopplungsnetzwerk, Superventil = OPV',
       rows: [
-        ['浮球式回流', '负反馈', '增益的"稳"来自 A 远大于 1/F；别推成"反馈让运放自己变好了"。运放没变，是整个电路对它不敏感了。'],
-        ['关死的阀门', '饱和输出', '"关死"其实是 −11 V，不是 0 V。'],
-        ['迟到的回流', '相移 → 自激', '水路里的延迟靠水的惯性；运放里是各级电容造成的相位滞后。']
+        ['Schwimmer-Rücklauf', 'Gegenkopplung', 'Die „Stabilität“ der Verstärkung kommt daher, dass A viel größer als 1/F ist; leite daraus nicht ab, „die Rückkopplung macht den OPV selbst besser“. Der OPV ist unverändert, nur die ganze Schaltung ist ihm gegenüber unempfindlich geworden.'],
+        ['Geschlossenes Ventil', 'Gesättigter Ausgang', '„Geschlossen“ heißt in Wirklichkeit −11 V, nicht 0 V.'],
+        ['Verspäteter Rücklauf', 'Phasenverschiebung → Selbsterregung', 'Die Verzögerung im Wasserkreis beruht auf der Trägheit des Wassers; im OPV ist es die Phasenverzögerung durch die Kapazitäten der einzelnen Stufen.']
       ],
-      second: [['恒温器 / 自动驾驶', '讲"偏了就往回拉"的想法', '讲不了"增益换带宽"这笔账：那要看 GBW']]
+      second: [['Thermostat / Tempomat', 'Erklärt die Idee „weicht es ab, wird zurückgezogen“', 'Kann die Rechnung „Verstärkung gegen Bandbreite“ nicht erklären: Dafür musst du die GBW ansehen']]
     },
     11: {
-      base: WATER + '；水位计 = 虚短，− 口水位 = 虚地',
+      base: WATER + '; Wasserstandsanzeiger = virtueller Kurzschluss, Wasserstand am −-Anschluss = virtuelle Masse',
       rows: [
-        ['− 口水位 = 水面', '虚地', '实际有几十微伏，不是真的接了水池；加大反馈电阻时偏差才会显出来。'],
-        ['不吃水的口', '虚断', '真实运放也有 nA 级输入电流；"不吃水"只是近似。'],
-        ['不漏的橡皮膜', '理想电容（积分）', '真实电容会漏、输出会飘到饱和；输入带一点直流时尤其明显。']
+        ['Wasserstand am −-Anschluss = Wasseroberfläche', 'Virtuelle Masse', 'In Wirklichkeit sind es einige zehn Mikrovolt – er ist nicht wirklich an den Wassertank angeschlossen. Erst bei größerem Rückkopplungswiderstand wird die Abweichung sichtbar.'],
+        ['Ein Anschluss, der kein Wasser trinkt', 'Virtueller Leerlauf', 'Ein echter OPV hat auch einen Eingangsstrom im nA-Bereich; „trinkt kein Wasser“ ist nur eine Näherung.'],
+        ['Eine dichte Gummimembran', 'Idealer Kondensator (Integration)', 'Ein echter Kondensator hat Leckstrom, und der Ausgang läuft bis in die Sättigung – besonders wenn am Eingang etwas Gleichspannung liegt.']
       ],
-      second: [['跷跷板', '讲"虚短：两个口跟着一起动"', '讲不了求和、积分']]
+      second: [['Wippe', 'Erklärt „virtueller Kurzschluss: Beide Anschlüsse bewegen sich gemeinsam“', 'Kann Summieren und Integrieren nicht erklären']]
     },
     12: {
-      base: WATER + '；细管 + 水箱 = RC，筛子 = 滤波',
+      base: WATER + '; dünnes Rohr + Wassertank = RC, Sieb = Filter',
       rows: [
-        ['筛子', '滤波器', '筛子挡"大小"；RC 低通挡的是"快慢"：快的被水箱分流到地，慢的通过。'],
-        ['水箱分流', 'RC 低通', '一接负载，负载就并在水箱上一起分流，特性会变；这是"无源滤波怕负载"的原因。'],
-        ['加一个跟随器', '有源滤波', '跟随器只是隔开，本身并不滤波；滤波的仍然是前面的 RC。']
+        ['Sieb', 'Filter', 'Das Sieb hält „groß“ zurück; der RC-Tiefpass hält „schnell“ zurück: Schnelles wird vom Wassertank gegen Masse abgeleitet, Langsames kommt durch.'],
+        ['Der Tank zweigt Wasser ab', 'RC-Tiefpass', 'Schließt du eine Last an, liegt sie parallel zum Tank und zweigt mit ab – dadurch ändert sich das Verhalten. Deshalb „fürchten“ passive Filter die Last.'],
+        ['Eine Folgerstufe ergänzen', 'Aktiver Filter', 'Der Folger trennt nur ab und filtert selbst nicht; gefiltert wird weiterhin vom RC davor.']
       ],
-      second: [['水坝 + 泄洪道', '讲"快的洪峰被泄掉、慢的水位保留"', '讲不了截止频率、−40 dB / 十倍频这些定量']]
+      second: [['Damm + Hochwasserüberlauf', 'Erklärt „die schnelle Flutspitze wird abgeleitet, der langsame Wasserstand bleibt“', 'Kann Größen wie die Grenzfrequenz oder −40 dB pro Dekade nicht erklären']]
     },
     13: {
-      base: WATER + '；滞回 = 带死区的跷跷板',
+      base: WATER + '; Hysterese = Wippe mit Totzone',
       rows: [
-        ['跷跷板翻倒', '比较器翻转', '跷跷板靠重量；比较器靠电压比较，翻转的门限是两个电压。'],
-        ['死区', '滞回', '死区的宽度（回差）由电阻比决定，不是"摩擦"，调大反馈电阻回差就变小。'],
-        ['水桶一翻一翻', '方波发生器', '真实的翻转时刻由 RC 充放电到门限决定，周期 T = 2RC·ln(1+2R_2/R_f)。']
+        ['Die Wippe kippt', 'Der Komparator kippt', 'Die Wippe kippt durch Gewicht; der Komparator vergleicht Spannungen, und seine beiden Umschlagschwellen sind Spannungen.'],
+        ['Totzone', 'Hysterese', 'Die Breite der Totzone (die Hysterese) hängt vom Widerstandsverhältnis ab, nicht von „Reibung“; mach den Rückkopplungswiderstand größer, und die Hysterese wird kleiner.'],
+        ['Der Eimer kippt immer wieder', 'Rechteckgenerator', 'Wann wirklich gekippt wird, entscheidet das Laden und Entladen von RC bis zur Schwelle; die Periode ist T = 2RC·ln(1+2R_2/R_f).']
       ],
-      second: [['钟摆 + 擒纵机构', '讲"自己持续来回翻转"', '讲不了起振：钟摆起摆要有人推一下，电路靠噪声就起振']]
+      second: [['Pendel + Hemmung', 'Erklärt „kippt von selbst immer wieder hin und her“', 'Kann das Anschwingen nicht erklären: Ein Pendel braucht einen Anstoß, die Schaltung schwingt allein durch Rauschen an']]
     },
     14: {
-      base: WATER + '；大水管 = 大电流，喇叭 = 重负载',
+      base: WATER + '; dickes Rohr = großer Strom, Lautsprecher = schwere Last',
       rows: [
-        ['大水管', '功率放大', '放大的是"力气"（电流），不是水位：电压增益可以只有 1。'],
-        ['一直开着的大水管', '甲类', '不响也发烫：效率只有约 4%，其余全变成热。'],
-        ['两个人轮流推拉', '乙类推挽', '交接班的时刻两只管子都没开，才有交越失真；别推成"两只管子一样大就没有失真"。']
+        ['Dickes Rohr', 'Leistungsverstärkung', 'Verstärkt wird „Kraft“ (Strom), nicht der Wasserstand: Die Spannungsverstärkung kann bei 1 liegen.'],
+        ['Ein ständig offenes dickes Rohr', 'Klasse A', 'Wird auch ohne Ton heiß: Der Wirkungsgrad liegt nur bei etwa 4 %, der Rest wird zu Wärme.'],
+        ['Zwei Leute drücken und ziehen abwechselnd', 'Klasse-B-Gegentakt', 'Im Moment der Übergabe ist keiner der beiden Transistoren offen – daher kommt die Übergangsverzerrung; mach daraus nicht „Sind beide Transistoren gleich groß, gibt es keine Verzerrung“.'],
       ],
-      second: [['接力赛', '讲"交接棒时的掉棒"（交越失真）', '讲不了效率 78.5% 这个数']]
+      second: [['Staffelwettbewerb', 'Erklärt „den Stab bei der Übergabe fallen lassen“ (Übergangsverzerrung)', 'Kann die Zahl 78.5 % beim Wirkungsgrad nicht erklären']]
     },
     15: {
-      base: WATER + '；单向阀 = 二极管，水箱 = 滤波电容，溢流阀 = 稳压管',
+      base: WATER + '; Rückschlagventil = Diode, Wassertank = Siebkondensator, Überlaufventil = Zenerdiode',
       rows: [
-        ['水泵出多少给多少', '电源', '电源不是"要多少给多少"的恒流源，输出电流取决于后面的负载；这是"电池当恒流源"的误解。'],
-        ['楼顶水箱', '滤波电容', '电容越大纹波越小，但开机瞬间的充电电流也越大，会冲击二极管。'],
-        ['溢流阀', '稳压管', '所有水都要先挤过细管 R：细管最多能过多少，下游最多能拿到多少，溢流阀再大也没用。']
+        ['Die Pumpe gibt nur, was sie hergibt', 'Versorgung', 'Eine Versorgung ist keine Konstantstromquelle, die „gibt, was du verlangst“: Der Ausgangsstrom hängt von der Last dahinter ab. Das ist das Missverständnis „Batterie als Konstantstromquelle“.'],
+        ['Wassertank auf dem Dach', 'Siebkondensator', 'Je größer der Kondensator, desto kleiner die Welligkeit – aber desto größer auch der Ladestrom im Einschaltaugenblick, der die Dioden belastet.'],
+        ['Überlaufventil', 'Zenerdiode', 'Das ganze Wasser muss zuerst durch das dünne Rohr R: So viel, wie das dünne Rohr höchstens durchlässt, kann auch stromabwärts höchstens ankommen; ein noch so großes Überlaufventil hilft nicht.']
       ],
-      second: [['弹簧减震', '讲"鼓包被填平"', '讲不了稳压：减震只管平滑，不管均值']]
+      second: [['Federdämpfer', 'Erklärt „die Buckel werden aufgefüllt“', 'Kann die Spannungsstabilisierung nicht erklären: Ein Dämpfer glättet nur, den Mittelwert kümmert er nicht']]
     },
     16: {
-      base: WATER + '；电磁铁阀 = MOS 管，电磁铁 = 栅极，最低吸力 = U_th',
+      base: WATER + '; Elektromagnetventil = MOS-Transistor, Elektromagnet = Gate, Mindestsaugkraft = U_th',
       rows: [
-        ['电磁铁隔空吸', '栅极电压控制（栅极不取电流）', '电磁铁不耗水是真的，可“不耗水”不等于水压可以随便：吸力（U_GS）要过最低吸力，否则阀门关死。'],
-        ['出口细管 R_s', '源极电阻（负反馈）', '刹车是同时发生的，不是“先冲高再拉回”；它还会偷走晃动，所以要并旁路膜 C_s。'],
-        ['进口两根分压细管', '输入电阻 R_g1 ∥ R_g2', '进口“轻”取决于分压细管，不是阀门；它再大也不是无穷大，活塞的推力仍会被分掉一部分。']
+        ['Der Elektromagnet zieht aus der Ferne', 'Gate-Spannungssteuerung (am Gate fließt kein Strom)', 'Dass der Elektromagnet kein Wasser verbraucht, stimmt – aber „kein Wasser“ heißt nicht, dass der Druck beliebig sein darf: Die Saugkraft (U_GS) muss die Mindestsaugkraft überschreiten, sonst bleibt das Ventil geschlossen.'],
+        ['Dünnes Ausgangsrohr R_s', 'Source-Widerstand (Gegenkopplung)', 'Die Bremse wirkt gleichzeitig, nicht erst „hoch schießen, dann zurückziehen“; außerdem nimmt sie einen Teil der Schwingung weg, deshalb liegt die Überbrückungsmembran C_s parallel.'],
+        ['Zwei dünne Teilerrohre am Eingang', 'Eingangswiderstand R_g1 ∥ R_g2', 'Wie „leicht“ der Eingang ist, hängt von den dünnen Teilerrohren ab, nicht vom Ventil; auch sie sind nicht unendlich groß, ein Teil des Kolbendrucks geht weiterhin verloren.']
       ],
-      second: [['杠杆', '讲“g_m：吸力动一点，流量动多少（斜率）”', '讲不了平方律的弯：杠杆是直的，g_m 会随工作点变']]
+      second: [['Hebel', 'Erklärt „g_m: Saugkraft ändert sich ein wenig, wie viel ändert sich der Durchfluss (Steigung)“', 'Kann die Krümmung des Quadratgesetzes nicht erklären: Ein Hebel ist gerade, g_m ändert sich mit dem Arbeitspunkt']]
     },
     17: {
-      base: WATER + '；超级阀门 = 运放，回流细管 = 反馈网络，单向阀 = 二极管，橡皮膜 = 电容',
+      base: WATER + '; Superventil = OPV, Rückkopplungsrohr = Rückkopplungsnetzwerk, Rückschlagventil = Diode, Gummimembran = Kondensator',
       rows: [
-        ['供水管的惯性', '电源线的杂散电感 L_s', '水的惯性是“流速变快才顶回落差”，和电感同理；但真实电感的数值要看走线长度和布局，没有一个固定的“管长”。'],
-        ['备用小水箱放在供水口旁', '去耦电容 C_d 贴着电源脚', '比喻里“放哪都是水箱”，真实里连线也有电感：贴着约 22 mV，3 cm 远约 47 mV，放在电源入口约 103 mV。'],
-        ['出口串一根小细管 R_iso', '输出隔离电阻', '平时几乎没有落差（电缆无直流电流），但不是“完全免费”：有直流负载时会损失 R_iso/(R_L + R_iso)，高频还会被削弱。']
+        ['Die Trägheit der Zuleitung', 'Streuinduktivität L_s der Zuleitung', 'Die Trägheit des Wassers „drückt erst zurück, wenn die Strömung schneller wird“ – wie bei einer Induktivität; der Wert einer echten Induktivität hängt aber von Leiterlänge und Layout ab, eine feste „Rohrlänge“ gibt es nicht.'],
+        ['Der kleine Reservebehälter direkt am Zulauf', 'Abkoppelkondensator C_d direkt am Versorgungsanschluss', 'Im Bild ist „ein Tank halt ein Tank, egal wo“; in Wirklichkeit hat auch die Leitung eine Induktivität: direkt am Anschluss etwa 22 mV, 3 cm entfernt etwa 47 mV, am Netzeingang etwa 103 mV.'],
+        ['Ein kleines dünnes Rohr R_iso in Reihe am Ausgang', 'Isolationswiderstand am Ausgang', 'Im Normalfall gibt es kaum Gefälle (das Kabel zieht keinen Gleichstrom), aber „völlig kostenlos“ ist es nicht: Bei einer Gleichstromlast geht R_iso/(R_L + R_iso) verloren, und hohe Frequenzen werden zusätzlich gedämpft.']
       ],
-      second: [['弹簧拉重物', '讲“相位滞后越多，越冲过头、来回晃（相位裕度）”', '讲不了电源去耦：弹簧只有一个自由度，没有“距离”造成的电感']]
+      second: [['Feder mit angehängter Masse', 'Erklärt „je mehr Phasennacheilung, desto stärker das Überschwingen und Nachschwingen (Phasenrand)“', 'Kann die Versorgungsentkopplung nicht erklären: Eine Feder hat nur einen Freiheitsgrad, sie kennt keine Induktivität durch „Entfernung“']]
     },
     18: {
-      base: WATER + '；水表 = 万用表，探头 = 软管加小水盆，橡皮膜 = 电容，水的惯性 = 电感',
+      base: WATER + '; Wasserzähler = Multimeter, Tastkopf = Schlauch mit kleinem Wasserbecken, Gummimembran = Kondensator, Trägheit des Wassers = Induktivität',
       rows: [
-        ['水表自带的测量细管 R_m', '万用表的输入电阻 10 MΩ', '真水表不会“偷喝”水；电压表也不是真的取走“电荷”，只是并联了一条很大的电阻。记住的是：量会改变被测点，被测点的等效电阻越大，影响越明显。'],
-        ['探头的小水盆 C_p 要先灌满', '探头加示波器输入的电容（×1 约 120 pF，×10 约 15 pF）', '真水盆灌满是“装水”，电容是“装电荷”；这里只借“边沿越快、越来不及灌满”这一层，上升时间 2.2·R_s·C 是真实的公式。'],
-        ['又长又细的回水管，水有惯性', '接地夹的长引线电感 L_g（约 100 nH）', '真回水管的惯性不会是这个数；这里借的是“惯性加小水盆一冲就晃（振铃）”，换短管（弹簧接地针）就不晃了。']
+        ['Das dünne Messrohr R_m im Wasserzähler selbst', 'Eingangswiderstand des Multimeters 10 MΩ', 'Ein echter Wasserzähler „trinkt“ kein Wasser; auch ein Voltmeter entzieht nicht wirklich „Ladung“, es schaltet nur einen sehr großen Widerstand parallel. Merke: Messen verändert den Messpunkt, und je größer dessen Ersatzwiderstand, desto deutlicher ist der Effekt.'],
+        ['Das kleine Becken C_p des Tastkopfs muss erst vollaufen', 'Kapazität von Tastkopf plus Oszilloskopeingang (×1 etwa 120 pF, ×10 etwa 15 pF)', 'Ein echtes Becken füllt sich mit „Wasser“, ein Kondensator mit „Ladung“; hier leihen wir uns nur die Schicht „je schneller die Flanke, desto weniger Zeit zum Vollaufen“, und die Anstiegszeit 2.2·R_s·C ist eine echte Formel.'],
+        ['Ein langes, dünnes Rücklaufrohr – das Wasser hat Trägheit', 'Induktivität der Massezuleitung L_g (etwa 100 nH)', 'Die Trägheit eines echten Rücklaufrohrs wäre nicht diese Zahl; geliehen ist „Trägheit plus kleines Becken“: Bei jedem Stoß schwappt es (Nachschwingen); mit kurzem Rohr (Federmassekontaktstift) schwappt nichts mehr.']
       ],
-      second: [['快门（相机）', '讲“触发：从信号的哪个点开始记”', '讲不了触发沿和触发电平的细节：相机快门没有“上升沿、下降沿”']]
+      second: [['Kameraauslöser (Verschluss)', 'Erklärt „Triggern: ab welchem Punkt des Signals die Aufzeichnung beginnt“', 'Kann die Details von Triggerflanke und Triggerpegel nicht erklären: Ein Kameraverschluss hat keine „steigende oder fallende Flanke“']]
     },
     19: {
-      base: WATER + '；放大阀门 = 仪放，细管加橡皮膜 = RC 低通，量水尺 = ADC（一格 = 1 LSB），刻度板 = 基准 V_ref',
+      base: WATER + '; Verstärkerventil = Instrumentenverstärker, dünnes Rohr plus Gummimembran = RC-Tiefpass, Messlineal = ADC (ein Teil = 1 LSB), Skalenplatte = Referenz V_ref',
       rows: [
-        ['量水尺的一格', 'ADC 的 1 LSB', '真实 ADC 的每一格也有误差（非线性、噪声），“格越细越准”是错的：最低几格常常在记录噪声。'],
-        ['每隔 1 ms 拍一张照', '采样（f_s = 1 kHz）', '拍照比喻能讲“漏看变化”；真正要记的是：快的变化不会消失，而是变成假的慢变化，之后分不开。'],
-        ['刻度板会伸缩', '基准电压漂移', '真基准是电压，不是塑料尺子；“比例测量”（激励和基准同源）在水路里没有现成的对应，是电路设计的办法。']
+        ['Ein Teil des Messlineals', '1 LSB des ADC', 'Auch jedes Teil eines echten ADC hat Fehler (Nichtlinearität, Rauschen); „feinere Teile bedeuten genauer“ ist falsch: Die untersten paar Teile zeichnen oft nur Rauschen auf.'],
+        ['Alle 1 ms ein Foto machen', 'Abtastung (f_s = 1 kHz)', 'Die Foto-Analogie erklärt „Änderungen verpassen“; richtig merken musst du: Schnelle Änderungen verschwinden nicht, sondern werden zu falsch langsamen Änderungen, die sich hinterher nicht mehr trennen lassen.'],
+        ['Die Skalenplatte dehnt sich und schrumpft', 'Drift der Referenzspannung', 'Eine echte Referenz ist eine Spannung, kein Plastiklineal; „ratiometrische Messung“ (Erregung und Referenz aus derselben Quelle) hat im Wassermodell kein fertiges Gegenstück – das ist ein Kniff im Schaltungsentwurf.']
       ],
-      second: [['慢放的车轮', '讲“采样太慢，快的被看成慢的”（混叠）', '讲不了“为什么滤波要在采样之前”的算账：车轮拍完就补救不了，但它不告诉你 RC 压多少倍']]
+      second: [['Langsam drehende Räder', 'Erklärt „zu langsames Abtasten lässt Schnelles langsam aussehen“ (Aliasing)', 'Kann die Rechnung zu „warum muss vor der Abtastung gefiltert werden“ nicht erklären: Ein einmal aufgenommenes Rad lässt sich hinterher nicht retten, aber die Analogie sagt nicht, um welchen Faktor ein RC dämpft']]
     }
   };
 })();

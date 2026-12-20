@@ -20,7 +20,7 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 
 ![Game Analog Electronics, chapter 8: integrated op-amps, step-by-step 3D walkthrough](docs/images/hero-main-3d.jpg)
 
-> **Translation in progress (P0/P1):** this README, the landing page and the interface plus chapters 1–5 of Game Analog Electronics are available in English and German. Chapters 6–19, LE-EA and the lecture notes and answers are still being translated — links below lead to the original Chinese versions where no translation exists yet.
+> **Translation in progress (P0/P1):** this README, the landing page and all 19 chapters of Game Analog Electronics are available in English and German. LE-EA, the lecture notes and answers are still being translated — links below lead to the original Chinese versions where no translation exists yet.
 
 ## What is this?
 

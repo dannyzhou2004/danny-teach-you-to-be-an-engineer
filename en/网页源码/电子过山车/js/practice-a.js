@@ -67,329 +67,329 @@ Object.assign(window.Practice = window.Practice || {}, {
   },
 
   6: {
-    t: '三种基本组态',
-    src: '数字来自第 6 章：第 2 步（共射，R_s = 20 kΩ，u_i/u_s = 6%，A_u ≈ −103）、第 5 步（共集带 100 Ω 负载，A_u = 0.87）、第 7 步（共基，R_s = 50 Ω，u_i/u_s = 22%，A_u ≈ 104）；第 3 题在"自己玩"里把共基的 R_s 改成 200 Ω、R_L 改成 6 kΩ 重新量得。静态点 I_CQ ≈ 1.8 mA，所以 r_be ≈ 26 mV / 18 µA ≈ 1.4 kΩ（β = 100，R_C = R_L = 3 kΩ，R_e = 1.2 kΩ，R_b1 ∥ R_b2 = 7.5 kΩ）。',
+    t: 'The three basic configurations',
+    src: 'Numbers from Chapter 6: step 2 (common emitter, R_s = 20 kΩ, u_i/u_s = 6%, A_u ≈ −103), step 5 (common collector with a 100 Ω load, A_u = 0.87), step 7 (common base, R_s = 50 Ω, u_i/u_s = 22%, A_u ≈ 104); question 3 was re-measured in "Play it yourself" with R_s changed to 200 Ω and R_L to 6 kΩ for the common-base circuit. The quiescent point is I_CQ ≈ 1.8 mA, so r_be ≈ 26 mV / 18 µA ≈ 1.4 kΩ (β = 100, R_C = R_L = 3 kΩ, R_e = 1.2 kΩ, R_b1 ∥ R_b2 = 7.5 kΩ).',
     items: [
       {
-        q: '共射电路，R_C = R_L = 3 kΩ，R_b1 ∥ R_b2 = 7.5 kΩ，β = 100，r_be ≈ 1.4 kΩ。信号源内阻 R_s = 20 kΩ（压电片那样“没力气”）。求输入电阻 R_i、u_i/u_s、A_u，以及从信号源算起的 u_o/u_s。',
+        q: 'Common-emitter circuit: R_C = R_L = 3 kΩ, R_b1 ∥ R_b2 = 7.5 kΩ, β = 100, r_be ≈ 1.4 kΩ. The signal-source resistance is R_s = 20 kΩ (as weak as a piezo element). Find the input resistance R_i, u_i/u_s, A_u, and u_o/u_s measured from the signal source.',
         steps: [
           'R_i = R_b1 ∥ R_b2 ∥ r_be = 7.5 kΩ ∥ 1.4 kΩ ≈ <b>1.18 kΩ</b>',
-          'u_i/u_s = R_i/(R_s + R_i) = 1.18 / (20 + 1.18) ≈ <b>5.6%</b>（页面 6%）',
-          'A_u = −β(R_C ∥ R_L)/r_be = −100 × 1.5 kΩ / 1.4 kΩ ≈ <b>−107</b>（页面 −103，差 4%，来自 r_be 取 1.4 kΩ）'
+          'u_i/u_s = R_i/(R_s + R_i) = 1.18 / (20 + 1.18) ≈ <b>5.6%</b> (page: 6%)',
+          'A_u = −β(R_C ∥ R_L)/r_be = −100 × 1.5 kΩ / 1.4 kΩ ≈ <b>−107</b> (page: −103, 4% off, because r_be is taken as 1.4 kΩ)'
         ],
-        a: '从信号源算起 u_o/u_s = A_u × u_i/u_s ≈ −107 × 0.056 ≈ <b>−6</b>，页面也是 −6。电路本身放大 100 多倍，可信号源太“没力气”，只有约 6% 进到基极，换成共集第一级才能解决。',
+        a: 'From the signal source, u_o/u_s = A_u × u_i/u_s ≈ −107 × 0.056 ≈ <b>−6</b>, and the page also gives −6. The circuit itself amplifies more than 100 times, but the source is too “weak”: only about 6% reaches the base. Making the first stage a common collector fixes that.',
         S: {
-          q: '共射水路：入口细管、负载细管都是 3 kΩ，两根偏置细管并起来 7.5 kΩ，阀门放大 100 倍，控制口那截“阻力”约 1.4 kΩ。推水的活塞改经一根很细的管子（20 kΩ）。求从活塞看进去控制口好不好推（输入电阻）、晃动进去了多少、阀门本身放大几倍，以及从活塞算起一共放大几倍。',
+          q: 'Common-emitter water path: the inlet narrow pipe and the load narrow pipe are both 3 kΩ, the two bias narrow pipes in parallel are 7.5 kΩ, the valve amplifies 100 times, and the “resistance” at the control port is about 1.4 kΩ. The piston pushing the water now goes through a very narrow pipe (20 kΩ). Find how easy the control port is to push from the piston (input resistance), how much of the wobble gets in, how many times the valve itself amplifies, and the total amplification measured from the piston.',
           steps: [
-            '控制口有三条泄水路：两根偏置细管和阀门本身，并起来：7.5 kΩ 与 1.4 kΩ 并联 ≈ <b>1.18 kΩ</b>——控制口很“好推”，水一推就泄走',
-            '20 kΩ 那段细管和 1.18 kΩ 串着分水压：到控制口的份额 = 1.18 ÷ (20 + 1.18) ≈ <b>5.6%</b>（页面 6%）',
-            '阀门本身放大 = 100 × 并起来的入口、负载细管（1.5 kΩ）÷ 控制口那截阻力（1.4 kΩ）≈ <b>107 倍</b>（页面 103，方向相反）'
+            'The control port has three leak paths: the two bias narrow pipes and the valve itself. In parallel: 7.5 kΩ in parallel with 1.4 kΩ ≈ <b>1.18 kΩ</b> — the control port is very “easy to push”, and water leaks away as soon as it is pushed',
+            'The 20 kΩ narrow pipe and the 1.18 kΩ share the water pressure in series: the share reaching the control port = 1.18 ÷ (20 + 1.18) ≈ <b>5.6%</b> (page: 6%)',
+            'The valve itself amplifies = 100 × the parallel inlet and load narrow pipes (1.5 kΩ) ÷ the resistance at the control port (1.4 kΩ) ≈ <b>107 times</b> (page: 103, opposite polarity)'
           ],
-          a: '从活塞算起一共放大 107 × 5.6% ≈ <b>6 倍</b>，页面也是 6。阀门本身放大一百多倍，可控制口太好推，细管来的晃动大半掉在路上，只剩约 6%。'
+          a: 'Measured from the piston, the total amplification is 107 × 5.6% ≈ <b>6 times</b>, and the page also gives 6. The valve itself amplifies over a hundred times, but the control port is so easy to push that most of the wobble from the narrow pipe is lost on the way, leaving only about 6%.'
         }
       },
       {
-        q: '共集电路（射极跟随器），空载 A_u ≈ 0.98，R_s = 50 Ω，R_b1 ∥ R_b2 = 7.5 kΩ，R_e = 1.2 kΩ，β = 100，r_be ≈ 1.4 kΩ。接上 R_L = 100 Ω 的重负载，求带载后的 A_u，并和共射同样接 100 Ω 比较。',
+        q: 'Common-collector circuit (emitter follower): unloaded A_u ≈ 0.98, R_s = 50 Ω, R_b1 ∥ R_b2 = 7.5 kΩ, R_e = 1.2 kΩ, β = 100, r_be ≈ 1.4 kΩ. Connect a heavy load R_L = 100 Ω. Find A_u with the load, and compare it with a common-emitter stage driving the same 100 Ω.',
         steps: [
           'R_s′ = R_s ∥ R_b ≈ 50 Ω ∥ 7.5 kΩ ≈ <b>50 Ω</b>',
-          'R_o = R_e ∥ [(r_be + R_s′)/(1+β)] = 1.2 kΩ ∥ [(1400 + 50)/101 Ω] = 1.2 kΩ ∥ 14.4 Ω ≈ <b>14 Ω</b>（书上约 15 Ω）'
+          'R_o = R_e ∥ [(r_be + R_s′)/(1+β)] = 1.2 kΩ ∥ [(1400 + 50)/101 Ω] = 1.2 kΩ ∥ 14.4 Ω ≈ <b>14 Ω</b> (the book gives about 15 Ω)'
         ],
-        last: '带载后 A_u = 空载 A_u × R_L/(R_L + R_o) = 0.98 × 100/(100 + 14) ≈ <b>0.86</b>（页面 0.87）。',
-        a: '结论：共集带 100 Ω 只从 0.98 掉到 0.86。共射 R_o ≈ R_C = 3 kΩ，空载 −β·R_C/r_be = −214，带载 −214 × 100/3100 ≈ <b>−7</b>（页面 −7）：重负载一接，共射几乎没了，共集还在。',
+        last: 'With the load, A_u = unloaded A_u × R_L/(R_L + R_o) = 0.98 × 100/(100 + 14) ≈ <b>0.86</b> (page: 0.87).',
+        a: 'Conclusion: with a 100 Ω load, the common collector only drops from 0.98 to 0.86. For common emitter, R_o ≈ R_C = 3 kΩ, unloaded −β·R_C/r_be = −214, loaded −214 × 100/3100 ≈ <b>−7</b> (page: −7): once the heavy load is connected, the common emitter is almost gone, while the common collector is still there.',
         S: {
-          q: '共集水路（射极跟随器）：空载时出口水位跟着控制口走，放大 0.98 倍；活塞经 50 Ω 细管推水，两根偏置细管并起来 7.5 kΩ，出口细管 1.2 kΩ，阀门 100 倍，控制口那截阻力约 1.4 kΩ。下游换成 100 Ω 的粗泄水管，求带载后的放大倍数，并和共射接同样泄水管比较。',
+          q: 'Common-collector water path (emitter follower): unloaded, the outlet water level follows the control port, with a gain of 0.98; the piston pushes water through a 50 Ω narrow pipe, the two bias narrow pipes in parallel are 7.5 kΩ, the outlet narrow pipe is 1.2 kΩ, the valve amplifies 100 times, and the resistance at the control port is about 1.4 kΩ. Downstream is replaced by a thick 100 Ω drain pipe. Find the loaded gain and compare it with a common-emitter stage driving the same drain pipe.',
           steps: [
-            '控制口这头总阻力 ≈ 50 Ω 的细管与 7.5 kΩ 并起来 ≈ <b>50 Ω</b>',
-            '从出口往回看的“后劲阻力” = 出口细管 1.2 kΩ 并上 [(1400 + 50) ÷ 101] Ω：控制口那边的阻力被缩小 (1+β) 倍，只剩 14.4 Ω，并起来 ≈ <b>14 Ω</b>（书上约 15 Ω）'
+            'Total resistance seen at the control port ≈ the 50 Ω narrow pipe in parallel with 7.5 kΩ ≈ <b>50 Ω</b>',
+            'The “back resistance” looking back into the outlet = the outlet narrow pipe 1.2 kΩ in parallel with [(1400 + 50) ÷ 101] Ω: the resistance on the control-port side is divided by (1+β), leaving only 14.4 Ω; in parallel that gives ≈ <b>14 Ω</b> (the book gives about 15 Ω)'
           ],
-          last: '粗泄水管和 14 Ω 的“后劲阻力”串着分水压：带载放大 = 0.98 × 100 ÷ (100 + 14) ≈ <b>0.86 倍</b>（页面 0.87）。',
-          a: '结论：共集接粗泄水管只从 0.98 掉到 0.86。共射的出口“后劲阻力”就是入口细管 3 kΩ，空载放大 214 倍，带载 214 × 100 ÷ 3100 ≈ <b>7 倍</b>（页面 7）：下游一粗，共射被泄垮，共集依然撑得住。'
+          last: 'The thick drain pipe and the 14 Ω “back resistance” share the water pressure in series: loaded gain = 0.98 × 100 ÷ (100 + 14) ≈ <b>0.86 times</b> (page: 0.87).',
+          a: 'Conclusion: with the thick drain pipe, the common collector only drops from 0.98 to 0.86. The “back resistance” at the outlet of the common emitter is just the 3 kΩ inlet narrow pipe; unloaded gain 214 times, loaded 214 × 100 ÷ 3100 ≈ <b>7 times</b> (page: 7): once the downstream pipe gets thick, the common emitter collapses, while the common collector still holds up.'
         }
       },
       {
-        q: '共基电路，R_s = 200 Ω，R_L = 6 kΩ，R_C = 3 kΩ，R_e = 1.2 kΩ，β = 100，r_be ≈ 1.4 kΩ。求输入电阻 R_i、u_i/u_s、A_u 和从信号源算起的 u_o/u_s。',
+        q: 'Common-base circuit: R_s = 200 Ω, R_L = 6 kΩ, R_C = 3 kΩ, R_e = 1.2 kΩ, β = 100, r_be ≈ 1.4 kΩ. Find the input resistance R_i, u_i/u_s, A_u, and u_o/u_s measured from the signal source.',
         steps: [
           'R_i = R_e ∥ [r_be/(1+β)] = 1.2 kΩ ∥ (1400/101 Ω) = 1.2 kΩ ∥ 13.9 Ω ≈ <b>13.7 Ω</b>',
-          'u_i/u_s = R_i/(R_s + R_i) = 13.7 / (200 + 13.7) ≈ <b>6.4%</b>（页面 7%）',
-          'R_L′ = R_C ∥ R_L = 3 kΩ ∥ 6 kΩ = 2 kΩ；A_u = β·R_L′/r_be = 100 × 2 kΩ / 1.4 kΩ ≈ <b>+143</b>（页面 +139，同相）',
-          'u_o/u_s = 143 × 0.064 ≈ <b>9.2</b>（页面 9）'
+          'u_i/u_s = R_i/(R_s + R_i) = 13.7 / (200 + 13.7) ≈ <b>6.4%</b> (page: 7%)',
+          'R_L′ = R_C ∥ R_L = 3 kΩ ∥ 6 kΩ = 2 kΩ; A_u = β·R_L′/r_be = 100 × 2 kΩ / 1.4 kΩ ≈ <b>+143</b> (page: +139, in phase)',
+          'u_o/u_s = 143 × 0.064 ≈ <b>9.2</b> (page: 9)'
         ],
-        a: '结论：共基增益大、同相，但输入电阻只有十几欧，200 Ω 的信号源也只有约 6% 进去，从信号源算起只剩约 9 倍。共基适合接电流型信号或内阻很小的源。',
+        a: 'Conclusion: the common base has a large gain and is non-inverting, but its input resistance is only some ten ohms; from a 200 Ω source only about 6% gets in, leaving about 9 times measured from the source. The common base suits current-type signals or sources with very small internal resistance.',
         S: {
-          q: '共基水路：活塞经 200 Ω 的细管从阀门出口推进来；入口细管 3 kΩ，下游负载细管 6 kΩ，出口细管 1.2 kΩ，阀门 100 倍，控制口那截阻力约 1.4 kΩ。求从出口看进去好不好推（输入电阻）、晃动进去了多少、阀门放大几倍，以及从活塞算起一共放大几倍。',
+          q: 'Common-base water path: the piston pushes in through a 200 Ω narrow pipe at the valve outlet; the inlet narrow pipe is 3 kΩ, the downstream load narrow pipe is 6 kΩ, the outlet narrow pipe is 1.2 kΩ, the valve amplifies 100 times, and the resistance at the control port is about 1.4 kΩ. Find how easy it is to push looking into the outlet (input resistance), how much of the wobble gets in, how many times the valve amplifies, and the total amplification measured from the piston.',
           steps: [
-            '从出口看进去：控制口那截阻力被缩小 (1+β) 倍，只剩 1400 ÷ 101 ≈ 13.9 Ω，再和出口细管 1.2 kΩ 并起来 ≈ <b>13.7 Ω</b>——特别好推',
-            '200 Ω 的细管和 13.7 Ω 串着分水压：进去的份额 = 13.7 ÷ (200 + 13.7) ≈ <b>6.4%</b>（页面 7%）',
-            '并起来的入口、负载细管 = 3 kΩ 与 6 kΩ 并联 = 2 kΩ；放大 = 100 × 2 kΩ ÷ 1.4 kΩ ≈ <b>143 倍</b>（页面 139，方向不反）',
-            '从活塞算起 = 143 × 6.4% ≈ <b>9 倍</b>（页面 9）'
+            'Looking into the outlet: the resistance at the control port is divided by (1+β), leaving 1400 ÷ 101 ≈ 13.9 Ω; in parallel with the 1.2 kΩ outlet narrow pipe that gives ≈ <b>13.7 Ω</b> — very easy to push',
+            'The 200 Ω narrow pipe and 13.7 Ω share the water pressure in series: the share getting in = 13.7 ÷ (200 + 13.7) ≈ <b>6.4%</b> (page: 7%)',
+            'The inlet and load narrow pipes in parallel = 3 kΩ in parallel with 6 kΩ = 2 kΩ; amplification = 100 × 2 kΩ ÷ 1.4 kΩ ≈ <b>143 times</b> (page: 139, not inverted)',
+            'Measured from the piston = 143 × 6.4% ≈ <b>9 times</b> (page: 9)'
           ],
-          a: '结论：共基出口太好推，200 Ω 的细管来的晃动大半掉在路上，只剩约 6%，从活塞算起只有约 9 倍。它适合接“流量型”信号，或者推水很有劲的活塞。'
+          a: 'Conclusion: the common-base outlet is so easy to push that most of the wobble from the 200 Ω narrow pipe is lost on the way, leaving only about 6% and about 9 times measured from the piston. It suits “flow-type” signals, or a piston that pushes water strongly.'
         }
       }
     ]
   },
 
   7: {
-    t: '差分放大电路',
-    src: '数字来自第 7 章：第 5 步（长尾，R_e = R_c = 10 kΩ，A_d ≈ −176，U_C ≈ 6.38 V）、第 6 步（单端 A_c ≈ −0.49）、第 7 步（恒流源 A_c ≈ −0.0050）；第 2、3 题在"自己玩"里把 R_e 改成 20 kΩ、再把 R_c、R_e 都改成 5 kΩ 重新量得。V_CC = V_EE = 12 V，R_b = 1 kΩ，β = 100，U_BE ≈ 0.65 V，恒流源输出电阻 1 MΩ；K_CMR 取单端：|A_d/2| ÷ |A_c1|。',
+    t: 'Differential amplifier',
+    src: 'Numbers from Chapter 7: step 5 (long tail, R_e = R_c = 10 kΩ, A_d ≈ −176, U_C ≈ 6.38 V), step 6 (single-ended A_c ≈ −0.49), step 7 (constant-current source A_c ≈ −0.0050); questions 2 and 3 were re-measured in "Play it yourself" with R_e changed to 20 kΩ, then both R_c and R_e changed to 5 kΩ. V_CC = V_EE = 12 V, R_b = 1 kΩ, β = 100, U_BE ≈ 0.65 V, constant-current-source output resistance 1 MΩ; K_CMR is taken single-ended: |A_d/2| ÷ |A_c1|.',
     items: [
       {
-        q: '长尾差分放大电路：V_CC = V_EE = 12 V，R_c = 10 kΩ，R_e = 10 kΩ，R_b = 1 kΩ，β = 100，U_BE ≈ 0.65 V，输入都是 0 V。求每管的 I_CQ、U_CQ，再求双端 A_d、单端 A_c1 和 K_CMR；最后换成 r_o = 1 MΩ 的恒流源尾巴再求 A_c1。',
+        q: 'Long-tailed differential amplifier: V_CC = V_EE = 12 V, R_c = 10 kΩ, R_e = 10 kΩ, R_b = 1 kΩ, β = 100, U_BE ≈ 0.65 V, both inputs at 0 V. Find I_CQ and U_CQ for each transistor, then the double-ended A_d, the single-ended A_c1 and K_CMR; finally replace the tail with a constant-current source of r_o = 1 MΩ and find A_c1 again.',
         steps: [
-          'I_tail = (V_EE − U_BEQ)/R_e = (12 − 0.65) V / 10 kΩ ≈ 1.13 mA，每管 I_EQ ≈ I_CQ ≈ <b>0.57 mA</b>',
-          'U_CQ = V_CC − I_CQ·R_c = 12 − 0.57 mA × 10 kΩ ≈ <b>6.3 V</b>（页面 6.38 V）',
-          'I_BQ = 0.57 mA / 100 = 5.7 µA，r_be ≈ 26 mV / 5.7 µA ≈ <b>4.6 kΩ</b>',
-          '双端 A_d = −β·R_c/(R_b + r_be) = −100 × 10 kΩ / (1 + 4.6) kΩ ≈ <b>−179</b>（页面 −176）',
-          '单端共模 A_c1 ≈ −R_c/(2R_e) = −10/20 = <b>−0.5</b>（页面 −0.49）'
+          'I_tail = (V_EE − U_BEQ)/R_e = (12 − 0.65) V / 10 kΩ ≈ 1.13 mA, and for each transistor I_EQ ≈ I_CQ ≈ <b>0.57 mA</b>',
+          'U_CQ = V_CC − I_CQ·R_c = 12 − 0.57 mA × 10 kΩ ≈ <b>6.3 V</b> (page: 6.38 V)',
+          'I_BQ = 0.57 mA / 100 = 5.7 µA, r_be ≈ 26 mV / 5.7 µA ≈ <b>4.6 kΩ</b>',
+          'Double-ended A_d = −β·R_c/(R_b + r_be) = −100 × 10 kΩ / (1 + 4.6) kΩ ≈ <b>−179</b> (page: −176)',
+          'Single-ended common-mode A_c1 ≈ −R_c/(2R_e) = −10/20 = <b>−0.5</b> (page: −0.49)'
         ],
-        a: '单端 A_d1 ≈ −89，K_CMR ≈ 89/0.5 ≈ <b>180</b>（页面 88/0.49 ≈ 180）。换成 1 MΩ 恒流源：A_c1 ≈ −R_c/(2r_o) = −10 kΩ/(2 MΩ) = <b>−0.005</b>（页面 −0.0050），K_CMR ≈ 89/0.005 ≈ <b>17,800</b>，提高约 100 倍。',
+        a: 'Single-ended A_d1 ≈ −89, K_CMR ≈ 89/0.5 ≈ <b>180</b> (page: 88/0.49 ≈ 180). With a 1 MΩ constant-current source: A_c1 ≈ −R_c/(2r_o) = −10 kΩ/(2 MΩ) = <b>−0.005</b> (page: −0.0050), K_CMR ≈ 89/0.005 ≈ <b>17,800</b>, about 100 times higher.',
         S: {
-          q: '两个阀门共用一根长尾细管：两台水泵都是 12 V（上面一台、下面一台往下抽），入口细管 10 kΩ，长尾细管 10 kΩ，控制口前各有一段 1 kΩ 细管，阀门 100 倍，两个控制口水位都是 0。求每个阀门的平时流量和入口水位，再求一推一拉时的放大倍数、两边一起推时的放大倍数和“挡干扰能力”；最后把长尾细管换成定量泵（等效 1 MΩ 的细管）再求一起推时的放大倍数。',
+          q: 'Two valves share one long-tail narrow pipe: both pumps are 12 V (one above and one below, the lower one pumping downward), the inlet narrow pipes are 10 kΩ, the long-tail narrow pipe is 10 kΩ, each control port has a 1 kΩ narrow pipe in front of it, the valves amplify 100 times, and both control-port water levels are 0. Find the resting flow and inlet water level of each valve, then the gain when one is pushed and the other pulled, the gain when both are pushed together, and the “interference-blocking ability”; finally replace the long-tail narrow pipe with a constant-flow pump (equivalent to a 1 MΩ narrow pipe) and find the gain when both are pushed together.',
           steps: [
-            '长尾细管两端水位差 = 12 − 0.65 = 11.35 V，总流量 = 11.35 V ÷ 10 kΩ ≈ 1.13 mA，两个阀门各分一半，每个约 <b>0.57 mA</b>',
-            '入口水位 = 12 − 0.57 mA × 10 kΩ ≈ <b>6.3 V</b>（页面 6.38 V）',
-            '控制口那截阻力 = 26 mV ÷ 5.7 µA ≈ <b>4.6 kΩ</b>（5.7 µA 是控制口流量）',
-            '一推一拉：尾巴不动，每边就是一个普通的阀门放大，两边高度差放大 = 100 × 入口细管 10 kΩ ÷ (1 + 4.6) kΩ ≈ <b>179 倍</b>（页面 176）',
-            '两边一起推：两个阀门合用尾巴，对每个阀门相当于出口接了一根两倍长（2R_e = 20 kΩ）的细管，单边放大 ≈ 入口细管 ÷ 这根尾管 = 10 ÷ 20 = <b>0.5 倍</b>（页面 0.49）'
+            'The water-level difference across the long-tail narrow pipe = 12 − 0.65 = 11.35 V; total flow = 11.35 V ÷ 10 kΩ ≈ 1.13 mA; the two valves split it equally, about <b>0.57 mA</b> each',
+            'Inlet water level = 12 − 0.57 mA × 10 kΩ ≈ <b>6.3 V</b> (page: 6.38 V)',
+            'The resistance at the control port = 26 mV ÷ 5.7 µA ≈ <b>4.6 kΩ</b> (5.7 µA is the control-port flow)',
+            'One pushed, one pulled: the tail does not move, so each side is an ordinary valve amplification; the amplification of the height difference between the two sides = 100 × 10 kΩ inlet narrow pipe ÷ (1 + 4.6) kΩ ≈ <b>179 times</b> (page: 176)',
+            'Both pushed together: the two valves share the tail, which for each valve is like an outlet narrow pipe twice as long (2R_e = 20 kΩ); single-side amplification ≈ inlet narrow pipe ÷ this tail pipe = 10 ÷ 20 = <b>0.5 times</b> (page: 0.49)'
           ],
-          a: '单边“推拉”放大约 89 倍，“一起推”只有 0.5 倍，比值约 <b>180</b>。换成定量泵（等效 1 MΩ）：一起推 = 10 kΩ ÷ 2 MΩ = <b>0.005 倍</b>（页面 0.0050），比值约 17,800，挡干扰的能力提高约 100 倍。'
+          a: 'Single-side “push-pull” amplification is about 89 times, while “pushing together” is only 0.5 times, a ratio of about <b>180</b>. With a constant-flow pump (equivalent to 1 MΩ): pushing together = 10 kΩ ÷ 2 MΩ = <b>0.005 times</b> (page: 0.0050), ratio about 17,800, and the ability to block interference improves about 100 times.'
         }
       },
       {
-        q: '同一个差分电路，只把 R_e 换成 20 kΩ（V_EE = 12 V，R_c = 10 kΩ，R_b = 1 kΩ，β = 100，U_BE ≈ 0.65 V）。求每管 I_CQ、U_CQ、双端 A_d，再求 A_c1 和 K_CMR，并判断加大 R_e 对 K_CMR 有没有明显帮助。',
+        q: 'Same differential circuit, but R_e is replaced by 20 kΩ (V_EE = 12 V, R_c = 10 kΩ, R_b = 1 kΩ, β = 100, U_BE ≈ 0.65 V). Find I_CQ, U_CQ for each transistor and the double-ended A_d, then A_c1 and K_CMR, and judge whether increasing R_e helps K_CMR noticeably.',
         steps: [
-          'I_tail = (12 − 0.65) V / 20 kΩ ≈ 0.57 mA，每管 I_CQ ≈ <b>0.28 mA</b>',
-          'U_CQ = 12 − 0.28 mA × 10 kΩ ≈ <b>9.2 V</b>（页面 9.19 V）',
-          'I_BQ = 0.28 mA / 100 = 2.8 µA，r_be ≈ 26 mV / 2.8 µA ≈ <b>9.3 kΩ</b>（电流小了，r_be 变大）'
+          'I_tail = (12 − 0.65) V / 20 kΩ ≈ 0.57 mA, and for each transistor I_CQ ≈ <b>0.28 mA</b>',
+          'U_CQ = 12 − 0.28 mA × 10 kΩ ≈ <b>9.2 V</b> (page: 9.19 V)',
+          'I_BQ = 0.28 mA / 100 = 2.8 µA, r_be ≈ 26 mV / 2.8 µA ≈ <b>9.3 kΩ</b> (the current is smaller, so r_be is larger)'
         ],
-        last: '双端 A_d = −100 × 10 kΩ / (1 + 9.3) kΩ ≈ <b>−97</b>（页面 −97）。',
-        a: '共模：A_c1 ≈ −R_c/(2R_e) = −10/40 = <b>−0.25</b>（页面 −0.25），比原来的 −0.5 小一半；但 A_d 也从 −176 掉到 −97，单端 K_CMR ≈ 48.5/0.25 ≈ <b>194</b>（原来约 180），几乎没提高。想大幅提高 K_CMR，要换恒流源，不是单纯加大 R_e。',
+        last: 'Double-ended A_d = −100 × 10 kΩ / (1 + 9.3) kΩ ≈ <b>−97</b> (page: −97).',
+        a: 'Common mode: A_c1 ≈ −R_c/(2R_e) = −10/40 = <b>−0.25</b> (page: −0.25), half the old −0.5; but A_d also drops from −176 to −97. Single-ended K_CMR ≈ 48.5/0.25 ≈ <b>194</b> (about 180 before), so it has hardly improved. To raise K_CMR substantially you need a constant-current source, not just a larger R_e.',
         S: {
-          q: '同一套两个阀门的水路，只把长尾细管换成 20 kΩ（其余不变）。求每个阀门的平时流量、入口水位、一推一拉的放大倍数，再求一起推时的放大倍数和“挡干扰能力”，并判断把尾管加长有没有明显帮助。',
+          q: 'The same two-valve water path, with only the long-tail narrow pipe changed to 20 kΩ (everything else unchanged). Find the resting flow, inlet water level and push-pull gain of each valve, then the gain when both are pushed together and the “interference-blocking ability”, and judge whether lengthening the tail pipe helps noticeably.',
           steps: [
-            '总流量 = 11.35 V ÷ 20 kΩ ≈ 0.57 mA，每个阀门约 <b>0.28 mA</b>',
-            '入口水位 = 12 − 0.28 mA × 10 kΩ ≈ <b>9.2 V</b>（页面 9.19 V）',
-            '控制口那截阻力 = 26 mV ÷ 2.8 µA ≈ <b>9.3 kΩ</b>（水流小了，这截阻力变大）'
+            'Total flow = 11.35 V ÷ 20 kΩ ≈ 0.57 mA, about <b>0.28 mA</b> per valve',
+            'Inlet water level = 12 − 0.28 mA × 10 kΩ ≈ <b>9.2 V</b> (page: 9.19 V)',
+            'The resistance at the control port = 26 mV ÷ 2.8 µA ≈ <b>9.3 kΩ</b> (the flow is smaller, so this resistance is larger)'
           ],
-          last: '一推一拉的放大 = 100 × 10 kΩ ÷ (1 + 9.3) kΩ ≈ <b>97 倍</b>（页面 97）。',
-          a: '一起推：尾管变成 2 × 20 = 40 kΩ，单边放大 = 10 ÷ 40 = <b>0.25 倍</b>（页面 0.25），比原来小一半；可一推一拉的放大也从 176 掉到 97，“挡干扰能力”只从约 180 变到约 <b>194</b>，几乎没提高。想大幅提高，要换定量泵，不是把尾管加长。'
+          last: 'Push-pull amplification = 100 × 10 kΩ ÷ (1 + 9.3) kΩ ≈ <b>97 times</b> (page: 97).',
+          a: 'Pushed together: the tail pipe becomes 2 × 20 = 40 kΩ, single-side amplification = 10 ÷ 40 = <b>0.25 times</b> (page: 0.25), half as large as before; but the push-pull amplification also drops from 176 to 97, and the “interference-blocking ability” only goes from about 180 to about <b>194</b>, hardly any improvement. To raise it substantially, switch to a constant-flow pump instead of lengthening the tail pipe.'
         }
       },
       {
-        q: '再换一组：R_c = 5 kΩ，R_e = 5 kΩ，其余不变（V_CC = V_EE = 12 V，R_b = 1 kΩ，β = 100，U_BE ≈ 0.65 V）。求每管 I_CQ、U_CQ、双端 A_d、单端 A_c1，再求换成 1 MΩ 恒流源尾巴后的 A_c1 和 K_CMR。',
+        q: 'Another set: R_c = 5 kΩ, R_e = 5 kΩ, everything else unchanged (V_CC = V_EE = 12 V, R_b = 1 kΩ, β = 100, U_BE ≈ 0.65 V). Find I_CQ, U_CQ for each transistor, the double-ended A_d and the single-ended A_c1, then A_c1 and K_CMR after changing the tail to a 1 MΩ constant-current source.',
         steps: [
-          'I_tail = (12 − 0.65) V / 5 kΩ = 2.27 mA，每管 I_CQ ≈ <b>1.13 mA</b>',
-          'U_CQ = 12 − 1.13 mA × 5 kΩ ≈ <b>6.3 V</b>（页面 6.39 V）',
-          'I_BQ = 1.13 mA / 100 = 11.3 µA，r_be ≈ 26 mV / 11.3 µA ≈ <b>2.3 kΩ</b>；双端 A_d = −100 × 5 kΩ / (1 + 2.3) kΩ ≈ <b>−152</b>（页面 −150）',
-          '长尾时 A_c1 ≈ −R_c/(2R_e) = −5/10 = <b>−0.5</b>（页面 −0.49）',
-          '换恒流源：A_c1 ≈ −R_c/(2r_o) = −5 kΩ/(2 MΩ) = <b>−0.0025</b>（页面 −0.0025）'
+          'I_tail = (12 − 0.65) V / 5 kΩ = 2.27 mA, and for each transistor I_CQ ≈ <b>1.13 mA</b>',
+          'U_CQ = 12 − 1.13 mA × 5 kΩ ≈ <b>6.3 V</b> (page: 6.39 V)',
+          'I_BQ = 1.13 mA / 100 = 11.3 µA, r_be ≈ 26 mV / 11.3 µA ≈ <b>2.3 kΩ</b>; double-ended A_d = −100 × 5 kΩ / (1 + 2.3) kΩ ≈ <b>−152</b> (page: −150)',
+          'With the long tail, A_c1 ≈ −R_c/(2R_e) = −5/10 = <b>−0.5</b> (page: −0.49)',
+          'With the constant-current source: A_c1 ≈ −R_c/(2r_o) = −5 kΩ/(2 MΩ) = <b>−0.0025</b> (page: −0.0025)'
         ],
-        a: '结论：Q 点居中（U_CQ ≈ 6.3 V），A_d ≈ −152。单端 A_d1 ≈ −76，换恒流源后 K_CMR ≈ 76/0.0025 ≈ <b>30,000</b>（长尾时只有约 76/0.5 ≈ 150）。R_c、R_e 同时变，A_c1 的比值不变，K_CMR 只能靠换尾巴来提高。',
+        a: 'Conclusion: the Q-point is centred (U_CQ ≈ 6.3 V), with A_d ≈ −152. Single-ended A_d1 ≈ −76; with the constant-current source K_CMR ≈ 76/0.0025 ≈ <b>30,000</b> (only about 76/0.5 ≈ 150 with the long tail). When R_c and R_e change together, the ratio in A_c1 stays the same, so K_CMR can only be raised by changing the tail.',
         S: {
-          q: '再换一组：入口细管和长尾细管都换成 5 kΩ，其余不变（两台水泵 12 V，控制口前各 1 kΩ，阀门 100 倍）。求每个阀门的流量、入口水位、一推一拉的放大倍数、一起推时的放大倍数，再求把尾管换成定量泵（等效 1 MΩ）后一起推时的放大倍数和“挡干扰能力”。',
+          q: 'Another set: both the inlet narrow pipes and the long-tail narrow pipe are changed to 5 kΩ, everything else unchanged (both pumps 12 V, 1 kΩ before each control port, valves amplify 100 times). Find the flow and inlet water level of each valve, the push-pull gain, the gain when both are pushed together, and then, after replacing the tail pipe with a constant-flow pump (equivalent to 1 MΩ), the gain when both are pushed together and the “interference-blocking ability”.',
           steps: [
-            '总流量 = 11.35 V ÷ 5 kΩ = 2.27 mA，每个阀门约 <b>1.13 mA</b>',
-            '入口水位 = 12 − 1.13 mA × 5 kΩ ≈ <b>6.3 V</b>（页面 6.39 V）',
-            '控制口那截阻力 = 26 mV ÷ 11.3 µA ≈ 2.3 kΩ；一推一拉的放大 = 100 × 5 kΩ ÷ (1 + 2.3) kΩ ≈ <b>152 倍</b>（页面 150）',
-            '一起推：尾管相当于 2 × 5 = 10 kΩ，单边放大 = 5 ÷ 10 = <b>0.5 倍</b>（页面 0.49）',
-            '换定量泵：一起推 = 5 kΩ ÷ 2 MΩ = <b>0.0025 倍</b>（页面 0.0025）'
+            'Total flow = 11.35 V ÷ 5 kΩ = 2.27 mA, about <b>1.13 mA</b> per valve',
+            'Inlet water level = 12 − 1.13 mA × 5 kΩ ≈ <b>6.3 V</b> (page: 6.39 V)',
+            'The resistance at the control port = 26 mV ÷ 11.3 µA ≈ 2.3 kΩ; push-pull amplification = 100 × 5 kΩ ÷ (1 + 2.3) kΩ ≈ <b>152 times</b> (page: 150)',
+            'Pushed together: the tail pipe is equivalent to 2 × 5 = 10 kΩ, single-side amplification = 5 ÷ 10 = <b>0.5 times</b> (page: 0.49)',
+            'With the constant-flow pump: pushed together = 5 kΩ ÷ 2 MΩ = <b>0.0025 times</b> (page: 0.0025)'
           ],
-          a: '结论：入口水位居中。一推一拉单边放大约 76 倍，换定量泵后“挡干扰能力”≈ 76 ÷ 0.0025 ≈ <b>30,000</b>，尾管细管时只有约 150。想挡得狠，换尾巴比调细管长短管用得多。'
+          a: 'Conclusion: the inlet water level is centred. Push-pull single-side amplification is about 76 times; with the constant-flow pump the “interference-blocking ability” ≈ 76 ÷ 0.0025 ≈ <b>30,000</b>, while with the narrow tail pipe it is only about 150. To block interference strongly, changing the tail works much better than adjusting pipe lengths.'
         }
       }
     ]
   },
 
   8: {
-    t: '集成运放',
-    src: '数字来自第 8 章第 1 步（镜像电流源，R_REF = 11.3 kΩ，R_L 从 1 kΩ 拖到 11 kΩ：I_R = 1.004 mA，I_C1 = 1.084 mA → 0.989 mA）；第 2、3 题在该步里把 R_REF 改成 22.6 kΩ（I_C1 = 546 µA → 520 µA）和 5.65 kΩ（R_L 拖到 8 kΩ 时 I_C1 = 1.49 mA）重新量得。V_CC = 12 V，β = 100，U_BE 取 0.7 V（页面约 0.69 V），厄利电压 V_A = 100 V。手算的 I_C1 比页面小约 5–10%：页面里 T1 的 U_CE 远大于 T0 的 0.7 V，厄利效应让电流略大（这正是 r_o 的来源）。',
+    t: 'Integrated op-amp',
+    src: 'Numbers from Chapter 8, step 1 (current mirror, R_REF = 11.3 kΩ, R_L swept from 1 kΩ to 11 kΩ: I_R = 1.004 mA, I_C1 = 1.084 mA → 0.989 mA); questions 2 and 3 were re-measured in that step with R_REF changed to 22.6 kΩ (I_C1 = 546 µA → 520 µA) and to 5.65 kΩ (I_C1 = 1.49 mA with R_L swept to 8 kΩ). V_CC = 12 V, β = 100, U_BE is taken as 0.7 V (page: about 0.69 V), Early voltage V_A = 100 V. The hand-calculated I_C1 is about 5–10% lower than the page: in the page T1 has U_CE far greater than 0.7 V of T0, and the Early effect makes the current slightly larger (which is exactly where r_o comes from).',
     items: [
       {
-        q: '镜像电流源：V_CC = 12 V，R = 11.3 kΩ，β = 100，U_BE ≈ 0.7 V，V_A = 100 V，负载接在 T1 集电极和 V_CC 之间。求 I_R、I_C1，并估计负载 R_L 从 1 kΩ 变到 11 kΩ 时，I_C1 变化了多少。',
+        q: 'Current mirror: V_CC = 12 V, R = 11.3 kΩ, β = 100, U_BE ≈ 0.7 V, V_A = 100 V, with the load connected between the collector of T1 and V_CC. Find I_R and I_C1, and estimate how much I_C1 changes when the load R_L goes from 1 kΩ to 11 kΩ.',
         steps: [
-          'I_R = (V_CC − U_BE)/R = (12 − 0.7) V / 11.3 kΩ = <b>1.00 mA</b>（页面 1.004 mA）',
-          'I_C1 = I_R/(1 + 2/β) = 1.00 mA / 1.02 ≈ <b>0.98 mA</b>（页面 0.99–1.08 mA，差的部分就是下面的厄利效应）',
-          'T1 集电极电压 U_O = V_CC − I_C1·R_L：R_L = 1 kΩ 时约 <b>11.0 V</b>，R_L = 11 kΩ 时约 <b>1.2 V</b>（页面 10.92 V、1.12 V），U_CE1 一共变了 ΔU ≈ 9.8 V',
-          '输出电阻 r_o = V_A/I_C ≈ 100 V / 0.98 mA ≈ <b>102 kΩ</b>；ΔI_C1 ≈ ΔU/r_o = 9.8 V / 102 kΩ ≈ <b>0.096 mA</b>'
+          'I_R = (V_CC − U_BE)/R = (12 − 0.7) V / 11.3 kΩ = <b>1.00 mA</b> (page: 1.004 mA)',
+          'I_C1 = I_R/(1 + 2/β) = 1.00 mA / 1.02 ≈ <b>0.98 mA</b> (page: 0.99–1.08 mA; the difference is the Early effect described below)',
+          'T1 collector voltage U_O = V_CC − I_C1·R_L: about <b>11.0 V</b> at R_L = 1 kΩ and about <b>1.2 V</b> at R_L = 11 kΩ (page: 10.92 V, 1.12 V), so U_CE1 changes by ΔU ≈ 9.8 V in total',
+          'Output resistance r_o = V_A/I_C ≈ 100 V / 0.98 mA ≈ <b>102 kΩ</b>; ΔI_C1 ≈ ΔU/r_o = 9.8 V / 102 kΩ ≈ <b>0.096 mA</b>'
         ],
-        a: '结论：R_L 变了 11 倍，I_C1 只变约 0.1 mA（约 10%）。页面读数 1.084 mA → 0.989 mA，变化 0.095 mA，和手算 0.096 mA 对得上：电流源“几乎”恒流，不恒的那一点由 r_o ≈ 100 kΩ 决定。',
+        a: 'Conclusion: R_L changes by a factor of 11, but I_C1 changes by only about 0.1 mA (about 10%). The page reads 1.084 mA → 0.989 mA, a change of 0.095 mA, which agrees with the hand calculation of 0.096 mA: the current source is “almost” constant, and the small deviation is set by r_o ≈ 100 kΩ.',
         S: {
-          q: '两个一模一样的阀门 T0、T1：T0 的控制口和入口接在一起，经 11.3 kΩ 的细管接到 12 V 的大水泵；T1 的控制口接同一根线，下游接负载细管。阀门放大 100 倍，T0 自己要吃掉 0.7 V，阀门两端每多 100 V 落差流量就多出一倍。求 T0 的流量、T1 的流量，再估计下游负载细管从 1 kΩ 换成 11 kΩ 时 T1 的流量变化多少。',
+          q: 'Two identical valves T0 and T1: the control port and inlet of T0 are tied together and connected through an 11.3 kΩ narrow pipe to the 12 V main pump; the control port of T1 is connected to the same line, and downstream is the load narrow pipe. The valves amplify 100 times, T0 itself takes up 0.7 V, and for every extra 100 V of drop across a valve the flow doubles. Find the flow of T0 and T1, then estimate how much the flow of T1 changes when the downstream load narrow pipe goes from 1 kΩ to 11 kΩ.',
           steps: [
-            'T0 的流量 = (12 − 0.7) V ÷ 11.3 kΩ = <b>1.00 mA</b>（页面 1.004 mA）',
-            'T1 照抄，但要从 T0 的流量里扣掉两个控制口各吃的一小股（各 1/100）：T1 流量 = 1.00 ÷ 1.02 ≈ <b>0.98 mA</b>（页面 0.99–1.08 mA）',
-            'T1 入口水位 = 12 V − 流量 × 负载细管：1 kΩ 时约 <b>11.0 V</b>，11 kΩ 时约 <b>1.2 V</b>（页面 10.92 V、1.12 V）——阀门两端的落差一共变了约 9.8 V',
-            '这台“定量泵”并不绝对定量：它相当于并了一根 100 V ÷ 0.98 mA ≈ <b>102 kΩ</b> 的细管，落差每变 1 V，流量多出 1 V ÷ 102 kΩ；9.8 V 的变化让流量变 9.8 V ÷ 102 kΩ ≈ <b>0.096 mA</b>'
+            'Flow of T0 = (12 − 0.7) V ÷ 11.3 kΩ = <b>1.00 mA</b> (page: 1.004 mA)',
+            'T1 copies it, but from the flow of T0 you have to subtract the small stream each of the two control ports takes (1/100 each): flow of T1 = 1.00 ÷ 1.02 ≈ <b>0.98 mA</b> (page: 0.99–1.08 mA)',
+            'Inlet water level of T1 = 12 V − flow × load narrow pipe: about <b>11.0 V</b> at 1 kΩ and about <b>1.2 V</b> at 11 kΩ (page: 10.92 V, 1.12 V) — the drop across the valve changes by about 9.8 V in total',
+            'This “constant-flow pump” is not perfectly constant: it is equivalent to a narrow pipe of 100 V ÷ 0.98 mA ≈ <b>102 kΩ</b> in parallel; for every 1 V change in drop, the flow changes by 1 V ÷ 102 kΩ. A 9.8 V change makes the flow change by 9.8 V ÷ 102 kΩ ≈ <b>0.096 mA</b>'
           ],
-          a: '结论：下游细管换粗了 11 倍，T1 的流量只变约 0.1 mA（约 10%）。页面读数 1.084 mA → 0.989 mA，变化 0.095 mA，对得上。'
+          a: 'Conclusion: the downstream narrow pipe becomes 11 times thicker, yet the flow of T1 changes by only about 0.1 mA (about 10%). The page reads 1.084 mA → 0.989 mA, a change of 0.095 mA, which matches.'
         }
       },
       {
-        q: '同一个镜像电流源，只把 R 换成 22.6 kΩ（V_CC = 12 V，β = 100，U_BE ≈ 0.7 V，V_A = 100 V）。求 I_R、I_C1，估计 R_L 从 1 kΩ 变到 11 kΩ 时 I_C1 变化多少，并说明电流小一半后“恒流”是变好还是变差。',
+        q: 'Same current mirror, only R is changed to 22.6 kΩ (V_CC = 12 V, β = 100, U_BE ≈ 0.7 V, V_A = 100 V). Find I_R and I_C1, estimate how much I_C1 changes when R_L goes from 1 kΩ to 11 kΩ, and say whether “constant current” gets better or worse when the current is halved.',
         steps: [
-          'I_R = (12 − 0.7) V / 22.6 kΩ = <b>0.50 mA</b>（页面 502.6 µA）',
-          'I_C1 = I_R/(1 + 2/β) = 0.50 / 1.02 ≈ <b>0.49 mA</b>（页面 520–546 µA，页面比手算大约 10%，来自厄利效应）',
-          'U_O = 12 − I_C1·R_L：R_L = 1 kΩ 时 ≈ <b>11.5 V</b>，R_L = 11 kΩ 时 ≈ <b>6.6 V</b>（页面 11.45 V、6.28 V），ΔU_CE1 ≈ 4.9 V'
+          'I_R = (12 − 0.7) V / 22.6 kΩ = <b>0.50 mA</b> (page: 502.6 µA)',
+          'I_C1 = I_R/(1 + 2/β) = 0.50 / 1.02 ≈ <b>0.49 mA</b> (page: 520–546 µA, about 10% larger than the hand calculation, from the Early effect)',
+          'U_O = 12 − I_C1·R_L: ≈ <b>11.5 V</b> at R_L = 1 kΩ and ≈ <b>6.6 V</b> at R_L = 11 kΩ (page: 11.45 V, 6.28 V), ΔU_CE1 ≈ 4.9 V'
         ],
-        last: 'r_o = V_A/I_C ≈ 100 V / 0.49 mA ≈ 204 kΩ；ΔI_C1 ≈ ΔU/r_o = 4.9 V / 204 kΩ ≈ <b>24 µA</b>（页面 546 → 520 µA，变化 25 µA）。',
-        a: '结论：电流只变了约 24 µA，占 0.49 mA 的约 5%，比上一题的 10% 更恒定：电流越小，r_o = V_A/I_C 越大，同样的电压变化引起的电流变化越小。',
+        last: 'r_o = V_A/I_C ≈ 100 V / 0.49 mA ≈ 204 kΩ; ΔI_C1 ≈ ΔU/r_o = 4.9 V / 204 kΩ ≈ <b>24 µA</b> (page: 546 → 520 µA, a change of 25 µA).',
+        a: 'Conclusion: the current changes by only about 24 µA, about 5% of 0.49 mA, more constant than the 10% in the previous question: the smaller the current, the larger r_o = V_A/I_C, and the smaller the current change caused by the same voltage change.',
         S: {
-          q: '同一对阀门，只把上面的细管换成 22.6 kΩ。求 T0、T1 的流量，估计下游负载细管从 1 kΩ 换成 11 kΩ 时 T1 的流量变化多少，并说明流量小一半后“定量”是变好还是变差。',
+          q: 'The same pair of valves, with only the upper narrow pipe changed to 22.6 kΩ. Find the flows of T0 and T1, estimate how much the flow of T1 changes when the downstream load narrow pipe goes from 1 kΩ to 11 kΩ, and say whether “constant flow” gets better or worse when the flow is halved.',
           steps: [
-            'T0 的流量 = (12 − 0.7) V ÷ 22.6 kΩ = <b>0.50 mA</b>（页面 502.6 µA）',
-            'T1 流量 = 0.50 ÷ 1.02 ≈ <b>0.49 mA</b>（页面 520–546 µA，页面比手算大约 10%，因为 T1 两端落差大得多）',
-            'T1 入口水位 = 12 − 流量 × 负载细管：1 kΩ 时 ≈ <b>11.5 V</b>，11 kΩ 时 ≈ <b>6.6 V</b>（页面 11.45 V、6.28 V），落差一共变了约 4.9 V'
+            'Flow of T0 = (12 − 0.7) V ÷ 22.6 kΩ = <b>0.50 mA</b> (page: 502.6 µA)',
+            'Flow of T1 = 0.50 ÷ 1.02 ≈ <b>0.49 mA</b> (page: 520–546 µA, about 10% larger than the hand calculation because the drop across T1 is much larger)',
+            'Inlet water level of T1 = 12 − flow × load narrow pipe: ≈ <b>11.5 V</b> at 1 kΩ and ≈ <b>6.6 V</b> at 11 kΩ (page: 11.45 V, 6.28 V); the drop changes by about 4.9 V in total'
           ],
-          last: '定量泵“不死”的程度 = 100 V ÷ 0.49 mA ≈ 204 kΩ 的细管；落差变 4.9 V，流量变 4.9 V ÷ 204 kΩ ≈ <b>24 µA</b>（页面变化 25 µA）。',
-          a: '结论：流量只变约 24 µA，占 0.49 mA 的约 5%，比上一题的 10% 更“定量”：流量越小，并的那根细管越粗（越长越细越稳），同样的水位变化引起的流量变化越小。'
+          last: 'How “constant” the pump is = a narrow pipe of 100 V ÷ 0.49 mA ≈ 204 kΩ; with a 4.9 V drop change the flow changes by 4.9 V ÷ 204 kΩ ≈ <b>24 µA</b> (page change: 25 µA).',
+          a: 'Conclusion: the flow changes by only about 24 µA, about 5% of 0.49 mA, more “constant” than the 10% in the previous question: the smaller the flow, the more restrictive the parallel narrow pipe (longer and narrower means steadier), and the smaller the flow change caused by the same water-level change.'
         }
       },
       {
-        q: '再换一组：R = 5.65 kΩ（V_CC = 12 V，β = 100，U_BE ≈ 0.7 V）。求 I_R、I_C1；为了让 T1 保持在放大区（U_CE1 ≥ 0.4 V），R_L 最大能取多少？如果 R_L 取 8 kΩ，I_C1 会怎样？',
+        q: 'Another set: R = 5.65 kΩ (V_CC = 12 V, β = 100, U_BE ≈ 0.7 V). Find I_R and I_C1. To keep T1 in the forward-active region (U_CE1 ≥ 0.4 V), what is the largest R_L allowed? If R_L is 8 kΩ, what happens to I_C1?',
         steps: [
-          'I_R = (12 − 0.7) V / 5.65 kΩ = <b>2.0 mA</b>（页面 2.004 mA）',
-          'I_C1 = I_R/(1 + 2/β) = 2.0 / 1.02 ≈ <b>1.96 mA</b>（页面 1.99–2.14 mA）',
-          'T1 要在放大区：U_CE1 = V_CC − I_C1·R_L ≥ 0.4 V，所以 R_L ≤ (12 − 0.4) V / 1.96 mA ≈ <b>5.9 kΩ</b>（页面 R_L = 6 kΩ 时 U_O = 0.26 V，已在边上）',
-          'R_L = 8 kΩ：恒流要压掉 1.96 mA × 8 kΩ ≈ 15.7 V，超过 12 V，做不到——T1 进入饱和，电流只剩 ≈ V_CC/R_L = 12 V / 8 kΩ ≈ <b>1.5 mA</b>（页面 1.49 mA）'
+          'I_R = (12 − 0.7) V / 5.65 kΩ = <b>2.0 mA</b> (page: 2.004 mA)',
+          'I_C1 = I_R/(1 + 2/β) = 2.0 / 1.02 ≈ <b>1.96 mA</b> (page: 1.99–2.14 mA)',
+          'For T1 to stay in the forward-active region: U_CE1 = V_CC − I_C1·R_L ≥ 0.4 V, so R_L ≤ (12 − 0.4) V / 1.96 mA ≈ <b>5.9 kΩ</b> (on the page, at R_L = 6 kΩ, U_O = 0.26 V, already at the edge)',
+          'R_L = 8 kΩ: keeping the current constant would need a drop of 1.96 mA × 8 kΩ ≈ 15.7 V, more than 12 V, which is impossible — T1 goes into saturation and the current is only ≈ V_CC/R_L = 12 V / 8 kΩ ≈ <b>1.5 mA</b> (page: 1.49 mA)'
         ],
-        a: '结论：镜像电流源只在 U_CE1 够大时才恒流：这里 R_L ≲ 5.9 kΩ 时 I_C1 ≈ 2 mA 不变，R_L 到 8 kΩ 就掉成 1.5 mA，R_L 到 11 kΩ 掉成 1.09 mA（页面 1.087 mA）。电流越大，能带的负载越小。',
+        a: 'Conclusion: a current mirror only keeps a constant current when U_CE1 is large enough: here I_C1 stays at about 2 mA for R_L ≲ 5.9 kΩ, drops to 1.5 mA at R_L = 8 kΩ, and drops to 1.09 mA at R_L = 11 kΩ (page: 1.087 mA). The larger the current, the smaller the load it can drive.',
         S: {
-          q: '再换一组：上面的细管换成 5.65 kΩ（水泵 12 V，阀门 100 倍，T0 吃掉 0.7 V）。求 T0、T1 的流量；为了让 T1 阀门不到底（两端落差至少 0.4 V），下游负载细管最长能取多少？如果取 8 kΩ，T1 的流量会怎样？',
+          q: 'Another set: the upper narrow pipe is changed to 5.65 kΩ (pump 12 V, valves amplify 100 times, T0 takes up 0.7 V). Find the flows of T0 and T1. To keep valve T1 from bottoming out (at least 0.4 V drop across it), what is the longest downstream load narrow pipe allowed? If it is 8 kΩ, what happens to the flow of T1?',
           steps: [
-            'T0 的流量 = (12 − 0.7) V ÷ 5.65 kΩ = <b>2.0 mA</b>（页面 2.004 mA）',
-            'T1 流量 = 2.0 ÷ 1.02 ≈ <b>1.96 mA</b>（页面 1.99–2.14 mA）',
-            '要让 T1 落差不低于 0.4 V：负载细管 ≤ (12 − 0.4) V ÷ 1.96 mA ≈ <b>5.9 kΩ</b>（页面 6 kΩ 时 T1 入口水位只剩 0.26 V，已在边上）',
-            '取 8 kΩ：要让 1.96 mA 流过它，得掉 1.96 × 8 ≈ 15.7 V，可水泵只有 12 V——T1 阀门开到底，流量只能是 12 V ÷ 8 kΩ ≈ <b>1.5 mA</b>（页面 1.49 mA）'
+            'Flow of T0 = (12 − 0.7) V ÷ 5.65 kΩ = <b>2.0 mA</b> (page: 2.004 mA)',
+            'Flow of T1 = 2.0 ÷ 1.02 ≈ <b>1.96 mA</b> (page: 1.99–2.14 mA)',
+            'To keep the drop across T1 at least 0.4 V: load narrow pipe ≤ (12 − 0.4) V ÷ 1.96 mA ≈ <b>5.9 kΩ</b> (on the page, at 6 kΩ the inlet water level of T1 is down to 0.26 V, already at the edge)',
+            'At 8 kΩ: to push 1.96 mA through it would take a drop of 1.96 × 8 ≈ 15.7 V, but the pump has only 12 V — valve T1 opens all the way and the flow can only be 12 V ÷ 8 kΩ ≈ <b>1.5 mA</b> (page: 1.49 mA)'
           ],
-          a: '结论：定量泵只有在阀门两端有足够落差时才定量：负载细管 ≲ 5.9 kΩ 时流量稳在约 2 mA，到 8 kΩ 就掉成 1.5 mA，到 11 kΩ 掉成 1.09 mA（页面 1.087 mA）。流量定得越大，能带的下游越短。'
+          a: 'Conclusion: a constant-flow pump only stays constant when the drop across the valve is large enough: with a load narrow pipe ≲ 5.9 kΩ the flow stays at about 2 mA, falls to 1.5 mA at 8 kΩ, and falls to 1.09 mA at 11 kΩ (page: 1.087 mA). The larger the flow is set to, the shorter the downstream pipe it can drive.'
         }
       }
     ]
   },
 
   9: {
-    t: '频率响应',
-    src: '数字来自第 9 章：第 5 步（f_L ≈ 71.7 Hz，f_H ≈ 532 kHz，中频 53.6 倍）、第 4 步（去掉 C_μ 后 f_H ≈ 8 MHz）；第 2、3 题在"自己玩"里把 R_L 改成 6 kΩ（f_H ≈ 407 kHz，中频 71.5 倍）、把 C_e 改成 22 µF 且 C_μ 改成 10 pF（f_L ≈ 307 Hz，f_H ≈ 275 kHz）重新量得。静态 I_CQ ≈ 1.8 mA，g_m ≈ 69 mS，C_π = 35 pF，输入端看到的电阻 R_s ∥ R_b ∥ r_be ≈ 0.55 kΩ。手算与页面差在 3% 以内。',
+    t: 'Frequency response',
+    src: 'The numbers come from Chapter 9: step 5 (f_L ≈ 71.7 Hz, f_H ≈ 532 kHz, midband gain 53.6), step 4 (f_H ≈ 8 MHz after removing C_μ); problems 2 and 3 were measured again in "Play on your own" after changing R_L to 6 kΩ (f_H ≈ 407 kHz, midband gain 71.5) and changing C_e to 22 µF with C_μ at 10 pF (f_L ≈ 307 Hz, f_H ≈ 275 kHz). The quiescent I_CQ ≈ 1.8 mA, g_m ≈ 69 mS, C_π = 35 pF, and the resistance seen at the input is R_s ∥ R_b ∥ r_be ≈ 0.55 kΩ. The hand calculation is within 3% of the page.',
     items: [
       {
-        q: '共射放大电路：g_m ≈ 69 mS，R_C = R_L = 3 kΩ，C_π = 35 pF，C_μ = 5 pF，输入端看到的电阻 R ≈ 0.55 kΩ。求密勒电容 C_M、上限截止频率 f_H，以及假设 C_μ = 0 时的 f_H。',
+        q: 'Common-emitter amplifier: g_m ≈ 69 mS, R_C = R_L = 3 kΩ, C_π = 35 pF, C_μ = 5 pF, and the resistance seen at the input is R ≈ 0.55 kΩ. Find the Miller capacitance C_M, the upper cutoff frequency f_H, and f_H under the assumption C_μ = 0.',
         steps: [
-          'R_L′ = R_C ∥ R_L = 1.5 kΩ，g_m·R_L′ ≈ 69 mS × 1.5 kΩ ≈ <b>104</b>',
+          'R_L′ = R_C ∥ R_L = 1.5 kΩ, g_m·R_L′ ≈ 69 mS × 1.5 kΩ ≈ <b>104</b>',
           'C_M = (1 + g_m R_L′)·C_μ ≈ 105 × 5 pF ≈ <b>525 pF</b>',
-          '输入端总电容 ≈ C_π + C_M = 35 + 525 = 560 pF；f_H = 1/(2πRC) = 1/(2π × 0.55 kΩ × 560 pF) ≈ <b>517 kHz</b>（页面 532 kHz）'
+          'Total input capacitance ≈ C_π + C_M = 35 + 525 = 560 pF; f_H = 1/(2πRC) = 1/(2π × 0.55 kΩ × 560 pF) ≈ <b>517 kHz</b> (page: 532 kHz)'
         ],
-        a: '若 C_μ = 0：f_H = 1/(2π × 0.55 kΩ × 35 pF) ≈ <b>8.3 MHz</b>（页面约 8 MHz）。5 pF 的小电容被密勒效应放大了 105 倍，f_H 掉了约 16 倍（页面 15 倍）。',
+        a: 'If C_μ = 0: f_H = 1/(2π × 0.55 kΩ × 35 pF) ≈ <b>8.3 MHz</b> (page: about 8 MHz). The tiny 5 pF capacitor is multiplied 105 times by the Miller effect, so f_H drops by about a factor of 16 (page: 15).',
         S: {
-          q: '第 5 章那套水路：阀门每推 1 点输出就晃 104 倍（放大倍数），阀门里藏着两张小膜，连着控制口和出口的 C_π = 35 pF，连着控制口和输出那一侧的 C_μ = 5 pF；从控制口那边看进去的细管阻力约 0.55 kΩ。求 C_μ 从控制口看起来有多大，以及推快到每秒多少次时放大倍数掉到七成（f_H）；再求假设没有 C_μ 时的 f_H。',
+          q: 'The water analogy from Chapter 5: every push of 1 unit on the valve makes the output wobble 104 times (the gain); inside the valve hide two small membranes: C_π = 35 pF between the control port and the outlet, and C_μ = 5 pF between the control port and the output side; the thin-pipe resistance seen from the control port is about 0.55 kΩ. Find how large C_μ looks from the control port, and how many times per second you can push before the gain falls to seven tenths (f_H); then find f_H assuming there is no C_μ.',
           steps: [
-            '放大倍数：并起来的入口、负载细管 1.5 kΩ，阀门“推一点出多少”约 69 mS，二者相乘 ≈ <b>104</b>——输出一头比控制口晃得大 104 倍，方向相反',
-            'C_μ 两头一头被拉、一头被反着拉，从控制口看就像一张大了 (1 + 104) 倍的膜：105 × 5 pF ≈ <b>525 pF</b>（对面有人用 105 倍的力反推）',
-            '控制口总共要灌的“膜” = 35 + 525 = 560 pF；膜越大、细管阻力越大，越灌不满，拐点出现在每秒约 0.16 ÷ (0.55 kΩ × 560 pF) ≈ <b>517 kHz</b>（页面 532 kHz）'
+            'Gain: the input and load thin pipes in parallel give 1.5 kΩ, the valve "how much comes out per small push" is about 69 mS, and multiplying the two gives ≈ <b>104</b> — the output wobbles 104 times more than the control port, in the opposite direction',
+            'C_μ is pulled at one end and pushed the opposite way at the other, so from the control port it looks like a membrane (1 + 104) times larger: 105 × 5 pF ≈ <b>525 pF</b> (someone on the other side pushes back with 105 times the force)',
+            'The total "membrane" the control port has to fill = 35 + 525 = 560 pF; the larger the membrane and the higher the thin-pipe resistance, the harder it is to fill, and the corner appears at about 0.16 ÷ (0.55 kΩ × 560 pF) ≈ <b>517 kHz</b> per second (page: 532 kHz)'
           ],
-          a: '没有 C_μ：只剩 35 pF，拐点出现在每秒约 0.16 ÷ (0.55 kΩ × 35 pF) ≈ <b>8.3 MHz</b>（页面约 8 MHz）。最小的一张膜被“反拉”放大了 105 倍，拐点慢了约 16 倍（页面 15 倍）。'
+          a: 'Without C_μ: only 35 pF is left, and the corner appears at about 0.16 ÷ (0.55 kΩ × 35 pF) ≈ <b>8.3 MHz</b> per second (page: about 8 MHz). The smallest membrane is multiplied 105 times by the "push-back," so the corner slows down by about a factor of 16 (page: 15).'
         }
       },
       {
-        q: '同一个电路，只把 R_L 从 3 kΩ 换成 6 kΩ（R_C = 3 kΩ，g_m ≈ 69 mS，C_π = 35 pF，C_μ = 5 pF，R ≈ 0.55 kΩ）。求 f_H，并说明中频增益变大后 f_H 怎么变。',
+        q: 'Same circuit, but R_L is changed from 3 kΩ to 6 kΩ (R_C = 3 kΩ, g_m ≈ 69 mS, C_π = 35 pF, C_μ = 5 pF, R ≈ 0.55 kΩ). Find f_H and explain how f_H changes when the midband gain increases.',
         steps: [
-          'R_L′ = R_C ∥ R_L = 3 kΩ ∥ 6 kΩ = 2 kΩ，g_m·R_L′ ≈ 69 mS × 2 kΩ ≈ <b>138</b>',
-          'C_M = (1 + 138) × 5 pF ≈ <b>695 pF</b>，输入端总电容 ≈ 35 + 695 = <b>730 pF</b>'
+          'R_L′ = R_C ∥ R_L = 3 kΩ ∥ 6 kΩ = 2 kΩ, g_m·R_L′ ≈ 69 mS × 2 kΩ ≈ <b>138</b>',
+          'C_M = (1 + 138) × 5 pF ≈ <b>695 pF</b>, total input capacitance ≈ 35 + 695 = <b>730 pF</b>'
         ],
-        last: 'f_H = 1/(2πRC) = 1/(2π × 0.55 kΩ × 730 pF) ≈ <b>396 kHz</b>（页面 407 kHz，差 3%）。',
-        a: '结论：R_L 加大，中频增益从 53.6 升到 71.5（×1.33），f_H 却从 532 kHz 降到 407 kHz（×0.77）。增益 × 带宽：53.6 × 532 ≈ 28,500，71.5 × 407 ≈ 29,100，几乎不变——增益和带宽此消彼长。',
+        last: 'f_H = 1/(2πRC) = 1/(2π × 0.55 kΩ × 730 pF) ≈ <b>396 kHz</b> (page: 407 kHz, 3% off).',
+        a: 'Conclusion: as R_L increases, the midband gain rises from 53.6 to 71.5 (×1.33), yet f_H falls from 532 kHz to 407 kHz (×0.77). Gain × bandwidth: 53.6 × 532 ≈ 28,500 and 71.5 × 407 ≈ 29,100, almost unchanged — gain and bandwidth trade off against each other.',
         S: {
-          q: '同一套水路，只把下游负载细管从 3 kΩ 换成 6 kΩ（入口细管仍是 3 kΩ）。求拐点（f_H），并说明放大倍数变大以后拐点怎么变。',
+          q: 'Same water analogy, but the downstream load thin pipe is changed from 3 kΩ to 6 kΩ (the input thin pipe is still 3 kΩ). Find the corner (f_H) and explain how the corner changes when the gain increases.',
           steps: [
-            '并起来的入口、负载细管 = 3 kΩ 与 6 kΩ 并联 = 2 kΩ，阀门“推一点出多少” 69 mS × 2 kΩ ≈ <b>138 倍</b>',
-            'C_μ 看起来的大小 = (1 + 138) × 5 pF ≈ <b>695 pF</b>，控制口总共要灌的膜 ≈ 35 + 695 = <b>730 pF</b>'
+            'The input and load thin pipes in parallel = 3 kΩ in parallel with 6 kΩ = 2 kΩ, and the valve "how much comes out per small push" 69 mS × 2 kΩ ≈ <b>138 times</b>',
+            'The apparent size of C_μ = (1 + 138) × 5 pF ≈ <b>695 pF</b>, and the total membrane the control port has to fill ≈ 35 + 695 = <b>730 pF</b>'
           ],
-          last: '拐点 ≈ 0.16 ÷ (0.55 kΩ × 730 pF) ≈ <b>396 kHz</b>（页面 407 kHz，差 3%）。',
-          a: '结论：放大倍数从 53.6 升到 71.5（×1.33），拐点却从每秒 53 万次降到 41 万次（×0.77）。放大得越多，被“反拉”的小膜越大，拐点越早到来；倍数 × 拐点几乎不变（约 28,500 对 29,100）。'
+          last: 'Corner ≈ 0.16 ÷ (0.55 kΩ × 730 pF) ≈ <b>396 kHz</b> (page: 407 kHz, 3% off).',
+          a: 'Conclusion: the gain rises from 53.6 to 71.5 (×1.33), yet the corner falls from 530,000 times per second to 410,000 (×0.77). The more it amplifies, the larger the small membrane becomes through the "push-back," and the earlier the corner arrives; gain × corner is almost unchanged (about 28,500 vs 29,100).'
         }
       },
       {
-        q: '再换一组：C_e 从 100 µF 换成 22 µF，C_μ 从 5 pF 换成 10 pF，其余不变（R_L = 3 kΩ，g_m·R_L′ ≈ 104，C_π = 35 pF，R ≈ 0.55 kΩ；原来 C_e = 100 µF 时 f_L ≈ 70 Hz）。求 f_L、f_H 和通频带。',
+        q: 'One more set: C_e is changed from 100 µF to 22 µF and C_μ from 5 pF to 10 pF, everything else unchanged (R_L = 3 kΩ, g_m·R_L′ ≈ 104, C_π = 35 pF, R ≈ 0.55 kΩ; with the original C_e = 100 µF, f_L ≈ 70 Hz). Find f_L, f_H and the passband.',
         steps: [
-          'C_e 决定 f_L：f_L = 1/(2πRC_e)，原来 70 Hz 对应 R = 1/(2π × 70 Hz × 100 µF) ≈ 22.7 Ω；现在 f_L = 1/(2π × 22.7 Ω × 22 µF) ≈ <b>319 Hz</b>（页面 307 Hz，差 4%）',
-          'C_M = (1 + 104) × 10 pF ≈ <b>1050 pF</b>，输入端总电容 ≈ 35 + 1050 = <b>1085 pF</b>',
-          'f_H = 1/(2π × 0.55 kΩ × 1085 pF) ≈ <b>267 kHz</b>（页面 275 kHz，差 3%）',
-          '通频带 BW = f_H − f_L ≈ 267 kHz − 0.32 kHz ≈ <b>267 kHz</b>'
+          'C_e sets f_L: f_L = 1/(2πRC_e); the original 70 Hz corresponds to R = 1/(2π × 70 Hz × 100 µF) ≈ 22.7 Ω; now f_L = 1/(2π × 22.7 Ω × 22 µF) ≈ <b>319 Hz</b> (page: 307 Hz, 4% off)',
+          'C_M = (1 + 104) × 10 pF ≈ <b>1050 pF</b>, total input capacitance ≈ 35 + 1050 = <b>1085 pF</b>',
+          'f_H = 1/(2π × 0.55 kΩ × 1085 pF) ≈ <b>267 kHz</b> (page: 275 kHz, 3% off)',
+          'Passband BW = f_H − f_L ≈ 267 kHz − 0.32 kHz ≈ <b>267 kHz</b>'
         ],
-        a: '结论：C_e 小了，f_L 从 70 Hz 抬到约 320 Hz，音频里 20–320 Hz 的低音被削弱；C_μ 大了，f_H 从 530 kHz 降到约 270 kHz（还在音频之上）。f_L ∝ 1/C_e，f_H 随 C_M 变大而下降。',
+        a: 'Conclusion: with a smaller C_e, f_L rises from 70 Hz to about 320 Hz, so the 20–320 Hz bass in audio is weakened; with a larger C_μ, f_H falls from 530 kHz to about 270 kHz (still above the audio range). f_L ∝ 1/C_e, and f_H falls as C_M grows.',
         S: {
-          q: '再换一组：旁路橡皮膜 C_e 从 100 µF 换成 22 µF，阀门里的小膜 C_μ 从 5 pF 换成 10 pF，其余不变（阀门放大倍数 104，C_π = 35 pF，细管阻力 0.55 kΩ；原来 C_e = 100 µF 时慢边拐点约每秒 70 次）。求慢边拐点 f_L、快边拐点 f_H 和能用的范围。',
+          q: 'One more set: the bypass rubber membrane C_e is changed from 100 µF to 22 µF and the small membrane in the valve C_μ from 5 pF to 10 pF, everything else unchanged (valve gain 104, C_π = 35 pF, thin-pipe resistance 0.55 kΩ; with the original C_e = 100 µF, the slow-side corner was about 70 times per second). Find the slow-side corner f_L, the fast-side corner f_H and the usable range.',
           steps: [
-            '慢边拐点由旁路膜 C_e 决定：膜越大，越晚绷紧。拐点 ∝ 1 ÷ 膜大小，原来 100 µF 对应 70 次/秒；换成 22 µF，拐点 ≈ 70 × 100 ÷ 22 ≈ <b>319 次/秒</b>（页面 307）',
-            'C_μ 看起来的大小 = (1 + 104) × 10 pF ≈ <b>1050 pF</b>，控制口总共要灌的膜 ≈ 35 + 1050 = <b>1085 pF</b>',
-            '快边拐点 ≈ 0.16 ÷ (0.55 kΩ × 1085 pF) ≈ <b>267 kHz</b>（页面 275 kHz）',
-            '能用的范围（通频带）≈ 从每秒 320 次到 26.7 万次，≈ <b>267 kHz</b> 宽'
+            'The slow-side corner is set by the bypass membrane C_e: the larger the membrane, the later it tightens. Corner ∝ 1 ÷ membrane size; the original 100 µF corresponds to 70 times/s; changing to 22 µF gives a corner ≈ 70 × 100 ÷ 22 ≈ <b>319 times/s</b> (page: 307)',
+            'The apparent size of C_μ = (1 + 104) × 10 pF ≈ <b>1050 pF</b>, and the total membrane the control port has to fill ≈ 35 + 1050 = <b>1085 pF</b>',
+            'Fast-side corner ≈ 0.16 ÷ (0.55 kΩ × 1085 pF) ≈ <b>267 kHz</b> (page: 275 kHz)',
+            'Usable range (passband) ≈ from 320 times/s to 267,000 times/s, about <b>267 kHz</b> wide'
           ],
-          a: '结论：旁路膜小了，慢边拐点从每秒 70 次抬到约 320 次，更多低音被削弱；阀门里的小膜大了，快边拐点从每秒 53 万次降到约 27 万次，仍然高于音频。'
+          a: 'Conclusion: with a smaller bypass membrane, the slow-side corner rises from 70 times/s to about 320 times/s, so more bass is weakened; with a larger small membrane in the valve, the fast-side corner falls from 530,000 times/s to about 270,000 times/s, still above the audio range.'
         }
       }
     ]
   },
 
   10: {
-    t: '负反馈',
-    src: '数字来自第 10 章：第 3 步（R_f = 9 kΩ，R_1 = 1 kΩ，A = 10 万，A_f = 9.999）、第 4 步（A = 2 万时 9.995）、第 5 步的频率特性读数（闭环 f_H ≈ 98.4 kHz）；第 2、3 题把 R_f 改成 99 kΩ（A_f = 99.899，f_H ≈ 9.93 kHz）、R_f 改成 19 kΩ 且 A 降到 1000（A_f = 19.603，f_H ≈ 504 Hz）重新扫频量得。运放开环极点 10 Hz，增益带宽积 ≈ 1 MHz；A_f 取低频平台值（"自己玩"里 1 kHz 的实时读数会受带宽影响，A 小时会偏低）。',
+    t: 'Negative feedback',
+    src: 'The numbers come from Chapter 10: step 3 (R_f = 9 kΩ, R_1 = 1 kΩ, A = 100,000, A_f = 9.999), step 4 (9.995 when A = 20,000), and the frequency-response reading in step 5 (closed-loop f_H ≈ 98.4 kHz); problems 2 and 3 were measured again by sweeping the frequency with R_f changed to 99 kΩ (A_f = 99.899, f_H ≈ 9.93 kHz), and with R_f changed to 19 kΩ and A lowered to 1000 (A_f = 19.603, f_H ≈ 504 Hz). The op-amp has an open-loop pole at 10 Hz and a gain-bandwidth product of about 1 MHz; A_f is taken from the low-frequency plateau (the live reading at 1 kHz in "Play on your own" is affected by the bandwidth and reads low when A is small).',
     items: [
       {
-        q: '同相放大器：R_f = 9 kΩ，R_1 = 1 kΩ，运放开环放大倍数 A = 10 万。求 F、A_f，输入 0.5 V 时的 u_O；再求 A 掉到 2 万时 A_f 变化多少，以及闭环带宽。',
+        q: 'Non-inverting amplifier: R_f = 9 kΩ, R_1 = 1 kΩ, op-amp open-loop gain A = 100,000. Find F, A_f, and u_O for an input of 0.5 V; then find how much A_f changes when A drops to 20,000, and the closed-loop bandwidth.',
         steps: [
-          'F = R_1/(R_1 + R_f) = 1/(1 + 9) = <b>0.1</b>，AF = 10⁵ × 0.1 = <b>10⁴</b>（≫ 1，深度负反馈）',
-          'A_f = A/(1 + AF) = 10⁵/(1 + 10⁴) ≈ <b>9.999</b> ≈ 1/F = 10（页面 9.999）；u_O ≈ 10 × 0.5 V = <b>5 V</b>（页面 5.00 V）',
-          'A 掉到 2 万：AF = 2000，A_f = 20000/2001 ≈ <b>9.995</b>（页面 9.995），A 变了 −80%，A_f 只变 −0.04%',
-          '闭环带宽 f_Hf ≈ (1 + AF)·f_p ≈ 增益带宽积 × F = 1 MHz × 0.1 = <b>100 kHz</b>（页面 98.4 kHz）'
+          'F = R_1/(R_1 + R_f) = 1/(1 + 9) = <b>0.1</b>, AF = 10⁵ × 0.1 = <b>10⁴</b> (≫ 1, deep negative feedback)',
+          'A_f = A/(1 + AF) = 10⁵/(1 + 10⁴) ≈ <b>9.999</b> ≈ 1/F = 10 (page: 9.999); u_O ≈ 10 × 0.5 V = <b>5 V</b> (page: 5.00 V)',
+          'A drops to 20,000: AF = 2000, A_f = 20000/2001 ≈ <b>9.995</b> (page: 9.995); A changed by −80%, while A_f changed by only −0.04%',
+          'Closed-loop bandwidth f_Hf ≈ (1 + AF)·f_p ≈ gain-bandwidth product × F = 1 MHz × 0.1 = <b>100 kHz</b> (page: 98.4 kHz)'
         ],
-        a: '结论：A_f ≈ 1/F = 10，由两个电阻决定；用 10 万倍换来 10 倍，运放变 5 倍它几乎不动，带宽扩到 100 kHz（开环只有 10 Hz）。',
+        a: 'Conclusion: A_f ≈ 1/F = 10, set by the two resistors; 100,000 times of gain buys 10, and even if the op-amp changes by a factor of 5 it barely moves; the bandwidth expands to 100 kHz (open loop is only 10 Hz).',
         S: {
-          q: '超级阀门（灵敏度 10 万倍）接成回流：出口经两段细管 R_f = 9 kΩ（9 份长）、R_1 = 1 kΩ（1 份长）通到水池，中点接回 − 口，+ 口水位 0.5 V。求送回的比例、放大倍数、出口水位；再求阀门灵敏度掉到 2 万时倍数变多少，以及能跟上的最快晃动。',
+          q: 'The super valve (sensitivity 100,000 times) is wired as a return loop: the outlet goes to the reservoir through two thin pipes R_f = 9 kΩ (9 units long) and R_1 = 1 kΩ (1 unit long), the midpoint connects back to the − port, and the + port is at a water level of 0.5 V. Find the fraction returned, the gain, and the outlet water level; then find how much the gain changes when the valve sensitivity drops to 20,000, and the fastest wobble it can follow.',
           steps: [
-            '送回的比例 = R_1 ÷ (R_1 + R_f) = 1 ÷ 10 = <b>0.1</b>；“灵敏度 × 送回比例” = 10 万 × 0.1 = <b>1 万</b>，远大于 1，阀门有大把余量',
-            '放大倍数 ≈ 1 ÷ 送回比例 = 1 + 9/1 = <b>10 倍</b>（精确：10 万 ÷ (1 + 1 万) ≈ 9.999，页面 9.999）；出口水位 ≈ 10 × 0.5 = <b>5 V</b>（页面 5.00 V）',
-            '阀门换成只有 2 万倍灵敏：余量变成 2000，倍数 = 2 万 ÷ 2001 ≈ <b>9.995</b>（页面 9.995）——灵敏度掉了 80%，倍数只变 0.04%',
-            '能跟上的最快晃动 ≈ 阀门“倍数 × 快慢”的固定积 1 MHz × 送回比例 0.1 = <b>10 万次/秒</b>（页面 98.4 kHz）'
+            'Fraction returned = R_1 ÷ (R_1 + R_f) = 1 ÷ 10 = <b>0.1</b>; "sensitivity × fraction returned" = 100,000 × 0.1 = <b>10,000</b>, far greater than 1, so the valve has plenty of margin',
+            'Gain ≈ 1 ÷ fraction returned = 1 + 9/1 = <b>10 times</b> (exactly: 100,000 ÷ (1 + 10,000) ≈ 9.999, page: 9.999); outlet water level ≈ 10 × 0.5 = <b>5 V</b> (page: 5.00 V)',
+            'With the valve at only 20,000 times sensitivity: the margin becomes 2000, gain = 20,000 ÷ 2001 ≈ <b>9.995</b> (page: 9.995) — sensitivity dropped 80%, while the gain changed by only 0.04%',
+            'Fastest wobble it can follow ≈ the valve fixed product "gain × speed" 1 MHz × fraction returned 0.1 = <b>100,000 times/s</b> (page: 98.4 kHz)'
           ],
-          a: '结论：倍数只看两段细管的比例（10 倍），阀门变迟钝 5 倍它几乎不变；而且能跟上的快慢从 10 次/秒扩到约 10 万次/秒。'
+          a: 'Conclusion: the gain depends only on the ratio of the two thin pipes (10 times), and even if the valve becomes 5 times more sluggish it barely changes; and the speed it can follow expands from 10 times/s to about 100,000 times/s.'
         }
       },
       {
-        q: '同一个电路，只把 R_f 换成 99 kΩ（R_1 = 1 kΩ，A = 10 万，运放增益带宽积 1 MHz）。求 F、A_f 和闭环带宽。',
+        q: 'Same circuit, but R_f is changed to 99 kΩ (R_1 = 1 kΩ, A = 100,000, op-amp gain-bandwidth product 1 MHz). Find F, A_f and the closed-loop bandwidth.',
         steps: [
-          'F = R_1/(R_1 + R_f) = 1/(1 + 99) = <b>0.01</b>，AF = 10⁵ × 0.01 = <b>1000</b>（仍 ≫ 1）',
-          'A_f = A/(1 + AF) = 10⁵/1001 ≈ <b>99.90</b>（页面 99.899），≈ 1/F = 100'
+          'F = R_1/(R_1 + R_f) = 1/(1 + 99) = <b>0.01</b>, AF = 10⁵ × 0.01 = <b>1000</b> (still ≫ 1)',
+          'A_f = A/(1 + AF) = 10⁵/1001 ≈ <b>99.90</b> (page: 99.899), ≈ 1/F = 100'
         ],
-        last: '闭环带宽 f_Hf ≈ 增益带宽积 × F = 1 MHz × 0.01 = <b>10 kHz</b>（页面 9.93 kHz）。',
-        a: '结论：倍数从 10 提到 100，带宽从 100 kHz 降到 10 kHz；倍数 × 带宽始终 ≈ 1 MHz。此时若运放 A 掉到 2 万：AF = 200，A_f = 20000/201 ≈ 99.50（页面 99.498），只变 −0.4%，比第 1 题的 −0.04% 大，因为余量 AF 变小了；带宽也降到约 2 kHz（页面 1.99 kHz）。',
+        last: 'Closed-loop bandwidth f_Hf ≈ gain-bandwidth product × F = 1 MHz × 0.01 = <b>10 kHz</b> (page: 9.93 kHz).',
+        a: 'Conclusion: as the gain rises from 10 to 100, the bandwidth falls from 100 kHz to 10 kHz; gain × bandwidth is always ≈ 1 MHz. If the op-amp A then drops to 20,000: AF = 200, A_f = 20000/201 ≈ 99.50 (page: 99.498), a change of only −0.4%, larger than the −0.04% in problem 1 because the margin AF is smaller; the bandwidth also falls to about 2 kHz (page: 1.99 kHz).',
         S: {
-          q: '同一套回流，只把长的那段细管换成 R_f = 99 kΩ（99 份长），短的 R_1 = 1 kΩ，超级阀门灵敏度 10 万倍。求送回的比例、放大倍数和能跟上的最快晃动。',
+          q: 'Same return loop, but the long thin pipe is changed to R_f = 99 kΩ (99 units long), the short one is R_1 = 1 kΩ, and the super valve sensitivity is 100,000 times. Find the fraction returned, the gain, and the fastest wobble it can follow.',
           steps: [
-            '送回的比例 = 1 ÷ (1 + 99) = <b>0.01</b>；“灵敏度 × 送回比例” = 10 万 × 0.01 = <b>1000</b>，余量仍很大',
-            '放大倍数 = 10 万 ÷ (1 + 1000) ≈ <b>99.90</b>（页面 99.899），≈ 1 ÷ 送回比例 = 100 倍'
+            'Fraction returned = 1 ÷ (1 + 99) = <b>0.01</b>; "sensitivity × fraction returned" = 100,000 × 0.01 = <b>1000</b>, still plenty of margin',
+            'Gain = 100,000 ÷ (1 + 1000) ≈ <b>99.90</b> (page: 99.899), ≈ 1 ÷ fraction returned = 100 times'
           ],
-          last: '能跟上的最快晃动 ≈ 固定积 1 MHz × 送回比例 0.01 = <b>1 万次/秒</b>（页面 9.93 kHz）。',
-          a: '结论：倍数从 10 提到 100，能跟上的快慢从 10 万次/秒降到 1 万次/秒：倍数 × 快慢 ≈ 100 万。要是阀门灵敏度再掉到 2 万：余量变成 200，倍数 ≈ 99.50（页面 99.498），只变 0.4%，比上一题的 0.04% 大，因为余量变小了；能跟上的快慢也降到约 2 千次/秒（页面 1.99 kHz）。'
+          last: 'Fastest wobble it can follow ≈ fixed product 1 MHz × fraction returned 0.01 = <b>10,000 times/s</b> (page: 9.93 kHz).',
+          a: 'Conclusion: as the gain rises from 10 to 100, the speed it can follow falls from 100,000 times/s to 10,000 times/s: gain × speed ≈ 1,000,000. If the valve sensitivity then drops to 20,000: the margin becomes 200, gain ≈ 99.50 (page: 99.498), a change of only 0.4%, larger than the 0.04% in the previous problem because the margin is smaller; the speed it can follow also falls to about 2,000 times/s (page: 1.99 kHz).'
         }
       },
       {
-        q: '再换一组：R_f = 19 kΩ，R_1 = 1 kΩ，运放开环放大倍数只有 A = 1000（增益带宽积仍 1 MHz）。求 F、A_f，和理想值 1/F 比偏差多少，再求闭环带宽。',
+        q: 'One more set: R_f = 19 kΩ, R_1 = 1 kΩ, and the op-amp open-loop gain is only A = 1000 (gain-bandwidth product still 1 MHz). Find F, A_f, how far A_f deviates from the ideal value 1/F, and the closed-loop bandwidth.',
         steps: [
-          'F = 1/(1 + 19) = <b>0.05</b>，AF = 1000 × 0.05 = <b>50</b>（只比 1 大 50 倍，不算“很大”）',
-          'A_f = A/(1 + AF) = 1000/51 ≈ <b>19.61</b>（页面 19.603）',
-          '理想值 1/F = 1 + R_f/R_1 = <b>20</b>；偏差 = (20 − 19.61)/20 ≈ <b>2%</b>，约等于 1/(1 + AF) = 1/51',
-          '闭环带宽 f_Hf = (1 + AF)·f_p = 51 × 10 Hz ≈ <b>510 Hz</b>（页面 504 Hz）'
+          'F = 1/(1 + 19) = <b>0.05</b>, AF = 1000 × 0.05 = <b>50</b> (only 50 times greater than 1, not "very large")',
+          'A_f = A/(1 + AF) = 1000/51 ≈ <b>19.61</b> (page: 19.603)',
+          'Ideal value 1/F = 1 + R_f/R_1 = <b>20</b>; deviation = (20 − 19.61)/20 ≈ <b>2%</b>, about equal to 1/(1 + AF) = 1/51',
+          'Closed-loop bandwidth f_Hf = (1 + AF)·f_p = 51 × 10 Hz ≈ <b>510 Hz</b> (page: 504 Hz)'
         ],
-        a: '结论：A 只有 1000 时 AF 只有 50，A_f 比理想 20 低了约 2%，带宽也只有约 510 Hz。同样的电阻，A = 10 万时 A_f = 19.996（页面 19.996，f_H 49.4 kHz）：运放余量越大，A_f 越接近 1/F。',
+        a: 'Conclusion: when A is only 1000, AF is only 50, A_f is about 2% below the ideal 20, and the bandwidth is only about 510 Hz. With the same resistors and A = 100,000, A_f = 19.996 (page: 19.996, f_H 49.4 kHz): the more op-amp margin, the closer A_f gets to 1/F.',
         S: {
-          q: '再换一组：长的那段细管 R_f = 19 kΩ，短的 R_1 = 1 kΩ，超级阀门只有 1000 倍灵敏（不是 10 万倍）。求送回的比例、放大倍数、和“理想倍数”差多少，以及能跟上的最快晃动。',
+          q: 'One more set: the long thin pipe R_f = 19 kΩ, the short one R_1 = 1 kΩ, and the super valve has only 1000 times sensitivity (not 100,000). Find the fraction returned, the gain, how far it is from the "ideal gain," and the fastest wobble it can follow.',
           steps: [
-            '送回的比例 = 1 ÷ (1 + 19) = <b>0.05</b>；“灵敏度 × 送回比例” = 1000 × 0.05 = <b>50</b>（只大 50 倍，余量不算大）',
-            '放大倍数 = 1000 ÷ (1 + 50) ≈ <b>19.61 倍</b>（页面 19.603）',
-            '“理想倍数”= 1 ÷ 送回比例 = 1 + 19/1 = <b>20 倍</b>；差了 (20 − 19.61) ÷ 20 ≈ <b>2%</b>，差不多是 1 ÷ 51',
-            '能跟上的最快晃动 ≈ 51 × 10 ≈ <b>510 次/秒</b>（页面 504 Hz）'
+            'Fraction returned = 1 ÷ (1 + 19) = <b>0.05</b>; "sensitivity × fraction returned" = 1000 × 0.05 = <b>50</b> (only 50 times greater, not much margin)',
+            'Gain = 1000 ÷ (1 + 50) ≈ <b>19.61 times</b> (page: 19.603)',
+            '"Ideal gain" = 1 ÷ fraction returned = 1 + 19/1 = <b>20 times</b>; it differs by (20 − 19.61) ÷ 20 ≈ <b>2%</b>, roughly 1 ÷ 51',
+            'Fastest wobble it can follow ≈ 51 × 10 ≈ <b>510 times/s</b> (page: 504 Hz)'
           ],
-          a: '结论：阀门灵敏度只有 1000 倍时，余量只剩 50，倍数比理想的 20 低约 2%，能跟上的快慢也只有约 510 次/秒；同样的细管，阀门灵敏度回到 10 万倍时，倍数 19.996（页面 19.996）。余量越大，越接近“只看细管比例”。'
+          a: 'Conclusion: with valve sensitivity of only 1000 times, the margin is only 50, the gain is about 2% below the ideal 20, and the speed it can follow is only about 510 times/s; with the same thin pipes and valve sensitivity back at 100,000 times, the gain is 19.996 (page: 19.996). The larger the margin, the closer it is to "depending only on the thin-pipe ratio."'
         }
       }
     ]

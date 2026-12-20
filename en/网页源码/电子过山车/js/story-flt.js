@@ -9,119 +9,119 @@
     const curve = () => { L.apply(net); return net.sweep(FS, L.outNode()); };
     function sync(force) { const k = [P.mode, P.R, P.C, P.loadOn].join(); if (k === key && !force) return; key = k; L.apply(net); W.scope = []; W.scopeDirty = true; }
     function setup(o) { Object.assign(P, DEF, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); key = ''; sync(true); W.restart(); W.info = ''; W.timeScale = 1; }
-    const gains = () => { L.apply(net); const r = net.sweep([300, 3000], L.outNode()); return `300 Hz 信号剩 <b>${Math.round(r[0].m * 100)}%</b> · 3 kHz 干扰剩 <b>${Math.round(r[1].m * 100)}%</b>`; };
+    const gains = () => { L.apply(net); const r = net.sweep([300, 3000], L.outNode()); return `300 Hz signal left: <b>${Math.round(r[0].m * 100)}%</b> · 3 kHz interference left: <b>${Math.round(r[1].m * 100)}%</b>`; };
     const LBL = () => W.labelIds();
-    const lpName = { rc: '无源 RC 低通', a1: '有源一阶低通', a2: '二阶低通', hp: '一阶高通' };
+    const lpName = { rc: 'Passive RC low-pass', a1: 'Active first-order low-pass', a2: 'Second-order low-pass', hp: 'First-order high-pass' };
     const S = [];
 
     S.push({
-      sec: 'A Low-Pass Filter', title: '有用的信号上叠着干扰', cam: cams.scope,
-      why: ['前面几章的信号都是干净的正弦；真实信号上总叠着别的频率（电源嗡嗡声、开关噪声）。', '把想要的频率留下，把不要的频率挡掉。', '日常：麦克风前级滤掉 50 Hz 电源嗡嗡声｜工业现场：数采卡、PLC 模拟量输入模块在 ADC 前先滤掉高于采样率一半的成分（抗混叠）'],
-      whyS: ['前面水路里的晃动都很干净；真实的水路里总混着别的抖动（水泵嗡嗡震、管子拍打）。', '只放想要的晃动过去，把不要的抖动拦下来。', '日常里：话筒、音响滤掉电源嗡嗡声｜工厂里：数采卡、PLC 模拟量输入模块在 ADC 前的抗混叠滤波'],
-      q: '实际的信号常常不干净：想要的慢信号上，叠着快的干扰（电源噪声、开关电源的"刺啦"声）。怎么把干扰去掉？',
-      body: '输入 u_I = <b>300 Hz 的有用信号</b>（1 V）+ <b>3 kHz 的干扰</b>（0.5 V）。示波器上看，就是一条大波浪上长满了小毛刺。<br>两者频率差 10 倍。第 9 章说过：电容对快的变化"阻碍"小，对慢的变化"阻碍"大。能不能利用这一点，<b>让慢的过去、把快的挡掉</b>？这样的电路叫<b>滤波器</b>。',
-      bodyS: '活塞一边慢慢地大幅晃（每秒 300 次，是我们要的），一边又快速地小幅抖（每秒 3000 次，是干扰，比如水泵的嗡嗡震）。<br>记录仪上：一条大波浪上长满了小毛刺。<br>还记得橡皮膜（电容）吗？推得快，膜来回鼓得很容易；推得慢，膜就绷住了。能不能利用这个脾气，<b>放慢晃过去、把快抖拦下来</b>？',
-      mis: '"干扰都是高频的"——不一定。电源的 50 Hz 干扰、温度漂移都是低频的，要用高通或带阻来滤。',
-      note: '干扰只用了一个固定频率的正弦；真实噪声是很多频率混在一起的。',
-      noteS: '一根管子里同时有“慢晃”和“快抖”不好想象；电路里就是两个电压直接相加，各走各的。',
-      one: '滤波器：让一部分频率通过、把另一部分频率挡掉的电路。', oneS: '只放慢晃过去，把快抖拦下来。',
-      next: '最简单的办法：一个电阻 + 一个电容。',
+      sec: 'A Low-Pass Filter', title: 'Interference riding on the signal you want', cam: cams.scope,
+      why: ['The signals in earlier chapters were clean sines; real signals always carry other frequencies on top (mains hum, switching noise).', 'Keep the frequencies you want and block the ones you don\'t.', 'Everyday: a microphone preamp filters out 50 Hz mains hum | In the factory: data-acquisition cards and PLC analog input modules filter out everything above half the sampling rate before the ADC (anti-aliasing).'],
+      whyS: ['The wobbles in the water channels so far were clean; real channels always carry other jitters (pump hum, pipe knocking).', 'Let only the wobble you want through and stop the rest.', 'Everyday: microphones and stereo systems filter out mains hum | In the factory: anti-aliasing filtering ahead of the ADC on data-acquisition cards and PLC analog input modules.'],
+      q: 'Real signals are rarely clean: a slow signal you want often carries fast interference on top (mains noise, the "buzz" of a switching supply). How do you get rid of the interference?',
+      body: 'The input is u_I = a <b>300 Hz wanted signal</b> (1 V) + <b>3 kHz interference</b> (0.5 V). On the scope it looks like a big slow wave covered in fine fuzz.<br>The two frequencies differ by a factor of 10. Chapter 9 said: a capacitor offers little "opposition" to fast changes and a lot to slow ones. Can we use that to <b>let the slow one through and block the fast one</b>? A circuit that does this is called a <b>filter</b>.',
+      bodyS: 'The piston sways slowly and widely (300 times a second — the one we want) while also jittering quickly and slightly (3000 times a second — interference, like a pump humming).<br>On the recorder: a big slow wave covered in fine fuzz.<br>Remember the rubber membrane (capacitor)? Push fast and the membrane flexes easily; push slow and the membrane stays taut. Can we use that to <b>let the slow sway through and stop the fast jitter</b>?',
+      mis: '"Interference is always high-frequency" — not necessarily. 50 Hz mains interference and temperature drift are low-frequency and need a high-pass or band-stop filter.',
+      note: 'The interference is a single fixed-frequency sine; real noise is a mix of many frequencies.',
+      noteS: 'It is hard to picture "slow sway" and "fast jitter" in the same pipe; in the circuit the two voltages simply add, each going its own way.',
+      one: 'Filter: a circuit that lets some frequencies through and blocks others.', oneS: 'Let the slow sway through and stop the fast jitter.',
+      next: 'The simplest way: one resistor + one capacitor.',
       labels: LBL(), enter() { setup({ P: { mode: 'rc' }, view: { scope: 1 } }); W.V.hide = {}; },
-      tick() { W.info = '有用信号 300 Hz（1 V）+ 干扰 3 kHz（0.5 V）'; }
+      tick() { W.info = 'Wanted signal 300 Hz (1 V) + interference 3 kHz (0.5 V)'; }
     });
     S.push({
-      sec: 'A Low-Pass Filter', title: 'RC 低通：电容把快的干扰"短路"到地', cam: cams.scope,
-      why: ['上一步：有用信号上叠着频率高 10 倍的干扰。', '一个电阻加一个电容：低频通过、高频衰减，f_c 标出分界。', '日常：单片机按键引脚上的去抖 RC 就是低通｜工业现场：电机电流采样信号先过低通，滤掉开关噪声'],
-      whyS: ['上一步：慢晃上叠着快抖，要把快抖拦下来。', '一段细管加一张膜：慢晃过去、快抖泄掉，分界由它俩定。', '日常里：收音机音调旋钮拧向“低沉”，就是加强低通，压掉沙沙声｜工厂里：电机电流采样先过低通，滤掉开关噪声'],
-      q: '最简单的办法：一个电阻 + 一个电容。',
-      body: '信号先经过电阻 R，再在后面接一个电容 C 到地，从电容上取输出。<br>• 慢信号：电容的容抗很大，几乎不分流，信号基本都留下来；<br>• 快干扰：电容的容抗很小，像一根导线把它"短路"到地，只剩一点点。<br>R = 1.6 kΩ、C = 0.1 µF：300 Hz 剩约 96%，3 kHz 只剩约 32%——毛刺明显变小了。这种"让低频通过"的叫<b>低通滤波器</b>，分界的频率叫<b>截止频率 f_c = 1/(2πRC) ≈ 1 kHz</b>。',
-      bodyS: '新零件：水路上先过一段细管 R，再在旁边开一张通到水池的橡皮膜 C，从膜这里接出去。<br>快抖：膜来回鼓得很容易，快抖都从膜泄到水池去了，出口只剩一点点。慢晃：膜绷着来不及鼓，慢晃基本都留下来。<br>分界的快慢由细管 R 和膜 C 的大小定，这里约每秒 1000 次（f_c）。',
-      mis: '"截止频率以上的信号全被挡掉"——不是。截止频率处还剩 70%，过了它逐渐变小，没有一刀切的"墙"。', note: '干扰只用了一个 3 kHz 的正弦；真实噪声包含很多频率。', noteS: '快抖只有一种快慢；真实的干扰是各种快慢混在一起。',
-      one: 'RC 低通：f_c = 1/(2πRC)，低于它的通过，高于它的被衰减。', oneS: '旁边的橡皮膜把快抖泄到水池。',
-      hard: 'f_c = 1/(2πRC)。怎么来的：电容的容抗 X_C = 1/(2πfC) 随频率升高而变小；R 和 C 分压，X_C = R 时输出降到 1/√2 ≈ 70%，解这个等式得 f = 1/(2πRC)。代入 R = 1.6 kΩ、C = 0.1 µF，约 1 kHz。',
-      next: '把它接到下一级（负载）上试试。',
+      sec: 'A Low-Pass Filter', title: 'RC low-pass: the capacitor "shorts" fast interference to ground', cam: cams.scope,
+      why: ['Last step: the wanted signal had interference 10 times higher in frequency on top.', 'One resistor and one capacitor: low frequencies pass, high frequencies are attenuated, and f_c marks the boundary.', 'Everyday: the debounce RC on a microcontroller\'s button pin is a low-pass filter | In the factory: the motor current-sense signal goes through a low-pass filter first to remove switching noise.'],
+      whyS: ['Last step: fast jitter rode on the slow sway, and the fast jitter had to be stopped.', 'A narrow tube plus a membrane: slow sway passes, fast jitter drains away, and the two set the boundary.', 'Everyday: turning a radio\'s tone knob toward "mellow" is more low-pass, cutting the hiss | In the factory: motor current sensing goes through a low-pass filter first to remove switching noise.'],
+      q: 'The simplest way: one resistor + one capacitor.',
+      body: 'The signal goes through resistor R first, then capacitor C to ground; the output is taken across the capacitor.<br>• Slow signal: the capacitor\'s reactance is large, so almost no current is shunted away and nearly all of the signal remains;<br>• Fast interference: the reactance is small, so the capacitor acts like a wire and "shorts" it to ground, leaving only a little.<br>With R = 1.6 kΩ, C = 0.1 µF: 300 Hz is left at about 96%, 3 kHz at only about 32% — the fuzz is clearly smaller. A circuit that "lets low frequencies through" is called a <b>low-pass filter</b>, and the boundary frequency is the <b>cutoff frequency f_c = 1/(2πRC) ≈ 1 kHz</b>.',
+      bodyS: 'New parts: on the water path, a narrow tube R first, then a side branch with a rubber membrane C to the tank; the output is taken from the membrane.<br>Fast jitter: the membrane flexes easily back and forth, so the fast jitter drains through it to the tank, leaving only a little at the outlet. Slow sway: the membrane stays taut and cannot flex in time, so almost all of the slow sway remains.<br>The boundary rate is set by the sizes of tube R and membrane C — here about 1000 times a second (f_c).',
+      mis: '"Signals above the cutoff are all blocked" — no. At the cutoff 70% remains; past it they shrink gradually. There is no brick wall.', note: 'The interference is a single 3 kHz sine; real noise contains many frequencies.', noteS: 'The fast jitter has only one speed; real interference is a mix of many speeds.',
+      one: 'RC low-pass: f_c = 1/(2πRC); below it passes, above it is attenuated.', oneS: 'The side membrane drains the fast jitter to the tank.',
+      hard: 'f_c = 1/(2πRC). Where it comes from: the capacitor\'s reactance X_C = 1/(2πfC) gets smaller as frequency rises; R and C form a divider, and when X_C = R the output drops to 1/√2 ≈ 70%. Solving that gives f = 1/(2πRC). With R = 1.6 kΩ and C = 0.1 µF, about 1 kHz.',
+      next: 'Try connecting it to the next stage (a load).',
       labels: LBL(), enter() { setup({ P: { mode: 'rc', isNew: 'CA' }, view: { scope: 1 } }); }, tick() { W.info = lpName[P.mode] + ' · ' + gains(); }
     });
     S.push({
-      sec: 'A Low-Pass Filter', title: '无源滤波的毛病：一接负载就变样', g: { q: 'RC 低通后面直接接上一个负载电阻。输出会怎样？', o: ['变小，滤波特性也跟着变了', '不变：滤波只看 R 和 C', '变大'], a: 0, why: '负载并在电容上，跟电容一起分流：输出被分压变小，截止频率也挪了。无源滤波器怕负载，所以下一步要加一个跟随器隔开。' }, cam: cams.scope,
-      why: ['RC 低通单独看很好，可滤完的信号总要送给下一级。', '看清无源滤波的毛病：负载并在电容上分流，特性跟着变。', '日常：音响音调电路后面接的下一级输入太低，音色就变了｜工业现场：RC 滤波后直接接输入电阻低的 ADC 或下一级，读数会偏小'],
-      whyS: ['膜单独用很好，可滤完的水总要送到下游去用。', '看清光靠细管和膜的毛病：下游一接，滤波就变样。', '日常里：音调旋钮后面接的电路一变，调出来的音色也跟着变｜工厂里：RC 滤波后接输入电阻低的 ADC，读数就偏'],
-      q: '把它接到下一级（负载）上试试。',
-      body: '滤完的信号总要送给下一级。接上一个 1 kΩ 的负载：负载和电容并联，也在分流——有用信号从 96% 掉到 <b>38%</b>，曲线整个塌下来，截止频率也变了。<br>只用 R、C 搭的滤波器叫<b>无源滤波器</b>。它的性能和后面接什么有关，这在实际电路里很麻烦。',
-      bodyS: '滤完的水总要送到下游去用。在出口接上一段负载细管：<br>水从负载那里也流走了，膜旁边的水位被拉低，慢晃只剩不到四成，分界的快慢也变了。<br>光靠细管和膜搭的滤波（无源滤波），下游接什么，它就变成什么样。',
-      mis: '"滤波器的截止频率只由 R、C 决定"——无源滤波器的截止频率还和负载有关，负载一变它就变。',
-      note: '负载用纯电阻 1 kΩ 代替。',
-      noteS: '下游“偷走”水、把慢晃拉低，好理解；它同时改了分界的快慢，水路里看不出来，要看频率特性曲线。',
-      hard: '接上 R_L 后，低频增益 = R_L/(R + R_L) = 1 kΩ/2.6 kΩ ≈ 38%（怎么来的：低频时电容相当于断开，只剩 R 和 R_L 分压）；截止频率变为 1/(2π·(R∥R_L)·C)，因为 R∥R_L 比 R 小，f_c 跟着变了。',
-      one: '无源滤波器的特性受负载影响。', oneS: '下游一接，滤波就变样。',
-      next: '怎样让负载"看不见"滤波器？',
-      labels: LBL(), enter() { setup({ P: { mode: 'rc' }, view: { scope: 1, scopeMode: 'load' } }); const a = curve(); P.loadOn = true; const b = curve(); P.bode = [{ d: a, col: '#1d1b19', w: 6, label: '不接负载', labAt: 30 }, { d: b, col: '#c2410c', w: 6, label: '接 1 kΩ 负载', labAt: 30 }]; P.loadOn = false; sync(true); this.done = false; },
-      tick(t) { if (t > 2 && !this.done) { this.done = true; P.loadOn = true; P.isNew = 'RL'; sync(); W.V.scopeMode = 'load'; } if (t > 7) W.V.scopeMode = 'wave'; W.scopeDirty = true; W.info = (P.loadOn ? '接上 1 kΩ 负载 · ' : '不接负载 · ') + gains(); }
+      sec: 'A Low-Pass Filter', title: 'The trouble with passive filters: connect a load and it changes', g: { q: 'A load resistor is connected directly after the RC low-pass. What happens to the output?', o: ['It gets smaller, and the filter characteristic changes with it', 'Nothing: the filter depends only on R and C', 'It gets bigger'], a: 0, why: 'The load sits in parallel with the capacitor and shares the current with it: the output is divided down and gets smaller, and the cutoff frequency shifts too. Passive filters are at the mercy of the load, so the next step adds a follower to isolate them.' }, cam: cams.scope,
+      why: ['The RC low-pass looks fine on its own, but a filtered signal always has to go on to the next stage.', 'See the flaw of passive filtering: a load in parallel with the capacitor shares the current and the response changes.', 'Everyday: connect a low-impedance input after a tone control and the sound changes | In the factory: hook an RC filter straight to an ADC or next stage with low input resistance and the reading comes out low.'],
+      whyS: ['The membrane works fine on its own, but filtered water always has to be used downstream.', 'See the flaw of relying only on a narrow tube and a membrane: connect a downstream load and the filtering changes.', 'Everyday: change the circuit after a tone knob and the sound changes with it | In the factory: hook an RC filter to an ADC with low input resistance and the reading is off.'],
+      q: 'Try connecting it to the next stage (a load).',
+      body: 'A filtered signal always has to be handed to the next stage. Connect a 1 kΩ load: it sits in parallel with the capacitor and also shares current — the wanted signal drops from 96% to <b>38%</b>, the whole curve collapses, and the cutoff frequency moves too.<br>A filter built only from R and C is called a <b>passive filter</b>. Its performance depends on what is connected after it, which is a nuisance in real circuits.',
+      bodyS: 'Filtered water always has to go downstream. Connect a load tube at the outlet:<br>water now also drains through the load, pulling down the level beside the membrane; the slow sway is left at less than 40%, and the boundary rate changes too.<br>A filter built only from a narrow tube and a membrane (passive filtering) becomes whatever the downstream load makes it.',
+      mis: '"A filter\'s cutoff frequency depends only on R and C" — the cutoff of a passive filter also depends on the load; change the load and it changes.',
+      note: 'The load is a pure 1 kΩ resistor.',
+      noteS: '"Downstream steals water and pulls the slow sway down" is easy to picture; that it also changes the boundary rate cannot be seen in the water analogy — you need the frequency response curve.',
+      hard: 'With R_L connected, the low-frequency gain = R_L/(R + R_L) = 1 kΩ/2.6 kΩ ≈ 38% (why: at low frequency the capacitor is essentially open, leaving only the R and R_L divider); the cutoff frequency becomes 1/(2π·(R∥R_L)·C). Since R∥R_L is smaller than R, f_c shifts too.',
+      one: 'The response of a passive filter depends on the load.', oneS: 'Connect a load downstream and the filtering changes.',
+      next: 'How do you make the load "invisible" to the filter?',
+      labels: LBL(), enter() { setup({ P: { mode: 'rc' }, view: { scope: 1, scopeMode: 'load' } }); const a = curve(); P.loadOn = true; const b = curve(); P.bode = [{ d: a, col: '#1d1b19', w: 6, label: 'No load', labAt: 30 }, { d: b, col: '#c2410c', w: 6, label: 'With 1 kΩ load', labAt: 30 }]; P.loadOn = false; sync(true); this.done = false; },
+      tick(t) { if (t > 2 && !this.done) { this.done = true; P.loadOn = true; P.isNew = 'RL'; sync(); W.V.scopeMode = 'load'; } if (t > 7) W.V.scopeMode = 'wave'; W.scopeDirty = true; W.info = (P.loadOn ? 'With 1 kΩ load · ' : 'No load · ') + gains(); }
     });
     S.push({
-      sec: 'B Active Filters', title: '加一个跟随器：有源滤波', cam: cams.board,
-      why: ['上一步：RC 一接负载，滤波特性就变了。', '在滤波器和负载之间隔一道：前面安心滤，后面安心用。', '日常：耳机、音响里的有源音调电路，滤完再送功放｜工业现场：传感器信号先经有源滤波再送 ADC（变送器、数采卡前端）'],
-      whyS: ['上一步：下游一接用户，膜那里的水位就被拉低，滤波全变样。', '在中间加一个中转站，把前后隔开。', '日常里：音响的有源音调电路，滤完再送功放｜工厂里：传感器变送器、数采卡前端滤波后再送 ADC'],
-      q: '怎样让负载"看不见"滤波器？',
-      body: '新零件：在 RC 后面加一个<b>电压跟随器</b>（第 8、10 章）。它的输入端几乎不取电流（虚断），所以 RC 那里和没接东西一样；它的输出电阻又极小，负载再重，输出也不变。<br>负载还是 1 kΩ，可有用信号又回到了 <b>96%</b>。用运放这种"有源"器件做的滤波器叫<b>有源滤波器</b>。如果把跟随器换成同相放大，还能顺便放大信号。',
-      bodyS: '新零件：在膜后面加一个超级阀门，接成“跟随”。<br>它的 + 口从膜那里<b>一滴水也不取</b>，所以前面的细管和膜像没接东西一样。<br>它的出口自己抽水供下游，下游要多少都由它出，水位纹丝不动。就像中间加了个“中转站”。',
-      mis: '"有源滤波器能把干扰彻底去掉"——不能。它只是不怕负载、还能放大；衰减多少仍由 RC 的阶数决定。', note: '运放当成理想跟随器；频率很高时运放自身也跟不上，滤波器的高频特性会变差。', noteS: '超级阀门当成反应无限快；真实的阀门晃得太快会跟不上。另外“中转站”的水来自水泵（运放电源），这一点比喻是准的。',
-      one: '有源滤波器：RC + 运放，特性不受负载影响，还能放大。', oneS: '跟随阀门隔开前后：下游怎么接都不影响滤波。',
-      next: '干扰还剩 32%，能不能滤得更干净？',
-      labels: LBL(), enter() { setup({ P: { mode: 'a1', loadOn: true, isNew: 'OA' }, view: { scope: 0 } }); }, tick() { W.info = lpName[P.mode] + '（接 1 kΩ 负载）· ' + gains(); }
+      sec: 'B Active Filters', title: 'Add a follower: active filtering', cam: cams.board,
+      why: ['Last step: as soon as the RC drove a load, the response changed.', 'Put a buffer between the filter and the load: the front end filters in peace, the back end uses the signal in peace.', 'Everyday: active tone circuits in headphones and stereos filter first, then drive the power amp | In the factory: a sensor signal is actively filtered before the ADC (transmitters, data-acquisition front ends).'],
+      whyS: ['Last step: as soon as a user connected downstream, the level at the membrane was pulled down and the filtering changed completely.', 'Put a relay station in between to separate the two sides.', 'Everyday: active tone circuits in a stereo filter and then drive the power amp | In the factory: sensor transmitters and data-acquisition front ends filter before the ADC.'],
+      q: 'How do you make the load "invisible" to the filter?',
+      body: 'New part: add a <b>voltage follower</b> after the RC (Chapters 8 and 10). Its input draws almost no current (virtual open), so the RC sees it as if nothing were connected; its output resistance is extremely low, so the output holds even with a heavy load.<br>The load is still 1 kΩ, yet the wanted signal is back at <b>96%</b>. A filter made with "active" devices such as op-amps is called an <b>active filter</b>. Swap the follower for a non-inverting amplifier and you get amplification for free.',
+      bodyS: 'New part: put a super valve after the membrane, wired as a "follower".<br>Its + port draws <b>not a drop</b> from the membrane, so the narrow tube and membrane ahead behave as if nothing were connected.<br>Its outlet supplies the downstream load itself, giving whatever is demanded while its level does not budge. It is like adding a "relay station" in the middle.',
+      mis: '"An active filter removes the interference completely" — no. It is only immune to loading and can amplify; how much is attenuated still depends on the order of the RC sections.', note: 'Treat the op-amp as an ideal follower; at very high frequencies a real op-amp cannot keep up and the high-frequency response gets worse.', noteS: 'Treat the super valve as infinitely fast; a real valve cannot follow a very fast wobble. Also, the relay station\'s water comes from a pump (the op-amp supply), and that part of the analogy is accurate.',
+      one: 'Active filter: RC + op-amp; its response is unaffected by the load and it can amplify.', oneS: 'A follower valve separates front and back: however the downstream is connected, the filtering does not change.',
+      next: 'Interference is still 32%; can we filter more cleanly?',
+      labels: LBL(), enter() { setup({ P: { mode: 'a1', loadOn: true, isNew: 'OA' }, view: { scope: 0 } }); }, tick() { W.info = lpName[P.mode] + ' (with 1 kΩ load) · ' + gains(); }
     });
     S.push({
-      sec: 'B Active Filters', title: '二阶低通：更陡，干扰只剩 11%', cam: cams.scope,
-      why: ['一阶有源低通的干扰还剩 32%，衰减的坡不够陡。', '两节 RC 连起来：频率每高 10 倍衰减到 1/100，分界更陡。', '日常：音响分频器把低音、高音分给不同喇叭｜工业现场：ADC 前的抗混叠滤波（数采卡、PLC 模拟量输入）常用二阶或更高阶'],
-      whyS: ['一道关卡拦不干净，快抖还剩三成多。', '两道关卡连着过，放过去和拦下来分得更清楚。', '日常里：音箱里把低音、高音分给不同喇叭的分频器｜工厂里：数采卡、PLC 模拟量输入的抗混叠滤波常用二阶以上'],
-      q: '干扰还剩 32%，能不能滤得更干净？',
-      body: '一阶 RC 过了截止频率后，频率每高 10 倍，只衰减到 1/10（曲线的"坡"不够陡）。<br>新零件：再加一节 RC（R、C_2），并把第一个电容改接到<b>运放输出</b>（C_1，一点正反馈，让拐角更"方"）。这叫<b>二阶低通</b>（Sallen-Key 电路）。<br>对比曲线：截止频率还是 1 kHz，但二阶的坡陡了一倍——频率每高 10 倍衰减到 1/100。3 kHz 的干扰只剩 <b>11%</b>，示波器上几乎是干净的正弦。',
-      bodyS: '一道关卡拦不干净：快抖还剩三成多。<br>新零件：再加一段细管和一张膜（第二道关卡），第一张膜改接到超级阀门的出口，让拐角更陡。<br>两道关卡连着过，快抖只剩一成左右，慢晃几乎不受影响。关卡越多，“放过去”和“拦下来”分得越清。',
-      mis: '"阶数越高越好"——阶数越高越陡，但元件更多、对元件精度更敏感，还会带来更大的相移和延迟。',
-      note: '元件值按巴特沃斯（Q = 0.707）精确取值，运放当成理想跟随器；真实电容误差较大，拐角处会有一点凸起或塌下。C_1 接到输出引入的那一点正反馈，只在拐角附近起作用。',
-      noteS: '“出口帮一把”其实是一点正反馈（第 10 章），只在分界附近撑方拐角；帮多了会冒出尖峰。',
-      one: '阶数越高，过渡带越陡：一阶 −20 dB/十倍频，二阶 −40 dB/十倍频。', oneS: '两道关卡，快抖拦得更干净。',
-      next: '反过来：只想要高频呢？',
-      hard: '二阶低通 A(jf) = 1/[1 − (f/f_0)² + j(f/f_0)/Q]。这里 R_1 = R_2 = R、C_1 = √2·C、C_2 = C/√2，f_0 = 1/(2πR√(C_1C_2)) ≈ 1 kHz，Q = 0.707（巴特沃斯：通带最平、没有尖峰）。怎么来的：用虚短、虚断对两节 RC 的中点和 + 端列节点方程，整理后分母是 f 的二次式；高频时 (f/f_0)² 项起主导，所以按 1/f² 衰减，即 −40 dB/十倍频。',
-      labels: LBL(), enter() { setup({ P: { mode: 'a1' }, view: { scope: 1, scopeMode: 'load' } }); const a = curve(); P.mode = 'a2'; const b = curve(); P.bode = [{ d: a, col: '#1d1b19', w: 5, dash: [12, 8], label: '一阶', labAt: 95 }, { d: b, col: '#1f5fe0', w: 6, label: '二阶', labAt: 80 }]; P.bopt = { cut: false }; P.mode = 'a1'; sync(true); this.done = false; },
+      sec: 'B Active Filters', title: 'Second-order low-pass: steeper, interference down to 11%', cam: cams.scope,
+      why: ['The first-order active low-pass still leaves 32% of the interference; the slope is not steep enough.', 'Two RC sections in a row: each 10× in frequency gives 1/100, and the boundary is sharper.', 'Everyday: a speaker crossover hands bass and treble to different drivers | In the factory: anti-aliasing filters ahead of an ADC (data-acquisition cards, PLC analog inputs) are often second order or higher.'],
+      whyS: ['One checkpoint does not stop it all; a third of the fast jitter still gets through.', 'Two checkpoints in a row separate what passes from what is blocked more clearly.', 'Everyday: a crossover in a speaker sends bass and treble to different drivers | In the factory: anti-aliasing filters on data-acquisition cards and PLC analog inputs are often second order or higher.'],
+      q: 'Interference is still 32%; can we filter more cleanly?',
+      body: 'Past its cutoff, a first-order RC attenuates by only 1/10 for every 10× in frequency (the slope is not steep enough).<br>New parts: add one more RC section (R, C_2) and reconnect the first capacitor to the <b>op-amp output</b> (C_1, a bit of positive feedback to square off the corner). This is a <b>second-order low-pass</b> (Sallen-Key) filter.<br>Compare the curves: the cutoff is still 1 kHz, but the second-order slope is twice as steep — 1/100 per 10× in frequency. The 3 kHz interference is down to <b>11%</b>, and the scope shows an almost clean sine.',
+      bodyS: 'One checkpoint does not stop it all: a third of the fast jitter still gets through.<br>New parts: one more narrow tube and membrane (a second checkpoint), and the first membrane is reconnected to the super valve outlet to sharpen the corner.<br>After two checkpoints the fast jitter is down to about a tenth, and the slow sway is almost untouched. The more checkpoints, the cleaner the separation between "passes" and "blocked".',
+      mis: '"Higher order is always better" — a higher order is steeper, but needs more parts, is more sensitive to component tolerance, and adds more phase shift and delay.',
+      note: 'The component values are chosen for a Butterworth response (Q = 0.707) and the op-amp is treated as an ideal follower; real capacitors have fairly large tolerances, so the corner may bump up or sag a little. The small positive feedback from C_1 to the output acts only near the corner.',
+      noteS: '"The outlet gives it a hand" is really a bit of positive feedback (Chapter 10) that squares off the corner only near the boundary; too much help and a peak appears.',
+      one: 'Higher order, steeper transition band: first order −20 dB/decade, second order −40 dB/decade.', oneS: 'Two checkpoints block the fast jitter more cleanly.',
+      next: 'Now the other way round: what if you want only high frequencies?',
+      hard: 'Second-order low-pass: A(jf) = 1/[1 − (f/f_0)² + j(f/f_0)/Q]. Here R_1 = R_2 = R, C_1 = √2·C, C_2 = C/√2, f_0 = 1/(2πR√(C_1C_2)) ≈ 1 kHz, and Q = 0.707 (Butterworth: flattest passband, no peak). Where it comes from: use virtual short and virtual open to write node equations at the midpoint of the two RC sections and at the + input; after rearranging, the denominator is quadratic in f. At high frequency the (f/f_0)² term dominates, so it falls as 1/f², i.e. −40 dB/decade.',
+      labels: LBL(), enter() { setup({ P: { mode: 'a1' }, view: { scope: 1, scopeMode: 'load' } }); const a = curve(); P.mode = 'a2'; const b = curve(); P.bode = [{ d: a, col: '#1d1b19', w: 5, dash: [12, 8], label: 'First order', labAt: 95 }, { d: b, col: '#1f5fe0', w: 6, label: 'Second order', labAt: 80 }]; P.bopt = { cut: false }; P.mode = 'a1'; sync(true); this.done = false; },
       tick(t) { if (t > 2 && !this.done) { this.done = true; P.mode = 'a2'; P.isNew = 'C1'; sync(); } if (t > 6) W.V.scopeMode = 'wave'; W.scopeDirty = true; W.info = lpName[P.mode] + ' · ' + gains(); }
     });
     S.push({
-      sec: 'B Active Filters', title: '把 R 和 C 对调：高通', cam: cams.scope,
-      why: ['低通只留低频；有时要的反而是高频，要挡掉低频和直流。', '电容串在信号路上：挡住慢变化（包括直流），放快变化过去。', '日常：音箱分频，只把高音给高音喇叭｜工业现场：振动测量仪器去掉传感器信号里慢慢漂移的直流'],
-      whyS: ['有时要的反而是快晃，慢晃和不动的部分都要挡掉。', '把膜串在路上：慢晃过不去，快晃穿膜而过。', '日常里：音箱里只让高音进小喇叭（高音头），低音不让进｜工厂里：振动测量仪器去掉传感器信号里慢慢漂移的直流'],
-      q: '反过来：只想要高频呢？',
-      body: '把 R 和 C 的位置对调：电容串在路上，电阻接到地。现在慢信号被电容"挡住"，快信号顺利通过——这是<b>高通滤波器</b>。示波器上只剩下了 3 kHz 的毛刺（300 Hz 只剩 29%）。<br>还有两种常见的：低通 + 高通串起来，只留中间一段，叫<b>带通</b>（收音机选台）；反过来只挡掉中间一段，叫<b>带阻</b>（比如专门去掉 50 Hz 的电源干扰）。',
-      bodyS: '把细管和膜对调：膜串在路上，细管通到水池。<br>慢晃过不了膜（从旁边细管泄走了），快抖却轻松穿过。出口只剩快抖，这就是高通。<br>只留中间一段叫带通（收音机选台），只拦中间一段叫带阻（比如去掉 50 Hz 的嗡嗡声）。',
-      mis: '"高通滤波器会让高频变大"——不会。它只是不衰减高频，高频大约保持原样，被削弱的是低频。',
-      note: '高通也接了跟随器，所以同样不怕负载。',
-      noteS: '膜把“推着不动”的水压完全挡住，这一点准；比喻看不出，高通输出在时间上比输入稍早一点。',
-      one: '低通、高通、带通、带阻：按"放哪些频率过去"分类。', oneS: '膜串在路上：只放快抖过去。',
-      next: '自己动手：换滤波器、改截止频率。',
+      sec: 'B Active Filters', title: 'Swap R and C: the high-pass filter', cam: cams.scope,
+      why: ['A low-pass keeps only low frequencies; sometimes you want the high ones instead, and need to block low frequencies and DC.', 'The capacitor sits in series with the signal path: it blocks slow changes (including DC) and lets fast changes through.', 'Everyday: a speaker crossover sends only treble to the tweeter | In the factory: vibration instruments remove the slowly drifting DC in a sensor signal.'],
+      whyS: ['Sometimes you want the fast sway instead, and both the slow sway and the steady part must be blocked.', 'Put the membrane in series: slow sway cannot get through, fast sway passes through the membrane.', 'Everyday: a speaker lets only treble into the tweeter and keeps bass out | In the factory: vibration instruments remove the slowly drifting DC in a sensor signal.'],
+      q: 'Now the other way round: what if you want only high frequencies?',
+      body: 'Swap the positions of R and C: the capacitor goes in series and the resistor goes to ground. Now slow signals are "blocked" by the capacitor while fast signals pass — this is a <b>high-pass filter</b>. Only the 3 kHz fuzz remains on the scope (300 Hz is down to 29%).<br>There are two other common types: low-pass + high-pass in series keeps only a middle band, a <b>band-pass</b> (tuning a radio); the reverse, blocking only a middle band, is a <b>band-stop</b> (for example to notch out 50 Hz mains interference).',
+      bodyS: 'Swap the narrow tube and the membrane: the membrane goes in series, the narrow tube goes to the tank.<br>Slow sway cannot get through the membrane (it drains away through the side tube), while fast jitter passes easily. Only fast jitter is left at the outlet — that is a high-pass.<br>Keeping only a middle band is a band-pass (tuning a radio); blocking only a middle band is a band-stop (for example to remove 50 Hz hum).',
+      mis: '"A high-pass filter makes high frequencies bigger" — no. It merely does not attenuate them; high frequencies come through roughly unchanged, and it is the low frequencies that are weakened.',
+      note: 'The high-pass also has a follower, so it too is immune to loading.',
+      noteS: 'It is accurate that the membrane completely blocks "pushed and held" water pressure; one thing the analogy misses is that a high-pass output leads the input slightly in time.',
+      one: 'Low-pass, high-pass, band-pass, band-stop: classified by which frequencies they let through.', oneS: 'The membrane in series: only the fast jitter gets through.',
+      next: 'Your turn: change the filter, change the cutoff frequency.',
       labels: LBL(), enter() { setup({ P: { mode: 'hp', isNew: 'CH' }, view: { scope: 1 } }); }, tick() { W.info = lpName[P.mode] + ' · ' + gains(); }
     });
     S.push({
-      sec: 'B Active Filters', title: '自己玩：四种滤波器', cam: cams.scope, play: 'B',
-      q: '亲手试试：换滤波器、改 R（截止频率）、接负载。',
-      body: '选一种滤波器；拖 R 改截止频率 f_c = 1/(2πRC)；接上 / 拿掉负载；面板可在"示波器 / 频率特性"之间切换。试试：把 f_c 调到 300 Hz 以下，有用信号也被削弱了。',
-      bodyS: '先在“滤波器”里点一种，再试：<br>① 拖 R：往大拖，f_c（分界的快慢）变小；低于 300 Hz，连慢晃也被削弱；<br>② 选“无源低通”接 1 kΩ 负载：慢晃塌下去；换“有源一阶”：不受影响；<br>③ 面板切到“频率特性”，看曲线拐点，比一比一阶和二阶的坡；<br>④ 点“高通”：只剩快抖。',
-      one: 'f_c = 1/(2πRC)。', next: '下一章：振荡与比较器。',
+      sec: 'B Active Filters', title: 'Your turn: four filters', cam: cams.scope, play: 'B',
+      q: 'Hands on: change the filter, change R (the cutoff frequency), connect a load.',
+      body: 'Pick a filter; drag R to change the cutoff frequency f_c = 1/(2πRC); connect / remove the load; the panel toggles between "Scope" and "Frequency response". Try: set f_c below 300 Hz and the wanted signal gets weakened too.',
+      bodyS: 'First click a filter type, then try:<br>① Drag R: pull it larger and f_c (the boundary rate) gets smaller; below 300 Hz even the slow sway is weakened;<br>② Pick "Passive low-pass" and connect the 1 kΩ load: the slow sway collapses; switch to "Active first-order": unaffected;<br>③ Switch the panel to "Frequency response", look at the knee and compare the slopes of first and second order;<br>④ Click "High-pass": only fast jitter remains.',
+      one: 'f_c = 1/(2πRC).', next: 'Next chapter: oscillators and comparators.',
       labels: LBL(), enter() { setup({ P: { mode: 'a2' }, view: { scope: 1 } }); this.k = ''; },
       tick() { sync(); const k = key; if (k !== this.k) { this.k = k; P.bode = [{ d: curve(), col: '#1d1b19', w: 6 }]; P.bopt = { cut: true }; W.scopeDirty = true; } W.info = `${lpName[P.mode]} · f_c ≈ <b>${F(1 / (2 * Math.PI * P.R * P.C))}</b> · ` + gains(); },
       knobs: [
-        { type: 'chips', label: '滤波器', opts: [['rc', '无源低通'], ['a1', '有源一阶'], ['a2', '二阶低通'], ['hp', '高通']], cur: () => P.mode, on: v => { P.mode = v; } },
-        { type: 'chips', label: '负载', opts: [['0', '不接'], ['1', '1 kΩ']], cur: () => P.loadOn ? '1' : '0', on: v => { P.loadOn = v === '1'; } },
-        { type: 'chips', label: '面板', opts: [['wave', '示波器'], ['load', '频率特性']], cur: () => W.V.scopeMode, on: v => { W.V.scopeMode = v; W.scopeDirty = true; } },
+        { type: 'chips', label: 'Filter', opts: [['rc', 'Passive low-pass'], ['a1', 'Active first-order'], ['a2', 'Second-order low-pass'], ['hp', 'High-pass']], cur: () => P.mode, on: v => { P.mode = v; } },
+        { type: 'chips', label: 'Load', opts: [['0', 'None'], ['1', '1 kΩ']], cur: () => P.loadOn ? '1' : '0', on: v => { P.loadOn = v === '1'; } },
+        { type: 'chips', label: 'Panel', opts: [['wave', 'Scope'], ['load', 'Frequency response']], cur: () => W.V.scopeMode, on: v => { W.V.scopeMode = v; W.scopeDirty = true; } },
         { k: 'R', label: 'R', min: 0.3, max: 10, step: 0.1, get: () => P.R / 1e3, set: v => P.R = v * 1e3, fmt: v => v.toFixed(1) + ' kΩ' }]
     });
     S.push({
-      sec: 'C Recap', title: '回放：有源滤波', cam: cams.scope,
-      q: '回头看：滤波器是怎样一步步变好的？',
-      body: '<b>信号 + 干扰</b> → <b>RC 低通</b>（电容把高频短路到地）→ <b>一接负载就变样</b>（无源的毛病）→ <b>加跟随器</b>（有源：前后隔开）→ <b>二阶</b>（更陡）→ <b>高通</b>（R、C 对调）。<br>画面按这个顺序自动切换：开头是无源 RC（不接负载）；2.5 秒接上 1 kΩ 负载，有用信号塌下去；5 秒加跟随器，又回到 96%；7.5 秒换成二阶，毛刺几乎没了；10 秒换成高通，只剩 3 kHz 的毛刺。盯住示波器和下面的读数：300 Hz 和 3 kHz 各剩多少。',
-      bodyS: '<b>慢晃 + 快抖</b> → <b>膜泄快抖</b> → <b>下游一接就变样</b> → <b>跟随阀门隔开</b> → <b>两道关卡</b> → <b>膜串在路上：只放快抖</b>。<br>开头只有细管和膜；2.5 秒接下游，慢晃塌下去；5 秒加跟随阀门，慢晃回来；7.5 秒换两道关卡，几乎干净；10 秒膜串到路上，只剩快抖。盯住读数：慢晃（300 Hz）、快抖（3 kHz）各剩多少。',
-      one: '有源滤波 = RC 选频 + 运放隔离和放大。', next: '下一章：振荡与比较器。',
+      sec: 'C Recap', title: 'Recap: active filters', cam: cams.scope,
+      q: 'Looking back: how did the filter get better step by step?',
+      body: '<b>Signal + interference</b> → <b>RC low-pass</b> (the capacitor shorts high frequencies to ground) → <b>connect a load and it changes</b> (the flaw of passive) → <b>add a follower</b> (active: front and back separated) → <b>second order</b> (steeper) → <b>high-pass</b> (swap R and C).<br>The picture switches in this order automatically: at the start it is passive RC (no load); at 2.5 s the 1 kΩ load connects and the wanted signal collapses; at 5 s the follower is added and it is back to 96%; at 7.5 s it becomes second order and the fuzz is almost gone; at 10 s it becomes high-pass and only 3 kHz fuzz remains. Watch the scope and the readings below: how much of 300 Hz and 3 kHz is left.',
+      bodyS: '<b>Slow sway + fast jitter</b> → <b>membrane drains the fast jitter</b> → <b>connect downstream and it changes</b> → <b>follower valve separates them</b> → <b>two checkpoints</b> → <b>membrane in series: only fast jitter gets through</b>.<br>At the start there is only a narrow tube and a membrane; at 2.5 s a downstream load connects and the slow sway collapses; at 5 s a follower valve is added and the slow sway returns; at 7.5 s there are two checkpoints and it is almost clean; at 10 s the membrane moves in series and only fast jitter remains. Watch the readings: how much of the slow sway (300 Hz) and fast jitter (3 kHz) is left.',
+      one: 'Active filtering = RC frequency selection + op-amp isolation and amplification.', next: 'Next chapter: oscillators and comparators.',
       labels: LBL(), enter() { setup({ P: { mode: 'rc' }, view: { scope: 1 } }); this.s = 0; },
-      tick(t) { const plan = [[2.5, { mode: 'rc', loadOn: true }], [5, { mode: 'a1', loadOn: true }], [7.5, { mode: 'a2', loadOn: true }], [10, { mode: 'hp', loadOn: true }]]; while (this.s < plan.length && t > plan[this.s][0]) { Object.assign(P, plan[this.s][1]); this.s++; sync(); } W.info = lpName[P.mode] + (P.loadOn ? '（接负载）' : '') + ' · ' + gains(); }
+      tick(t) { const plan = [[2.5, { mode: 'rc', loadOn: true }], [5, { mode: 'a1', loadOn: true }], [7.5, { mode: 'a2', loadOn: true }], [10, { mode: 'hp', loadOn: true }]]; while (this.s < plan.length && t > plan[this.s][0]) { Object.assign(P, plan[this.s][1]); this.s++; sync(); } W.info = lpName[P.mode] + (P.loadOn ? ' (with load)' : '') + ' · ' + gains(); }
     });
     return S;
   };

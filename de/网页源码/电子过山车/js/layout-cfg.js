@@ -81,34 +81,34 @@
       { node: 'gnd', pts: [[6.5, 3.1], [6.5, 4]], cur: n => n.by.RL.i }
     ],
     comps: [
-      { id: 'VCC', sym: 'V_CC', sub: '12 V', kind: 'V', na: 'gnd', pa: [8, 1.6], nb: 'vcc', pb: [8, -1.6], label: 'V_CC（12 V）', soft: '大水泵 V_CC', lp: [8, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left' },
-      { id: 'VS', sym: 'u_s', kind: 'S', na: 'gnd', pa: [-7.5, 3.2], nb: 'in', pb: [-7.5, 0.8], label: () => '信号源 u_s（内阻 ' + fr(P.Rs) + '）', soft: '小活塞 u_s', lp: [-7.5, 2], lnode: 'in', ldx: 0.7, cond: not('cb') },
-      { id: 'C1', kind: 'C', na: 'in', pa: [-6.1, 0], nb: 'b', pb: [-5.3, 0], label: 'C_1', soft: '橡皮膜 C_1', lp: [-5.7, -0.6], lnode: 'b', ldx: 0, lcls: 'left', cond: not('cb') },
-      { id: 'RB1', sym: 'R_b1', sside: -1, kind: 'R', na: 'vcc', pa: [-3, -3.1], nb: 'b', pb: [-3, -0.9], label: 'R_b1', soft: '细管 R_b1', lp: [-3, -2], lnode: 'b', ldx: -0.4, lcls: 'left' },
-      { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'b', pa: [-3, 0.9], nb: 'gnd', pb: [-3, 3.1], label: 'R_b2', soft: '细管 R_b2', lp: [-3, 2], lnode: 'b', ldx: -0.4, lcls: 'left' },
-      { id: 'CB', sym: 'C_b', sside: -1, kind: 'C', na: 'b', pa: [-2, 1.8], nb: 'gnd', pb: [-2, 2.6], label: 'C_b', soft: '橡皮膜 C_b', lp: [-2, 2.2], lnode: 'b', ldx: -0.4, lcls: 'left', cond: is('cb') },
-      { id: 'RC', sym: 'R_C', kind: 'R', na: 'vcc', pa: [2, -3.1], nb: 'c', pb: [2, -1.5], label: 'R_C', soft: '细管 R_C', lp: [2, -2.3], lnode: 'c', ldx: -0.4, lcls: 'left', cond: not('cc') },
-      { id: 'Q', kind: 'Q', nc: 'c', pc: [2, -0.75], nb: 'b', pb: [0.75, 0], ne: 'e', pe: [2, 0.75], pos: [1.5, 0], label: '三极管', soft: '阀门（三极管）', lnode: 'b', ldx: 0.6, ldz: 0.6 },
-      { id: 'RE', sym: 'R_e', sside: 1, kind: 'R', na: 'e', pa: [2, 1.0], nb: 'gnd', pb: [2, 3.1], label: 'R_e', soft: '出口细管 R_e', lp: [2, 2.1], lnode: 'e', ldx: 0.4 },
-      { id: 'CE', sym: 'C_e', kind: 'C', na: 'e', pa: [3.4, 1.8], nb: 'gnd', pb: [3.4, 2.6], label: 'C_e', soft: '旁路膜 C_e', lp: [3.4, 2.2], lnode: 'e', ldx: 0.5, cond: is('ce') },
-      { id: 'VS2', sym: 'u_s', kind: 'S', na: 'gnd', pa: [0.2, 3.4], nb: 'in2', pb: [0.2, 2.2], label: () => '信号源 u_s（内阻 ' + fr(P.Rs) + '）', soft: '小活塞 u_s', lp: [0.2, 2.8], lnode: 'in2', ldx: -0.7, lcls: 'left', cond: is('cb') },
-      { id: 'C1B', sym: 'C_1', kind: 'C', na: 'in2', pa: [0.6, 1.6], nb: 'e', pb: [1.4, 1.6], label: 'C_1', soft: '橡皮膜 C_1', lp: [1.0, 2.1], lnode: 'e', ldx: 0, lcls: 'below', cond: is('cb') },
-      { id: 'C2', sym: 'C_2', kind: 'C', na: 'c', pa: [4.1, -1.1], nb: 'out', pb: [4.9, -1.1], label: 'C_2', soft: '橡皮膜 C_2', lp: [4.5, -1.7], lnode: 'out', ldx: 0, lcls: 'left', cond: not('cc') },
-      { id: 'C2E', sym: 'C_2', kind: 'C', na: 'e', pa: [4.1, 1.0], nb: 'out', pb: [4.9, 1.0], label: 'C_2', soft: '橡皮膜 C_2', lp: [4.5, 0.4], lnode: 'out', ldx: 0, lcls: 'left', cond: is('cc') },
-      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [6.5, 1.3], nb: 'gnd', pb: [6.5, 3.1], label: () => '负载 R_L（' + fr(P.RL) + '）', soft: '负载细管 R_L', lp: [6.5, 2.2], lnode: 'out', ldx: 0.4 }
+      { id: 'VCC', sym: 'V_CC', sub: '12 V', kind: 'V', na: 'gnd', pa: [8, 1.6], nb: 'vcc', pb: [8, -1.6], label: 'V_CC (12 V)', soft: 'große Pumpe V_CC', lp: [8, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left' },
+      { id: 'VS', sym: 'u_s', kind: 'S', na: 'gnd', pa: [-7.5, 3.2], nb: 'in', pb: [-7.5, 0.8], label: () => 'Signalquelle u_s (Innenwiderstand ' + fr(P.Rs) + ')', soft: 'kleiner Kolben u_s', lp: [-7.5, 2], lnode: 'in', ldx: 0.7, cond: not('cb') },
+      { id: 'C1', kind: 'C', na: 'in', pa: [-6.1, 0], nb: 'b', pb: [-5.3, 0], label: 'C_1', soft: 'Gummimembran C_1', lp: [-5.7, -0.6], lnode: 'b', ldx: 0, lcls: 'left', cond: not('cb') },
+      { id: 'RB1', sym: 'R_b1', sside: -1, kind: 'R', na: 'vcc', pa: [-3, -3.1], nb: 'b', pb: [-3, -0.9], label: 'R_b1', soft: 'dünnes Rohr R_b1', lp: [-3, -2], lnode: 'b', ldx: -0.4, lcls: 'left' },
+      { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'b', pa: [-3, 0.9], nb: 'gnd', pb: [-3, 3.1], label: 'R_b2', soft: 'dünnes Rohr R_b2', lp: [-3, 2], lnode: 'b', ldx: -0.4, lcls: 'left' },
+      { id: 'CB', sym: 'C_b', sside: -1, kind: 'C', na: 'b', pa: [-2, 1.8], nb: 'gnd', pb: [-2, 2.6], label: 'C_b', soft: 'Gummimembran C_b', lp: [-2, 2.2], lnode: 'b', ldx: -0.4, lcls: 'left', cond: is('cb') },
+      { id: 'RC', sym: 'R_C', kind: 'R', na: 'vcc', pa: [2, -3.1], nb: 'c', pb: [2, -1.5], label: 'R_C', soft: 'dünnes Rohr R_C', lp: [2, -2.3], lnode: 'c', ldx: -0.4, lcls: 'left', cond: not('cc') },
+      { id: 'Q', kind: 'Q', nc: 'c', pc: [2, -0.75], nb: 'b', pb: [0.75, 0], ne: 'e', pe: [2, 0.75], pos: [1.5, 0], label: 'Bipolartransistor', soft: 'Ventil (Bipolartransistor)', lnode: 'b', ldx: 0.6, ldz: 0.6 },
+      { id: 'RE', sym: 'R_e', sside: 1, kind: 'R', na: 'e', pa: [2, 1.0], nb: 'gnd', pb: [2, 3.1], label: 'R_e', soft: 'Auslassrohr R_e', lp: [2, 2.1], lnode: 'e', ldx: 0.4 },
+      { id: 'CE', sym: 'C_e', kind: 'C', na: 'e', pa: [3.4, 1.8], nb: 'gnd', pb: [3.4, 2.6], label: 'C_e', soft: 'Überbrückungsmembran C_e', lp: [3.4, 2.2], lnode: 'e', ldx: 0.5, cond: is('ce') },
+      { id: 'VS2', sym: 'u_s', kind: 'S', na: 'gnd', pa: [0.2, 3.4], nb: 'in2', pb: [0.2, 2.2], label: () => 'Signalquelle u_s (Innenwiderstand ' + fr(P.Rs) + ')', soft: 'kleiner Kolben u_s', lp: [0.2, 2.8], lnode: 'in2', ldx: -0.7, lcls: 'left', cond: is('cb') },
+      { id: 'C1B', sym: 'C_1', kind: 'C', na: 'in2', pa: [0.6, 1.6], nb: 'e', pb: [1.4, 1.6], label: 'C_1', soft: 'Gummimembran C_1', lp: [1.0, 2.1], lnode: 'e', ldx: 0, lcls: 'below', cond: is('cb') },
+      { id: 'C2', sym: 'C_2', kind: 'C', na: 'c', pa: [4.1, -1.1], nb: 'out', pb: [4.9, -1.1], label: 'C_2', soft: 'Gummimembran C_2', lp: [4.5, -1.7], lnode: 'out', ldx: 0, lcls: 'left', cond: not('cc') },
+      { id: 'C2E', sym: 'C_2', kind: 'C', na: 'e', pa: [4.1, 1.0], nb: 'out', pb: [4.9, 1.0], label: 'C_2', soft: 'Gummimembran C_2', lp: [4.5, 0.4], lnode: 'out', ldx: 0, lcls: 'left', cond: is('cc') },
+      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [6.5, 1.3], nb: 'gnd', pb: [6.5, 3.1], label: () => 'Last R_L (' + fr(P.RL) + ')', soft: 'Lastrohr R_L', lp: [6.5, 2.2], lnode: 'out', ldx: 0.4 }
     ],
     schemText: [{ t: 'u_o', at: [6.0, -1.65], c: '#c2410c', cond: not('cc') }, { t: 'u_o', at: [6.0, 0.45], c: '#c2410c', cond: is('cc') }, { t: 'u_i', at: [-6.6, -0.55], c: '#1f5fe0', cond: not('cb') }, { t: 'u_i', at: [-0.5, 1.6], c: '#1f5fe0', cond: is('cb') }],
     probes: [
-      { node: 'b', pt: [-1.9, 0], label: 'U_B', soft: '基极处水位' },
-      { node: 'c', pt: [3.2, -1.1], label: 'U_C', soft: '集电极处水位', dz: 0.5, cond: not('cc') },
-      { node: 'e', pt: [2.9, 1.0], label: 'U_E', soft: '发射极处水位', dz: 0.5, cond: is('ce') },
-      { node: 'out', pt: [5.7, -1.1], label: 'u_o', soft: '输出处水位', dz: 0.4, cond: not('cc') },
-      { node: 'out', pt: [5.7, 1.0], label: 'u_o', soft: '输出处水位', dz: 0.4, cond: is('cc') },
-      { node: 'in', pt: [-6.8, 0], label: 'u_i', soft: '输入处水位', dz: 0.4, cond: not('cb') }
+      { node: 'b', pt: [-1.9, 0], label: 'U_B', soft: 'Wasserstand an der Basis' },
+      { node: 'c', pt: [3.2, -1.1], label: 'U_C', soft: 'Wasserstand am Kollektor', dz: 0.5, cond: not('cc') },
+      { node: 'e', pt: [2.9, 1.0], label: 'U_E', soft: 'Wasserstand am Emitter', dz: 0.5, cond: is('ce') },
+      { node: 'out', pt: [5.7, -1.1], label: 'u_o', soft: 'Wasserstand am Ausgang', dz: 0.4, cond: not('cc') },
+      { node: 'out', pt: [5.7, 1.0], label: 'u_o', soft: 'Wasserstand am Ausgang', dz: 0.4, cond: is('cc') },
+      { node: 'in', pt: [-6.8, 0], label: 'u_i', soft: 'Wasserstand am Eingang', dz: 0.4, cond: not('cb') }
     ],
     outGain: () => P.cfg === 'cc' ? 100 : 1,
     probe(net, W) { const ui = P.cfg === 'cb' ? net.v('e') - (W.qe || 0) : net.v('in'); return [W.t, ui, net.v('out')]; }
   };
   function fr(r) { return r >= 1e3 ? (r / 1e3).toFixed(r >= 1e4 ? 0 : 1) + ' kΩ' : r.toFixed(0) + ' Ω'; }
-  CircuitLayouts.cfg.variants = [{ label: '共射', P: { cfg: 'ce' } }, { label: '共集', P: { cfg: 'cc' } }, { label: '共基', P: { cfg: 'cb' } }];   // 电路图"并列对照"
+  CircuitLayouts.cfg.variants = [{ label: 'Emitterschaltung', P: { cfg: 'ce' } }, { label: 'Kollektorschaltung', P: { cfg: 'cc' } }, { label: 'Basisschaltung', P: { cfg: 'cb' } }];   // 电路图"并列对照"
 })();

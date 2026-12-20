@@ -56,25 +56,25 @@
       { node: 'e', pts: [[0.3, 0.85], [0.3, 1.0], [2, 1.0]], cur: n => n.by.CPI.i, cond: J }
     ],
     comps: [
-      { id: 'VCC', sym: 'V_CC', sub: '12 V', kind: 'V', na: 'gnd', pa: [8, 1.6], nb: 'vcc', pb: [8, -1.6], label: 'V_CC（12 V）', soft: '大水泵 V_CC', lp: [8, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left' },
-      { id: 'VS', sym: 'u_s', kind: 'S', na: 'gnd', pa: [-8.3, 3.2], nb: 'src', pb: [-8.3, 0.8], label: '信号源 u_s（频率可调）', soft: '小活塞 u_s（快慢可调）', lp: [-8.3, 2], lnode: 'src', ldx: 0.7 },
-      { id: 'RS', sym: 'R_s', kind: 'R', na: 'src', pa: [-7.9, 0], nb: 'in', pb: [-6.5, 0], label: 'R_s（信号源内阻）', soft: '细管 R_s', lp: [-7.2, -0.5], lnode: 'in', ldx: 0, lcls: 'left' },
-      { id: 'C1', kind: 'C', na: 'in', pa: [-6.1, 0], nb: 'b', pb: [-5.3, 0], label: 'C_1', soft: '橡皮膜 C_1', lp: [-5.7, -0.6], lnode: 'b', ldx: 0.2, memb: n => n.by.C1.i * 400 },
-      { id: 'RB1', sym: 'R_b1', sside: -1, kind: 'R', na: 'vcc', pa: [-3, -3.1], nb: 'b', pb: [-3, -0.9], label: 'R_b1', soft: '细管 R_b1', lp: [-3, -2], lnode: 'b', ldx: -0.4, lcls: 'left' },
-      { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'b', pa: [-3, 0.9], nb: 'gnd', pb: [-3, 3.1], label: 'R_b2', soft: '泄水细管 R_b2', lp: [-3, 2], lnode: 'b', ldx: -0.4, lcls: 'left' },
-      { id: 'RC', sym: 'R_C', kind: 'R', na: 'vcc', pa: [2, -3.1], nb: 'c', pb: [2, -1.5], label: 'R_C', soft: '细管 R_C', lp: [2, -2.3], lnode: 'c', ldx: -0.4, lcls: 'left' },
-      { id: 'Q', kind: 'Q', nc: 'c', pc: [2, -0.75], nb: 'b', pb: [0.75, 0], ne: 'e', pe: [2, 0.75], pos: [1.5, 0], label: '三极管', soft: '阀门（三极管）', lnode: 'b', ldx: 0.6, ldz: 0.6 },
-      { id: 'RE', sym: 'R_e', sside: -1, kind: 'R', na: 'e', pa: [2, 1.0], nb: 'gnd', pb: [2, 3.1], label: 'R_e', soft: '出口细管 R_e', lp: [2, 2], lnode: 'e', ldx: -0.4, lcls: 'left' },
-      { id: 'CE', sym: 'C_e', kind: 'C', na: 'e', pa: [3.4, 1.8], nb: 'gnd', pb: [3.4, 2.6], label: 'C_e（旁路电容）', soft: '旁路橡皮膜 C_e', lp: [3.4, 2.2], lnode: 'e', ldx: 0.5, memb: n => n.by.CE.i * 60 },
-      { id: 'CMU', sym: 'C_μ', sside: -1, kind: 'C', na: 'b', pa: [0.3, -0.3], nb: 'c', pb: [0.3, -0.85], label: 'C_μ（集电结电容）', soft: '小橡皮膜 C_μ', lp: [0.3, -0.6], lnode: 'c', ldx: -0.5, lcls: 'left', cond: J, small: true, memb: n => n.by.CMU.i * 2e4 },
-      { id: 'CPI', sym: 'C_π', sside: -1, kind: 'C', na: 'b', pa: [0.3, 0.3], nb: 'e', pb: [0.3, 0.85], label: 'C_π（发射结电容）', soft: '小橡皮膜 C_π', lp: [0.3, 0.6], lnode: 'e', ldx: -0.5, lcls: 'left', cond: J, small: true, memb: n => n.by.CPI.i * 2e4 },
-      { id: 'C2', kind: 'C', na: 'c', pa: [4.1, -1.1], nb: 'out', pb: [4.9, -1.1], label: 'C_2', soft: '橡皮膜 C_2', lp: [4.5, -1.7], lnode: 'out', ldx: 0, lcls: 'left', memb: n => n.by.C2.i * 400 },
-      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [6.5, 0.7], nb: 'gnd', pb: [6.5, 2.7], label: '负载 R_L', soft: '负载细管 R_L', lp: [6.5, 1.7], lnode: 'out', ldx: 0.4 }
+      { id: 'VCC', sym: 'V_CC', sub: '12 V', kind: 'V', na: 'gnd', pa: [8, 1.6], nb: 'vcc', pb: [8, -1.6], label: 'V_CC (12 V)', soft: 'große Wasserpumpe V_CC', lp: [8, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left' },
+      { id: 'VS', sym: 'u_s', kind: 'S', na: 'gnd', pa: [-8.3, 3.2], nb: 'src', pb: [-8.3, 0.8], label: 'Signalquelle u_s (Frequenz einstellbar)', soft: 'kleiner Kolben u_s (Geschwindigkeit einstellbar)', lp: [-8.3, 2], lnode: 'src', ldx: 0.7 },
+      { id: 'RS', sym: 'R_s', kind: 'R', na: 'src', pa: [-7.9, 0], nb: 'in', pb: [-6.5, 0], label: 'R_s (Innenwiderstand der Signalquelle)', soft: 'dünnes Rohr R_s', lp: [-7.2, -0.5], lnode: 'in', ldx: 0, lcls: 'left' },
+      { id: 'C1', kind: 'C', na: 'in', pa: [-6.1, 0], nb: 'b', pb: [-5.3, 0], label: 'C_1', soft: 'Gummimembran C_1', lp: [-5.7, -0.6], lnode: 'b', ldx: 0.2, memb: n => n.by.C1.i * 400 },
+      { id: 'RB1', sym: 'R_b1', sside: -1, kind: 'R', na: 'vcc', pa: [-3, -3.1], nb: 'b', pb: [-3, -0.9], label: 'R_b1', soft: 'dünnes Rohr R_b1', lp: [-3, -2], lnode: 'b', ldx: -0.4, lcls: 'left' },
+      { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'b', pa: [-3, 0.9], nb: 'gnd', pb: [-3, 3.1], label: 'R_b2', soft: 'Ablaufrohr R_b2', lp: [-3, 2], lnode: 'b', ldx: -0.4, lcls: 'left' },
+      { id: 'RC', sym: 'R_C', kind: 'R', na: 'vcc', pa: [2, -3.1], nb: 'c', pb: [2, -1.5], label: 'R_C', soft: 'dünnes Rohr R_C', lp: [2, -2.3], lnode: 'c', ldx: -0.4, lcls: 'left' },
+      { id: 'Q', kind: 'Q', nc: 'c', pc: [2, -0.75], nb: 'b', pb: [0.75, 0], ne: 'e', pe: [2, 0.75], pos: [1.5, 0], label: 'Transistor', soft: 'Ventil (Transistor)', lnode: 'b', ldx: 0.6, ldz: 0.6 },
+      { id: 'RE', sym: 'R_e', sside: -1, kind: 'R', na: 'e', pa: [2, 1.0], nb: 'gnd', pb: [2, 3.1], label: 'R_e', soft: 'dünnes Ausgangsrohr R_e', lp: [2, 2], lnode: 'e', ldx: -0.4, lcls: 'left' },
+      { id: 'CE', sym: 'C_e', kind: 'C', na: 'e', pa: [3.4, 1.8], nb: 'gnd', pb: [3.4, 2.6], label: 'C_e (Überbrückungskondensator)', soft: 'Überbrückungsmembran C_e', lp: [3.4, 2.2], lnode: 'e', ldx: 0.5, memb: n => n.by.CE.i * 60 },
+      { id: 'CMU', sym: 'C_μ', sside: -1, kind: 'C', na: 'b', pa: [0.3, -0.3], nb: 'c', pb: [0.3, -0.85], label: 'C_μ (Basis-Kollektor-Kapazität)', soft: 'kleine Gummimembran C_μ', lp: [0.3, -0.6], lnode: 'c', ldx: -0.5, lcls: 'left', cond: J, small: true, memb: n => n.by.CMU.i * 2e4 },
+      { id: 'CPI', sym: 'C_π', sside: -1, kind: 'C', na: 'b', pa: [0.3, 0.3], nb: 'e', pb: [0.3, 0.85], label: 'C_π (Emitter-Basis-Kapazität)', soft: 'kleine Gummimembran C_π', lp: [0.3, 0.6], lnode: 'e', ldx: -0.5, lcls: 'left', cond: J, small: true, memb: n => n.by.CPI.i * 2e4 },
+      { id: 'C2', kind: 'C', na: 'c', pa: [4.1, -1.1], nb: 'out', pb: [4.9, -1.1], label: 'C_2', soft: 'Gummimembran C_2', lp: [4.5, -1.7], lnode: 'out', ldx: 0, lcls: 'left', memb: n => n.by.C2.i * 400 },
+      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [6.5, 0.7], nb: 'gnd', pb: [6.5, 2.7], label: 'Last R_L', soft: 'Lastrohr R_L', lp: [6.5, 1.7], lnode: 'out', ldx: 0.4 }
     ],
     schemText: [{ t: 'u_o', at: [6.0, -1.65], c: '#c2410c' }],
     probes: [
-      { node: 'out', pt: [5.8, -1.1], label: 'u_o', soft: '输出处水位', dz: 0.4 },
-      { node: 'src', pt: [-8.3, -0.5], label: 'u_s', soft: '活塞处水位', dz: -0.3 }
+      { node: 'out', pt: [5.8, -1.1], label: 'u_o', soft: 'Wasserstand am Ausgang', dz: 0.4 },
+      { node: 'src', pt: [-8.3, -0.5], label: 'u_s', soft: 'Wasserstand am Kolben', dz: -0.3 }
     ],
     inLabel: () => 'u_s', outLabel: () => 'u_o',
     probe(net, W) { return [W.t, net.v('src'), net.v('out')]; },

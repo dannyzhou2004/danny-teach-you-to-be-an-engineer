@@ -93,32 +93,32 @@
       { node: 'gnd', pts: [[7.6, 0.8], [7.6, 2.6]], cur: n => n.by.RL.i }
     ],
     comps: [
-      { id: 'U2', sym: 'u_2', sub: '变压器次级 50 Hz', kind: 'S', coil: true, na: 'b', pa: [-2.4, 0], nb: 'a', pb: [-4.1, 0], label: () => '变压器次级 u_2（峰值 ' + (P.U2 * P.mains).toFixed(1) + ' V，50 Hz）', soft: '变压器次级：来回推水的盘管 u_2', lp: [-3.25, 0.7], lnode: 'a', ldx: 0 },
-      { id: 'D1', sym: 'D_1', sside: -1, kind: 'D', na: 'a', pa: [-5, -0.6], nb: 'p', pb: [-5, -2.0], label: 'D_1', soft: '单向阀 D_1', lp: [-5, -1.3], lnode: 'p', ldx: -0.5, lcls: 'left', cond: () => P.mode !== 'tr' },
-      { id: 'D2', sym: 'D_2', kind: 'D', na: 'b', pa: [-1.5, -0.6], nb: 'p', pb: [-1.5, -2.0], label: 'D_2', soft: '单向阀 D_2', lp: [-1.5, -1.3], lnode: 'p', ldx: 0.5, cond: bridge },
-      { id: 'D3', sym: 'D_3', sside: -1, kind: 'D', na: 'gnd', pa: [-5, 2.0], nb: 'a', pb: [-5, 0.6], label: 'D_3', soft: '单向阀 D_3', lp: [-5, 1.3], lnode: 'a', ldx: -0.5, lcls: 'left', cond: bridge },
-      { id: 'D4', sym: 'D_4', kind: 'D', na: 'gnd', pa: [-1.5, 2.0], nb: 'b', pb: [-1.5, 0.6], label: 'D_4', soft: '单向阀 D_4', lp: [-1.5, 1.3], lnode: 'b', ldx: 0.5, cond: bridge },
-      { id: 'C', sym: 'C', kind: 'C', na: 'p', pa: [0.4, -0.6], nb: 'gnd', pb: [0.4, 0.6], label: '滤波电容 C（1000 µF）', soft: '大水箱 C', lp: [0.4, 0], lnode: 'p', ldx: 0.5, cond: filt, memb: n => n.by.C.i * 1.5 },
-      { id: 'RZ', sym: 'R', kind: 'R', na: 'p', pa: [1.4, -2.6], nb: 'q', pb: [3.0, -2.6], label: '限流电阻 R（47 Ω）', soft: '细管 R', lp: [2.2, -3.1], lnode: 'q', ldx: 0, cond: zr },
-      { id: 'DZ', sym: 'D_Z', zener: true, kind: 'D', na: 'gnd', pa: [3.8, 0.6], nb: 'q', pb: [3.8, -0.6], label: '稳压管 D_Z（9.1 V）', soft: '溢流阀 D_Z', lp: [3.8, 0], lnode: 'q', ldx: 0.5, cond: zr },
-      { id: 'RZ2', sym: 'R', sside: -1, kind: 'R', na: 'p', pa: [3.8, -2.3], nb: 'qb', pb: [3.8, -1.3], label: 'R（1 kΩ）', soft: '细管 R', lp: [3.8, -1.8], lnode: 'qb', ldx: -0.5, lcls: 'left', cond: sr },
-      { id: 'DZ2', sym: 'D_Z', zener: true, sside: -1, kind: 'D', na: 'gnd', pa: [3.8, 0.6], nb: 'qb', pb: [3.8, -0.6], label: '稳压管 D_Z（基准 9.8 V）', soft: '溢流阀 D_Z（基准）', lp: [3.8, 0], lnode: 'qb', ldx: -0.5, lcls: 'left', cond: sr },
-      { id: 'Q', kind: 'Q', nc: 'p', pc: [6.0, -1.9], nb: 'qb', pb: [4.75, -1.2], ne: 'out', pe: [6.0, -0.5], pos: [5.5, -1.2], label: '调整管 T（射极跟随）', soft: '大阀门 T', lnode: 'qb', ldx: 0.7, ldz: 0.5, cond: srq },
-      { id: 'RZ3', sym: 'R', sside: -1, kind: 'R', na: 'p', pa: [1.8, -2.3], nb: 'ref', pb: [1.8, -1.3], label: 'R（1 kΩ）', soft: '细管 R', lp: [1.8, -1.8], lnode: 'ref', ldx: -0.5, lcls: 'left', cond: oa },
-      { id: 'DZ3', sym: 'D_Z', zener: true, sside: -1, kind: 'D', na: 'gnd', pa: [1.8, 0.6], nb: 'ref', pb: [1.8, -0.6], label: '基准 D_Z（6 V）', soft: '溢流阀（基准）', lp: [1.8, 0], lnode: 'ref', ldx: -0.5, lcls: 'left', cond: oa },
-      { id: 'OA', kind: 'A', sym: '', np: 'ref', pp: [2.4, -0.9], nn: 'fb', pn: [2.4, 0.1], no: 'qb', po: [4.6, -0.4], pos: [3.4, -0.4], label: '运放（误差放大）', soft: '超级阀门（比较）', lnode: 'qb', ldx: 0.4, ldz: 0.8, cond: oa },
-      { id: 'RA', sym: 'R_1', kind: 'R', na: 'out', pa: [6.8, 0.2], nb: 'fb', pb: [6.8, 1.2], label: 'R_1（5 kΩ）', soft: '细管 R_1', lp: [6.8, 0.7], lnode: 'fb', ldx: 0.5, cond: oa },
-      { id: 'RB', sym: 'R_2', kind: 'R', na: 'fb', pa: [6.8, 1.4], nb: 'gnd', pb: [6.8, 2.4], label: 'R_2（10 kΩ）', soft: '细管 R_2', lp: [6.8, 1.9], lnode: 'fb', ldx: 0.5, cond: oa },
-      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [7.6, -0.8], nb: 'gnd', pb: [7.6, 0.8], label: () => '负载 R_L = ' + P.RL + ' Ω', soft: '用水的负载', lp: [7.6, 0], lnode: 'out', ldx: 0.5 }
+      { id: 'U2', sym: 'u_2', sub: 'Sekundärwicklung 50 Hz', kind: 'S', coil: true, na: 'b', pa: [-2.4, 0], nb: 'a', pb: [-4.1, 0], label: () => 'Sekundärwicklung u_2 (Spitzenwert ' + (P.U2 * P.mains).toFixed(1) + ' V, 50 Hz)', soft: 'Sekundärwicklung: die hin- und herdrückende Spirale u_2', lp: [-3.25, 0.7], lnode: 'a', ldx: 0 },
+      { id: 'D1', sym: 'D_1', sside: -1, kind: 'D', na: 'a', pa: [-5, -0.6], nb: 'p', pb: [-5, -2.0], label: 'D_1', soft: 'Rückschlagventil D_1', lp: [-5, -1.3], lnode: 'p', ldx: -0.5, lcls: 'left', cond: () => P.mode !== 'tr' },
+      { id: 'D2', sym: 'D_2', kind: 'D', na: 'b', pa: [-1.5, -0.6], nb: 'p', pb: [-1.5, -2.0], label: 'D_2', soft: 'Rückschlagventil D_2', lp: [-1.5, -1.3], lnode: 'p', ldx: 0.5, cond: bridge },
+      { id: 'D3', sym: 'D_3', sside: -1, kind: 'D', na: 'gnd', pa: [-5, 2.0], nb: 'a', pb: [-5, 0.6], label: 'D_3', soft: 'Rückschlagventil D_3', lp: [-5, 1.3], lnode: 'a', ldx: -0.5, lcls: 'left', cond: bridge },
+      { id: 'D4', sym: 'D_4', kind: 'D', na: 'gnd', pa: [-1.5, 2.0], nb: 'b', pb: [-1.5, 0.6], label: 'D_4', soft: 'Rückschlagventil D_4', lp: [-1.5, 1.3], lnode: 'b', ldx: 0.5, cond: bridge },
+      { id: 'C', sym: 'C', kind: 'C', na: 'p', pa: [0.4, -0.6], nb: 'gnd', pb: [0.4, 0.6], label: 'Glättungskondensator C (1000 µF)', soft: 'großer Wassertank C', lp: [0.4, 0], lnode: 'p', ldx: 0.5, cond: filt, memb: n => n.by.C.i * 1.5 },
+      { id: 'RZ', sym: 'R', kind: 'R', na: 'p', pa: [1.4, -2.6], nb: 'q', pb: [3.0, -2.6], label: 'Begrenzungswiderstand R (47 Ω)', soft: 'dünnes Rohr R', lp: [2.2, -3.1], lnode: 'q', ldx: 0, cond: zr },
+      { id: 'DZ', sym: 'D_Z', zener: true, kind: 'D', na: 'gnd', pa: [3.8, 0.6], nb: 'q', pb: [3.8, -0.6], label: 'Zenerdiode D_Z (9.1 V)', soft: 'Überlaufventil D_Z', lp: [3.8, 0], lnode: 'q', ldx: 0.5, cond: zr },
+      { id: 'RZ2', sym: 'R', sside: -1, kind: 'R', na: 'p', pa: [3.8, -2.3], nb: 'qb', pb: [3.8, -1.3], label: 'R (1 kΩ)', soft: 'dünnes Rohr R', lp: [3.8, -1.8], lnode: 'qb', ldx: -0.5, lcls: 'left', cond: sr },
+      { id: 'DZ2', sym: 'D_Z', zener: true, sside: -1, kind: 'D', na: 'gnd', pa: [3.8, 0.6], nb: 'qb', pb: [3.8, -0.6], label: 'Zenerdiode D_Z (Referenz 9.8 V)', soft: 'Überlaufventil D_Z (Referenz)', lp: [3.8, 0], lnode: 'qb', ldx: -0.5, lcls: 'left', cond: sr },
+      { id: 'Q', kind: 'Q', nc: 'p', pc: [6.0, -1.9], nb: 'qb', pb: [4.75, -1.2], ne: 'out', pe: [6.0, -0.5], pos: [5.5, -1.2], label: 'Stelltransistor T (Emitterfolger)', soft: 'großes Ventil T', lnode: 'qb', ldx: 0.7, ldz: 0.5, cond: srq },
+      { id: 'RZ3', sym: 'R', sside: -1, kind: 'R', na: 'p', pa: [1.8, -2.3], nb: 'ref', pb: [1.8, -1.3], label: 'R (1 kΩ)', soft: 'dünnes Rohr R', lp: [1.8, -1.8], lnode: 'ref', ldx: -0.5, lcls: 'left', cond: oa },
+      { id: 'DZ3', sym: 'D_Z', zener: true, sside: -1, kind: 'D', na: 'gnd', pa: [1.8, 0.6], nb: 'ref', pb: [1.8, -0.6], label: 'Referenz D_Z (6 V)', soft: 'Überlaufventil (Referenz)', lp: [1.8, 0], lnode: 'ref', ldx: -0.5, lcls: 'left', cond: oa },
+      { id: 'OA', kind: 'A', sym: '', np: 'ref', pp: [2.4, -0.9], nn: 'fb', pn: [2.4, 0.1], no: 'qb', po: [4.6, -0.4], pos: [3.4, -0.4], label: 'OPV (Fehlerverstärkung)', soft: 'Superventil (vergleicht)', lnode: 'qb', ldx: 0.4, ldz: 0.8, cond: oa },
+      { id: 'RA', sym: 'R_1', kind: 'R', na: 'out', pa: [6.8, 0.2], nb: 'fb', pb: [6.8, 1.2], label: 'R_1 (5 kΩ)', soft: 'dünnes Rohr R_1', lp: [6.8, 0.7], lnode: 'fb', ldx: 0.5, cond: oa },
+      { id: 'RB', sym: 'R_2', kind: 'R', na: 'fb', pa: [6.8, 1.4], nb: 'gnd', pb: [6.8, 2.4], label: 'R_2 (10 kΩ)', soft: 'dünnes Rohr R_2', lp: [6.8, 1.9], lnode: 'fb', ldx: 0.5, cond: oa },
+      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [7.6, -0.8], nb: 'gnd', pb: [7.6, 0.8], label: () => 'Last R_L = ' + P.RL + ' Ω', soft: 'Wasserverbraucher (Last)', lp: [7.6, 0], lnode: 'out', ldx: 0.5 }
     ],
     grounds: [[0.4, 2.6]],
     schemText: [{ t: 'U_O', at: [8.2, -1.1], c: '#c2410c' }],
     probes: [
-      { node: 'out', pt: [8.4, -0.8], label: 'U_O', soft: '输出水位', dz: 0 },
-      { node: 'p', pt: [0.9, -2.6], label: '整流后', soft: '整流后水位', dz: -0.35, cond: () => P.mode === 'zr' || srq() }
+      { node: 'out', pt: [8.4, -0.8], label: 'U_O', soft: 'Wasserstand am Ausgang', dz: 0 },
+      { node: 'p', pt: [0.9, -2.6], label: 'nach Gleichrichter', soft: 'Wasserstand nach Gleichrichter', dz: -0.35, cond: () => P.mode === 'zr' || srq() }
     ],
-    inLabel: () => 'u_2（变压器）', outLabel: () => 'U_O（负载上）',
-    thirdLabel: () => P.mode === 'zr' || srq() ? '整流滤波后' : '',
+    inLabel: () => 'u_2 (Transformator)', outLabel: () => 'U_O (an der Last)',
+    thirdLabel: () => P.mode === 'zr' || srq() ? 'nach Gleichrichter und Glättung' : '',
     probe(net, W) { return [W.t, net.v('a') - net.v('b'), net.v('out'), net.v('p')]; }
   };
   CircuitLayouts.ps.full = { mode: 'oa' };   // 电路图"完全体"：这一章最后长成的电路

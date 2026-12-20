@@ -76,28 +76,28 @@
       { node: 'out', pts: [[2.6, 0], [2.6, 1.4], [-1.8, 1.4], [-1.8, 0.5], [-1, 0.5]], cur: n => n.by.RF.i, cond: m('follow') }
     ],
     comps: [
-      { id: 'VCC', sym: 'V_CC', sub: '12 V', kind: 'V', na: 'gnd', pa: [8, 1.6], nb: 'vcc', pb: [8, -1.6], label: 'V_CC（12 V）', soft: '大水泵 V_CC', lp: [8, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left', cond: tr },
-      { id: 'RREF', sym: 'R', sside: -1, kind: 'R', na: 'vcc', pa: [-3, -3.4], nb: 'r', pb: [-3, -1.5], label: 'R（定基准电流）', soft: '细管 R', lp: [-3, -2.4], lnode: 'r', ldx: -0.4, lcls: 'left', cond: m('mirror') },
-      { id: 'T0', kind: 'Q', nc: 'r', pc: [-3, -0.75], nb: 'r', pb: [-1.75, 0], ne: 'gnd', pe: [-3, 0.75], pos: [-2.5, 0], label: 'T0（基极和集电极短接）', soft: '阀门 T0', lnode: 'r', ldx: -0.6, lcls: 'left', ldz: 0.6, cond: m('mirror') },
-      { id: 'T1', kind: 'Q', nc: 'o', pc: [1, -0.75], nb: 'b', pb: [-0.25, 0], ne: 'gnd', pe: [1, 0.75], pos: [0.5, 0], label: 'T1', soft: '阀门 T1', lnode: 'b', ldx: 0.6, ldz: 0.6, cond: tr },
-      { id: 'RL', sym: () => P.mode === 'mirror' ? 'R_L' : 'R_c', kind: 'R', na: 'vcc', pa: [1, -3.4], nb: 'o', pb: [1, -1.5], label: () => P.mode === 'mirror' ? '负载 R_L' : 'R_c', soft: () => P.mode === 'mirror' ? '负载细管 R_L' : '细管 R_c', lp: [1, -2.4], lnode: 'o', ldx: 0.4, cond: () => P.mode === 'mirror' || P.mode === 'cer' },
-      { id: 'VS', sym: 'u_I', kind: 'S', na: 'gnd', pa: [-5.5, 2], nb: 'in', pb: [-5.5, 0.8], label: '输入 u_I（直流偏置 + 小信号）', soft: '活塞 u_I', lp: [-5.5, 1.4], lnode: 'in', ldx: -0.6, lcls: 'left', cond: ce },
-      { id: 'RB', sym: 'R_b', kind: 'R', na: 'in', pa: [-4.4, 0], nb: 'b', pb: [-2.4, 0], label: 'R_b', soft: '细管 R_b', lp: [-3.4, -0.4], lnode: 'b', ldx: 0, lcls: 'left', cond: ce },
-      { id: 'T2', kind: 'Q', pnp: true, nc: 'pr', pc: [4, -1.9], nb: 'pr', pb: [2.75, -2.65], ne: 'vcc', pe: [4, -3.4], pos: [3.5, -2.65], label: 'T2（PNP，接成二极管）', soft: '阀门 T2', lnode: 'pr', ldx: 0.7, cond: m('cea') },
-      { id: 'T3', kind: 'Q', pnp: true, nc: 'o', pc: [1, -1.9], nb: 'pr', pb: [2.25, -2.65], ne: 'vcc', pe: [1, -3.4], pos: [1.5, -2.65], label: 'T3（PNP 镜像 = 有源负载）', soft: '阀门 T3（有源负载）', lnode: 'o', ldx: -0.7, lcls: 'left', cond: m('cea') },
-      { id: 'RP', sym: 'R', kind: 'R', na: 'pr', pa: [4, -1.5], nb: 'gnd', pb: [4, 1.6], label: 'R（定基准电流）', soft: '细管 R', lp: [4, 0], lnode: 'pr', ldx: 0.4, cond: m('cea') },
-      { id: 'OA', kind: 'A', sym: 'A_od', np: 'inp', pp: [-1, -0.5], nn: 'inn', pn: [-1, 0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: '运放', soft: '超级阀门（运放）', lnode: 'out', ldx: 0.6, ldz: -0.6, cond: op },
-      { id: 'VP', sym: 'u_P', kind: 'S', na: 'gnd', pa: [-6, 2.6], nb: 'inp', pb: [-6, 0.6], label: '同相输入 u_P', soft: '活塞 u_P', lp: [-6, 1.6], lnode: 'inp', ldx: -0.6, lcls: 'left', cond: op },
-      { id: 'VN', sym: 'u_N', kind: 'S', na: 'gnd', pa: [-3.5, 2.6], nb: 'inn', pb: [-3.5, 1.4], label: '反相输入 u_N', soft: '活塞 u_N', lp: [-3.5, 2.0], lnode: 'inn', ldx: 0.6, cond: m('opamp') },
-      { id: 'RLO', sym: 'R_L', kind: 'R', na: 'out', pa: [4, 0.6], nb: 'gnd', pb: [4, 2.4], label: '负载 R_L', soft: '负载细管', lp: [4, 1.5], lnode: 'out', ldx: 0.4, cond: op }
+      { id: 'VCC', sym: 'V_CC', sub: '12 V', kind: 'V', na: 'gnd', pa: [8, 1.6], nb: 'vcc', pb: [8, -1.6], label: 'V_CC (12 V)', soft: 'Big pump V_CC', lp: [8, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left', cond: tr },
+      { id: 'RREF', sym: 'R', sside: -1, kind: 'R', na: 'vcc', pa: [-3, -3.4], nb: 'r', pb: [-3, -1.5], label: 'R (sets the reference current)', soft: 'Narrow tube R', lp: [-3, -2.4], lnode: 'r', ldx: -0.4, lcls: 'left', cond: m('mirror') },
+      { id: 'T0', kind: 'Q', nc: 'r', pc: [-3, -0.75], nb: 'r', pb: [-1.75, 0], ne: 'gnd', pe: [-3, 0.75], pos: [-2.5, 0], label: 'T0 (base and collector shorted)', soft: 'Valve T0', lnode: 'r', ldx: -0.6, lcls: 'left', ldz: 0.6, cond: m('mirror') },
+      { id: 'T1', kind: 'Q', nc: 'o', pc: [1, -0.75], nb: 'b', pb: [-0.25, 0], ne: 'gnd', pe: [1, 0.75], pos: [0.5, 0], label: 'T1', soft: 'Valve T1', lnode: 'b', ldx: 0.6, ldz: 0.6, cond: tr },
+      { id: 'RL', sym: () => P.mode === 'mirror' ? 'R_L' : 'R_c', kind: 'R', na: 'vcc', pa: [1, -3.4], nb: 'o', pb: [1, -1.5], label: () => P.mode === 'mirror' ? 'Load R_L' : 'R_c', soft: () => P.mode === 'mirror' ? 'Load tube R_L' : 'Narrow tube R_c', lp: [1, -2.4], lnode: 'o', ldx: 0.4, cond: () => P.mode === 'mirror' || P.mode === 'cer' },
+      { id: 'VS', sym: 'u_I', kind: 'S', na: 'gnd', pa: [-5.5, 2], nb: 'in', pb: [-5.5, 0.8], label: 'Input u_I (DC bias + small signal)', soft: 'Piston u_I', lp: [-5.5, 1.4], lnode: 'in', ldx: -0.6, lcls: 'left', cond: ce },
+      { id: 'RB', sym: 'R_b', kind: 'R', na: 'in', pa: [-4.4, 0], nb: 'b', pb: [-2.4, 0], label: 'R_b', soft: 'Narrow tube R_b', lp: [-3.4, -0.4], lnode: 'b', ldx: 0, lcls: 'left', cond: ce },
+      { id: 'T2', kind: 'Q', pnp: true, nc: 'pr', pc: [4, -1.9], nb: 'pr', pb: [2.75, -2.65], ne: 'vcc', pe: [4, -3.4], pos: [3.5, -2.65], label: 'T2 (PNP, diode-connected)', soft: 'Valve T2', lnode: 'pr', ldx: 0.7, cond: m('cea') },
+      { id: 'T3', kind: 'Q', pnp: true, nc: 'o', pc: [1, -1.9], nb: 'pr', pb: [2.25, -2.65], ne: 'vcc', pe: [1, -3.4], pos: [1.5, -2.65], label: 'T3 (PNP mirror = active load)', soft: 'Valve T3 (active load)', lnode: 'o', ldx: -0.7, lcls: 'left', cond: m('cea') },
+      { id: 'RP', sym: 'R', kind: 'R', na: 'pr', pa: [4, -1.5], nb: 'gnd', pb: [4, 1.6], label: 'R (sets the reference current)', soft: 'Narrow tube R', lp: [4, 0], lnode: 'pr', ldx: 0.4, cond: m('cea') },
+      { id: 'OA', kind: 'A', sym: 'A_od', np: 'inp', pp: [-1, -0.5], nn: 'inn', pn: [-1, 0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: 'Op-amp', soft: 'Super valve (op-amp)', lnode: 'out', ldx: 0.6, ldz: -0.6, cond: op },
+      { id: 'VP', sym: 'u_P', kind: 'S', na: 'gnd', pa: [-6, 2.6], nb: 'inp', pb: [-6, 0.6], label: 'Non-inverting input u_P', soft: 'Piston u_P', lp: [-6, 1.6], lnode: 'inp', ldx: -0.6, lcls: 'left', cond: op },
+      { id: 'VN', sym: 'u_N', kind: 'S', na: 'gnd', pa: [-3.5, 2.6], nb: 'inn', pb: [-3.5, 1.4], label: 'Inverting input u_N', soft: 'Piston u_N', lp: [-3.5, 2.0], lnode: 'inn', ldx: 0.6, cond: m('opamp') },
+      { id: 'RLO', sym: 'R_L', kind: 'R', na: 'out', pa: [4, 0.6], nb: 'gnd', pb: [4, 2.4], label: 'Load R_L', soft: 'Load tube', lp: [4, 1.5], lnode: 'out', ldx: 0.4, cond: op }
     ],
     grounds: [{ at: [8, 2], cond: tr }, { at: [0, 3.2], cond: op }],
     schemText: [{ t: 'u_O', at: [2.6, -1.55], c: '#c2410c', cond: ce }, { t: 'u_O', at: [3.3, -0.45], c: '#c2410c', cond: op }, { t: 'I_R', at: [-3.6, -1.3], c: '#0f766e', cond: m('mirror') }, { t: 'I_C1', at: [1.6, -1.3], c: '#0f766e', cond: m('mirror') }],
     probes: [
-      { node: 'r', pt: [-1.8, -1.1], label: 'U_BE', soft: '控制口水位', dz: -0.3, cond: m('mirror') },
-      { node: 'o', pt: [2.0, -1.1], label: 'U_O', soft: '输出水位', dz: -0.3, cond: tr },
-      { node: 'inp', pt: [-3, -0.5], label: 'u_P', soft: '同相端水位', dz: -0.4, cond: op },
-      { node: 'out', pt: [3.2, 0], label: 'u_O', soft: '输出水位', dz: -0.4, cond: op }
+      { node: 'r', pt: [-1.8, -1.1], label: 'U_BE', soft: 'Water level at the control port', dz: -0.3, cond: m('mirror') },
+      { node: 'o', pt: [2.0, -1.1], label: 'U_O', soft: 'Water level at the output', dz: -0.3, cond: tr },
+      { node: 'inp', pt: [-3, -0.5], label: 'u_P', soft: 'Water level at the non-inverting input', dz: -0.4, cond: op },
+      { node: 'out', pt: [3.2, 0], label: 'u_O', soft: 'Water level at the output', dz: -0.4, cond: op }
     ],
     outGain: () => P.outGain || 1, inLabel: () => P.inLabel || 'u_i', outLabel: () => P.outLabel || 'u_o',
     probe(net, W) {
@@ -107,14 +107,14 @@
     /* 运放的传输特性：横轴 u_P − u_N（mV），纵轴 u_O */
     loadLine(c, g, net, W) {
       const { X0, Y0, PW, PH, mut, soft } = g, xm = 0.3, X = u => X0 + (u * 1000 + xm) / (2 * xm) * PW, Y = v => Y0 - (v + 12) / 24 * PH;
-      c.fillText(soft ? '超级阀门的"输入差—输出"图' : '运放的传输特性：u_O 随 u_P − u_N 怎样变', X0, 34);
+      c.fillText(soft ? 'Super valve: "input difference vs output"' : 'Op-amp transfer characteristic: how u_O follows u_P − u_N', X0, 34);
       c.font = '600 24px sans-serif'; c.fillStyle = mut; c.fillText('u_P − u_N / mV', X0 + PW - 170, Y0 + 50); c.fillText('u_O / V', 10, 60);
       [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3].forEach(u => c.fillText(u.toFixed(1), X(u / 1000) - 20, Y0 + 28));
       [-10, -5, 0, 5, 10].forEach(v => c.fillText(v, X0 - 44, Y(v) + 8));
       c.strokeStyle = mut; c.setLineDash([8, 8]); c.lineWidth = 2; c.beginPath(); c.moveTo(X(0), 40); c.lineTo(X(0), Y0); c.moveTo(X0, Y(0)); c.lineTo(X0 + PW, Y(0)); c.stroke(); c.setLineDash([]);
       c.fillStyle = 'rgba(31,95,224,.08)'; c.fillRect(X(-0.11e-3), 40, X(0.11e-3) - X(-0.11e-3), Y0 - 40);
-      c.font = '700 24px sans-serif'; c.fillStyle = '#1f5fe0'; c.fillText('线性区（只有约 ±0.1 mV 宽）', X(-0.1e-3) - 60, 70);
-      c.fillStyle = '#c2410c'; c.fillText('正饱和 +U_OM', X(0.16e-3), Y(11) + 34); c.fillText('负饱和 −U_OM', X(-0.29e-3), Y(-11) - 14);
+      c.font = '700 24px sans-serif'; c.fillStyle = '#1f5fe0'; c.fillText('Linear region (only about ±0.1 mV wide)', X(-0.1e-3) - 60, 70);
+      c.fillStyle = '#c2410c'; c.fillText('Positive saturation +U_OM', X(0.16e-3), Y(11) + 34); c.fillText('Negative saturation −U_OM', X(-0.29e-3), Y(-11) - 14);
       c.strokeStyle = '#1d1b19'; c.lineWidth = 6; c.beginPath(); for (let i = 0; i <= 200; i++) { const u = (-xm + 2 * xm * i / 200) / 1000, v = 11 * Math.tanh(P.AOL * u / 11); i ? c.lineTo(X(u), Y(v)) : c.moveTo(X(u), Y(v)); } c.stroke();
       const u = net.v('inp') - net.v('inn'), v = net.v('out'); c.fillStyle = '#d97706'; c.beginPath(); c.arc(X(Math.max(-xm / 1000, Math.min(xm / 1000, u))), Y(v), 13, 0, 7); c.fill();
     }

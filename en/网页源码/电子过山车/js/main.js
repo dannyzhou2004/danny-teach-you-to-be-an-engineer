@@ -81,7 +81,7 @@
   /* [6,7,13,14,15,16] → "7–8、14–17" */
   function rangeTxt(a) { a = [...a].sort((x, y) => x - y); const out = []; let s0 = a[0], p = a[0]; for (let i = 1; i <= a.length; i++) { if (a[i] === p + 1) { p = a[i]; continue; } out.push(s0 === p ? `${s0 + 1}` : `${s0 + 1}–${p + 1}`); s0 = p = a[i]; } return out.join('、'); }
   function render() {
-    const trNote = $('trNote'); if (trNote) trNote.hidden = !(CH > 5);
+    const trNote = $('trNote'); if (trNote) trNote.hidden = true;
     const st = steps[idx];
     $('cSec').textContent = st.sec + (st.fault ? '' : st.play ? '  · Sandbox' : '') + (level === 'easy' && st.phys && !CIRC ? `  · Corresponds to hard-core step ${rangeTxt(st.phys)}` : '');
     /* 软核：有专门写的 noteS 才叫"比喻不准的地方"；电路章节没写 noteS 时显示的是硬核那段，标题也要说"简化了什么" */

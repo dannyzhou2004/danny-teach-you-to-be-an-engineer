@@ -39,18 +39,18 @@
       { node: 'n', pts: [[-1.8, 1.6], [-1.8, 3.2]], cur: n => n.by.R1.i, cond: m('open') }
     ],
     comps: [
-      { id: 'VI', sym: 'u_I', kind: 'S', na: 'gnd', pa: [-6, 2.6], nb: 'inp', pb: [-6, 0.6], label: '输入 u_I', soft: '活塞 u_I', lp: [-6, 1.6], lnode: 'inp', ldx: -0.6, lcls: 'left' },
-      { id: 'OA', kind: 'A', sym: 'A_od', np: 'inp', pp: [-1, -0.5], nn: 'n', pn: [-1, 0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: () => P.poles3 ? '三级放大器（每级 10 倍，没有补偿）' : '运放 A_od = 10 万', soft: '超级阀门', lnode: 'out', ldx: 0.6, ldz: -0.7, swap: m('pos') },
-      { id: 'RF', sym: 'R_f', kind: 'R', na: 'out', pa: [2.6, 1.6], nb: 'n', pb: [0.2, 1.6], label: 'R_f（反馈电阻）', soft: '回流细管 R_f', lp: [1.4, 2.0], lnode: 'n', ldx: 0, cond: fbn },
-      { id: 'R1', sym: 'R_1', sside: -1, kind: 'R', na: 'n', pa: [-1.8, 1.9], nb: 'gnd', pb: [-1.8, 3.0], label: 'R_1', soft: '细管 R_1', lp: [-1.8, 2.45], lnode: 'n', ldx: -0.5, lcls: 'left', cond: fbn },
-      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [4, 0.6], nb: 'gnd', pb: [4, 2.4], label: () => '负载 R_L（' + (P.RL >= 1e3 ? P.RL / 1e3 + ' kΩ' : P.RL + ' Ω') + '）', soft: '负载细管', lp: [4, 1.5], lnode: 'out', ldx: 0.5 }
+      { id: 'VI', sym: 'u_I', kind: 'S', na: 'gnd', pa: [-6, 2.6], nb: 'inp', pb: [-6, 0.6], label: 'Input u_I', soft: 'Piston u_I', lp: [-6, 1.6], lnode: 'inp', ldx: -0.6, lcls: 'left' },
+      { id: 'OA', kind: 'A', sym: 'A_od', np: 'inp', pp: [-1, -0.5], nn: 'n', pn: [-1, 0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: () => P.poles3 ? 'Three-stage amplifier (10× per stage, uncompensated)' : 'Op-amp A_od = 100,000', soft: 'Super valve', lnode: 'out', ldx: 0.6, ldz: -0.7, swap: m('pos') },
+      { id: 'RF', sym: 'R_f', kind: 'R', na: 'out', pa: [2.6, 1.6], nb: 'n', pb: [0.2, 1.6], label: 'R_f (feedback resistor)', soft: 'Return tube R_f', lp: [1.4, 2.0], lnode: 'n', ldx: 0, cond: fbn },
+      { id: 'R1', sym: 'R_1', sside: -1, kind: 'R', na: 'n', pa: [-1.8, 1.9], nb: 'gnd', pb: [-1.8, 3.0], label: 'R_1', soft: 'Narrow tube R_1', lp: [-1.8, 2.45], lnode: 'n', ldx: -0.5, lcls: 'left', cond: fbn },
+      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [4, 0.6], nb: 'gnd', pb: [4, 2.4], label: () => 'Load R_L (' + (P.RL >= 1e3 ? P.RL / 1e3 + ' kΩ' : P.RL + ' Ω') + ')', soft: 'Load tube', lp: [4, 1.5], lnode: 'out', ldx: 0.5 }
     ],
     grounds: [[1, 3.2]],
     schemText: [{ t: 'u_O', at: [3.3, -0.45], c: '#c2410c' }, { t: 'u_N', at: [-2.4, 1.1], c: '#0f766e' }],
     probes: [
-      { node: 'n', pt: [-1.8, 1.05], label: 'u_N', soft: '− 口水位', dz: 0.4 },
-      { node: 'out', pt: [3.3, 0], label: 'u_O', soft: '输出水位', dz: -0.4 },
-      { node: 'inp', pt: [-3.5, -0.5], label: 'u_I', soft: '输入水位', dz: -0.4 }
+      { node: 'n', pt: [-1.8, 1.05], label: 'u_N', soft: 'Level at the − port', dz: 0.4 },
+      { node: 'out', pt: [3.3, 0], label: 'u_O', soft: 'Water level at the output', dz: -0.4 },
+      { node: 'inp', pt: [-3.5, -0.5], label: 'u_I', soft: 'Water level at the input', dz: -0.4 }
     ],
     inLabel: () => 'u_I', outLabel: () => 'u_O',
     probe(net, W) { return [W.t, net.v('inp'), net.v('out')]; },

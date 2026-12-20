@@ -53,130 +53,130 @@ window.Analogy = (function () {
       second: [['Thermostat', 'Captures the idea of "automatically correcting a deviation"', 'Cannot capture "several DC quantities hold at the same time": that takes equations']]
     },
     6: {
-      base: WATER + '；控制口接大膜 / 小膜 = 输入电阻大 / 小',
+      base: WATER + '; a large membrane / small membrane at the control port = high / low input resistance',
       rows: [
-        ['接大膜', '输入电阻大', '"晃不动"只是对晃动；平时的水位仍在。别推成"共基输入端没有直流"。'],
-        ['0.7 V 的差', '共集：发射极跟着基极', '0.7 V 会随电流略变，所以跟随略小于 1，不是恰好等于 1。'],
-        ['不放大电压的"跟随"', '电流放大 + 阻抗变换', '别推成"共集没用"：它让重负载、高内阻信号源也能被带动。']
+        ['Attach a large membrane', 'High input resistance', '"Hard to move" refers only to the wobble; the steady water level is still there. Do not push this to "a common-base input has no DC."'],
+        ['The 0.7 V difference', 'Common collector: the emitter follows the base', 'The 0.7 V changes slightly with current, so the follower gain is slightly less than 1, not exactly 1.'],
+        ['A "follower" that does not amplify voltage', 'Current amplification + impedance transformation', 'Do not conclude "common collector is useless": it lets a heavy load or a high-resistance source be driven properly.']
       ],
-      second: [['变速箱（齿轮）', '讲阻抗变换：电压不变、换成大力气', '讲不了相位（同相 / 反相）']]
+      second: [['Gearbox (gears)', 'Explains impedance transformation: same voltage, much more force', 'Cannot explain phase (in phase / inverted)']]
     },
     7: {
-      base: WATER + '；两个水箱 = 两只管子，尾巴 = 共用的恒流水源',
+      base: WATER + '; two water tanks = two transistors, the tail = a shared constant-current source',
       rows: [
-        ['两个水箱一起涨潮', '共模信号', '真实两管是独立的，只共用尾巴；水箱连通会拉平差别，电路里没有这回事。'],
-        ['一边升一边降', '差模信号', '差模能被放大，是因为尾巴电流不变，一边多一边少。'],
-        ['负的尾巴水位', '负电源 V_EE', '负电压并不神秘，只是比水池水面还低一层。']
+        ['Both tanks rise together', 'Common-mode signal', 'In the real circuit the two transistors are independent and share only the tail; connected tanks would equalise the difference, which is not what happens in the circuit.'],
+        ['One rises while the other falls', 'Differential-mode signal', 'The differential mode is amplified because the tail current stays constant: one side takes more, the other less.'],
+        ['A negative tail water level', 'Negative supply V_EE', 'A negative voltage is nothing mysterious: it is just one level below the reservoir surface.']
       ],
-      second: [['跷跷板', '讲"差模一上一下 / 共模整体抬高"最直观', '讲不了 K_CMR 的大小：那要看尾巴的内阻']]
+      second: [['Seesaw', 'The clearest way to show "differential mode: one up, one down / common mode: both raised together"', 'Cannot explain the size of K_CMR: that depends on the tail resistance']]
     },
     8: {
-      base: WATER + '；电流镜 = 共用一个手柄的两个水龙头',
+      base: WATER + '; current mirror = two taps sharing one handle',
       rows: [
-        ['共用手柄', '镜像电流源', '真实两只管子不完全一样，复制有 1%–2% 的误差，还受 β、输出电压影响；"一样大"只是近似。'],
-        ['自动调节的负载', '有源负载', '增益上千是因为"对直流压降小、对信号像很大的电阻"；别推成"负载越大越好"，直流压降会吃掉管子的电压。'],
-        ['超级阀门', '运放', '真实的运放要接正、负电源，输出到不了电源值，只能到约 ±11 V。']
+        ['Shared handle', 'Current-mirror source', 'The two real transistors are not perfectly identical; the copy has a 1%–2% error and also depends on β and the output voltage. "The same size" is only an approximation.'],
+        ['A load that adjusts itself', 'Active load', 'The gain reaches over a thousand because it has "a small DC drop and acts like a very large resistance to the signal." Do not push this to "the bigger the load, the better": the DC drop eats into the voltage across the transistor.'],
+        ['A super valve', 'Op-amp', 'A real op-amp needs positive and negative supplies, and its output cannot reach the supply rails, only about ±11 V.']
       ],
-      second: [['复印机', '讲"电流镜 = 复制一份电流"', '讲不了"为什么复制的电流能当高阻值负载"']]
+      second: [['Photocopier', 'Explains "a current mirror = make a copy of the current"', 'Cannot explain "why the copied current can act as a high-resistance load"']]
     },
     9: {
-      base: WATER + '；橡皮膜 = 电容，水的惯性 = 频率上的延迟',
+      base: WATER + '; rubber membrane = capacitor, the inertia of water = delay in frequency response',
       rows: [
-        ['水有惯性', '电容充放电需要时间', '电路里的电子几乎没有惯性；延迟全来自电容充放电，不要把"水的质量"当成原因。'],
-        ['小膜（结电容）', 'C_π、C_μ', '结电容拆不掉，还随电压变；水路里的膜拆得掉。'],
-        ['密勒放大', 'C_μ × (1+|A|)', '"放大 100 倍"其实是膜两边的压差大了约 101 倍；不是膜自己变大了。']
+        ['Water has inertia', 'A capacitor takes time to charge and discharge', 'Electrons in a circuit have almost no inertia; the delay comes entirely from charging and discharging capacitors, so do not blame the "mass of the water."'],
+        ['A small membrane (junction capacitance)', 'C_π, C_μ', 'Junction capacitance cannot be removed and even changes with voltage; the membrane in the water analogy can be taken out.'],
+        ['Miller multiplication', 'C_μ × (1+|A|)', '"Amplified 100 times" really means the pressure difference across the membrane is about 101 times larger; the membrane itself did not grow.']
       ],
-      second: [['弹簧 + 重物', '讲"快了就跟不上"（高频下降）', '讲不了"放大倍数为什么还按指数 / 倍频程掉"']]
+      second: [['Spring + weight', 'Explains "it cannot keep up when things get fast" (high-frequency roll-off)', 'Cannot explain "why the gain falls exponentially / per octave"']]
     },
     10: {
-      base: WATER + '；回流细管 = 反馈网络，超级阀门 = 运放',
+      base: WATER + '; return thin pipe = feedback network, super valve = op-amp',
       rows: [
-        ['浮球式回流', '负反馈', '增益的"稳"来自 A 远大于 1/F；别推成"反馈让运放自己变好了"。运放没变，是整个电路对它不敏感了。'],
-        ['关死的阀门', '饱和输出', '"关死"其实是 −11 V，不是 0 V。'],
-        ['迟到的回流', '相移 → 自激', '水路里的延迟靠水的惯性；运放里是各级电容造成的相位滞后。']
+        ['Float-valve return', 'Negative feedback', 'The "stability" of the gain comes from A being much larger than 1/F; do not push this to "feedback makes the op-amp better." The op-amp did not change; the whole circuit has simply become insensitive to it.'],
+        ['A fully shut valve', 'Saturated output', '"Shut tight" is actually −11 V, not 0 V.'],
+        ['Late return flow', 'Phase shift → self-oscillation', 'In the water analogy the delay comes from the inertia of water; in an op-amp it is the phase lag caused by the capacitors in its stages.']
       ],
-      second: [['恒温器 / 自动驾驶', '讲"偏了就往回拉"的想法', '讲不了"增益换带宽"这笔账：那要看 GBW']]
+      second: [['Thermostat / autopilot', 'Explains the idea of "pulling back when it drifts"', 'Cannot explain the "gain for bandwidth" trade-off: that takes GBW']]
     },
     11: {
-      base: WATER + '；水位计 = 虚短，− 口水位 = 虚地',
+      base: WATER + '; water-level gauge = virtual short, water level at the − port = virtual ground',
       rows: [
-        ['− 口水位 = 水面', '虚地', '实际有几十微伏，不是真的接了水池；加大反馈电阻时偏差才会显出来。'],
-        ['不吃水的口', '虚断', '真实运放也有 nA 级输入电流；"不吃水"只是近似。'],
-        ['不漏的橡皮膜', '理想电容（积分）', '真实电容会漏、输出会飘到饱和；输入带一点直流时尤其明显。']
+        ['Water level at the − port = water surface', 'Virtual ground', 'In reality it is a few tens of microvolts, not a real connection to the reservoir; the error only shows up when the feedback resistor is made larger.'],
+        ['A port that drinks no water', 'Virtual open', 'A real op-amp still has nA-level input current; "drinks no water" is only an approximation.'],
+        ['A rubber membrane that does not leak', 'Ideal capacitor (integration)', 'A real capacitor leaks and the output drifts into saturation; this is especially obvious when the input carries a little DC.']
       ],
-      second: [['跷跷板', '讲"虚短：两个口跟着一起动"', '讲不了求和、积分']]
+      second: [['Seesaw', 'Explains "virtual short: the two ports move together"', 'Cannot explain summing or integration']]
     },
     12: {
-      base: WATER + '；细管 + 水箱 = RC，筛子 = 滤波',
+      base: WATER + '; narrow pipe + water tank = RC, sieve = filter',
       rows: [
-        ['筛子', '滤波器', '筛子挡"大小"；RC 低通挡的是"快慢"：快的被水箱分流到地，慢的通过。'],
-        ['水箱分流', 'RC 低通', '一接负载，负载就并在水箱上一起分流，特性会变；这是"无源滤波怕负载"的原因。'],
-        ['加一个跟随器', '有源滤波', '跟随器只是隔开，本身并不滤波；滤波的仍然是前面的 RC。']
+        ['Sieve', 'Filter', 'A sieve blocks by "size"; an RC low-pass blocks by "speed": fast changes are shunted to ground through the tank, slow ones pass.'],
+        ['Tank shunting', 'RC low-pass', 'Once a load is connected it sits in parallel with the tank and shunts part of the current, so the response changes; that is why "passive filters do not like loads".'],
+        ['Add a follower', 'Active filter', 'The follower only isolates; it does not filter by itself. The RC stage in front is still what does the filtering.']
       ],
-      second: [['水坝 + 泄洪道', '讲"快的洪峰被泄掉、慢的水位保留"', '讲不了截止频率、−40 dB / 十倍频这些定量']]
+      second: [['Dam + spillway', 'Explains "fast surges are let out, the slow water level is kept"', 'Cannot explain quantitative things like the cutoff frequency or −40 dB per decade']]
     },
     13: {
-      base: WATER + '；滞回 = 带死区的跷跷板',
+      base: WATER + '; hysteresis = a seesaw with a dead zone',
       rows: [
-        ['跷跷板翻倒', '比较器翻转', '跷跷板靠重量；比较器靠电压比较，翻转的门限是两个电压。'],
-        ['死区', '滞回', '死区的宽度（回差）由电阻比决定，不是"摩擦"，调大反馈电阻回差就变小。'],
-        ['水桶一翻一翻', '方波发生器', '真实的翻转时刻由 RC 充放电到门限决定，周期 T = 2RC·ln(1+2R_2/R_f)。']
+        ['Seesaw tips over', 'Comparator flips', 'A seesaw works by weight; a comparator works by comparing voltages, and its flip thresholds are two voltages.'],
+        ['Dead zone', 'Hysteresis', 'The width of the dead zone (the hysteresis band) is set by the resistor ratio, not by "friction"; making the feedback resistor larger makes the band smaller.'],
+        ['Bucket tipping back and forth', 'Square-wave generator', 'In the real circuit the flip times are set by the RC charging and discharging to the threshold; the period is T = 2RC·ln(1+2R_2/R_f).']
       ],
-      second: [['钟摆 + 擒纵机构', '讲"自己持续来回翻转"', '讲不了起振：钟摆起摆要有人推一下，电路靠噪声就起振']]
+      second: [['Pendulum + escapement', 'Explains "it keeps flipping back and forth on its own"', 'Cannot explain start-up: a pendulum needs a push to get going, while a circuit starts from noise']]
     },
     14: {
-      base: WATER + '；大水管 = 大电流，喇叭 = 重负载',
+      base: WATER + '; big pipe = big current, speaker = heavy load',
       rows: [
-        ['大水管', '功率放大', '放大的是"力气"（电流），不是水位：电压增益可以只有 1。'],
-        ['一直开着的大水管', '甲类', '不响也发烫：效率只有约 4%，其余全变成热。'],
-        ['两个人轮流推拉', '乙类推挽', '交接班的时刻两只管子都没开，才有交越失真；别推成"两只管子一样大就没有失真"。']
+        ['Big water pipe', 'Power amplification', 'What gets amplified is "muscle" (current), not water level: the voltage gain can be as low as 1.'],
+        ['A big pipe left wide open', 'Class A', 'Hot even with no sound: efficiency is only about 4%, and the rest turns into heat.'],
+        ['Two people pushing and pulling in turn', 'Class B push-pull', 'At the handover neither transistor is on, and that is where crossover distortion comes from; don\'t turn it into "if the two transistors were the same size there would be no distortion".']
       ],
-      second: [['接力赛', '讲"交接棒时的掉棒"（交越失真）', '讲不了效率 78.5% 这个数']]
+      second: [['Relay race', 'Explains "dropping the baton at the handover" (crossover distortion)', 'Cannot explain the number 78.5% efficiency']]
     },
     15: {
-      base: WATER + '；单向阀 = 二极管，水箱 = 滤波电容，溢流阀 = 稳压管',
+      base: WATER + '; check valve = diode, water tank = filter capacitor, relief valve = Zener diode',
       rows: [
-        ['水泵出多少给多少', '电源', '电源不是"要多少给多少"的恒流源，输出电流取决于后面的负载；这是"电池当恒流源"的误解。'],
-        ['楼顶水箱', '滤波电容', '电容越大纹波越小，但开机瞬间的充电电流也越大，会冲击二极管。'],
-        ['溢流阀', '稳压管', '所有水都要先挤过细管 R：细管最多能过多少，下游最多能拿到多少，溢流阀再大也没用。']
+        ['The pump gives only what it gives', 'Power supply', 'A power supply is not a constant-current source that "gives whatever you ask for"; the output current depends on the load behind it — that is the "battery as a constant-current source" misconception.'],
+        ['Rooftop water tank', 'Filter capacitor', 'The bigger the capacitor, the smaller the ripple, but the charging current at the instant of switch-on is also larger and can hammer the diodes.'],
+        ['Relief valve', 'Zener diode', 'All the water first has to squeeze through the thin pipe R: the thin pipe sets the most that can get through, and so the most the downstream can get; a bigger relief valve does not help.']
       ],
-      second: [['弹簧减震', '讲"鼓包被填平"', '讲不了稳压：减震只管平滑，不管均值']]
+      second: [['Spring shock absorber', 'Explains "the humps get filled in"', 'Cannot explain voltage regulation: a shock absorber only smooths, it does not care about the average']]
     },
     16: {
-      base: WATER + '；电磁铁阀 = MOS 管，电磁铁 = 栅极，最低吸力 = U_th',
+      base: WATER + '; solenoid valve = MOSFET, electromagnet = gate, minimum pull = U_th',
       rows: [
-        ['电磁铁隔空吸', '栅极电压控制（栅极不取电流）', '电磁铁不耗水是真的，可“不耗水”不等于水压可以随便：吸力（U_GS）要过最低吸力，否则阀门关死。'],
-        ['出口细管 R_s', '源极电阻（负反馈）', '刹车是同时发生的，不是“先冲高再拉回”；它还会偷走晃动，所以要并旁路膜 C_s。'],
-        ['进口两根分压细管', '输入电阻 R_g1 ∥ R_g2', '进口“轻”取决于分压细管，不是阀门；它再大也不是无穷大，活塞的推力仍会被分掉一部分。']
+        ['The electromagnet pulls through the air', 'Gate-voltage control (the gate draws no current)', 'It is true that the electromagnet uses no water, but "uses no water" does not mean the pressure can be anything: the pull (U_GS) must beat the minimum pull, or the valve stays shut.'],
+        ['The thin outlet pipe R_s', 'Source resistor (negative feedback)', 'The braking happens at the same time, not "first surge high, then pull back"; it also steals some of the wobble, which is why the bypass membrane C_s goes in parallel.'],
+        ['The two thin divider pipes at the inlet', 'Input resistance R_g1 ∥ R_g2', 'How "light" the inlet is depends on the divider pipes, not the valve; however large they are, they are never infinite, and the piston\'s push still gets split.']
       ],
-      second: [['杠杆', '讲“g_m：吸力动一点，流量动多少（斜率）”', '讲不了平方律的弯：杠杆是直的，g_m 会随工作点变']]
+      second: [['Lever', 'Explains "g_m: nudge the pull a little, how much does the flow move (slope)"', 'Cannot explain the bend of the square law: a lever is straight, while g_m changes with the operating point']]
     },
     17: {
-      base: WATER + '；超级阀门 = 运放，回流细管 = 反馈网络，单向阀 = 二极管，橡皮膜 = 电容',
+      base: WATER + '; super valve = op-amp, recirculation pipe = feedback network, check valve = diode, rubber membrane = capacitor',
       rows: [
-        ['供水管的惯性', '电源线的杂散电感 L_s', '水的惯性是“流速变快才顶回落差”，和电感同理；但真实电感的数值要看走线长度和布局，没有一个固定的“管长”。'],
-        ['备用小水箱放在供水口旁', '去耦电容 C_d 贴着电源脚', '比喻里“放哪都是水箱”，真实里连线也有电感：贴着约 22 mV，3 cm 远约 47 mV，放在电源入口约 103 mV。'],
-        ['出口串一根小细管 R_iso', '输出隔离电阻', '平时几乎没有落差（电缆无直流电流），但不是“完全免费”：有直流负载时会损失 R_iso/(R_L + R_iso)，高频还会被削弱。']
+        ['Inertia of the supply pipe', 'Stray inductance L_s of the supply line', 'Water inertia "pushes back only when the flow speeds up", the same idea as inductance; but the real inductance depends on trace length and layout — there is no fixed "pipe length".'],
+        ['The spare little water tank sits right next to the supply outlet', 'Decoupling capacitor C_d right at the supply pin', 'In the analogy "it\'s a tank wherever you put it"; in reality the wire has inductance too: right at the pin about 22 mV, 3 cm away about 47 mV, at the supply entry about 103 mV.'],
+        ['A small thin pipe R_iso in series at the outlet', 'Output isolation resistor', 'Normally there is almost no drop (the cable carries no DC current), but it is not "completely free": with a DC load you lose R_iso/(R_L + R_iso), and high frequencies are attenuated too.']
       ],
-      second: [['弹簧拉重物', '讲“相位滞后越多，越冲过头、来回晃（相位裕度）”', '讲不了电源去耦：弹簧只有一个自由度，没有“距离”造成的电感']]
+      second: [['A spring pulling a weight', 'Explains "the more phase lag, the more it overshoots and rings (phase margin)"', 'Cannot explain supply decoupling: a spring has only one degree of freedom and no inductance caused by "distance"']]
     },
     18: {
-      base: WATER + '；水表 = 万用表，探头 = 软管加小水盆，橡皮膜 = 电容，水的惯性 = 电感',
+      base: WATER + '; water meter = multimeter, probe = hose plus little basin, rubber membrane = capacitor, inertia of the water = inductance',
       rows: [
-        ['水表自带的测量细管 R_m', '万用表的输入电阻 10 MΩ', '真水表不会“偷喝”水；电压表也不是真的取走“电荷”，只是并联了一条很大的电阻。记住的是：量会改变被测点，被测点的等效电阻越大，影响越明显。'],
-        ['探头的小水盆 C_p 要先灌满', '探头加示波器输入的电容（×1 约 120 pF，×10 约 15 pF）', '真水盆灌满是“装水”，电容是“装电荷”；这里只借“边沿越快、越来不及灌满”这一层，上升时间 2.2·R_s·C 是真实的公式。'],
-        ['又长又细的回水管，水有惯性', '接地夹的长引线电感 L_g（约 100 nH）', '真回水管的惯性不会是这个数；这里借的是“惯性加小水盆一冲就晃（振铃）”，换短管（弹簧接地针）就不晃了。']
+        ['The water meter\'s own thin measuring tube R_m', 'The multimeter\'s input resistance, 10 MΩ', 'A real water meter does not "drink" water; a voltmeter does not really take "charge" away either — it just puts a very large resistor in parallel. What to remember: measuring changes the test point, and the larger the equivalent resistance at that point, the more obvious the effect.'],
+        ['The probe\'s little basin C_p has to fill up first', 'The probe plus oscilloscope input capacitance (about 120 pF for ×1, about 15 pF for ×10)', 'A real basin filling up is "taking in water"; a capacitor "takes in charge". Here we only borrow "the faster the edge, the less time there is to fill it", and the rise time 2.2·R_s·C is a real formula.'],
+        ['A long, thin return pipe — the water has inertia', 'The inductance of the ground lead L_g (about 100 nH)', 'A real return pipe\'s inertia would not be this number; what we borrow is "inertia plus a little basin sloshes at the slightest push (ringing)", and with a short pipe (spring ground pin) it stops sloshing.']
       ],
-      second: [['快门（相机）', '讲“触发：从信号的哪个点开始记”', '讲不了触发沿和触发电平的细节：相机快门没有“上升沿、下降沿”']]
+      second: [['Camera shutter', 'Explains "triggering: from which point of the signal recording starts"', 'Cannot explain the details of trigger edge and trigger level: a camera shutter has no "rising edge or falling edge"']]
     },
     19: {
-      base: WATER + '；放大阀门 = 仪放，细管加橡皮膜 = RC 低通，量水尺 = ADC（一格 = 1 LSB），刻度板 = 基准 V_ref',
+      base: WATER + '; amplifying valve = instrumentation amplifier, thin tube plus rubber membrane = RC low-pass, measuring stick = ADC (one division = 1 LSB), scale plate = reference V_ref',
       rows: [
-        ['量水尺的一格', 'ADC 的 1 LSB', '真实 ADC 的每一格也有误差（非线性、噪声），“格越细越准”是错的：最低几格常常在记录噪声。'],
-        ['每隔 1 ms 拍一张照', '采样（f_s = 1 kHz）', '拍照比喻能讲“漏看变化”；真正要记的是：快的变化不会消失，而是变成假的慢变化，之后分不开。'],
-        ['刻度板会伸缩', '基准电压漂移', '真基准是电压，不是塑料尺子；“比例测量”（激励和基准同源）在水路里没有现成的对应，是电路设计的办法。']
+        ['One division on the measuring stick', 'One LSB of the ADC', 'Every division of a real ADC has error too (nonlinearity, noise); "finer divisions mean more accurate" is wrong: the lowest few divisions are often just recording noise.'],
+        ['Take a picture every 1 ms', 'Sampling (f_s = 1 kHz)', 'The photo analogy can explain "missing changes"; what really matters is: fast changes do not disappear — they turn into fake slow changes and can no longer be told apart afterwards.'],
+        ['The scale plate stretches and shrinks', 'Reference voltage drift', 'A real reference is a voltage, not a plastic ruler; "ratiometric measurement" (excitation and reference from the same source) has no ready-made counterpart in the water analogy — it is a circuit design trick.']
       ],
-      second: [['慢放的车轮', '讲“采样太慢，快的被看成慢的”（混叠）', '讲不了“为什么滤波要在采样之前”的算账：车轮拍完就补救不了，但它不告诉你 RC 压多少倍']]
+      second: [['Slow-moving wheels', 'Explains "sampling too slowly makes fast things look slow" (aliasing)', 'Cannot explain the math of "why filtering must come before sampling": once a wheel has been filmed you cannot fix it afterwards, but it does not tell you how much an RC attenuates']]
     }
   };
 })();

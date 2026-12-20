@@ -348,55 +348,55 @@
     ],
     comps: [
       /* ---- dmm ---- */
-      { id: 'VDM', sym: 'U_S', sub: '10 V', kind: 'V', na: 'gnd', pa: [-6, 1.6], nb: 'vdm', pb: [-6, -1.6], label: '电源 10 V', soft: '大水泵（10 V）', lp: [-6, 0], lnode: 'vdm', ldx: -0.6, lcls: 'left', cond: is('dmm') },
-      { id: 'RD1', sym: 'R_1', sside: -1, kind: 'R', na: 'vdm', pa: [-1, -3.4], nb: 'mid', pb: [-1, -1.0], label: () => 'R_1（' + (P.Rd >= 1e6 ? P.Rd / 1e6 + ' MΩ' : P.Rd / 1e3 + ' kΩ') + '）', soft: () => '上细管 R_1（' + (P.Rd >= 1e6 ? P.Rd / 1e6 + ' MΩ' : P.Rd / 1e3 + ' kΩ') + '）', lp: [-1, -2.2], lnode: 'mid', ldx: -0.4, lcls: 'left', cond: is('dmm') },
-      { id: 'RD2', sym: 'R_2', sside: -1, kind: 'R', na: 'mid', pa: [-1, 0.6], nb: 'gnd', pb: [-1, 2.6], label: () => 'R_2（' + (P.Rd >= 1e6 ? P.Rd / 1e6 + ' MΩ' : P.Rd / 1e3 + ' kΩ') + '）', soft: () => '下细管 R_2（' + (P.Rd >= 1e6 ? P.Rd / 1e6 + ' MΩ' : P.Rd / 1e3 + ' kΩ') + '）', lp: [-1, 1.6], lnode: 'mid', ldx: -0.4, lcls: 'left', cond: is('dmm') },
-      { id: 'RM', sym: 'R_m', kind: 'R', na: 'mid', pa: [2.5, 0.6], nb: 'gnd', pb: [2.5, 2.6], label: '万用表输入电阻 R_m（10 MΩ）', soft: '水表的测量细管 R_m（10 MΩ）', lp: [2.5, 1.6], lnode: 'mid', ldx: 0.4, cond: () => P.mode === 'dmm' && P.meter },
+      { id: 'VDM', sym: 'U_S', sub: '10 V', kind: 'V', na: 'gnd', pa: [-6, 1.6], nb: 'vdm', pb: [-6, -1.6], label: 'Supply 10 V', soft: 'Big pump (10 V)', lp: [-6, 0], lnode: 'vdm', ldx: -0.6, lcls: 'left', cond: is('dmm') },
+      { id: 'RD1', sym: 'R_1', sside: -1, kind: 'R', na: 'vdm', pa: [-1, -3.4], nb: 'mid', pb: [-1, -1.0], label: () => 'R_1 (' + (P.Rd >= 1e6 ? P.Rd / 1e6 + ' MΩ' : P.Rd / 1e3 + ' kΩ') + ')', soft: () => 'Upper narrow tube R_1 (' + (P.Rd >= 1e6 ? P.Rd / 1e6 + ' MΩ' : P.Rd / 1e3 + ' kΩ') + ')', lp: [-1, -2.2], lnode: 'mid', ldx: -0.4, lcls: 'left', cond: is('dmm') },
+      { id: 'RD2', sym: 'R_2', sside: -1, kind: 'R', na: 'mid', pa: [-1, 0.6], nb: 'gnd', pb: [-1, 2.6], label: () => 'R_2 (' + (P.Rd >= 1e6 ? P.Rd / 1e6 + ' MΩ' : P.Rd / 1e3 + ' kΩ') + ')', soft: () => 'Lower narrow tube R_2 (' + (P.Rd >= 1e6 ? P.Rd / 1e6 + ' MΩ' : P.Rd / 1e3 + ' kΩ') + ')', lp: [-1, 1.6], lnode: 'mid', ldx: -0.4, lcls: 'left', cond: is('dmm') },
+      { id: 'RM', sym: 'R_m', kind: 'R', na: 'mid', pa: [2.5, 0.6], nb: 'gnd', pb: [2.5, 2.6], label: 'Multimeter input resistance R_m (10 MΩ)', soft: 'Measuring tube of the water meter R_m (10 MΩ)', lp: [2.5, 1.6], lnode: 'mid', ldx: 0.4, cond: () => P.mode === 'dmm' && P.meter },
       /* ---- pr / bw ---- */
-      { id: 'VPS', sym: 'u_s', sub: () => P.mode === 'bw' ? '5 ns 边沿' : '1 MHz 方波', kind: 'S', na: 'gnd', pa: [-7, 2.2], nb: 'ps', pb: [-7, 0.6], label: '信号源 u_s', soft: '小活塞 u_s', lp: [-7, 1.4], lnode: 'ps', ldx: 0.7, cond: isPr },
-      { id: 'RPS', sym: 'R_s', kind: 'R', na: 'ps', pa: [-5.8, -0.5], nb: 'px', pb: [-3.0, -0.5], label: () => '信号源内阻 R_s（' + (P.Rs >= 1e3 ? P.Rs / 1e3 + ' kΩ' : P.Rs + ' Ω') + '）', soft: () => '出口细管 R_s（' + (P.Rs >= 1e3 ? P.Rs / 1e3 + ' kΩ' : P.Rs + ' Ω') + '）', lp: [-4.4, -0.5], lnode: 'px', ldx: 0, ldz: -0.5, lcls: 'left', cond: isPr },
-      { id: 'RPP', sym: 'R_p', sside: -1, kind: 'R', na: 'px', pa: [0, 0.1], nb: 'gnd', pb: [0, 2.5], label: () => '探头输入电阻（' + (P.pk === 'x1' ? '1 MΩ' : '10 MΩ') + '）', soft: () => '探头的测量管 R_p（' + (P.pk === 'x1' ? '1 MΩ' : '10 MΩ') + '）', lp: [0, 1.3], lnode: 'px', ldx: -0.4, lcls: 'left', cond: isPr },
-      { id: 'CPP', sym: 'C_p', kind: 'C', na: 'px', pa: [1.6, 0.1], nb: 'gnd', pb: [1.6, 2.5], label: () => '探头电容 C_p（' + (P.pk === 'x1' ? '120' : '15') + ' pF）', soft: () => '小水盆 C_p（' + (P.pk === 'x1' ? '120' : '15') + ' pF）', lp: [1.6, 1.3], lnode: 'px', ldx: 0.45, memb: () => Math.max(-0.3, Math.min(0.3, P.iCp * 1e5)), cond: isPr },
+      { id: 'VPS', sym: 'u_s', sub: () => P.mode === 'bw' ? '5 ns edge' : '1 MHz square wave', kind: 'S', na: 'gnd', pa: [-7, 2.2], nb: 'ps', pb: [-7, 0.6], label: 'Signal source u_s', soft: 'Small piston u_s', lp: [-7, 1.4], lnode: 'ps', ldx: 0.7, cond: isPr },
+      { id: 'RPS', sym: 'R_s', kind: 'R', na: 'ps', pa: [-5.8, -0.5], nb: 'px', pb: [-3.0, -0.5], label: () => 'Signal-source resistance R_s (' + (P.Rs >= 1e3 ? P.Rs / 1e3 + ' kΩ' : P.Rs + ' Ω') + ')', soft: () => 'Outlet narrow tube R_s (' + (P.Rs >= 1e3 ? P.Rs / 1e3 + ' kΩ' : P.Rs + ' Ω') + ')', lp: [-4.4, -0.5], lnode: 'px', ldx: 0, ldz: -0.5, lcls: 'left', cond: isPr },
+      { id: 'RPP', sym: 'R_p', sside: -1, kind: 'R', na: 'px', pa: [0, 0.1], nb: 'gnd', pb: [0, 2.5], label: () => 'Probe input resistance (' + (P.pk === 'x1' ? '1 MΩ' : '10 MΩ') + ')', soft: () => 'Measuring tube of the probe R_p (' + (P.pk === 'x1' ? '1 MΩ' : '10 MΩ') + ')', lp: [0, 1.3], lnode: 'px', ldx: -0.4, lcls: 'left', cond: isPr },
+      { id: 'CPP', sym: 'C_p', kind: 'C', na: 'px', pa: [1.6, 0.1], nb: 'gnd', pb: [1.6, 2.5], label: () => 'Probe capacitance C_p (' + (P.pk === 'x1' ? '120' : '15') + ' pF)', soft: () => 'Little basin C_p (' + (P.pk === 'x1' ? '120' : '15') + ' pF)', lp: [1.6, 1.3], lnode: 'px', ldx: 0.45, memb: () => Math.max(-0.3, Math.min(0.3, P.iCp * 1e5)), cond: isPr },
       /* ---- cmp ---- */
-      { id: 'VCS', sym: 'u_s', sub: '1 kHz 方波', kind: 'S', na: 'gnd', pa: [-7, 2.2], nb: 'cs', pb: [-7, 0.6], label: '示波器的校准信号（方波）', soft: '校准小活塞（方波）', lp: [-7, 1.4], lnode: 'cs', ldx: 0.7, cond: is('cmp') },
-      { id: 'R1P', sym: 'R_1', kind: 'R', na: 'cs', pa: [-5.2, -1.3], nb: 'cx', pb: [-2.8, -1.3], label: '探头里的 R_1（9 MΩ）', soft: '探头里的大细管 R_1（9 MΩ）', lp: [-4.0, -1.3], lnode: 'cx', ldx: 0, ldz: -0.5, lcls: 'left', cond: is('cmp') },
-      { id: 'C1P', sym: 'C_1', kind: 'C', na: 'cs', pa: [-5.2, 0.3], nb: 'cx', pb: [-2.8, 0.3], label: () => '可调电容 C_1（' + +(P.C1 * 1e12).toFixed(1) + ' pF）', soft: () => '可调小水盆 C_1（' + +(P.C1 * 1e12).toFixed(1) + ' pF）', lp: [-4.0, 0.3], lnode: 'cx', ldx: 0, ldz: 0.55, lcls: 'left', memb: () => Math.max(-0.3, Math.min(0.3, P.iC1 * 2e7)), cond: is('cmp') },
-      { id: 'R2P', sym: 'R_2', sside: -1, kind: 'R', na: 'cx', pa: [0, 0.1], nb: 'gnd', pb: [0, 2.5], label: '示波器输入 R_2（1 MΩ）', soft: '示波器输入细管 R_2（1 MΩ）', lp: [0, 1.3], lnode: 'cx', ldx: -0.4, lcls: 'left', cond: is('cmp') },
-      { id: 'C2P', sym: 'C_2', kind: 'C', na: 'cx', pa: [1.6, 0.1], nb: 'gnd', pb: [1.6, 2.5], label: '示波器输入 C_2（135 pF）', soft: '示波器输入小水盆 C_2（135 pF）', lp: [1.6, 1.3], lnode: 'cx', ldx: 0.45, memb: () => Math.max(-0.3, Math.min(0.3, P.iC2 * 2e7)), cond: is('cmp') },
+      { id: 'VCS', sym: 'u_s', sub: '1 kHz square wave', kind: 'S', na: 'gnd', pa: [-7, 2.2], nb: 'cs', pb: [-7, 0.6], label: 'Oscilloscope calibration signal (square wave)', soft: 'Calibration piston (square wave)', lp: [-7, 1.4], lnode: 'cs', ldx: 0.7, cond: is('cmp') },
+      { id: 'R1P', sym: 'R_1', kind: 'R', na: 'cs', pa: [-5.2, -1.3], nb: 'cx', pb: [-2.8, -1.3], label: 'R_1 inside the probe (9 MΩ)', soft: 'Big narrow tube inside the probe R_1 (9 MΩ)', lp: [-4.0, -1.3], lnode: 'cx', ldx: 0, ldz: -0.5, lcls: 'left', cond: is('cmp') },
+      { id: 'C1P', sym: 'C_1', kind: 'C', na: 'cs', pa: [-5.2, 0.3], nb: 'cx', pb: [-2.8, 0.3], label: () => 'Adjustable capacitor C_1 (' + +(P.C1 * 1e12).toFixed(1) + ' pF)', soft: () => 'Adjustable little basin C_1 (' + +(P.C1 * 1e12).toFixed(1) + ' pF)', lp: [-4.0, 0.3], lnode: 'cx', ldx: 0, ldz: 0.55, lcls: 'left', memb: () => Math.max(-0.3, Math.min(0.3, P.iC1 * 2e7)), cond: is('cmp') },
+      { id: 'R2P', sym: 'R_2', sside: -1, kind: 'R', na: 'cx', pa: [0, 0.1], nb: 'gnd', pb: [0, 2.5], label: 'Oscilloscope input R_2 (1 MΩ)', soft: 'Oscilloscope input narrow tube R_2 (1 MΩ)', lp: [0, 1.3], lnode: 'cx', ldx: -0.4, lcls: 'left', cond: is('cmp') },
+      { id: 'C2P', sym: 'C_2', kind: 'C', na: 'cx', pa: [1.6, 0.1], nb: 'gnd', pb: [1.6, 2.5], label: 'Oscilloscope input C_2 (135 pF)', soft: 'Oscilloscope input little basin C_2 (135 pF)', lp: [1.6, 1.3], lnode: 'cx', ldx: 0.45, memb: () => Math.max(-0.3, Math.min(0.3, P.iC2 * 2e7)), cond: is('cmp') },
       /* ---- gc ---- */
-      { id: 'VGS', sym: 'u_s', sub: '阶跃 0 → 1 V', kind: 'S', na: 'gnd', pa: [-7, 2.2], nb: 'gs', pb: [-7, 0.6], label: '信号源（阶跃）', soft: '小活塞（突然推一下）', lp: [-7, 1.4], lnode: 'gs', ldx: 0.7, cond: is('gc') },
-      { id: 'RGS', sym: 'R', kind: 'R', na: 'gs', pa: [-5.8, -0.5], nb: 'gm', pb: [-3.8, -0.5], label: '回路电阻 R（50 Ω）', soft: '回路细管 R（50 Ω）', lp: [-4.8, -0.5], lnode: 'gm', ldx: 0, ldz: -0.5, lcls: 'left', cond: is('gc') },
-      { id: 'LGR', sym: 'L_g', kind: 'R', na: 'gm', pa: [-3.2, -0.5], nb: 'gx', pb: [-0.6, -0.5], label: () => P.gl === 'long' ? '接地夹的长引线 L_g（100 nH）' : '弹簧接地针 L_g（10 nH）', soft: () => P.gl === 'long' ? '又长又细的回水管 L_g（惯性大）' : '短短的回水管 L_g（惯性小）', lp: [-1.9, -0.5], lnode: 'gx', ldx: 0, ldz: -0.5, lcls: 'left', cond: is('gc') },
-      { id: 'CGP', sym: 'C_p', kind: 'C', na: 'gx', pa: [0.8, 0.1], nb: 'gnd', pb: [0.8, 2.5], label: '探头电容 C_p（15 pF）', soft: '小水盆 C_p（15 pF）', lp: [0.8, 1.3], lnode: 'gx', ldx: 0.45, memb: () => Math.max(-0.3, Math.min(0.3, P.iL * 20)), cond: is('gc') },
+      { id: 'VGS', sym: 'u_s', sub: 'Step 0 → 1 V', kind: 'S', na: 'gnd', pa: [-7, 2.2], nb: 'gs', pb: [-7, 0.6], label: 'Signal source (step)', soft: 'Small piston (a sudden push)', lp: [-7, 1.4], lnode: 'gs', ldx: 0.7, cond: is('gc') },
+      { id: 'RGS', sym: 'R', kind: 'R', na: 'gs', pa: [-5.8, -0.5], nb: 'gm', pb: [-3.8, -0.5], label: 'Loop resistance R (50 Ω)', soft: 'Loop narrow tube R (50 Ω)', lp: [-4.8, -0.5], lnode: 'gm', ldx: 0, ldz: -0.5, lcls: 'left', cond: is('gc') },
+      { id: 'LGR', sym: 'L_g', kind: 'R', na: 'gm', pa: [-3.2, -0.5], nb: 'gx', pb: [-0.6, -0.5], label: () => P.gl === 'long' ? 'Long lead of the ground clip L_g (100 nH)' : 'Spring ground tip L_g (10 nH)', soft: () => P.gl === 'long' ? 'Long, thin return pipe L_g (big inertia)' : 'Short return pipe L_g (small inertia)', lp: [-1.9, -0.5], lnode: 'gx', ldx: 0, ldz: -0.5, lcls: 'left', cond: is('gc') },
+      { id: 'CGP', sym: 'C_p', kind: 'C', na: 'gx', pa: [0.8, 0.1], nb: 'gnd', pb: [0.8, 2.5], label: 'Probe capacitance C_p (15 pF)', soft: 'Little basin C_p (15 pF)', lp: [0.8, 1.3], lnode: 'gx', ldx: 0.45, memb: () => Math.max(-0.3, Math.min(0.3, P.iL * 20)), cond: is('gc') },
       /* ---- cpl / trg ---- */
-      { id: 'VKS', sym: 'U', sub: () => P.mode === 'trg' ? '1 V 正弦 100 kHz' : '5 V + 纹波', kind: 'S', na: 'gnd', pa: [-7, 2.2], nb: 'ks', pb: [-7, 0.6], label: () => P.mode === 'trg' ? '被测信号（100 kHz 正弦）' : '电源输出（5 V + 50 mV 纹波）', soft: () => P.mode === 'trg' ? '被测水位晃动（100 kHz）' : '水泵出口（半高 5 V + 小晃动）', lp: [-7, 1.4], lnode: 'ks', ldx: 0.7, cond: isCp },
-      { id: 'CKC', sym: 'C_c', kind: 'C', na: 'ks', pa: [-5.2, -0.5], nb: 'kc', pb: [-3.4, -0.5], label: '示波器的 AC 耦合电容', soft: '耦合橡皮膜 C_c', lp: [-4.3, -0.5], lnode: 'kc', ldx: 0, ldz: -0.55, lcls: 'left', memb: () => Math.max(-0.3, Math.min(0.3, P.iK * 5e4)), cond: acOn },
-      { id: 'RKC', sym: 'R_in', sside: -1, kind: 'R', na: 'kc', pa: [-1.6, 0.1], nb: 'gnd', pb: [-1.6, 2.5], label: '示波器输入电阻 R_in（1 MΩ）', soft: '示波器测量管 R_in（1 MΩ）', lp: [-1.6, 1.3], lnode: 'kc', ldx: -0.4, lcls: 'left', cond: isCp },
+      { id: 'VKS', sym: 'U', sub: () => P.mode === 'trg' ? '1 V sine 100 kHz' : '5 V + ripple', kind: 'S', na: 'gnd', pa: [-7, 2.2], nb: 'ks', pb: [-7, 0.6], label: () => P.mode === 'trg' ? 'Signal under test (100 kHz sine)' : 'Supply output (5 V + 50 mV ripple)', soft: () => P.mode === 'trg' ? 'Wobble under test (100 kHz)' : 'Pump outlet (5 V level + small wobble)', lp: [-7, 1.4], lnode: 'ks', ldx: 0.7, cond: isCp },
+      { id: 'CKC', sym: 'C_c', kind: 'C', na: 'ks', pa: [-5.2, -0.5], nb: 'kc', pb: [-3.4, -0.5], label: 'AC coupling capacitor of the oscilloscope', soft: 'Coupling rubber membrane C_c', lp: [-4.3, -0.5], lnode: 'kc', ldx: 0, ldz: -0.55, lcls: 'left', memb: () => Math.max(-0.3, Math.min(0.3, P.iK * 5e4)), cond: acOn },
+      { id: 'RKC', sym: 'R_in', sside: -1, kind: 'R', na: 'kc', pa: [-1.6, 0.1], nb: 'gnd', pb: [-1.6, 2.5], label: 'Oscilloscope input resistance R_in (1 MΩ)', soft: 'Oscilloscope measuring tube R_in (1 MΩ)', lp: [-1.6, 1.3], lnode: 'kc', ldx: -0.4, lcls: 'left', cond: isCp },
       /* ---- amp ---- */
-      { id: 'VCC', sym: 'V_CC', sub: '12 V', kind: 'V', na: 'gnd', pa: [8, 1.6], nb: 'vcc', pb: [8, -1.6], label: 'V_CC（12 V）', soft: '大水泵 V_CC', lp: [8, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left', cond: is('amp') },
-      { id: 'VS', sym: 'u_s', kind: 'S', na: 'gnd', pa: [-7.5, 3.2], nb: 'in', pb: [-7.5, 0.8], label: '信号源 u_s（10 mV）', soft: '小活塞 u_s', lp: [-7.5, 2], lnode: 'in', ldx: 0.7, cond: is('amp') },
-      { id: 'C1', sym: 'C_1', kind: 'C', na: 'in', pa: [-6.1, 0], nb: 'b', pb: [-5.3, 0], label: 'C_1', soft: '橡皮膜 C_1', lp: [-5.7, -0.6], lnode: 'b', ldx: 0, lcls: 'left', memb: n => n.by.C1.i * 400, cond: is('amp') },
-      { id: 'RB1', sym: 'R_b1', sside: -1, kind: 'R', na: 'vcc', pa: [-3, -3.1], nb: 'b', pb: [-3, -0.9], label: 'R_b1（40 kΩ）', soft: '上分压细管 R_b1', lp: [-3, -2], lnode: 'b', ldx: -0.4, lcls: 'left', cond: is('amp') },
-      { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'b', pa: [-3, 0.9], nb: 'gnd', pb: [-3, 3.1], label: 'R_b2（10 kΩ）', soft: '下分压细管 R_b2', lp: [-3, 2], lnode: 'b', ldx: -0.4, lcls: 'left', cond: is('amp') },
-      { id: 'RBB', sym: 'r_bb', kind: 'R', na: 'b', pa: [-1.7, 0], nb: 'bi', pb: [-0.3, 0], label: '管子自己的基区电阻 r_bb′', soft: '阀门控制口里的一小段细管', lp: [-1.0, 0], lnode: 'bi', ldx: 0, ldz: 0.5, lcls: 'left', cond: is('amp') },
-      { id: 'RC', sym: 'R_c', kind: 'R', na: 'vcc', pa: [2, -3.1], nb: 'c', pb: [2, -1.5], label: 'R_c（3 kΩ）', soft: '出口细管 R_c', lp: [2, -2.3], lnode: 'c', ldx: -0.4, lcls: 'left', cond: is('amp') },
-      { id: 'Q', kind: 'Q', nc: 'c', pc: [2, -0.75], nb: 'bi', pb: [0.75, 0], ne: 'e', pe: [2, 0.75], pos: [1.5, 0], label: '三极管（β = 100）', soft: '阀门（三极管）', lnode: 'bi', ldx: 0.6, ldz: 0.6, cond: is('amp') },
-      { id: 'RE', sym: 'R_e', sside: -1, kind: 'R', na: 'e', pa: [2, 1.0], nb: 'gnd', pb: [2, 3.1], label: 'R_e（1 kΩ）', soft: '出口细管 R_e', lp: [2, 2], lnode: 'e', ldx: -0.4, lcls: 'left', cond: is('amp') },
-      { id: 'CE', sym: 'C_e', kind: 'C', na: 'e', pa: [3.4, 1.8], nb: 'gnd', pb: [3.4, 2.6], label: () => P.ceOpen ? 'C_e（开路了）' : 'C_e（100 µF）', soft: () => P.ceOpen ? '旁路橡皮膜 C_e（脱落了）' : '旁路橡皮膜 C_e', lp: [3.4, 2.2], lnode: 'e', ldx: 0.5, cond: is('amp') },
-      { id: 'C2', sym: 'C_2', kind: 'C', na: 'c', pa: [4.1, -1.1], nb: 'out', pb: [4.9, -1.1], label: 'C_2', soft: '橡皮膜 C_2', lp: [4.5, -1.7], lnode: 'out', ldx: 0, lcls: 'left', memb: n => n.by.C2.i * 400, cond: is('amp') }
+      { id: 'VCC', sym: 'V_CC', sub: '12 V', kind: 'V', na: 'gnd', pa: [8, 1.6], nb: 'vcc', pb: [8, -1.6], label: 'V_CC (12 V)', soft: 'Big pump V_CC', lp: [8, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left', cond: is('amp') },
+      { id: 'VS', sym: 'u_s', kind: 'S', na: 'gnd', pa: [-7.5, 3.2], nb: 'in', pb: [-7.5, 0.8], label: 'Signal source u_s (10 mV)', soft: 'Small piston u_s', lp: [-7.5, 2], lnode: 'in', ldx: 0.7, cond: is('amp') },
+      { id: 'C1', sym: 'C_1', kind: 'C', na: 'in', pa: [-6.1, 0], nb: 'b', pb: [-5.3, 0], label: 'C_1', soft: 'Rubber membrane C_1', lp: [-5.7, -0.6], lnode: 'b', ldx: 0, lcls: 'left', memb: n => n.by.C1.i * 400, cond: is('amp') },
+      { id: 'RB1', sym: 'R_b1', sside: -1, kind: 'R', na: 'vcc', pa: [-3, -3.1], nb: 'b', pb: [-3, -0.9], label: 'R_b1 (40 kΩ)', soft: 'Upper divider narrow tube R_b1', lp: [-3, -2], lnode: 'b', ldx: -0.4, lcls: 'left', cond: is('amp') },
+      { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'b', pa: [-3, 0.9], nb: 'gnd', pb: [-3, 3.1], label: 'R_b2 (10 kΩ)', soft: 'Lower divider narrow tube R_b2', lp: [-3, 2], lnode: 'b', ldx: -0.4, lcls: 'left', cond: is('amp') },
+      { id: 'RBB', sym: 'r_bb', kind: 'R', na: 'b', pa: [-1.7, 0], nb: 'bi', pb: [-0.3, 0], label: 'Internal base resistance of the transistor r_bb′', soft: 'A short narrow tube inside the valve control port', lp: [-1.0, 0], lnode: 'bi', ldx: 0, ldz: 0.5, lcls: 'left', cond: is('amp') },
+      { id: 'RC', sym: 'R_c', kind: 'R', na: 'vcc', pa: [2, -3.1], nb: 'c', pb: [2, -1.5], label: 'R_c (3 kΩ)', soft: 'Outlet narrow tube R_c', lp: [2, -2.3], lnode: 'c', ldx: -0.4, lcls: 'left', cond: is('amp') },
+      { id: 'Q', kind: 'Q', nc: 'c', pc: [2, -0.75], nb: 'bi', pb: [0.75, 0], ne: 'e', pe: [2, 0.75], pos: [1.5, 0], label: 'BJT (β = 100)', soft: 'Valve (BJT)', lnode: 'bi', ldx: 0.6, ldz: 0.6, cond: is('amp') },
+      { id: 'RE', sym: 'R_e', sside: -1, kind: 'R', na: 'e', pa: [2, 1.0], nb: 'gnd', pb: [2, 3.1], label: 'R_e (1 kΩ)', soft: 'Outlet narrow tube R_e', lp: [2, 2], lnode: 'e', ldx: -0.4, lcls: 'left', cond: is('amp') },
+      { id: 'CE', sym: 'C_e', kind: 'C', na: 'e', pa: [3.4, 1.8], nb: 'gnd', pb: [3.4, 2.6], label: () => P.ceOpen ? 'C_e (open)' : 'C_e (100 µF)', soft: () => P.ceOpen ? 'Bypass rubber membrane C_e (fallen off)' : 'Bypass rubber membrane C_e', lp: [3.4, 2.2], lnode: 'e', ldx: 0.5, cond: is('amp') },
+      { id: 'C2', sym: 'C_2', kind: 'C', na: 'c', pa: [4.1, -1.1], nb: 'out', pb: [4.9, -1.1], label: 'C_2', soft: 'Rubber membrane C_2', lp: [4.5, -1.7], lnode: 'out', ldx: 0, lcls: 'left', memb: n => n.by.C2.i * 400, cond: is('amp') }
     ],
     grounds: [{ at: [1.5, 3.0], cond: () => isPr() || P.mode === 'cmp' }, { at: [-3.5, 3.0], cond: is('dmm') }, { at: [-3, 3.0], cond: is('gc') }, { at: [-4, 3.0], cond: isCp }, { at: [-5.5, 4.0], cond: is('amp') }],
     schemText: [{ t: 'u_o', at: [6.0, -1.65], c: '#c2410c', cond: is('amp') }, { t: 'u_i', at: [-6.6, -0.55], c: '#1f5fe0', cond: is('amp') }, { t: 'U_m', at: [-0.3, -0.45], c: '#c2410c', cond: is('dmm') }],
     probes: [
-      { node: 'mid', pt: [0.8, -0.2], label: 'U_m（被测点）', soft: '被测点水位', dz: -0.5, cond: is('dmm') },
-      { node: 'px', pt: [-1.5, -0.5], label: 'u_x（示波器看到的）', soft: '示波器看到的水位', dz: -0.5, cond: isPr },
-      { node: 'cx', pt: [-1.0, -0.5], label: 'u_x（示波器输入点）', soft: '示波器输入点水位', dz: -0.5, cond: is('cmp') },
-      { node: 'gx', pt: [0.1, -0.5], label: 'u_x（探头尖端）', soft: '探头尖端水位', dz: -0.5, cond: is('gc') },
-      { node: 'kc', pt: [-0.8, -0.5], label: 'u_x（示波器输入点）', soft: '示波器输入点水位', dz: -0.5, cond: isCp },
-      { node: 'vcc', pt: [5, -4], label: 'V_CC', soft: '水泵水位 V_CC', dz: -0.5, cond: is('amp') },
-      { node: 'b', pt: [-2.3, 0], label: 'U_B', soft: '基极处水位', dz: -0.5, cond: is('amp') },
-      { node: 'c', pt: [3.2, -1.1], label: 'U_C', soft: '集电极处水位', dz: 0.5, cond: is('amp') },
-      { node: 'e', pt: [1.0, 1.0], label: 'U_E', soft: '发射极处水位', dz: 0.5, cond: is('amp') }
+      { node: 'mid', pt: [0.8, -0.2], label: 'U_m (point under test)', soft: 'Water level at the point under test', dz: -0.5, cond: is('dmm') },
+      { node: 'px', pt: [-1.5, -0.5], label: 'u_x (what the oscilloscope sees)', soft: 'Water level seen by the oscilloscope', dz: -0.5, cond: isPr },
+      { node: 'cx', pt: [-1.0, -0.5], label: 'u_x (oscilloscope input)', soft: 'Water level at the oscilloscope input', dz: -0.5, cond: is('cmp') },
+      { node: 'gx', pt: [0.1, -0.5], label: 'u_x (probe tip)', soft: 'Water level at the probe tip', dz: -0.5, cond: is('gc') },
+      { node: 'kc', pt: [-0.8, -0.5], label: 'u_x (oscilloscope input)', soft: 'Water level at the oscilloscope input', dz: -0.5, cond: isCp },
+      { node: 'vcc', pt: [5, -4], label: 'V_CC', soft: 'Pump water level V_CC', dz: -0.5, cond: is('amp') },
+      { node: 'b', pt: [-2.3, 0], label: 'U_B', soft: 'Water level at the base', dz: -0.5, cond: is('amp') },
+      { node: 'c', pt: [3.2, -1.1], label: 'U_C', soft: 'Water level at the collector', dz: 0.5, cond: is('amp') },
+      { node: 'e', pt: [1.0, 1.0], label: 'U_E', soft: 'Water level at the emitter', dz: 0.5, cond: is('amp') }
     ],
     probe(net, W) { return [W.t, net.v('in'), net.v('out')]; },
     /* 后面的面板：万用表读数、各个时域演示的曲线 */
@@ -416,52 +416,52 @@
       const col = (a, i) => a.map(p => [p[0], p[i]]);
       c.textAlign = 'left';
       if (P.mode === 'dmm') {
-        title(soft ? '水表读数：被测点的水位' : '万用表读数（电压档，输入电阻 10 MΩ）');
-        const ideal = 10 * P.Rd / (P.Rd + P.Rd), rd = net.v('mid'), bars = [['不接表（理论）', ideal, '#1f5fe0']];
-        if (P.meter) bars.push(['接上表后的读数', rd, '#c2410c']);
+        title(soft ? 'Water meter reading: water level at the point under test' : 'Multimeter reading (voltage range, input resistance 10 MΩ)');
+        const ideal = 10 * P.Rd / (P.Rd + P.Rd), rd = net.v('mid'), bars = [['No meter (theoretical)', ideal, '#1f5fe0']];
+        if (P.meter) bars.push(['Reading with the meter connected', rd, '#c2410c']);
         const bh = v => Math.max(2, v / 6 * (PH - 90));
         bars.forEach((b, i) => { const x = X0 + 120 + i * 420, h = bh(b[1]); c.fillStyle = b[2]; c.fillRect(x, Y0 - h, 240, h); c.fillStyle = ink; c.font = '800 44px sans-serif'; c.textAlign = 'center'; c.fillText(b[1].toFixed(b[1] > 4.9 && i ? 3 : 2) + ' V', x + 120, Y0 - h - 14); c.font = '600 26px sans-serif'; c.fillStyle = mut; c.fillText(b[0], x + 120, Y0 + 34); });
-        if (P.meter) { c.textAlign = 'left'; c.font = '800 34px sans-serif'; c.fillStyle = '#c2410c'; c.fillText('误差 ' + ((rd / ideal - 1) * 100).toFixed(1) + ' %', X0 + 900, 150); }
+        if (P.meter) { c.textAlign = 'left'; c.font = '800 34px sans-serif'; c.fillStyle = '#c2410c'; c.fillText('Error ' + ((rd / ideal - 1) * 100).toFixed(1) + ' %', X0 + 900, 150); }
       } else if (P.mode === 'pr') {
         const m = prOf(P.pk, P.Rs);
-        title(soft ? '1 MHz 的方波，示波器上看到的水位' : '被测点：真实方波（灰虚线）和示波器上看到的（橙线）');
-        const { X, Y } = frame(3, -0.15, 1.2, [0, 1, 2, 3], [0, 0.5, 1], v => v + ' µs', v => v.toFixed(1) + ' V', '时间 / µs（实际 µs 级，这里放慢约 10⁶ 倍）', 'V');
+        title(soft ? '1 MHz square wave: water level seen on the oscilloscope' : 'Point under test: real square wave (grey dashed) and what the oscilloscope shows (orange)');
+        const { X, Y } = frame(3, -0.15, 1.2, [0, 1, 2, 3], [0, 0.5, 1], v => v + ' µs', v => v.toFixed(1) + ' V', 'Time / µs (actually µs-scale, slowed down by about 10⁶× here)', 'V');
         if (T.prev) line(col(T.prev, 2), X, Y, 'rgba(194,65,12,.3)', 4);
         line(col(T.tr, 1), X, Y, 'rgba(122,112,104,.8)', 4, [14, 10]); line(col(T.tr, 2), X, Y, '#c2410c', 6); dot(T.tr.length ? [T.tr[T.tr.length - 1][0], T.tr[T.tr.length - 1][2]] : null, X, Y);
-        note((P.pk === 'x1' ? '×1 探头（1 MΩ ∥ 120 pF）' : '×10 探头（10 MΩ ∥ 15 pF）') + '：上升时间 ' + (m.tr * 1e6).toFixed(2) + ' µs，波形幅度只剩 ' + (m.pp * 100).toFixed(0) + ' %');
+        note((P.pk === 'x1' ? '×1 probe (1 MΩ ∥ 120 pF)' : '×10 probe (10 MΩ ∥ 15 pF)') + ': rise time ' + (m.tr * 1e6).toFixed(2) + ' µs, waveform amplitude down to ' + (m.pp * 100).toFixed(0) + ' %');
       } else if (P.mode === 'cmp') {
         const m = cmpOf(P.C1), st = T.st;
-        title(soft ? '校准方波：水位表上看到的水位' : '校准方波，经 ×10 探头、再乘 10 以后的显示（灰虚线 = 应有的方波）');
-        const { X, Y } = frame(2, -0.05, 1.45, [0, 0.5, 1, 1.5, 2], [0, 0.5, 1], v => v + ' ms', v => v.toFixed(1), '时间 / ms', '显示 / 应有');
+        title(soft ? 'Calibration square wave: water level seen on the water-level meter' : 'Calibration square wave after the ×10 probe and ×10 scaling (grey dashed = ideal square wave)');
+        const { X, Y } = frame(2, -0.05, 1.45, [0, 0.5, 1, 1.5, 2], [0, 0.5, 1], v => v + ' ms', v => v.toFixed(1), 'Time / ms', 'Shown / ideal');
         if (T.prev) line(col(T.prev, 2), X, Y, 'rgba(194,65,12,.3)', 4);
         line(col(T.tr, 1), X, Y, 'rgba(122,112,104,.8)', 4, [14, 10]); line(col(T.tr, 2), X, Y, '#c2410c', 6); dot(T.tr.length ? [T.tr[T.tr.length - 1][0], T.tr[T.tr.length - 1][2]] : null, X, Y);
-        const st2 = m.first < 0.995 ? '欠补偿' : m.first > 1.005 ? '过补偿' : '正好';
-        note('C_1 = ' + +(P.C1 * 1e12).toFixed(1) + ' pF（' + st2 + '）：边沿刚跳上去是应有值的 ' + (m.first * 100).toFixed(0) + ' %，时间常数 ' + (m.tau * 1e6).toFixed(0) + ' µs');
+        const st2 = m.first < 0.995 ? 'undercompensated' : m.first > 1.005 ? 'overcompensated' : 'just right';
+        note('C_1 = ' + +(P.C1 * 1e12).toFixed(1) + ' pF (' + st2 + '): right after the edge jumps up it is ' + (m.first * 100).toFixed(0) + ' %, time constant ' + (m.tau * 1e6).toFixed(0) + ' µs');
       } else if (P.mode === 'gc') {
         const m = gcOf(GL[P.gl]);
-        title(soft ? '突然推一下：探头尖端水位' : '阶跃响应：探头尖端的电压（灰虚线 = 信号本身）');
-        const { X, Y } = frame(60, -0.2, 1.75, [0, 20, 40, 60], [0, 0.5, 1, 1.5], v => v + ' ns', v => v.toFixed(1) + ' V', '时间 / ns（实际 ns 级，这里放慢约 10⁸ 倍）', 'V');
+        title(soft ? 'A sudden push: water level at the probe tip' : 'Step response: voltage at the probe tip (grey dashed = the signal itself)');
+        const { X, Y } = frame(60, -0.2, 1.75, [0, 20, 40, 60], [0, 0.5, 1, 1.5], v => v + ' ns', v => v.toFixed(1) + ' V', 'Time / ns (actually ns-scale, slowed down by about 10⁸× here)', 'V');
         if (T.prev) line(col(T.prev, 2), X, Y, 'rgba(194,65,12,.3)', 4);
         line(col(T.tr, 1), X, Y, 'rgba(122,112,104,.8)', 4, [14, 10]); line(col(T.tr, 2), X, Y, '#c2410c', 6); dot(T.tr.length ? [T.tr[T.tr.length - 1][0], T.tr[T.tr.length - 1][2]] : null, X, Y);
-        note((P.gl === 'long' ? '长接地夹（100 nH）' : '弹簧接地针（10 nH）') + '：谐振 ' + (m.f0 / 1e6).toFixed(0) + ' MHz，阻尼比 ' + m.zeta.toFixed(2) + '，过冲 ' + Math.max(0, m.os).toFixed(0) + ' %');
+        note((P.gl === 'long' ? 'Long ground clip (100 nH)' : 'Spring ground tip (10 nH)') + ': resonance ' + (m.f0 / 1e6).toFixed(0) + ' MHz, damping ratio ' + m.zeta.toFixed(2) + ', overshoot ' + Math.max(0, m.os).toFixed(0) + ' %');
       } else if (P.mode === 'bw') {
         const m = bwOf(P.bwHz);
-        title(soft ? '一个很快的边沿，水位表上看到的样子' : '5 ns 的边沿（灰虚线）和示波器上显示的（橙线）');
-        const { X, Y } = frame(40, -0.15, 1.2, [0, 10, 20, 30, 40], [0, 0.5, 1], v => v + ' ns', v => v.toFixed(1), '时间 / ns（放慢约 10⁷ 倍）', '幅度');
+        title(soft ? 'A very fast edge, as seen on the water-level meter' : '5 ns edge (grey dashed) and what the oscilloscope shows (orange)');
+        const { X, Y } = frame(40, -0.15, 1.2, [0, 10, 20, 30, 40], [0, 0.5, 1], v => v + ' ns', v => v.toFixed(1), 'Time / ns (slowed down by about 10⁷×)', 'Amplitude');
         if (T.prev) line(col(T.prev, 2), X, Y, 'rgba(194,65,12,.3)', 4);
         line(col(T.tr, 1), X, Y, 'rgba(122,112,104,.8)', 4, [14, 10]); line(col(T.tr, 2), X, Y, '#c2410c', 6); dot(T.tr.length ? [T.tr[T.tr.length - 1][0], T.tr[T.tr.length - 1][2]] : null, X, Y);
-        note('带宽 ' + P.bwHz / 1e6 + ' MHz（自身上升时间 ' + (m.trScope * 1e9).toFixed(1) + ' ns）：显示的上升时间 ' + (m.tr * 1e9).toFixed(1) + ' ns，真实 5 ns');
+        note('Bandwidth ' + P.bwHz / 1e6 + ' MHz (its own rise time ' + (m.trScope * 1e9).toFixed(1) + ' ns): displayed rise time ' + (m.tr * 1e9).toFixed(1) + ' ns, true 5 ns');
       } else if (P.mode === 'cpl' || P.mode === 'trg') {
         /* 示波器屏幕：10 格 × 8 格 */
         const sx = X0, sw = PW, sh = PH, sy = Y0 - PH, cy = sy + sh / 2, dw = sw / 10, dh = sh / 8;
         c.fillStyle = soft ? 'rgba(31,95,224,.05)' : 'rgba(0,0,0,.04)'; c.fillRect(sx, sy, sw, sh);
         c.strokeStyle = 'rgba(122,112,104,.3)'; c.lineWidth = 2; for (let i = 0; i <= 10; i++) { c.beginPath(); c.moveTo(sx + i * dw, sy); c.lineTo(sx + i * dw, sy + sh); c.stroke(); } for (let j = 0; j <= 8; j++) { c.beginPath(); c.moveTo(sx, sy + j * dh); c.lineTo(sx + sw, sy + j * dh); c.stroke(); }
         c.strokeStyle = 'rgba(122,112,104,.7)'; c.lineWidth = 3; c.beginPath(); c.moveTo(sx, cy); c.lineTo(sx + sw, cy); c.stroke();
-        c.font = '600 24px sans-serif'; c.fillStyle = mut; c.textAlign = 'right'; c.fillText('每格 3 µs', X0 + PW, Y0 + 40); c.textAlign = 'left';
+        c.font = '600 24px sans-serif'; c.fillStyle = mut; c.textAlign = 'right'; c.fillText('3 µs per division', X0 + PW, Y0 + 40); c.textAlign = 'left';
         const tx = t => sx + t / 30 * sw;
         if (P.mode === 'cpl') {
           const vdiv = P.cpm === 'dc10' ? 0.01 : P.cpm === 'dc1' ? 1 : 0.01, ac = P.cpm === 'ac10', off = ac || P.cpm === 'dc1' ? MC.CPL.Vdc : 0;
-          title(soft ? '水位记录仪屏幕' : '示波器屏幕（' + (ac ? 'AC' : 'DC') + ' 耦合，' + (vdiv >= 1 ? vdiv + ' V' : vdiv * 1e3 + ' mV') + '/格）');
+          title(soft ? 'Water-level recorder screen' : 'Oscilloscope screen (' + (ac ? 'AC' : 'DC') + ' coupling, ' + (vdiv >= 1 ? vdiv + ' V' : vdiv * 1e3 + ' mV') + '/div)');
           const yv = v => cy - (v - off) / vdiv * dh;
           const inside = P.cpm !== 'dc10';
           if (inside) {
@@ -469,21 +469,21 @@
             const col2 = '#c2410c'; c.strokeStyle = col2; c.lineWidth = 6; c.beginPath(); (T.prev || []).forEach((p, i) => i ? c.lineTo(tx(p[0]), yv(p[1])) : c.moveTo(tx(p[0]), yv(p[1]))); c.globalAlpha = 0.25; c.stroke(); c.globalAlpha = 1;
             c.beginPath(); T.tr.forEach((p, i) => i ? c.lineTo(tx(p[0]), yv(p[1])) : c.moveTo(tx(p[0]), yv(p[1]))); c.stroke(); c.restore();
             const S = (T.prev || []).concat(T.tr); let lo = 1e9, hi = -1e9; S.forEach(p => { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
-            if (S.length > 5) note('纹波峰峰值读出来：' + ((hi - lo) / vdiv).toFixed(2) + ' 格（= ' + ((hi - lo) * 1e3).toFixed(0) + ' mV）' + (P.cpm === 'dc1' ? '，迹线只有这么粗' : '，看得很清楚'));
-            if (P.cpm === 'dc1') { c.font = '600 24px sans-serif'; c.fillStyle = mut; c.fillText('（用垂直位置旋钮把 5 V 的直流拉回屏幕中央）', sx + 20, sy + 30); }
+            if (S.length > 5) note('Ripple peak-to-peak readout: ' + ((hi - lo) / vdiv).toFixed(2) + ' div (= ' + ((hi - lo) * 1e3).toFixed(0) + ' mV)' + (P.cpm === 'dc1' ? ', the trace is just this thick' : ', clearly visible'));
+            if (P.cpm === 'dc1') { c.font = '600 24px sans-serif'; c.fillStyle = mut; c.fillText('(Use the vertical position knob to bring the 5 V DC back to the centre of the screen)', sx + 20, sy + 30); }
           } else {
-            c.font = '800 34px sans-serif'; c.fillStyle = '#c2410c'; c.textAlign = 'center'; c.fillText('5 V 的直流 = ' + (MC.CPL.Vdc / vdiv).toFixed(0) + ' 格：整条迹线跑到屏幕外面去了', sx + sw / 2, cy); c.textAlign = 'left';
+            c.font = '800 34px sans-serif'; c.fillStyle = '#c2410c'; c.textAlign = 'center'; c.fillText('5 V DC = ' + (MC.CPL.Vdc / vdiv).toFixed(0) + ' div: the whole trace runs off the screen', sx + sw / 2, cy); c.textAlign = 'left';
           }
         } else {
-          title(soft ? '水位记录仪屏幕：好几次扫描叠在一起' : '示波器屏幕：最近几次扫描叠在一起（0.5 V/格）');
+          title(soft ? 'Water-level recorder screen: several sweeps overlaid' : 'Oscilloscope screen: the last few sweeps overlaid (0.5 V/div)');
           const vdiv = 0.5, yv = v => cy - v / vdiv * dh, st = T.st;
           c.save(); c.beginPath(); c.rect(sx, sy, sw, sh); c.clip();
           c.strokeStyle = '#1f5fe0'; c.lineWidth = 3; c.setLineDash([12, 10]); c.beginPath(); c.moveTo(sx, yv(P.tlevel)); c.lineTo(sx + sw, yv(P.tlevel)); c.stroke(); c.setLineDash([]);
           st.hist.forEach(ph => { c.strokeStyle = '#c2410c'; c.globalAlpha = 0.28; c.lineWidth = 5; c.beginPath(); for (let k = 0; k <= 300; k += 2) { const v = MC.trgV({ ph }, k), x = tx(k * MC.TRG.h * 1e6); k ? c.lineTo(x, yv(v)) : c.moveTo(x, yv(v)); } c.stroke(); });
           c.globalAlpha = 1; c.strokeStyle = '#c2410c'; c.lineWidth = 7; c.beginPath(); T.tr.forEach((p, i) => i ? c.lineTo(tx(p[0]), yv(p[1])) : c.moveTo(tx(p[0]), yv(p[1]))); c.stroke(); c.restore();
-          c.font = '600 24px sans-serif'; c.fillStyle = '#1f5fe0'; c.fillText('触发电平 ' + P.tlevel.toFixed(1) + ' V', sx + 14, yv(P.tlevel) - 10);
+          c.font = '600 24px sans-serif'; c.fillStyle = '#1f5fe0'; c.fillText('Trigger level ' + P.tlevel.toFixed(1) + ' V', sx + 14, yv(P.tlevel) - 10);
           const trig = Math.abs(P.tlevel) < MC.TRG.A * 0.999, sp = MC.trgSpread(st.hist);
-          if (st.hist.length > 1) note((trig ? '已触发：' : '没有触发（电平超出信号幅度）：') + '起点相位散布 ' + sp.toFixed(0) + '°，画面' + (sp < 1 ? '稳住了' : '乱滚'));
+          if (st.hist.length > 1) note((trig ? 'Triggered: ' : 'Not triggered (level outside the signal amplitude): ') + 'Starting-phase spread ' + sp.toFixed(0) + '°, the trace is ' + (sp < 1 ? 'steady' : 'all over the place'));
         }
       }
     }

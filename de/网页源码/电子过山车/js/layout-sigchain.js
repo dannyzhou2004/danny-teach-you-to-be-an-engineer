@@ -226,25 +226,25 @@
     ],
     comps: [
       /* ---- 链 ---- */
-      { id: 'VSN', sym: 'U_s', sub: () => P.mode === 'alias' ? '干扰 5 mV' : '满量程 10 mV', kind: 'S', na: 'gnd', pa: [-7, 2.2], nb: 'sn', pb: [-7, 0.6], label: '称重传感器 U_s（2 mV/V × 5 V）', soft: '秤上的小活塞 u_s（称重传感器）', lp: [-7, 1.4], lnode: 'sn', ldx: 0.7, cond: chainM },
-      { id: 'AMP', kind: 'A', sym: 'INA', np: 'sn', pp: [-5.6, -0.9], nn: 'gnd', pn: [-5.6, 0.2], no: 'ao', po: [-3.3, -0.5], pos: [-4.5, -0.5], label: () => '仪放 G = ' + P.G + '（R_G = ' + Math.round(MC.rg(P.G)) + ' Ω）', soft: () => '放大阀门（仪放）G = ' + P.G, lnode: 'ao', ldx: 0.2, ldz: -1.4, lcls: 'left', cond: () => chainM() && P.useAmp },
-      { id: 'RF', sym: 'R', sub: '15.9 kΩ', kind: 'R', na: 'ao', pa: [-2.4, -0.5], nb: 'fo', pb: [-0.4, -0.5], label: '滤波电阻 R（15.9 kΩ）', soft: '出口细管 R（15.9 kΩ）', lp: [-1.4, -0.5], lnode: 'fo', ldx: 0, ldz: -0.5, lcls: 'left', cond: ord1 },
-      { id: 'CF', sym: 'C', kind: 'C', na: 'fo', pa: [0.6, 0.1], nb: 'gnd', pb: [0.6, 2.5], label: '滤波电容 C（1 µF）', soft: '橡皮膜 C（1 µF）', lp: [0.6, 1.3], lnode: 'fo', ldx: 0.45, memb: n => n.by.RF.i * 400, cond: ord1 },
-      { id: 'SK', kind: 'A', sym: '二阶', np: 'ao', pp: [-2.4, -0.5], nn: 'gnd', pn: [-2.4, 0.3], no: 'fo', po: [-0.4, -0.5], pos: [-1.4, -0.5], label: '二阶有源低通（Sallen-Key，f₀ = 10 Hz）', soft: '二阶滤波阀门（f₀ = 10 Hz）', lnode: 'fo', ldx: 0.2, ldz: -1.4, lcls: 'left', cond: ord2 },
-      { id: 'RAD', sym: 'ADC', kind: 'R', sside: -1, na: 'fo', pa: [2.4, 0.1], nb: 'gnd', pb: [2.4, 2.5], label: () => 'ADC 输入（' + P.bits + ' 位，0–3.3 V）', soft: () => '量水尺（ADC，' + P.bits + ' 位，量程 3.3 V）', lp: [2.4, 1.3], lnode: 'fo', ldx: 0.45, cond: chainM },
-      { id: 'VVR', sym: 'V_ref', sub: '3.3 V', kind: 'V', na: 'gnd', pa: [5.5, 2.2], nb: 'vr', pb: [5.5, 0.6], label: 'ADC 基准电压 V_ref', soft: '量水尺的刻度板 V_ref', lp: [5.5, 1.4], lnode: 'vr', ldx: 0.6, cond: is('ref') },
+      { id: 'VSN', sym: 'U_s', sub: () => P.mode === 'alias' ? 'Störung 5 mV' : 'Vollausschlag 10 mV', kind: 'S', na: 'gnd', pa: [-7, 2.2], nb: 'sn', pb: [-7, 0.6], label: 'Wägezelle U_s (2 mV/V × 5 V)', soft: 'kleiner Kolben auf der Waage u_s (Wägezelle)', lp: [-7, 1.4], lnode: 'sn', ldx: 0.7, cond: chainM },
+      { id: 'AMP', kind: 'A', sym: 'INA', np: 'sn', pp: [-5.6, -0.9], nn: 'gnd', pn: [-5.6, 0.2], no: 'ao', po: [-3.3, -0.5], pos: [-4.5, -0.5], label: () => 'Instrumentenverstärker G = ' + P.G + ' (R_G = ' + Math.round(MC.rg(P.G)) + ' Ω)', soft: () => 'Verstärkerventil (Instrumentenverstärker) G = ' + P.G, lnode: 'ao', ldx: 0.2, ldz: -1.4, lcls: 'left', cond: () => chainM() && P.useAmp },
+      { id: 'RF', sym: 'R', sub: '15.9 kΩ', kind: 'R', na: 'ao', pa: [-2.4, -0.5], nb: 'fo', pb: [-0.4, -0.5], label: 'Filterwiderstand R (15,9 kΩ)', soft: 'Auslassrohr R (15,9 kΩ)', lp: [-1.4, -0.5], lnode: 'fo', ldx: 0, ldz: -0.5, lcls: 'left', cond: ord1 },
+      { id: 'CF', sym: 'C', kind: 'C', na: 'fo', pa: [0.6, 0.1], nb: 'gnd', pb: [0.6, 2.5], label: 'Filterkondensator C (1 µF)', soft: 'Gummimembran C (1 µF)', lp: [0.6, 1.3], lnode: 'fo', ldx: 0.45, memb: n => n.by.RF.i * 400, cond: ord1 },
+      { id: 'SK', kind: 'A', sym: '2. Ordnung', np: 'ao', pp: [-2.4, -0.5], nn: 'gnd', pn: [-2.4, 0.3], no: 'fo', po: [-0.4, -0.5], pos: [-1.4, -0.5], label: 'Aktiver Tiefpass 2. Ordnung (Sallen-Key, f₀ = 10 Hz)', soft: 'Filterventil 2. Ordnung (f₀ = 10 Hz)', lnode: 'fo', ldx: 0.2, ldz: -1.4, lcls: 'left', cond: ord2 },
+      { id: 'RAD', sym: 'ADC', kind: 'R', sside: -1, na: 'fo', pa: [2.4, 0.1], nb: 'gnd', pb: [2.4, 2.5], label: () => 'ADC-Eingang (' + P.bits + '-Bit, 0–3,3 V)', soft: () => 'Pegellatte (ADC, ' + P.bits + '-Bit, Messbereich 3,3 V)', lp: [2.4, 1.3], lnode: 'fo', ldx: 0.45, cond: chainM },
+      { id: 'VVR', sym: 'V_ref', sub: '3.3 V', kind: 'V', na: 'gnd', pa: [5.5, 2.2], nb: 'vr', pb: [5.5, 0.6], label: 'ADC-Referenzspannung V_ref', soft: 'Skalenbrett der Pegellatte V_ref', lp: [5.5, 1.4], lnode: 'vr', ldx: 0.6, cond: is('ref') },
       /* ---- loop ---- */
-      { id: 'VLS', sym: 'U_s', sub: () => P.Vs + ' V', kind: 'V', na: 'gnd', pa: [-7, 2.2], nb: 'ls', pb: [-7, 0.6], label: '发送端电压 3.3 V', soft: '发送端大水泵（3.3 V）', lp: [-7, 1.4], lnode: 'ls', ldx: 0.7, cond: () => P.mode === 'loop' && !P.cur },
-      { id: 'ILS', sym: 'I', sub: () => +(P.Il * 1e3).toFixed(1) + ' mA', kind: 'I', na: 'gnd', pa: [-7, 2.2], nb: 'ls', pb: [-7, 0.6], label: () => '变送器（恒流源）' + +(P.Il * 1e3).toFixed(1) + ' mA', soft: () => '定量泵（变送器）' + +(P.Il * 1e3).toFixed(1) + ' mA', lp: [-7, 1.4], lnode: 'ls', ldx: 0.7, cond: () => P.mode === 'loop' && P.cur },
-      { id: 'RLW', sym: 'R_线', kind: 'R', na: 'ls', pa: [-5.8, -0.5], nb: 'lr', pb: [-2.6, -0.5], label: () => '长线来回电阻 R_线（' + P.Rl + ' Ω）', soft: () => '长水管的阻力 R_线（' + P.Rl + ' Ω）', lp: [-4.2, -0.5], lnode: 'lr', ldx: 0, ldz: -0.5, lcls: 'left', cond: is('loop') },
-      { id: 'RLR', sym: () => P.cur ? '250 Ω' : '10 kΩ', sside: -1, kind: 'R', na: 'lr', pa: [0, 0.1], nb: 'gnd', pb: [0, 2.5], label: () => P.cur ? '取样电阻 250 Ω' : '接收端输入电阻 10 kΩ', soft: () => P.cur ? '取样细管 250 Ω' : '接收端入口细管 10 kΩ', lp: [0, 1.3], lnode: 'lr', ldx: -0.4, lcls: 'left', cond: is('loop') }
+      { id: 'VLS', sym: 'U_s', sub: () => P.Vs + ' V', kind: 'V', na: 'gnd', pa: [-7, 2.2], nb: 'ls', pb: [-7, 0.6], label: 'Sendespannung 3,3 V', soft: 'große Pumpe am Sender (3,3 V)', lp: [-7, 1.4], lnode: 'ls', ldx: 0.7, cond: () => P.mode === 'loop' && !P.cur },
+      { id: 'ILS', sym: 'I', sub: () => +(P.Il * 1e3).toFixed(1) + ' mA', kind: 'I', na: 'gnd', pa: [-7, 2.2], nb: 'ls', pb: [-7, 0.6], label: () => 'Messumformer (Konstantstromquelle) ' + +(P.Il * 1e3).toFixed(1) + ' mA', soft: () => 'Dosierpumpe (Messumformer) ' + +(P.Il * 1e3).toFixed(1) + ' mA', lp: [-7, 1.4], lnode: 'ls', ldx: 0.7, cond: () => P.mode === 'loop' && P.cur },
+      { id: 'RLW', sym: 'R_Leitung', kind: 'R', na: 'ls', pa: [-5.8, -0.5], nb: 'lr', pb: [-2.6, -0.5], label: () => 'Leitungswiderstand hin und zurück R_Leitung (' + P.Rl + ' Ω)', soft: () => 'Widerstand des langen Rohrs R_Leitung (' + P.Rl + ' Ω)', lp: [-4.2, -0.5], lnode: 'lr', ldx: 0, ldz: -0.5, lcls: 'left', cond: is('loop') },
+      { id: 'RLR', sym: () => P.cur ? '250 Ω' : '10 kΩ', sside: -1, kind: 'R', na: 'lr', pa: [0, 0.1], nb: 'gnd', pb: [0, 2.5], label: () => P.cur ? 'Abtastwiderstand 250 Ω' : 'Eingangswiderstand am Empfänger 10 kΩ', soft: () => P.cur ? 'Abtaströhrchen 250 Ω' : 'Eingangsrohr am Empfänger 10 kΩ', lp: [0, 1.3], lnode: 'lr', ldx: -0.4, lcls: 'left', cond: is('loop') }
     ],
     grounds: [{ at: [1.5, 3.0], cond: chainM }, { at: [-3.5, 3.0], cond: is('loop') }],
     schemText: [],
     probes: [
-      { node: 'ao', pt: [-2.8, -0.5], label: 'u_ao（放大后）', soft: '放大后水位', dz: -0.9, cond: () => chainM() && P.useAmp },
-      { node: 'fo', pt: [1.5, -0.5], label: 'u_fo（进 ADC）', soft: '进量水尺的水位', dz: -0.5, cond: chainM },
-      { node: 'lr', pt: [-1.2, -0.5], label: 'u_x（接收端）', soft: '接收端水位', dz: -0.5, cond: is('loop') }
+      { node: 'ao', pt: [-2.8, -0.5], label: 'u_ao (nach dem Verstärker)', soft: 'Pegel nach dem Verstärker', dz: -0.9, cond: () => chainM() && P.useAmp },
+      { node: 'fo', pt: [1.5, -0.5], label: 'u_fo (in den ADC)', soft: 'Pegel, der in die Pegellatte geht', dz: -0.5, cond: chainM },
+      { node: 'lr', pt: [-1.2, -0.5], label: 'u_x (Empfänger)', soft: 'Pegel am Empfänger', dz: -0.5, cond: is('loop') }
     ],
     probe(net, W) { return [W.t, net.v('ao'), net.v('fo')]; },
     /* 后面的面板：每个模式画自己的图 */
@@ -274,87 +274,87 @@
       const lsb = MC.lsb(P.bits), nC = MC.nCodes(P.bits);
       if (P.mode === 'small' || P.mode === 'amp') {
         const ch = MC.chain(P.w, P.useAmp ? P.G : 1, 12), clip = ch.vao > K.VREF;
-        title(soft ? '量水尺：进来的水位占量程的多少' : 'ADC 输入电压占 0–3.3 V 量程的多少');
+        title(soft ? 'Pegellatte: Wie viel des Messbereichs der eintretende Pegel ausfüllt' : 'Wie viel des 0–3,3-V-Bereichs die ADC-Eingangsspannung ausfüllt');
         const bh = PH - 130, bx = X0 + 120, bw = 230, hh = Math.max(2, Math.min(1.15, ch.vao / K.VREF) * bh);
         c.strokeStyle = ink; c.lineWidth = 5; c.strokeRect(bx, Y0 - bh, bw, bh);
         c.fillStyle = clip ? '#d92d20' : '#c2410c'; c.fillRect(bx, Y0 - Math.min(hh, bh), bw, Math.min(hh, bh));
-        text('量程 3.3 V（码 4095）', bx + bw / 2, Y0 - bh - 14, 26, mut, 'center');
+        text('Messbereich 3,3 V (Code 4095)', bx + bw / 2, Y0 - bh - 14, 26, mut, 'center');
         text(fmtV(ch.vao), bx + bw / 2, Y0 - Math.min(hh, bh) - 14 < Y0 - bh + 30 ? Y0 - bh + 40 : Y0 - Math.min(hh, bh) - 14, 34, clip ? '#fff' : ink, 'center');
         const tx = bx + bw + 40, tw = PW - (tx - X0) - 20;
-        let ny = para('占量程 ' + (ch.f * 100).toFixed(ch.f < 0.1 ? 2 : 1) + ' %', tx, 150, 34, '#c2410c', tw);
-        ny = para('码值 ' + ch.c + (clip ? '（超量程，停在 4095）' : ''), tx, ny + 6, 34, ink, tw);
-        ny = para('放上 ' + (P.w * K.KG).toFixed(1) + ' kg：传感器输出 ' + fmtV(ch.vs), tx, ny + 6, 26, mut, tw);
+        let ny = para('Anteil am Messbereich ' + (ch.f * 100).toFixed(ch.f < 0.1 ? 2 : 1) + ' %', tx, 150, 34, '#c2410c', tw);
+        ny = para('Codewert ' + ch.c + (clip ? ' (übersteuert, bleibt bei 4095)' : ''), tx, ny + 6, 34, ink, tw);
+        ny = para('Aufgelegt: ' + (P.w * K.KG).toFixed(1) + ' kg: Sensorausgang ' + fmtV(ch.vs), tx, ny + 6, 26, mut, tw);
         if (!P.useAmp) {
-          ny = para('传感器满量程只有 ' + fmtV(K.FS) + '，ADC 一格 = ' + (MC.lsb(12) * 1e3).toFixed(3) + ' mV；满量程时码值只有 ' + MC.chain(1, 1, 12).c + '，一共只有 0 ~ ' + MC.chain(1, 1, 12).c + ' 这十几个码', tx, ny + 6, 26, mut, tw);
-          note('5 kg 的秤：每个码对应约 ' + (K.KG * 1000 / (K.FS / MC.lsb(12))).toFixed(0) + ' g，连一个苹果都分辨不出来');
+          ny = para('Die Wägezelle liefert voll ausgesteuert nur ' + fmtV(K.FS) + ', ein ADC-Schritt = ' + (MC.lsb(12) * 1e3).toFixed(3) + ' mV; voll ausgesteuert gibt es nur den Codewert ' + MC.chain(1, 1, 12).c + ', insgesamt also nur die etwa zwölf Codes 0 ~ ' + MC.chain(1, 1, 12).c + ' – mehr gibt der Bereich nicht her', tx, ny + 6, 26, mut, tw);
+          note('Waage für 5 kg: jeder Code entspricht etwa ' + (K.KG * 1000 / (K.FS / MC.lsb(12))).toFixed(0) + ' g – nicht einmal ein Apfel lässt sich damit unterscheiden');
         } else {
           const per = K.KG * 1000 / Math.min(4095, MC.code(K.FS * P.G, 12));
-          ny = para('仪放 G = ' + P.G + '，R_G = ' + MC.rg(P.G).toFixed(0) + ' Ω（取整后实际 G = ' + (1 + 5e4 / Math.round(MC.rg(P.G))).toFixed(1) + '）；满量程放大后 ' + fmtV(K.FS * P.G) + (K.FS * P.G > K.VREF ? '，超过 3.3 V' : '，刚好占满') + '，每个码约 ' + per.toFixed(2) + ' g', tx, ny + 6, 26, mut, tw);
-          if (K.FS * P.G > K.VREF) note('放大 ' + P.G + ' 倍：超过 ' + (K.VREF / (K.FS * P.G) * 100).toFixed(1) + ' % 量程（约 ' + (K.VREF / (K.FS * P.G) * K.KG).toFixed(1) + ' kg）的信号都被削掉了');
-          else note('放大 ' + P.G + ' 倍：满量程 ' + fmtV(K.FS * P.G) + '，每个码约 ' + per.toFixed(2) + ' g（不放大时约 ' + (K.KG * 1000 / (K.FS / MC.lsb(12))).toFixed(0) + ' g）');
+          ny = para('Instrumentenverstärker G = ' + P.G + ', R_G = ' + MC.rg(P.G).toFixed(0) + ' Ω (gerundet ergibt sich G = ' + (1 + 5e4 / Math.round(MC.rg(P.G))).toFixed(1) + '); voll ausgesteuert nach dem Verstärker ' + fmtV(K.FS * P.G) + (K.FS * P.G > K.VREF ? ', über 3,3 V' : ', genau am Vollausschlag') + ', jeder Code etwa ' + per.toFixed(2) + ' g', tx, ny + 6, 26, mut, tw);
+          if (K.FS * P.G > K.VREF) note('Verstärkung ' + P.G + ': Alle Signale über ' + (K.VREF / (K.FS * P.G) * 100).toFixed(1) + ' % des Messbereichs (etwa ' + (K.VREF / (K.FS * P.G) * K.KG).toFixed(1) + ' kg) werden abgeschnitten');
+          else note('Verstärkung ' + P.G + ': Vollausschlag ' + fmtV(K.FS * P.G) + ', jeder Code etwa ' + per.toFixed(2) + ' g (ohne Verstärkung etwa ' + (K.KG * 1000 / (K.FS / MC.lsb(12))).toFixed(0) + ' g)');
         }
       } else if (P.mode === 'quant') {
         const row = MC.quantRow(P.bits, P.G);
-        title(soft ? '把一段慢慢升高的水位，让量水尺去读' : '传感器端输入 0 → 160 µV（灰虚线），ADC 读出来折算回来的值（橙线）');
-        const { X, Y } = frame(4, -10, 170, [0, 1, 2, 3, 4], [0, 40, 80, 120, 160], v => v + ' s', v => v + ' µV', '时间 / s', '传感器端 µV');
+        title(soft ? 'Ein langsam steigender Pegel, abgelesen an der Pegellatte' : 'Eingang an der Wägezelle 0 → 160 µV (grau gestrichelt), vom ADC gelesen und zurückgerechnet (orange)');
+        const { X, Y } = frame(4, -10, 170, [0, 1, 2, 3, 4], [0, 40, 80, 120, 160], v => v + ' s', v => v + ' µV', 'Zeit / s', 'µV an der Wägezelle');
         if (T.prev) line(col(T.prev, 2), X, Y, 'rgba(194,65,12,.3)', 4);
         line(col(T.tr, 1), X, Y, 'rgba(122,112,104,.8)', 4, [14, 10]); line(col(T.tr, 2), X, Y, '#c2410c', 6); dot(T.tr.length ? [T.tr[T.tr.length - 1][0], T.tr[T.tr.length - 1][2]] : null, X, Y);
-        note(P.bits + ' 位：1 LSB = 3.3 V/' + row.n + ' = ' + (row.lsb * 1e3).toFixed(row.lsb < 1e-3 ? 4 : 3) + ' mV，折算到传感器端 ' + (row.lsbS * 1e6).toFixed(row.lsbS < 1e-5 ? 3 : 2) + ' µV，5 kg 秤每码约 ' + row.g.toFixed(row.g < 0.1 ? 3 : 2) + ' g');
+        note(P.bits + '-Bit: 1 LSB = 3,3 V/' + row.n + ' = ' + (row.lsb * 1e3).toFixed(row.lsb < 1e-3 ? 4 : 3) + ' mV, umgerechnet auf die Wägezelle ' + (row.lsbS * 1e6).toFixed(row.lsbS < 1e-5 ? 3 : 2) + ' µV, bei der 5-kg-Waage etwa ' + row.g.toFixed(row.g < 0.1 ? 3 : 2) + ' g pro Code');
         const bs = [8, 10, 12, 16]; c.font = '600 22px sans-serif'; c.fillStyle = mut; c.textAlign = 'left';
-        bs.forEach((b, i) => { const r = MC.quantRow(b, P.G); text(b + ' 位：' + (r.lsb * 1e3).toFixed(r.lsb < 1e-3 ? 4 : 3) + ' mV · ' + (r.lsbS * 1e6).toFixed(r.lsbS < 1e-5 ? 3 : 2) + ' µV · ' + r.g.toFixed(r.g < 0.1 ? 3 : 2) + ' g', X0 + PW - 560, 400 + i * 34, 22, b === P.bits ? '#c2410c' : mut); });
+        bs.forEach((b, i) => { const r = MC.quantRow(b, P.G); text(b + '-Bit: ' + (r.lsb * 1e3).toFixed(r.lsb < 1e-3 ? 4 : 3) + ' mV · ' + (r.lsbS * 1e6).toFixed(r.lsbS < 1e-5 ? 3 : 2) + ' µV · ' + r.g.toFixed(r.g < 0.1 ? 3 : 2) + ' g', X0 + PW - 560, 400 + i * 34, 22, b === P.bits ? '#c2410c' : mut); });
       } else if (P.mode === 'filt') {
         const dc = DC(), amp = AMP(), m = filtOf(P.order, dc, amp, P.fi), ymax = Math.max(4, Math.ceil(dc + amp + 0.3));
-        title(soft ? '放大阀门出口的水位（灰）和滤过以后（橙）' : '放大器输出（灰虚线）、滤波后（橙线）' + (P.avg ? '、数字平均（绿）' : ''));
-        const { X, Y } = frame(100, 0, ymax, [0, 20, 40, 60, 80, 100], [0, 1, 2, 3, 4].filter(v => v <= ymax), v => v + ' ms', v => v.toFixed(0) + ' V', '时间 / ms（放慢约 100 倍）', 'V');
-        c.strokeStyle = '#1f5fe0'; c.lineWidth = 3; c.setLineDash([12, 10]); c.beginPath(); c.moveTo(X0, Y(K.VREF)); c.lineTo(X0 + PW, Y(K.VREF)); c.stroke(); c.setLineDash([]); text('ADC 量程上限 3.3 V', X0 + PW - 10, Y(K.VREF) - 8, 22, '#1f5fe0', 'right');
+        title(soft ? 'Pegel am Ausgang des Verstärkerventils (grau) und nach dem Filter (orange)' : 'Verstärkerausgang (grau gestrichelt), nach dem Filter (orange)' + (P.avg ? ', digitaler Mittelwert (grün)' : ''));
+        const { X, Y } = frame(100, 0, ymax, [0, 20, 40, 60, 80, 100], [0, 1, 2, 3, 4].filter(v => v <= ymax), v => v + ' ms', v => v.toFixed(0) + ' V', 'Zeit / ms (etwa 100-fach verlangsamt)', 'V');
+        c.strokeStyle = '#1f5fe0'; c.lineWidth = 3; c.setLineDash([12, 10]); c.beginPath(); c.moveTo(X0, Y(K.VREF)); c.lineTo(X0 + PW, Y(K.VREF)); c.stroke(); c.setLineDash([]); text('ADC-Messbereichsgrenze 3,3 V', X0 + PW - 10, Y(K.VREF) - 8, 22, '#1f5fe0', 'right');
         if (T.prev) { line(col(T.prev, 2), X, Y, 'rgba(194,65,12,.3)', 4); }
         line(col(T.tr, 1), X, Y, 'rgba(122,112,104,.8)', 4, [14, 10]); line(col(T.tr, 2), X, Y, '#c2410c', 6); if (P.avg) line(col(T.tr, 3), X, Y, '#0f9f6e', 6);
         dot(T.tr.length ? [T.tr[T.tr.length - 1][0], T.tr[T.tr.length - 1][2]] : null, X, Y);
         const res = P.avg ? m.avgRes : m.out, cod = res / lsb;
-        note((P.order === 0 ? '不滤波' : P.order === 1 ? '一阶 RC（10 Hz）' : '二阶巴特沃斯（10 Hz）') + (P.avg ? ' + 数字平均（20 点）' : '') + '：50 Hz 剩 ' + (m.ratio * 100).toFixed(1) + ' %，残余 ±' + fmtV(res) + '（传感器端 ' + (res / P.G * 1e3).toFixed(2) + ' mV），约 ±' + cod.toFixed(cod < 10 ? 2 : 0) + ' 个码');
+        note((P.order === 0 ? 'keine Filterung' : P.order === 1 ? 'RC 1. Ordnung (10 Hz)' : 'Butterworth 2. Ordnung (10 Hz)') + (P.avg ? ' + digitaler Mittelwert (20 Punkte)' : '') + ': von 50 Hz bleiben ' + (m.ratio * 100).toFixed(1) + ' %, Rest ±' + fmtV(res) + ' (an der Wägezelle ' + (res / P.G * 1e3).toFixed(2) + ' mV), etwa ±' + cod.toFixed(cod < 10 ? 2 : 0) + ' Codes');
       } else if (P.mode === 'alias') {
         const a = aliasOf(P.alf), st = T.st, ratio = P.alord === 0 ? 1 : ampOf(P.alord, P.alf, 5e-3) / 5e-3;
-        title(soft ? '每隔 1 ms 拍一张照：快的晃动被拍成慢的' : '输入 ' + P.alf + ' Hz，每 1 ms 采一个点（采样率 1 kHz）');
-        const { X, Y } = frame(10, -1.3, 1.3, [0, 2, 4, 6, 8, 10], [-1, 0, 1], v => v + ' ms', v => v.toFixed(0), '时间 / ms（放慢约 500 倍）', '归一化幅度');
+        title(soft ? 'Alle 1 ms ein Foto: schnelle Schwankungen werden zu langsamen' : 'Eingang ' + P.alf + ' Hz, alle 1 ms ein Abtastpunkt (Abtastrate 1 kHz)');
+        const { X, Y } = frame(10, -1.3, 1.3, [0, 2, 4, 6, 8, 10], [-1, 0, 1], v => v + ' ms', v => v.toFixed(0), 'Zeit / ms (etwa 500-fach verlangsamt)', 'normierte Amplitude');
         if (P.alord === 0) { const ps = []; for (let k = 0; k <= 400; k++) { const tt = k * 10 / 400; ps.push([tt, Math.sin(2 * Math.PI * a.fe * tt * 1e-3)]); } line(ps, X, Y, 'rgba(15,159,110,.9)', 5); }
         line(col(T.tr, 1), X, Y, 'rgba(122,112,104,.55)', 3, [10, 8]); if (P.alord > 0) line(col(T.tr, 2), X, Y, '#c2410c', 5);
         T.smp.forEach(p => dot(p, X, Y, '#1f5fe0')); let ny = 100;
         if (P.alord === 0) {
-          ny = note(P.alf + ' Hz → 采样后表现为 ' + a.fa + ' Hz（|' + P.alf + ' − ' + Math.abs(a.k) + '×1000| = ' + a.fa + '）；每个采样点与假信号最大差 ' + a.chk.toExponential(0));
-          text('绿线 = ADC 以为自己看到的 ' + a.fa + ' Hz', X0 + 30, ny + 4, 24, '#0f9f6e');
+          ny = note(P.alf + ' Hz → nach der Abtastung erscheint es als ' + a.fa + ' Hz (|' + P.alf + ' − ' + Math.abs(a.k) + '×1000| = ' + a.fa + '); größte Abweichung zum Alias-Signal an jedem Abtastpunkt ' + a.chk.toExponential(0));
+          text('Grüne Linie = was der ADC zu sehen glaubt: ' + a.fa + ' Hz', X0 + 30, ny + 4, 24, '#0f9f6e');
         } else {
           const A5 = 5e-3 * P.G * ratio, cod = A5 / MC.lsb(12);
-          ny = note('加 ' + (P.alord === 1 ? '一阶' : '二阶') + '抗混叠低通（10 Hz）：干扰剩 ' + (ratio * 100).toFixed(P.alord === 1 ? 2 : 4) + ' %，在 ADC 里只有 ±' + cod.toFixed(cod < 10 ? 2 : 1) + ' 个码');
-          text((cod < 1 ? '低于 1 个码，看不见了' : '还有 ' + cod.toFixed(0) + ' 个码，仍然看得见'), X0 + 30, ny + 4, 26, cod < 1 ? '#0f9f6e' : '#c2410c');
+          ny = note('Mit ' + (P.alord === 1 ? 'Tiefpass 1. Ordnung' : 'Tiefpass 2. Ordnung') + ' als Antialiasing-Filter (10 Hz): von der Störung bleiben ' + (ratio * 100).toFixed(P.alord === 1 ? 2 : 4) + ' %, im ADC nur ±' + cod.toFixed(cod < 10 ? 2 : 1) + ' Codes');
+          text((cod < 1 ? 'unter 1 Code – nicht mehr sichtbar' : 'noch ' + cod.toFixed(0) + ' Codes – weiterhin sichtbar'), X0 + 30, ny + 4, 26, cod < 1 ? '#0f9f6e' : '#c2410c');
         }
       } else if (P.mode === 'ref') {
         const D = P.D, rng = Math.max(3, 4096 * D * 1.4), n0 = MC.refCode(K.VREF, 0, false, 12);
-        title(soft ? '量水尺的刻度板在伸缩：读数跟着晃' : 'ADC 满量程输入（3.3 V）读出的码值，基准漂 ±' + (D * 100).toFixed(1) + ' %');
-        const { X, Y } = frame(8, n0 - rng, n0 + rng, [0, 2, 4, 6, 8], [-1, 0, 1].map(k => Math.round(n0 + k * rng * 0.7)), v => v + ' s', v => v.toFixed(0), '时间 / s（慢变化，不放慢）', '码值');
+        title(soft ? 'Das Skalenbrett der Pegellatte dehnt sich: die Anzeige wackelt mit' : 'Codewert bei ADC-Vollaussteuerung (3,3 V), Referenz driftet ±' + (D * 100).toFixed(1) + ' %');
+        const { X, Y } = frame(8, n0 - rng, n0 + rng, [0, 2, 4, 6, 8], [-1, 0, 1].map(k => Math.round(n0 + k * rng * 0.7)), v => v + ' s', v => v.toFixed(0), 'Zeit / s (langsame Änderung, nicht verlangsamt)', 'Codewert');
         if (T.prev) line(col(T.prev, 1), X, Y, 'rgba(194,65,12,.3)', 4);
         line(col(T.tr, 2), X, Y, 'rgba(122,112,104,.8)', 4, [14, 10]); line(col(T.tr, 1), X, Y, '#c2410c', 6); dot(T.tr.length ? [T.tr[T.tr.length - 1][0], T.tr[T.tr.length - 1][1]] : null, X, Y);
         const w6 = MC.refCode(K.VREF * 0.6, D, P.ratio, 12), w6a = MC.refCode(K.VREF * 0.6, 0, false, 12), lo = MC.refCode(K.VREF, D, P.ratio, 12);
-        const ny = note(P.ratio ? '比例测量：激励和基准一起漂，比值不变，码值不动' : '基准偏 +' + (D * 100).toFixed(1) + ' %：满量程码 ' + lo.toFixed(1) + '（理想 ' + n0.toFixed(1) + '），少 ' + (n0 - lo).toFixed(1) + ' 个 LSB');
-        text('放 3 kg（1.98 V）：' + w6a.toFixed(1) + ' → ' + w6.toFixed(1) + '，少 ' + (w6a - w6).toFixed(1) + ' 个码 ≈ ' + ((w6a - w6) * K.KG * 1000 / 4096).toFixed(1) + ' g', X0 + 30, ny + 4, 24, mut);
+        const ny = note(P.ratio ? 'Ratiometrische Messung: Erregung und Referenz driften gemeinsam, das Verhältnis bleibt, der Codewert bewegt sich nicht' : 'Referenz +' + (D * 100).toFixed(1) + ' %: Vollausschlag-Code ' + lo.toFixed(1) + ' (ideal ' + n0.toFixed(1) + '), ' + (n0 - lo).toFixed(1) + ' LSB weniger');
+        text('3 kg (1,98 V): ' + w6a.toFixed(1) + ' → ' + w6.toFixed(1) + ', ' + (w6a - w6).toFixed(1) + ' Codes weniger ≈ ' + ((w6a - w6) * K.KG * 1000 / 4096).toFixed(1) + ' g', X0 + 30, ny + 4, 24, mut);
       } else if (P.mode === 'loop') {
         const iL = net.by.RLW.i, vs = net.v('ls'), vr = net.v('lr'), drop = vs - vr;
-        title(soft ? '长水管：水位的损失，还是水流的损失？' : (P.cur ? '电流环：线上电流处处相等' : '电压信号走长线：线电阻分走一部分电压'));
+        title(soft ? 'Langes Rohr: Verlust an Pegel oder Verlust an Durchfluss?' : (P.cur ? 'Stromschleife: Der Strom ist überall in der Leitung gleich' : 'Spannungssignal über lange Leitung: Der Leitungswiderstand nimmt einen Teil der Spannung'));
         const bx = X0 + 60, bw = 160, gap = 60, bh = PH - 220, mx = P.cur ? 0.0225 : 3.6, v1 = P.cur ? iL : vs, v2 = P.cur ? iL : vr, h1 = v1 / mx * bh, h2 = v2 / mx * bh;
         c.fillStyle = '#1f5fe0'; c.fillRect(bx, Y0 - h1, bw, h1); c.fillStyle = '#c2410c'; c.fillRect(bx + bw + gap, Y0 - h2, bw, h2);
         const fm = v => P.cur ? (v * 1e3).toFixed(2) + ' mA' : v.toFixed(3) + ' V';
         text(fm(v1), bx + bw / 2, Y0 - h1 - 12, 28, ink, 'center'); text(fm(v2), bx + bw + gap + bw / 2, Y0 - h2 - 12, 28, ink, 'center');
-        text(P.cur ? '发送端电流' : '发送端', bx + bw / 2, Y0 + 34, 22, mut, 'center'); text(P.cur ? '接收端电流' : '接收端', bx + bw + gap + bw / 2, Y0 + 34, 22, mut, 'center');
+        text(P.cur ? 'Senderstrom' : 'Sender', bx + bw / 2, Y0 + 34, 22, mut, 'center'); text(P.cur ? 'Empfängerstrom' : 'Empfänger', bx + bw + gap + bw / 2, Y0 + 34, 22, mut, 'center');
         const tx = bx + 2 * bw + gap + 50, tw = PW - (tx - X0) - 10;
         let ny;
         if (P.cur) {
-          ny = para('取样电阻 250 Ω 上读到 ' + vr.toFixed(3) + ' V', tx, 150, 30, '#c2410c', tw);
-          ny = para('线电阻 ' + P.Rl + ' Ω 上掉了 ' + (iL * P.Rl).toFixed(3) + ' V，但电流没变', tx, ny + 10, 26, ink, tw);
-          ny = para('回路需要 ' + vs.toFixed(2) + ' V，电源 24 V（' + (vs <= 24 ? '够' : '不够') + '）', tx, ny + 10, 26, ink, tw);
-          para('4 mA → 1 V，20 mA → 5 V；0 mA = 线断了', tx, ny + 10, 24, mut, tw);
+          ny = para('Am Abtastwiderstand 250 Ω werden ' + vr.toFixed(3) + ' V gemessen', tx, 150, 30, '#c2410c', tw);
+          ny = para('Am Leitungswiderstand ' + P.Rl + ' Ω fallen ' + (iL * P.Rl).toFixed(3) + ' V ab, aber der Strom bleibt gleich', tx, ny + 10, 26, ink, tw);
+          ny = para('Die Schleife braucht ' + vs.toFixed(2) + ' V, die Versorgung hat 24 V (' + (vs <= 24 ? 'reicht' : 'reicht nicht') + ')', tx, ny + 10, 26, ink, tw);
+          para('4 mA → 1 V, 20 mA → 5 V; 0 mA = Leitung unterbrochen', tx, ny + 10, 24, mut, tw);
         } else {
-          ny = para('线上掉了 ' + (drop * 1e3).toFixed(1) + ' mV', tx, 150, 30, '#c2410c', tw);
-          ny = para('折合 12 位 ADC 约 ' + (drop / MC.lsb(12)).toFixed(0) + ' 个码（线电阻 ' + P.Rl + ' Ω，接收端 10 kΩ）', tx, ny + 10, 26, ink, tw);
-          para('线上感应的干扰也直接叠在这个电压上', tx, ny + 10, 24, mut, tw);
+          ny = para('Auf der Leitung fallen ' + (drop * 1e3).toFixed(1) + ' mV ab', tx, 150, 30, '#c2410c', tw);
+          ny = para('entspricht etwa ' + (drop / MC.lsb(12)).toFixed(0) + ' Codes eines 12-Bit-ADC (Leitungswiderstand ' + P.Rl + ' Ω, Empfänger 10 kΩ)', tx, ny + 10, 26, ink, tw);
+          para('Auch die auf der Leitung induzierten Störungen addieren sich direkt zu dieser Spannung', tx, ny + 10, 24, mut, tw);
         }
       }
     }

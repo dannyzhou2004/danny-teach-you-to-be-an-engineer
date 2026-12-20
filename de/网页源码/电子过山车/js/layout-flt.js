@@ -58,23 +58,23 @@
       { node: 'out', pts: [[1.8, 0], [3.4, 0], [3.4, 0.6]], cur: n => n.by.RLO.i, cond: act }
     ],
     comps: [
-      { id: 'VS', sym: 'u_I', kind: 'S', na: 'gnd', pa: [-8, 2.4], nb: 'src', pb: [-8, 0.4], label: '输入：300 Hz 信号 + 3 kHz 干扰', soft: '活塞：慢晃 + 快抖', lp: [-8, 1.4], lnode: 'src', ldx: -0.6, lcls: 'left', sub: '300 Hz + 3 kHz' },
-      { id: 'R1', sym: 'R', kind: 'R', na: 'src', pa: [-7.2, -0.5], nb: 'a', pb: [-5.6, -0.5], label: 'R', soft: '细管 R', lp: [-6.4, -1.0], lnode: 'a', ldx: 0, cond: () => P.mode !== 'hp' },
-      { id: 'CH', sym: 'C', kind: 'C', na: 'src', pa: [-6.8, -0.5], nb: 'a', pb: [-6.0, -0.5], label: 'C（串在路上）', soft: '橡皮膜 C', lp: [-6.4, -1.1], lnode: 'a', ldx: 0, cond: m('hp'), memb: n => n.by.CH.i * 300 },
-      { id: 'CA', sym: 'C', sside: -1, kind: 'C', na: 'a', pa: [-4.6, 0.6], nb: 'gnd', pb: [-4.6, 1.4], label: 'C（对地）', soft: '橡皮膜 C（通水池）', lp: [-4.6, 1.0], lnode: 'a', ldx: -0.5, lcls: 'left', cond: lp1, memb: n => n.by.CA.i * 300 },
-      { id: 'RH', sym: 'R', sside: -1, kind: 'R', na: 'a', pa: [-4.6, 0.6], nb: 'gnd', pb: [-4.6, 2.4], label: 'R（对地）', soft: '细管 R（通水池）', lp: [-4.6, 1.5], lnode: 'a', ldx: -0.5, lcls: 'left', cond: m('hp') },
-      { id: 'R2', sym: 'R', kind: 'R', na: 'a', pa: [-4.0, -0.5], nb: 'b', pb: [-2.4, -0.5], label: 'R', soft: '细管 R', lp: [-3.2, -0.95], lnode: 'b', ldx: 0, cond: m('a2') },
-      { id: 'C2', sym: 'C', sside: -1, kind: 'C', na: 'b', pa: [-1.8, 1.6], nb: 'gnd', pb: [-1.8, 2.4], label: 'C_2', soft: '橡皮膜 C_2', lp: [-1.8, 2.0], lnode: 'b', ldx: -0.5, lcls: 'left', cond: m('a2'), memb: n => n.by.C2.i * 300 },
-      { id: 'C1', sym: 'C_1', kind: 'C', na: 'a', pa: [-2.0, -1.8], nb: 'out', pb: [-1.2, -1.8], label: 'C_1（接到输出）', soft: '回流橡皮膜 C_1', lp: [-1.6, -2.4], lnode: 'out', ldx: 0, cond: m('a2'), memb: n => n.by.C1.i * 300 },
-      { id: 'OA', kind: 'A', sym: '', np: 'b', pp: [-1, -0.5], nn: 'out', pn: [-1, 0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: '运放（接成跟随器）', soft: '超级阀门', lnode: 'out', ldx: 0.6, ldz: -0.7, cond: act },
-      { id: 'RL', sym: 'R_L', kind: 'R', na: 'ld', pa: [3.4, 0.6], nb: 'gnd', pb: [3.4, 2.4], label: '负载 R_L（1 kΩ）', soft: '负载细管', lp: [3.4, 1.5], lnode: 'ld', ldx: 0.5, cond: () => P.loadOn }
+      { id: 'VS', sym: 'u_I', kind: 'S', na: 'gnd', pa: [-8, 2.4], nb: 'src', pb: [-8, 0.4], label: 'Eingang: 300 Hz Nutzsignal + 3 kHz Störung', soft: 'Kolben: langsames Schwanken + schnelles Zittern', lp: [-8, 1.4], lnode: 'src', ldx: -0.6, lcls: 'left', sub: '300 Hz + 3 kHz' },
+      { id: 'R1', sym: 'R', kind: 'R', na: 'src', pa: [-7.2, -0.5], nb: 'a', pb: [-5.6, -0.5], label: 'R', soft: 'dünnes Rohr R', lp: [-6.4, -1.0], lnode: 'a', ldx: 0, cond: () => P.mode !== 'hp' },
+      { id: 'CH', sym: 'C', kind: 'C', na: 'src', pa: [-6.8, -0.5], nb: 'a', pb: [-6.0, -0.5], label: 'C (in Reihe im Signalweg)', soft: 'Gummimembran C', lp: [-6.4, -1.1], lnode: 'a', ldx: 0, cond: m('hp'), memb: n => n.by.CH.i * 300 },
+      { id: 'CA', sym: 'C', sside: -1, kind: 'C', na: 'a', pa: [-4.6, 0.6], nb: 'gnd', pb: [-4.6, 1.4], label: 'C (gegen Masse)', soft: 'Gummimembran C (zum Behälter)', lp: [-4.6, 1.0], lnode: 'a', ldx: -0.5, lcls: 'left', cond: lp1, memb: n => n.by.CA.i * 300 },
+      { id: 'RH', sym: 'R', sside: -1, kind: 'R', na: 'a', pa: [-4.6, 0.6], nb: 'gnd', pb: [-4.6, 2.4], label: 'R (gegen Masse)', soft: 'dünnes Rohr R (zum Behälter)', lp: [-4.6, 1.5], lnode: 'a', ldx: -0.5, lcls: 'left', cond: m('hp') },
+      { id: 'R2', sym: 'R', kind: 'R', na: 'a', pa: [-4.0, -0.5], nb: 'b', pb: [-2.4, -0.5], label: 'R', soft: 'dünnes Rohr R', lp: [-3.2, -0.95], lnode: 'b', ldx: 0, cond: m('a2') },
+      { id: 'C2', sym: 'C', sside: -1, kind: 'C', na: 'b', pa: [-1.8, 1.6], nb: 'gnd', pb: [-1.8, 2.4], label: 'C_2', soft: 'Gummimembran C_2', lp: [-1.8, 2.0], lnode: 'b', ldx: -0.5, lcls: 'left', cond: m('a2'), memb: n => n.by.C2.i * 300 },
+      { id: 'C1', sym: 'C_1', kind: 'C', na: 'a', pa: [-2.0, -1.8], nb: 'out', pb: [-1.2, -1.8], label: 'C_1 (mit dem Ausgang verbunden)', soft: 'Rücklaufmembran C_1', lp: [-1.6, -2.4], lnode: 'out', ldx: 0, cond: m('a2'), memb: n => n.by.C1.i * 300 },
+      { id: 'OA', kind: 'A', sym: '', np: 'b', pp: [-1, -0.5], nn: 'out', pn: [-1, 0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: 'OPV (als Spannungsfolger beschaltet)', soft: 'Superventil', lnode: 'out', ldx: 0.6, ldz: -0.7, cond: act },
+      { id: 'RL', sym: 'R_L', kind: 'R', na: 'ld', pa: [3.4, 0.6], nb: 'gnd', pb: [3.4, 2.4], label: 'Last R_L (1 kΩ)', soft: 'Lastrohr', lp: [3.4, 1.5], lnode: 'ld', ldx: 0.5, cond: () => P.loadOn }
     ],
     /* 输出端子：不接负载时导线末端空着，画一个小圆点表示"输出从这里接出去" */
-    terms: [{ node: 'a', pt: [3.4, 0.6], label: '输出端 u_O', soft: '出水口', cond: () => P.mode === 'rc' && !P.loadOn }, { node: 'out', pt: [3.4, 0.6], label: '输出端 u_O', soft: '出水口', cond: () => P.mode !== 'rc' && !P.loadOn }],
+    terms: [{ node: 'a', pt: [3.4, 0.6], label: 'Ausgang u_O', soft: 'Wasserauslass', cond: () => P.mode === 'rc' && !P.loadOn }, { node: 'out', pt: [3.4, 0.6], label: 'Ausgang u_O', soft: 'Wasserauslass', cond: () => P.mode !== 'rc' && !P.loadOn }],
     grounds: [[0, 3.2]],
     schemText: [{ t: 'u_O', at: [2.6, -0.95], c: '#c2410c' }],
-    probes: [{ node: 'src', pt: [-7.6, -0.5], label: 'u_I', soft: '活塞水位', dz: -0.35 }],
-    inLabel: () => 'u_I（信号 + 干扰）', outLabel: () => 'u_O',
+    probes: [{ node: 'src', pt: [-7.6, -0.5], label: 'u_I', soft: 'Wasserstand am Kolben', dz: -0.35 }],
+    inLabel: () => 'u_I (Signal + Störung)', outLabel: () => 'u_O',
     probe(net, W) { return [W.t, net.v('src'), net.v(CircuitLayouts.flt.outNode())]; },
     loadLine(c, g, net, W) { if (!P.bode) return; Bode.draw(c, g, P.bode, Object.assign({ f0: 10, f1: 1e5, ymax: 1.25, mark: null }, P.bopt || {})); }
   };

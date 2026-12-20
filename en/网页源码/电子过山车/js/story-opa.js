@@ -7,7 +7,7 @@
     const fI = I => W.fmtI(I), fV = v => (v <= -0.005 ? '−' : '') + Math.abs(v).toFixed(2) + ' V';
     const fr = r => r >= 1e3 ? (r / 1e3).toFixed(1) + ' kΩ' : r.toFixed(0) + ' Ω';
     const cams = { board: { target: [-3.2, 2.6, 0.4], r: 25, th: 0, ph: 0.62 }, scope: { target: [-3.0, 5.2, -0.6], r: 30, th: 0, ph: 0.3 } };
-    const DEF = { mode: 'mirror', RREF: 11.3e3, RL: 4e3, RC: 6e3, off: 0.66, A: 0.001, sig: 'none', up: 0, un: 0, sweep: 0.3e-3, AOL: 1e5, isNew: null, outGain: 1, inLabel: 'u_i', outLabel: 'u_O 变化' };
+    const DEF = { mode: 'mirror', RREF: 11.3e3, RL: 4e3, RC: 6e3, off: 0.66, A: 0.001, sig: 'none', up: 0, un: 0, sweep: 0.3e-3, AOL: 1e5, isNew: null, outGain: 1, inLabel: 'u_i', outLabel: 'u_O change' };
     /* 共射级：把输入偏置调到让输出停在 6 V（有源负载时这一步非常"娇气"，后面会说到） */
     function tune() { const s = P.sig; P.sig = 'none'; let lo = 0.55, hi = 0.8; for (let i = 0; i < 50; i++) { P.off = (lo + hi) / 2; L.apply(net); net.op(0); if (net.v('o') > 6) lo = P.off; else hi = P.off; } P.sig = s; }
     let key = '';
@@ -18,116 +18,116 @@
     const S = [];
 
     S.push({
-      sec: 'A Current Source', title: '上一章的恒流源，用三极管怎么做？镜像电流源', cam: cams.board,
-      why: ['上一章：恒流源只是一个黑盒子，芯片里没法放一个“理想元件”。', '镜像电流源用两只一样的管子“照抄”电流，搭出不随负载变的电流源。', '日常：手机屏幕背光的 LED 驱动让每串灯流过一样的电流｜工业现场：4–20 mA 变送器的电流输出级、运放和 ADC 芯片里的偏置电流。'],
-      whyS: ['上一章：定量泵只是个黑盒子，用阀门怎么搭？', '两个一样的阀门开度一样，流量就照抄，不管下游。', '日常里：手机屏幕背光的 LED 驱动让每串灯流过一样的电流｜工厂里：4–20 mA 变送器的电流输出，不管线多长，电流都按设定值走。'],
-      note: '两只管子当成完全一样、温度相同；I_C1 ≈ I_R 忽略了两个基极电流分走的那一点（见“显示公式”）。',
-      q: '上一章的"恒流源"只是一个黑盒子。用三极管怎么做？',
-      body: '先让一只三极管 <b>T0</b> 的<b>基极和集电极短接</b>（它就像一个二极管），经电阻 <b>R</b> 接到 V_CC：流过它的电流 <b>I_R = (V_CC − 0.7 V)/R ≈ 1 mA</b>，它的 U_BE 自动调到"刚好让 1 mA 通过"的那个值。<br>再拿一只<b>一模一样</b>的三极管 <b>T1</b>，基极接在同一根线上：两只管子 U_BE 一样，<b>集电极电流也就一样</b>——T1 的电流是 T0 的"镜像"，所以叫<b>镜像电流源</b>。<br>现在把 T1 的负载 R_L 从 1 kΩ 拖到 11 kΩ：R_L 变了 10 倍，<b>I_C1 一直在 1 mA 附近</b>。这就是"不管负载怎么变，电流都几乎不变"。',
-      bodyS: '一个阀门 T0 的控制口和入口接在一起，经<b>细管 R</b> 接到<b>大水泵 V_CC</b>，水流被细管定在 1 毫安。<br>另一个一模一样的阀门 T1，控制口接在同一根管子上，开度就一模一样，流量是 T0 的"镜像"。<br>下游负载细管从细换粗（1 kΩ 到 11 kΩ），T1 的流量几乎不变。',
-      noteS: '两个阀门当成一模一样、温度相同；控制口自己也要喝一点水，所以 T1 的流量比 T0 略小一点点。', mis: '"T0 的基极和集电极短接会烧管子"——不会。短接后 T0 就像一个二极管，电流由 R 限制。',
-      one: '镜像电流源：两只一样的管子 U_BE 相同，I_C1 ≈ I_R，几乎不随负载变。', oneS: '两个一样的阀门开度一样，流量一样，不管下游。',
-      next: '电流源有什么大用处？',
-      hard: 'I_R = (V_CC − U_BE)/R；I_C1 = I_R/(1 + 2/β)。负载变化时 I_C1 略有变化来自厄利效应（U_CE 越大电流略大），对应电流源的输出电阻 r_o = V_A/I_C ≈ 100 kΩ。<br>怎么来的：I_R 要分给 T0 的集电极和两只管子的两个基极（各 I_C/β），两管电流相同，所以 I_R = I_C + 2I_C/β，解出 I_C1；厄利效应让 U_CE 每升高 V_A，电流约多一个 I_C，电压变化除以电流变化就是 V_A/I_C。',
+      sec: 'A Current Source', title: 'The current source from last chapter: how do you build one with transistors? The current mirror', cam: cams.board,
+      why: ['Last chapter: the current source was just a black box; a chip cannot hold an "ideal component".', 'A current mirror uses two identical transistors to "copy" current, building a current source that does not change with the load.', 'Everyday: LED backlight drivers in phone screens make the same current flow through each string of LEDs | In the factory: the current output stage of 4–20 mA transmitters, bias currents in op-amp and ADC chips.'],
+      whyS: ['Last chapter: the metering pump was just a black box; how do you build one from valves?', 'Two identical valves with the same opening copy the flow, regardless of what is downstream.', 'Everyday: LED backlight drivers in phone screens make the same current flow through each string of LEDs | In the factory: the current output of a 4–20 mA transmitter follows the setpoint no matter how long the wire.'],
+      note: 'Treat the two transistors as identical and at the same temperature; I_C1 ≈ I_R ignores the small share taken by the two base currents (see "show formulas").',
+      q: 'Last chapter\'s "current source" was just a black box. How do you build one with transistors?',
+      body: 'First <b>short the base and collector of transistor T0</b> (it then acts like a diode) and connect it to V_CC through resistor <b>R</b>: the current through it is <b>I_R = (V_CC − 0.7 V)/R ≈ 1 mA</b>, and its U_BE settles automatically to the value that "just lets 1 mA through".<br>Now take an <b>identical</b> transistor <b>T1</b> with its base on the same wire: both transistors have the same U_BE, so <b>their collector currents are the same</b> — T1\'s current is the "mirror image" of T0\'s, hence <b>current mirror</b>.<br>Now drag T1\'s load R_L from 1 kΩ to 11 kΩ: R_L changes 10×, yet <b>I_C1 stays around 1 mA</b>. That is "the current stays almost unchanged no matter how the load varies".',
+      bodyS: 'The control port and inlet of valve T0 are joined and connected through <b>narrow tube R</b> to the <b>big pump V_CC</b>; the narrow tube fixes the flow at 1 mA.<br>Another identical valve T1 has its control port on the same pipe, so its opening is exactly the same and its flow is the "mirror image" of T0\'s.<br>The downstream load tube changes from narrow to wide (1 kΩ to 11 kΩ), and T1\'s flow barely changes.',
+      noteS: 'Treat the two valves as identical and at the same temperature; the control port itself also drinks a little water, so T1\'s flow is a tiny bit smaller than T0\'s.', mis: '"Shorting the base and collector of T0 burns out the transistor" — no. Once shorted, T0 acts like a diode and its current is limited by R.',
+      one: 'Current mirror: two identical transistors with the same U_BE, I_C1 ≈ I_R, almost independent of the load.', oneS: 'Two identical valves, same opening, same flow, regardless of what is downstream.',
+      next: 'What is a current source good for?',
+      hard: 'I_R = (V_CC − U_BE)/R; I_C1 = I_R/(1 + 2/β). The small change in I_C1 with load comes from the Early effect (larger U_CE slightly increases the current), giving the current source an output resistance r_o = V_A/I_C ≈ 100 kΩ.<br>Where it comes from: I_R is shared by T0\'s collector and the two base currents (I_C/β each). Both transistors carry the same current, so I_R = I_C + 2I_C/β; solve for I_C1. The Early effect makes the current grow by about one I_C for every V_A of U_CE, and the change in voltage divided by the change in current is V_A/I_C.',
       labels: LBL(), enter() { setup({ P: { mode: 'mirror', RL: 1e3 } }); },
       tick(t) { P.RL = 1e3 + 10e3 * seg(t, 1, 9); sync(); W.info = `R_L = <b>${fr(P.RL)}</b> · I_R = <b>${fI(net.by.RREF.i)}</b> · I_C1 = <b>${fI(net.by.T1.ic)}</b> · U_O = <b>${fV(net.v('o'))}</b>`; }
     });
 
     S.push({
-      sec: 'B Active Load', title: '共射放大：想要更大的放大倍数，R_c 却不能再大', cam: cams.scope,
-      why: ['上一步：搭出了电流源，它有什么大用？先看电阻负载的瓶颈。', '看清交流、直流对 R_c 的要求相反，才明白为什么需要有源负载。', '日常：耳机放大器、话筒前置这类放大芯片里几乎不用大电阻当负载｜工业现场：传感器变送器、数据采集卡里的运放芯片同样如此（大电阻既占面积又费电压）。'],
-      whyS: ['上一步：定量泵搭出来了，能干什么？先看细管负载的难处。', '想晃得大要细管，平时的水流又受不了细管——两头矛盾。', '日常里：耳机放大器、话筒前置这类小芯片里做不出大电阻｜工厂里：变送器、数据采集卡里的放大芯片也一样。'],
-      q: '电流源有什么大用处？',
-      body: '先看一个普通共射放大：T1、集电极电阻 <b>R_c = 6 kΩ</b>，输入是直流偏置 + 1 mV 的小信号。放大倍数约 <b>−160</b>。<br>放大倍数 ≈ −(I_C / 26 mV)·R_c（这就是第 4 章的 −β·R_C / r_be：r_be ≈ β·26 mV / I_C，代进去 β 正好约掉），想更大，就得把 R_c 加大。可是 R_c 上要压掉 I_C·R_C 那么多直流电压：R_c 拖到 12 kΩ，1 mA × 12 kΩ = 12 V，<b>集电极就掉到底了</b>（饱和）。直流和交流，都想要 R_c 帮忙，却要求相反。',
-      bodyS: '先看普通的阀门放大：阀门 T1 加一根<b>出口细管 R_c</b>，放大约 160 倍。<br>想晃得更大，就把 R_c 换得更细：同样的水流变化，在更细的管上落差更大。<br>可平时那 1 毫安的水流也要从它上面过。细到 12 kΩ，平时就要掉 12 V，出口直接掉到底，什么都放大不了。<br>晃动想要细管，平时的水流却受不了细管——两头要求相反。',
-      misS: '"R_c 越细放大越大，所以越细越好"——细管上平时掉的水位也大，阀门会到底；晃动和平时对管子的要求是矛盾的。', noteS: '真实阀门的出口不是完全"锁死"的，水位高了会多漏一点，所以后面定量泵的放大倍数也有上限。', mis: '"R_c 越大放大倍数越大，所以越大越好"——R_c 大了直流压降也大，管子会饱和；交流和直流对 R_c 的要求是矛盾的。',
-      note: '这里的三极管加了厄利效应（V_A = 100 V），所以集电极看进去不是无穷大的电阻，这正是有源负载增益有上限的原因。',
-      one: '电阻负载的矛盾：交流想要大电阻，直流却压不起大电阻。', oneS: '细管越细晃得越大，可平时的水位也掉光了。',
-      next: '有没有一种负载：直流上只压掉一点电压，对信号却像一个巨大的电阻？',
+      sec: 'B Active Load', title: 'Common-emitter amplifier: to get more gain, R_c cannot get any larger', cam: cams.scope,
+      why: ['Last step: we built a current source; what is it good for? First look at the bottleneck of a resistive load.', 'Only once you see that AC and DC want opposite things from R_c do you understand why an active load is needed.', 'Everyday: amplifier chips such as headphone amplifiers and microphone preamps almost never use big resistors as loads | In the factory: the same in op-amp chips inside sensor transmitters and data-acquisition cards (big resistors take area and waste voltage).'],
+      whyS: ['Last step: the metering pump is built; what can it do? First look at the trouble with a narrow-tube load.', 'To swing big you want a narrow tube, but the steady flow cannot stand a narrow tube — the two demands conflict.', 'Everyday: small chips such as headphone amplifiers and microphone preamps cannot make big resistors | In the factory: the same in amplifier chips inside transmitters and data-acquisition cards.'],
+      q: 'What is a current source good for?',
+      body: 'First look at an ordinary common-emitter amplifier: T1, collector resistor <b>R_c = 6 kΩ</b>, input is a DC bias plus a 1 mV small signal. Gain about <b>−160</b>.<br>Gain ≈ −(I_C / 26 mV)·R_c (this is the −β·R_C / r_be from chapter 4: r_be ≈ β·26 mV / I_C, and β cancels when you substitute), so to get more you must increase R_c. But R_c has to drop I_C·R_C of DC voltage: drag R_c to 12 kΩ and 1 mA × 12 kΩ = 12 V, <b>so the collector drops all the way down</b> (saturation). AC and DC both want R_c\'s help, yet ask opposite things of it.',
+      bodyS: 'First look at an ordinary valve amplifier: valve T1 with a <b>narrow outlet tube R_c</b>, amplifying about 160 times.<br>To swing bigger, make R_c narrower: the same change in flow gives a bigger drop across a narrower tube.<br>But the steady 1 mA of flow has to pass through it too. Narrow it to 12 kΩ and the steady drop is already 12 V; the outlet drops all the way down and nothing can be amplified.<br>The wiggle wants a narrow tube, the steady flow cannot stand one — contradictory demands.',
+      misS: '"The narrower R_c, the bigger the gain, so narrower is always better" — a narrow tube also drops a lot of level in steady state, and the valve hits bottom; the wiggle and the steady state ask contradictory things of the tube.', noteS: 'A real valve outlet is not completely "locked shut": the higher the level, the more it leaks, so the gain with the metering pump later on also has an upper limit.', mis: '"The larger R_c, the bigger the gain, so larger is always better" — a larger R_c also has a larger DC drop and the transistor saturates; AC and DC ask contradictory things of R_c.',
+      note: 'The transistors here include the Early effect (V_A = 100 V), so looking into the collector does not give infinite resistance — exactly why active-load gain has an upper limit.',
+      one: 'The resistive-load conflict: AC wants a large resistor, DC cannot afford a large one.', oneS: 'The narrower the tube, the bigger the swing, but the steady level drops away.',
+      next: 'Is there a load that drops only a little DC voltage yet looks like a huge resistor to the signal?',
       labels: LBL(), enter() { setup({ P: { mode: 'cer', RC: 6e3, sig: 'sine', A: 0.001, outGain: 1 }, view: { scope: 1 } }); this.done = false; },
-      tick(t) { const a = amp(); if (t > 7 && !this.done) { this.done = true; } if (t > 7) { P.RC = 6e3 + 6e3 * seg(t, 7, 11); sync(); } W.info = `R_c = <b>${fr(P.RC)}</b> · U_O（静态）= <b>${fV(W.qo)}</b>` + (a && t < 7 ? ` · 放大倍数 ≈ <b>${a.g.toFixed(0)}</b>` : ''); }
+      tick(t) { const a = amp(); if (t > 7 && !this.done) { this.done = true; } if (t > 7) { P.RC = 6e3 + 6e3 * seg(t, 7, 11); sync(); } W.info = `R_c = <b>${fr(P.RC)}</b> · U_O (quiescent) = <b>${fV(W.qo)}</b>` + (a && t < 7 ? ` · gain ≈ <b>${a.g.toFixed(0)}</b>` : ''); }
     });
     S.push({
-      sec: 'B Active Load', title: '有源负载：用电流源当 R_c，放大倍数上千', cam: cams.scope,
-      why: ['上一步：R_c 越大增益越大，可直流压降受不了。', '用电流源当负载：直流只压掉几伏，对信号却像约 100 kΩ 的大电阻，增益上千。', '日常：话筒前置、音响前级的放大芯片里，一级就能放大上千倍｜工业现场：PLC 模拟量输入模块、变送器里的运放和比较器芯片，放大级都用有源负载。'],
-      whyS: ['上一步：细管越细晃得越大，可平时的水位也掉光了。', '换成定量泵当负载：平时不费高度，晃动全变成大幅水位变化。', '日常里：话筒前置、音响前级的放大芯片，一级放大上千倍｜工厂里：PLC 模拟量输入模块、变送器里的运放芯片，靠的就是这台“定量泵”。'],
-      note: 'PNP 镜像也当成完全对称；增益上限由 T1、T3 的厄利效应（r_o）决定，输入端的电阻又损失了一部分，所以实测约 −1500。',
-      q: '有没有一种负载：直流上只压掉一点电压，对信号却像一个巨大的电阻？',
-      body: '有——<b>电流源</b>！它的电流几乎不随两端电压变，所以对"变化"来说它像一个极大的电阻（这里约 100 kΩ），而直流上只压掉几伏。<br>新零件：把 R_c 换成一个用 <b>PNP 管</b>做的镜像电流源（T2、T3，箭头朝里的是 PNP，它和 NPN 正好"上下颠倒"）。T3 就是 T1 的负载，叫<b>有源负载</b>。同样 1 mV 输入（示波器上输出照常画），放大倍数从 −160 跳到约 <b>−1500</b>！<br>代价：静态时集电极停在哪里变得极其"娇气"——偏置差一点点就跑到电源边上。所以真实芯片里，它总和差分对、负反馈一起用。',
-      bodyS: '新零件：把细管 R_c 换成一台<b>定量泵</b>（用 PNP 阀门 T2、T3 做的镜像电流源）。<br>它平时只占一点点高度。可对晃动来说，它几乎不让流量变，晃动全变成水位的大起大落。<br>放大倍数从约 160 一下到了约 1500。',
-      noteS: '"定量泵"当成完全对称、不漏；真实的会漏一点，所以放大倍数到约 1500 就到顶了。', mis: '"有源负载会提供能量"——"有源"指它用了三极管（有源器件），能量仍然来自电源。',
-      one: '有源负载：用电流源当集电极负载，直流压降小，增益可达上千。', oneS: '定量泵当负载：平时不费高度，晃动全变成大幅水位变化。',
-      next: '把这些零件拼起来，会得到什么？',
-      hard: '有源负载时 A_u ≈ −g_m(r_o1 ∥ r_o3) = −(I_C/U_T)·(V_A/2I_C) = −V_A/(2U_T) ≈ −1900（这里因为 R_b 等损失约 −1500）。<br>怎么来的：输入电压变化 u_i 让集电极电流变 g_m·u_i（g_m = I_C/U_T，U_T ≈ 26 mV）；这股电流流进 T1、T3 两个输出电阻的并联，变成输出电压。两个 r_o 都是 V_A/I_C，I_C 正好约掉，增益只剩 V_A/(2U_T)。',
+      sec: 'B Active Load', title: 'Active load: use a current source as R_c, gain in the thousands', cam: cams.scope,
+      why: ['Last step: larger R_c means more gain, but the DC drop cannot be tolerated.', 'Use a current source as the load: only a few volts of DC drop, yet about 100 kΩ to the signal, gain in the thousands.', 'Everyday: in amplifier chips for microphone preamps and audio front ends, a single stage can amplify thousands of times | In the factory: amplifier stages in op-amp and comparator chips inside PLC analog input modules and transmitters all use active loads.'],
+      whyS: ['Last step: the narrower the tube, the bigger the swing, but the steady level drops away.', 'Use a metering pump as the load: it costs no height in steady state, and the wiggle becomes a big level swing.', 'Everyday: in amplifier chips for microphone preamps and audio front ends, one stage amplifies thousands of times | In the factory: op-amp chips in PLC analog input modules and transmitters rely on this "metering pump".'],
+      note: 'The PNP mirror is also treated as perfectly symmetric; the gain limit comes from the Early effect (r_o) of T1 and T3, and the resistance at the input loses part of it too, so the measured value is about −1500.',
+      q: 'Is there a load that drops only a little DC voltage yet looks like a huge resistor to the signal?',
+      body: 'Yes — a <b>current source</b>! Its current hardly changes with the voltage across it, so to "changes" it looks like a huge resistor (about 100 kΩ here), while it drops only a few volts of DC.<br>New part: replace R_c with a current mirror made of <b>PNP transistors</b> (T2, T3; the ones with arrows pointing in are PNP — they are "upside down" compared with NPN). T3 is T1\'s load, called an <b>active load</b>. With the same 1 mV input (the scope still shows the output as usual), gain jumps from −160 to about <b>−1500</b>!<br>The price: where the collector sits at quiescence becomes extremely "fussy" — a tiny bias error sends it off toward a supply rail. That is why real chips always use it together with a differential pair and negative feedback.',
+      bodyS: 'New part: replace the narrow tube R_c with a <b>metering pump</b> (a current mirror made of PNP valves T2, T3).<br>It takes only a tiny bit of height in steady state, yet for wiggles it hardly lets the flow change, so the wiggle becomes a big rise and fall of level.<br>Gain jumps from about 160 to about 1500.',
+      noteS: '"Metering pump" is treated as perfectly symmetric and leak-free; a real one leaks a little, so gain tops out around 1500.', mis: '"An active load supplies energy" — "active" means it uses transistors (active devices); the energy still comes from the supply.',
+      one: 'Active load: use a current source as the collector load; small DC drop, gain up to thousands.', oneS: 'Metering pump as load: no height lost in steady state, the wiggle becomes a big level swing.',
+      next: 'What do we get if we put these parts together?',
+      hard: 'With an active load A_u ≈ −g_m(r_o1 ∥ r_o3) = −(I_C/U_T)·(V_A/2I_C) = −V_A/(2U_T) ≈ −1900 (about −1500 here because of losses such as R_b).<br>Where it comes from: an input voltage change u_i changes the collector current by g_m·u_i (g_m = I_C/U_T, U_T ≈ 26 mV); this current flows into the parallel combination of the two output resistances of T1 and T3 and becomes the output voltage. Both r_o are V_A/I_C, so I_C cancels and the gain is just V_A/(2U_T).',
       labels: LBL(), enter() { setup({ P: { mode: 'cer', RC: 6e3, sig: 'sine', A: 0.001 }, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 3 && !this.done) { this.done = true; P.mode = 'cea'; P.isNew = 'T3'; tune(); sync(); } const a = amp(); W.info = (this.done ? '有源负载 · ' : '电阻负载 R_c = 6 kΩ · ') + `U_O（静态）= <b>${fV(W.qo)}</b>` + (a ? ` · 放大倍数 ≈ <b>${a.g.toFixed(0)}</b>` : ' · 正在测量…'); }
+      tick(t) { if (t > 3 && !this.done) { this.done = true; P.mode = 'cea'; P.isNew = 'T3'; tune(); sync(); } const a = amp(); W.info = (this.done ? 'Active load · ' : 'Resistive load R_c = 6 kΩ · ') + `U_O (quiescent) = <b>${fV(W.qo)}</b>` + (a ? ` · gain ≈ <b>${a.g.toFixed(0)}</b>` : ' · Measuring…'); }
     });
 
     S.push({
-      sec: 'C Op-Amp', title: '拼起来：差分输入级 + 高增益中间级 + 输出级', cam: cams.board,
-      why: ['上一步：差分对、有源负载、射极跟随器各有本事，却是散着的。', '串成一块芯片：只放大差、增益约 10 万倍、带得动负载，画成一个三角形就能用。', '日常：话筒放大、耳机放大器都用运放搭｜工业现场：传感器信号调理、PLC 模拟量输入模块、数据采集卡的前端都用运放搭。'],
-      whyS: ['上一步：几种阀门组合各有本事，但都是散着的。', '串成一个“超级阀门”：只认两口之差，极灵敏，还带得动下游。', '日常里：话筒放大、电子体温计、耳机放大器里都有这种“超级阀门”｜工厂里：传感器变送器、PLC 模拟量输入模块里也有。'],
-      noteS: '超级阀门画成三角形，好像只有三个口；真实芯片还要接正、负电源才能工作——比喻里的“大水泵”藏在了画面外。',
-      q: '把这些零件拼起来，会得到什么？',
-      body: '把前几章的零件按顺序串起来：<div class="blocks"><span>输入级<br><small>差分对 + 恒流源尾巴<br>（第 7 章，抗温漂、只放大差）</small></span><span>中间级<br><small>共射 + 有源负载<br>（刚才，增益上千）</small></span><span>输出级<br><small>射极跟随器<br>（第 6 章，带得动负载）</small></span></div>再用一堆镜像电流源给每一级供电（<b>偏置电路</b>）。全部做在一小块硅片上——因为同一块硅片上的管子几乎一模一样，镜像和差分都特别准。<br>这就是<b>集成运算放大器</b>（运放）。经典的 μA741 里面有 20 多只三极管，总放大倍数约 <b>10 万倍</b>。画电路图时，整个芯片就缩成一个<b>三角形</b>：两个输入端 <b>+（同相）</b>、<b>−（反相）</b>，一个输出端。',
-      bodyS: '把前几章的零件串起来：<br>两套对称阀门（只认"差"）→ 带定量泵的阀门（放大上千倍）→ 出口阀门（带得动下游）。<br>全做在一块小芯片上，就是<b>超级阀门</b>，也就是运放。画图时缩成一个三角形：两个输入口（+、−），一个输出口。',
-      mis: '"运放里面就一只放大管"——通用运放里有二三十只三极管，分成输入级、中间级、输出级和偏置电路。',
-      one: '运放 = 差分输入级 + 高增益中间级 + 输出级 + 电流源偏置，缩成一个三角形。', oneS: '超级阀门 = 对称阀门 + 定量泵阀门 + 出口阀门。',
-      next: '放大 10 万倍，直接拿来放大信号会怎样？',
-      note: '电路图和 3D 里运放只画了三个信号引脚；真实芯片还有两根电源引脚（这里用 ±12 V 供电，输出最多到约 ±11 V），为了画面清楚没有画出来。',
+      sec: 'C Op-Amp', title: 'Put it together: differential input stage + high-gain intermediate stage + output stage', cam: cams.board,
+      why: ['Last step: differential pair, active load and emitter follower each have their strengths, but they are scattered.', 'Chain them into one chip: amplifies only the difference, gain about 100,000, can drive a load, and a triangle is all you need to use it.', 'Everyday: microphone amplifiers and headphone amplifiers are built from op-amps | In the factory: sensor signal conditioning, PLC analog input modules and data-acquisition card front ends are all built from op-amps.'],
+      whyS: ['Last step: several valve combinations each have their strengths, but they are scattered.', 'Chain them into a "super valve": it senses only the difference between two ports, is extremely sensitive, and can drive the downstream.', 'Everyday: microphone amplifiers, electronic thermometers and headphone amplifiers all contain this "super valve" | In the factory: sensor transmitters and PLC analog input modules do too.'],
+      noteS: 'The super valve is drawn as a triangle, as if it had only three ports; a real chip also needs positive and negative supplies to work — the "big pump" of the analogy hides outside the picture.',
+      q: 'What do we get if we put these parts together?',
+      body: 'Chain the parts from the last chapters in order: <div class="blocks"><span>Input stage<br><small>Differential pair + current-source tail<br>(chapter 7: rejects temperature drift, amplifies only the difference)</small></span><span>Intermediate stage<br><small>Common emitter + active load<br>(just now: gain in the thousands)</small></span><span>Output stage<br><small>Emitter follower<br>(chapter 6: can drive a load)</small></span></div>Then use a batch of current mirrors to feed each stage (<b>bias circuit</b>). All of it on one small piece of silicon — because transistors on the same silicon are almost identical, mirrors and differential pairs are especially accurate.<br>This is the <b>integrated operational amplifier</b> (op-amp). The classic μA741 contains more than 20 transistors and has a total gain of about <b>100,000</b>. In a schematic the whole chip shrinks to a <b>triangle</b>: two inputs <b>+ (non-inverting)</b> and <b>− (inverting)</b>, and one output.',
+      bodyS: 'Chain the parts from the last chapters: two symmetric valves (sense only the "difference") → a valve with a metering pump (amplifies thousands of times) → an output valve (can drive the downstream).<br>All on one small chip, this is the <b>super valve</b>, the op-amp. In a drawing it shrinks to a triangle: two input ports (+ and −) and one output port.',
+      mis: '"An op-amp has just one amplifying transistor inside" — a general-purpose op-amp has twenty or thirty transistors, split into input stage, intermediate stage, output stage and bias circuit.',
+      one: 'Op-amp = differential input stage + high-gain intermediate stage + output stage + current-source bias, shrunk to a triangle.', oneS: 'Super valve = symmetric valves + metering-pump valve + output valve.',
+      next: 'With a gain of 100,000, what happens if we use it to amplify a signal directly?',
+      note: 'In the schematic and 3D view the op-amp shows only three signal pins; a real chip also has two supply pins (here powered by ±12 V, output up to about ±11 V), left out to keep the picture clear.',
       labels: LBL(), enter() { setup({ P: { mode: 'cea' } }); this.done = false; },
       tick(t) { if (t > 3.5 && !this.done) { this.done = true; P.mode = 'opamp'; P.isNew = 'OA'; sync(); } }
     });
     S.push({
-      sec: 'C Op-Amp', title: '传输特性：线性区只有 ±0.1 mV 宽', gS: { q: '超级阀门不接任何回流，两个输入口只差 1 mV。出口大约是多少？', o: ['顶到约 ±11 V（饱和）', '约 1 mV', '约 100 V'], why: '放大约 10 万倍，1 mV 本该变成 100 V，但出口不可能超过电源，于是顶到约 ±11 V。能成比例工作的范围只有约 ±0.1 mV，所以运放必须接负反馈才能当放大器用。' }, g: { q: '运放不接任何反馈，两个输入端只差 1 mV。输出大约是多少？', o: ['顶到约 ±11 V（饱和）', '约 1 mV', '约 100 V'], a: 0, why: '开环放大倍数约 10 万，1 mV × 10 万 = 100 V，但输出不可能超过电源，于是顶到约 ±11 V。线性区只有 11 V ÷ 10 万 ≈ ±0.1 mV 宽——所以运放必须接负反馈才能当放大器用。' }, cam: cams.scope,
-      why: ['上一步：运放增益约 10 万倍，直接拿来放大信号行不行？', '传输特性画出输入差和输出的关系：线性区多窄、什么时候饱和，一眼看清。', '日常：冰箱、热水器的温控里把运放当比较器，故意让它饱和｜工业现场：变送器前端当放大器用在线性区；过流、过压保护里当比较器用。'],
-      whyS: ['上一步：超级阀门极灵敏，直接用会怎样？', '把“两口之差”和“出口水位”画成一条线，看能用的范围有多窄。', '日常里：冰箱、热水器温控里的比较器，故意让它“顶到头”｜工厂里：过流、过压保护比较器，也是故意让它“顶到头”。'],
-      note: '运放用行为模型，失调电压当成 0；真实运放自带一点失调电压，常常就比这 ±0.1 mV 的线性区还大，开环时输出往往直接停在一边。',
-      q: '放大 10 万倍，直接拿来放大信号会怎样？',
-      body: '反相端接地，同相端加一个慢慢来回的电压，从 −0.3 mV 到 +0.3 mV。看后面的图（横轴是两个输入端的电压差，竖轴是输出电压；这种"输出随输入怎么变"的图叫<b>传输特性</b>）：<br>• 只有在 <b>u_P − u_N</b> 只差 ±0.1 mV 以内时，输出才跟着成比例变化：u_O = A_od·(u_P − u_N)，这叫<b>线性区</b>；<br>• 再大一点点，输出就顶到电源附近（约 ±11 V）动不了，这叫<b>饱和</b>。<br>普通信号哪怕只有 1 mV，也早就把它推到饱和了。所以运放<b>几乎从不"光着"用</b>：要么故意让它饱和（当比较器，后面讲），要么加<b>负反馈</b>把放大倍数降下来、稳下来（第 10、11 章的主角）。',
-      bodyS: '同相口加一个特别小的来回推（±0.3 mV）。<br>只有两口之差在 ±0.1 mV 以内，出口才成比例地变。再大一点，出口就顶到天花板或掉到地板上，不动了。<br>所以超级阀门几乎从不“光着用”：要么故意让它开到底（后面的比较器），要么把出口接回入口，让它自己稳住（负反馈，下一步先看一眼）。',
-      mis: '"运放输出可以到电源电压"——一般比电源低 1–2 V（这里 ±11 V），叫最大输出电压 U_OM；轨到轨运放才接近电源。',
-      one: '运放开环增益极大：线性区只有约 ±0.1 mV，稍大一点就饱和。', oneS: '超级阀门太灵敏：差一点点就开到底或关死。',
-      next: '那怎么让它乖乖地按比例工作？先看一个最简单的接法。',
-      hard: '理想运放：A_od → ∞，r_id → ∞，r_o → 0，K_CMR → ∞，带宽 → ∞。实际参数看数据手册：开环增益、失调电压、偏置电流、增益带宽积、转换速率……<br>怎么来的：把真实参数推到极限（增益、输入电阻无穷大，输出电阻为零），手算时就能大大简化；算完再用数据手册里的真实参数核对误差。线性区宽度 ≈ 最大输出电压 ÷ 开环增益 ≈ 11 V ÷ 10 万 ≈ 0.1 mV。',
+      sec: 'C Op-Amp', title: 'Transfer characteristic: the linear region is only ±0.1 mV wide', gS: { q: 'The super valve has no feedback at all, and the two input ports differ by 1 mV. Roughly what is the outlet?', o: ['Pinned at about ±11 V (saturated)', 'About 1 mV', 'About 100 V'], why: 'Gain about 100,000, so 1 mV should become 100 V, but the outlet cannot exceed the supply, so it pins at about ±11 V. The range where it works proportionally is only about ±0.1 mV, so an op-amp must have negative feedback to be used as an amplifier.' }, g: { q: 'The op-amp has no feedback at all, and the two inputs differ by 1 mV. Roughly what is the output?', o: ['Pinned at about ±11 V (saturated)', 'About 1 mV', 'About 100 V'], a: 0, why: 'Open-loop gain about 100,000; 1 mV × 100,000 = 100 V, but the output cannot exceed the supply, so it pins at about ±11 V. The linear region is only 11 V ÷ 100,000 ≈ ±0.1 mV wide — so an op-amp must have negative feedback to be used as an amplifier.' }, cam: cams.scope,
+      why: ['Last step: the op-amp has a gain of about 100,000; can we use it to amplify a signal directly?', 'The transfer characteristic plots input difference against output: how narrow the linear region is and when it saturates, at a glance.', 'Everyday: thermostats in fridges and water heaters use an op-amp as a comparator, deliberately letting it saturate | In the factory: transmitter front ends use it as an amplifier in the linear region; overcurrent and overvoltage protection uses it as a comparator.'],
+      whyS: ['Last step: the super valve is extremely sensitive; what happens if we use it directly?', 'Plot "difference between the two ports" against "outlet level" as a curve and see how narrow the usable range is.', 'Everyday: comparators in fridge and water-heater thermostats deliberately let it "hit the ceiling" | In the factory: overcurrent and overvoltage protection comparators deliberately let it "hit the ceiling" too.'],
+      note: 'The op-amp uses a behavioral model with offset voltage set to 0; a real op-amp has some offset of its own, often larger than this ±0.1 mV linear region, so open-loop its output usually sits right at one rail.',
+      q: 'With a gain of 100,000, what happens if we use it to amplify a signal directly?',
+      body: 'The inverting input is grounded and the non-inverting input gets a slowly sweeping voltage, from −0.3 mV to +0.3 mV. Look at the plot at the back (horizontal axis is the voltage difference between the two inputs, vertical axis is the output voltage; such a plot of "how output follows input" is called the <b>transfer characteristic</b>):<br>• Only when <b>u_P − u_N</b> is within ±0.1 mV does the output change proportionally: u_O = A_od·(u_P − u_N) — the <b>linear region</b>;<br>• A little more and the output pins near the supply rails (about ±11 V) and cannot move — <b>saturation</b>.<br>An ordinary signal of even 1 mV already pushes it into saturation. So an op-amp is <b>almost never used "naked"</b>: either you deliberately saturate it (as a comparator, covered later), or you add <b>negative feedback</b> to lower and stabilise the gain (the stars of chapters 10 and 11).',
+      bodyS: 'Apply a very small back-and-forth push to the non-inverting port (±0.3 mV).<br>Only when the difference between the two ports is within ±0.1 mV does the outlet change proportionally. A little more and the outlet pins at the ceiling or drops to the floor and stays there.<br>So the super valve is almost never used "naked": either you deliberately open it all the way (the comparator later), or you connect the outlet back to the input and let it steady itself (negative feedback — a first look next).',
+      mis: '"The op-amp output can reach the supply voltage" — generally 1–2 V below the supply (here ±11 V), called the maximum output voltage U_OM; only rail-to-rail op-amps come close to the supply.',
+      one: 'Open-loop gain of an op-amp is huge: the linear region is only about ±0.1 mV; a little more saturates.', oneS: 'The super valve is too sensitive: a tiny difference opens it fully or shuts it dead.',
+      next: 'So how do we make it work proportionally? First look at the simplest hookup.',
+      hard: 'Ideal op-amp: A_od → ∞, r_id → ∞, r_o → 0, K_CMR → ∞, bandwidth → ∞. For real parameters see the datasheet: open-loop gain, offset voltage, bias current, gain-bandwidth product, slew rate…<br>Where it comes from: push the real parameters to their limits (infinite gain and input resistance, zero output resistance) and hand calculations become much simpler; afterwards check the error against the real datasheet values. Linear-region width ≈ maximum output voltage ÷ open-loop gain ≈ 11 V ÷ 100,000 ≈ 0.1 mV.',
       labels: LBL(), enter() { setup({ P: { mode: 'opamp', sig: 'sweep', sweep: 0.3e-3 }, view: { scope: 1, scopeMode: 'load' } }); },
-      tick() { W.scopeDirty = true; W.info = `u_P − u_N = <b>${((net.v('inp') - net.v('inn')) * 1e3).toFixed(3)} mV</b> · u_O = <b>${fV(net.v('out'))}</b>` + (Math.abs(net.v('out')) > 10 ? ' · <b>饱和</b>' : ' · 线性区'); }
+      tick() { W.scopeDirty = true; W.info = `u_P − u_N = <b>${((net.v('inp') - net.v('inn')) * 1e3).toFixed(3)} mV</b> · u_O = <b>${fV(net.v('out'))}</b>` + (Math.abs(net.v('out')) > 10 ? ' · <b>Saturated</b>' : ' · Linear region'); }
     });
     S.push({
-      sec: 'C Op-Amp', title: '预告：把输出接回反相端——电压跟随器', cam: cams.scope,
-      why: ['上一步：开环线性区只有 ±0.1 mV，稍大一点就饱和。', '把输出接回反相端（负反馈）：输出被拉住、跟着输入走，运放才能按比例工作。', '日常：话筒放大、音量调节里靠负反馈把倍数稳住｜工业现场：电压跟随器给 ADC 做缓冲，夹在传感器与 ADC 之间。'],
-      whyS: ['上一步：超级阀门太灵敏，一推就顶到头。', '把出口接回 − 口：出口一偏就自己往回拉，稳稳跟着 + 口走。', '日常里：话筒放大、音量调节里靠负反馈把倍数稳住｜工厂里：电压跟随器给 ADC 做缓冲，夹在传感器与 ADC 之间。'],
-      noteS: '比喻里出口“高了再往回关”像要等一会儿；真实运放反应极快，但也不是瞬间——反应速度有限，频率响应和负反馈两章会讲到它的后果。',
-      q: '那怎么让它乖乖地按比例工作？先看一个最简单的接法。',
-      body: '新零件：一根导线，把<b>输出接回反相输入端</b>。同相端加一个 ±2 V 的信号（比线性区大 2 万倍）。<br>结果输出一点也不饱和，<b>和输入一模一样</b>！原因：输出一旦比输入高一点，反相端就跟着高一点，u_P − u_N 变负，输出马上被拉回来；低了也一样。它总在把差值推回到 ≈ 0（只差几十微伏）——这叫<b>负反馈</b>。两个输入端电压几乎相等，叫<b>"虚短"</b>。<br>输出 = 输入，这个电路叫<b>电压跟随器</b>，和第 6 章的射极跟随器一个用处（缓冲），但准得多。下一章先看频率响应，第 10 章起专门讲负反馈。',
-      bodyS: '新零件：一根管子，把出口的水位接回 − 口。+ 口接一个大幅来回推的活塞（±2，比阀门能放大的范围大 2 万倍）。<br>本以为出口会顶到头，可它却和活塞一模一样地跟着走。出口一高，− 口跟着高，阀门马上往回关；一低就往回开。<br>出口被拴在 + 口的水位上，两口水位几乎一样。这叫跟随器。<br>这种“把出口的动静送回去抵消它”的做法，叫负反馈，第 10 章专门讲。',
-      mis: '"跟随器放大倍数是 1，没有用"——它的输入电阻极大、输出电阻极小，用来隔离前后级（缓冲）。',
-      note: '运放用的是"行为模型"（只描述输入输出关系），不是真的 20 多只三极管；但它的增益、饱和、带宽和真实运放一致。',
-      one: '输出接回反相端：负反馈让 u_N ≈ u_P（虚短），输出跟随输入。', oneS: '出口接回 − 口：出口水位被拴在 + 口水位上。',
-      next: '自己动手，或者直接看回放。',
+      sec: 'C Op-Amp', title: 'Preview: connect the output back to the inverting input — the voltage follower', cam: cams.scope,
+      why: ['Last step: the open-loop linear region is only ±0.1 mV; a little more saturates.', 'Connect the output back to the inverting input (negative feedback): the output is held in line and follows the input, and only then does the op-amp work proportionally.', 'Everyday: microphone amplifiers and volume controls rely on negative feedback to hold the gain steady | In the factory: a voltage follower buffers an ADC, sitting between the sensor and the ADC.'],
+      whyS: ['Last step: the super valve is too sensitive; one push pins it at the ceiling.', 'Connect the outlet back to the − port: as soon as the outlet strays it pulls itself back, steadily following the + port.', 'Everyday: microphone amplifiers and volume controls rely on negative feedback to hold the gain steady | In the factory: a voltage follower buffers an ADC, sitting between the sensor and the ADC.'],
+      noteS: 'In the analogy, the outlet "closing back when it is high" seems to take a moment; a real op-amp reacts extremely fast, but not instantly — its speed is finite, and the frequency-response and feedback chapters cover the consequences.',
+      q: 'So how do we make it work proportionally? First look at the simplest hookup.',
+      body: 'New part: one wire connecting the <b>output back to the inverting input</b>. Apply a ±2 V signal to the non-inverting input (20,000 times the linear region).<br>Result: the output does not saturate at all — it is <b>identical to the input</b>! Why: as soon as the output rises a little above the input, the inverting input rises too, u_P − u_N goes negative, and the output is immediately pulled back; the same if it drops. It keeps pushing the difference back to ≈ 0 (only tens of microvolts remain) — this is <b>negative feedback</b>. The two input voltages are almost equal — a <b>"virtual short"</b>.<br>Output = input: this circuit is a <b>voltage follower</b>, serving the same purpose as the emitter follower of chapter 6 (buffering), only much more accurate. Next chapter looks at frequency response; chapter 10 onwards is devoted to negative feedback.',
+      bodyS: 'New part: a pipe connecting the outlet level back to the − port. The + port gets a large back-and-forth piston (±2, 20,000 times the range the valve can amplify).<br>You would expect the outlet to hit the ceiling, yet it follows the piston exactly. When the outlet goes up, the − port goes up too and the valve closes back at once; when it goes down, it opens back.<br>The outlet is tied to the + port\'s level; the two levels are almost the same. This is a follower.<br>This trick of "sending the outlet\'s motion back to cancel it" is called negative feedback; chapter 10 covers it.',
+      mis: '"A follower has a gain of 1, so it is useless" — its input resistance is huge and its output resistance tiny; it isolates the stages before and after it (buffering).',
+      note: 'The op-amp uses a "behavioral model" (describes only the input-output relation), not really twenty-odd transistors; but its gain, saturation and bandwidth match a real op-amp.',
+      one: 'Output back to the inverting input: negative feedback makes u_N ≈ u_P (virtual short), and the output follows the input.', oneS: 'Outlet back to the − port: the outlet level is tied to the + port\'s level.',
+      next: 'Try it yourself, or jump straight to the recap.',
       labels: LBL(), enter() { setup({ P: { mode: 'opamp', sig: 'big', inLabel: 'u_P', outLabel: 'u_O' }, view: { scope: 1 } }); W.info = ''; this.done = false; },
-      tick(t) { if (t > 3 && !this.done) { this.done = true; P.mode = 'follow'; P.isNew = 'RF'; sync(); } W.info = (this.done ? '已接成跟随器 · ' : '开环（没有反馈）· ') + `u_P = <b>${fV(net.v('inp'))}</b> · u_O = <b>${fV(net.v('out'))}</b> · u_P − u_N = <b>${Math.abs((net.v('inp') - net.v('inn')) * 1e6) < 0.5 ? '0' : ((net.v('inp') - net.v('inn')) * 1e6).toFixed(0)} µV</b>`; }
+      tick(t) { if (t > 3 && !this.done) { this.done = true; P.mode = 'follow'; P.isNew = 'RF'; sync(); } W.info = (this.done ? 'Connected as a follower · ' : 'Open loop (no feedback) · ') + `u_P = <b>${fV(net.v('inp'))}</b> · u_O = <b>${fV(net.v('out'))}</b> · u_P − u_N = <b>${Math.abs((net.v('inp') - net.v('inn')) * 1e6) < 0.5 ? '0' : ((net.v('inp') - net.v('inn')) * 1e6).toFixed(0)} µV</b>`; }
     });
     S.push({
-      sec: 'C Op-Amp', title: '自己玩：运放开环 / 跟随', cam: cams.scope, play: 'C',
-      q: '亲手试试：开环时输入差多大会饱和？接成跟随器后呢？',
-      body: '拖动 u_P 和 u_N（单位 mV），切换"开环 / 跟随器"。试试：① 开环时让 u_P − u_N = 0.05 mV、0.2 mV，看输出；② 开环增益从 10 万降到 1 万，线性区变宽多少？③ 跟随器时，u_P 拖到多少输出都跟着。',
-      bodyS: '先让超级阀门光着用（开环）。两个输入口的水位可以分别拖，单位是 mV，非常非常小：<br>① 把 u_P 拖到 0.05 mV、u_N 留在 0：两口之差在线性区里，出口水位成比例地变；再拖到 0.2 mV：出口一下顶到约 11 V 的天花板。<br>② 把“开环增益”从 10^5 拖到 10^4：阀门没那么灵敏了，能成比例工作的范围宽了 10 倍。<br>③ “接法”点成“跟随器”（出口接回 − 口），再随便拖 u_P：出口水位一直跟着它走。<br>后面的图横轴是两口之差，竖轴是出口水位。',
-      one: '开环：极小的输入差就饱和；加了负反馈：稳稳地按比例工作。', next: '下一章：频率响应。',
+      sec: 'C Op-Amp', title: 'Your turn: op-amp open loop / follower', cam: cams.scope, play: 'C',
+      q: 'Try it yourself: how large an input difference saturates it open-loop? And as a follower?',
+      body: 'Drag u_P and u_N (in mV) and switch between "open loop / follower". Try: ① open-loop with u_P − u_N = 0.05 mV and 0.2 mV, watch the output; ② lower the open-loop gain from 100,000 to 10,000 — how much wider does the linear region get? ③ as a follower, drag u_P anywhere and the output follows.',
+      bodyS: 'First let the super valve run naked (open loop). The two input ports\' levels can be dragged separately, in mV — very, very small:<br>① Drag u_P to 0.05 mV, leaving u_N at 0: the difference is inside the linear region, so the outlet level changes proportionally; drag it to 0.2 mV: the outlet pins at the ceiling of about 11 V.<br>② Drag "open-loop gain" from 10^5 to 10^4: the valve is less sensitive and the proportional range is 10 times wider.<br>③ Set "hookup" to "follower" (outlet back to the − port), then drag u_P freely: the outlet level keeps following it.<br>The plot behind has the difference between the two ports on the horizontal axis and the outlet level on the vertical axis.',
+      one: 'Open loop: a tiny input difference saturates it; with negative feedback: it works proportionally and steadily.', next: 'Next chapter: frequency response.',
       labels: LBL(), enter() { setup({ P: { mode: 'opamp' }, view: { scope: 1, scopeMode: 'load' } }); },
       tick() { sync(); W.scopeDirty = true; W.info = `u_P − u_N = <b>${((net.v('inp') - net.v('inn')) * 1e3).toFixed(4)} mV</b> · u_O = <b>${fV(net.v('out'))}</b>`; },
       knobs: [
-        { type: 'chips', label: '接法', opts: [['opamp', '开环'], ['follow', '跟随器']], cur: () => P.mode, on: v => { P.mode = v; } },
+        { type: 'chips', label: 'Hookup', opts: [['opamp', 'Open loop'], ['follow', 'Follower']], cur: () => P.mode, on: v => { P.mode = v; } },
         { k: 'up', label: 'u_P', min: -0.5, max: 0.5, step: 0.005, get: () => P.up * 1e3, set: v => P.up = v / 1e3, fmt: v => v.toFixed(3) + ' mV' },
         { k: 'un', label: 'u_N', min: -0.5, max: 0.5, step: 0.005, get: () => P.un * 1e3, set: v => P.un = v / 1e3, fmt: v => v.toFixed(3) + ' mV' },
-        { k: 'AOL', label: '开环增益', min: 3, max: 6, step: 0.1, get: () => Math.log10(P.AOL), set: v => P.AOL = Math.pow(10, v), fmt: v => '10^' + v.toFixed(1) }]
+        { k: 'AOL', label: 'Open-loop gain', min: 3, max: 6, step: 0.1, get: () => Math.log10(P.AOL), set: v => P.AOL = Math.pow(10, v), fmt: v => '10^' + v.toFixed(1) }]
     });
     S.push({
-      sec: 'D Recap', title: '回放：运放是怎么长出来的', cam: cams.board,
-      q: '回头看：运放是怎么一步步长出来的？',
-      body: '<b>镜像电流源</b>（两只一样的管子，电流照抄）→ <b>电阻负载的矛盾</b>（R_c 大了，直流压不住）→ <b>有源负载</b>（电流源当负载，增益上千）→ <b>拼起来</b>（差分输入级 + 中间级 + 输出级 + 偏置 = 运放，缩成三角形）→ <b>开环太灵敏</b>（线性区 ±0.1 mV）→ <b>负反馈</b>（输出接回反相端，乖乖跟随）。',
-      bodyS: '<b>两个一样的阀门照抄流量</b>（镜像电流源 = 定量泵）→ <b>细管负载的矛盾</b>（管子越细晃得越大，平时水位却掉光）→ <b>定量泵当负载</b>（平时不费高度，放大上千倍）→ <b>拼成超级阀门</b>（对称阀门 + 定量泵阀门 + 出口阀门 = 运放，画成三角形）→ <b>光着用太灵敏</b>（两口差 ±0.1 mV 就顶到头）→ <b>出口接回 − 口</b>（负反馈，出口乖乖跟着 + 口走）。',
-      one: '运放 = 一堆三极管的"合体"；用它离不开负反馈。', next: '下一章：频率响应。',
+      sec: 'D Recap', title: 'Recap: how the op-amp grew', cam: cams.board,
+      q: 'Looking back: how did the op-amp grow step by step?',
+      body: '<b>Current mirror</b> (two identical transistors, current copied) → <b>the resistive-load conflict</b> (larger R_c, DC cannot afford it) → <b>active load</b> (current source as load, gain in the thousands) → <b>put it together</b> (differential input stage + intermediate stage + output stage + bias = op-amp, shrunk to a triangle) → <b>open loop is too sensitive</b> (linear region ±0.1 mV) → <b>negative feedback</b> (output back to the inverting input, it follows steadily).',
+      bodyS: '<b>Two identical valves copy the flow</b> (current mirror = metering pump) → <b>the narrow-tube load conflict</b> (the narrower the tube, the bigger the swing, but the steady level drops away) → <b>metering pump as load</b> (no height lost in steady state, gain in the thousands) → <b>put together into a super valve</b> (symmetric valves + metering-pump valve + output valve = op-amp, drawn as a triangle) → <b>too sensitive naked</b> (a ±0.1 mV difference pins it at the ceiling) → <b>outlet back to the − port</b> (negative feedback, the outlet follows the + port steadily).',
+      one: 'Op-amp = a "fusion" of a bunch of transistors; you cannot use it without negative feedback.', next: 'Next chapter: frequency response.',
       labels: LBL(), enter() { setup({ P: { mode: 'mirror' } }); this.s = 0; },
       tick(t) { const plan = [[2.5, () => { P.mode = 'cer'; tune(); }], [5, () => { P.mode = 'cea'; P.isNew = 'T3'; tune(); }], [7.5, () => { P.mode = 'opamp'; P.isNew = 'OA'; }], [10, () => { P.mode = 'follow'; P.isNew = 'RF'; P.sig = 'big'; }]]; while (this.s < plan.length && t > plan[this.s][0]) { plan[this.s][1](); this.s++; sync(); } }
     });

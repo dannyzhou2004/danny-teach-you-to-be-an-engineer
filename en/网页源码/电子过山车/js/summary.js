@@ -37,99 +37,99 @@
       { k: 'div', t: 'R_b1, R_b2 pin down U_B', d: 'The divider current is much larger than the base current, so U_B hardly moves', f: 'U_B ≈ V_CC·R_b2/(R_b1 + R_b2)' },
       { k: 'cap', t: 'C_e bypasses', d: 'DC stays just as stable, while AC goes around R_e and the gain comes back', f: 'A_u ≈ −R_L′/R_e → −β·R_L′/r_be' }
     ] },
-    6: { t: '三种组态：各有所长', f: [
-      { k: 'amp', t: '共射', d: '电压放大大，但输入电阻不大、输出电阻不小', f: 'A_u = −β·R_L′/r_be' },
-      { k: 'buf', t: '共集（射极跟随器）', d: 'A_u ≈ 1，输入电阻大、输出电阻小：当缓冲', f: 'R_i ≈ (1+β)R_e′' },
-      { k: 'cb', t: '共基', d: '同相放大，输入电阻只有十几欧，高频好', f: 'R_i ≈ r_be/(1+β)' },
-      { k: 'tbl', t: '怎么选', d: '要增益用共射，要带负载/接高内阻源用共集，要高频用共基' }
+    6: { t: 'Three configurations: each has its strengths', f: [
+      { k: 'amp', t: 'Common emitter', d: 'Large voltage gain, but the input resistance is not high and the output resistance is not low', f: 'A_u = −β·R_L′/r_be' },
+      { k: 'buf', t: 'Common collector (emitter follower)', d: 'A_u ≈ 1, high input resistance, low output resistance: use it as a buffer', f: 'R_i ≈ (1+β)R_e′' },
+      { k: 'cb', t: 'Common base', d: 'Non-inverting amplification, input resistance of only some ten ohms, good at high frequency', f: 'R_i ≈ r_be/(1+β)' },
+      { k: 'tbl', t: 'How to choose', d: 'Need gain: common emitter. Driving a load or a high-resistance source: common collector. Need high frequency: common base.' }
     ] },
-    7: { t: '多级与差分：放大"差"，压住"共"', f: [
-      { k: 'dc', t: '直接耦合', d: '电容挡慢信号，去掉电容就能放大直流' },
-      { k: 'drift', t: '零点漂移', d: '温度一变，输出自己漂', s: '没人动阀门，水位自己跑' },
-      { k: 'diff', t: '两只一样的管子取差', d: '漂移两边一样，相减抵消' },
-      { k: 'tail', t: '长尾 / 恒流源', d: '差模照样放大，共模被尾巴压住', f: 'K_CMR = |A_d/A_c|' }
+    7: { t: 'Multistage and differential: amplify the "difference", suppress the "common"', f: [
+      { k: 'dc', t: 'Direct coupling', d: 'Capacitors block slow signals; remove them and you can amplify DC' },
+      { k: 'drift', t: 'Zero drift', d: 'When temperature changes, the output drifts on its own', s: 'Nobody touches the valve, yet the water level wanders' },
+      { k: 'diff', t: 'Take the difference of two identical transistors', d: 'The drift is the same on both sides and cancels when you subtract' },
+      { k: 'tail', t: 'Long tail / constant-current source', d: 'The differential mode is amplified as before; the tail holds the common mode down', f: 'K_CMR = |A_d/A_c|' }
     ] },
-    8: { t: '集成运放：几级拼成一个三角形', f: [
-      { k: 'mirror', t: '电流镜', d: '一只管子定电流，另一只照抄', s: '共用一根手柄的两个水龙头' },
-      { k: 'act', t: '有源负载', d: '电流源当 R_c：增益大、又不饱和', f: 'A_u ≈ −1500' },
-      { k: 'opa', t: '差分输入 + 中间级 + 输出级', d: '缩成一个三角形：运放', s: '超级阀门' },
-      { k: 'vtc', t: '开环只有 ±0.1 mV 线性区', d: '必须接反馈才能用', f: 'u_O = A_od(u_P − u_N)' }
+    8: { t: 'Integrated op-amp: several stages put together into a triangle', f: [
+      { k: 'mirror', t: 'Current mirror', d: 'One transistor sets the current, the other copies it', s: 'Two taps on one shared handle' },
+      { k: 'act', t: 'Active load', d: 'A current source as R_c: high gain without saturation', f: 'A_u ≈ −1500' },
+      { k: 'opa', t: 'Differential input + intermediate stage + output stage', d: 'Shrunk into one triangle: the op-amp', s: 'A super valve' },
+      { k: 'vtc', t: 'Open loop: only ±0.1 mV of linear range', d: 'It has to be used with feedback', f: 'u_O = A_od(u_P − u_N)' }
     ] },
-    9: { t: '频率响应：两头都会掉', f: [
-      { k: 'low', t: '低频掉', d: '耦合 / 旁路电容的容抗变大', f: 'X_C = 1/(2πfC)' },
-      { k: 'bode', t: '频率特性曲线', d: '横轴对数频率，中间平、两头掉', f: '−3 dB：0.707 倍' },
-      { k: 'cpi', t: '高频掉：结电容', d: 'C_π、C_μ 在高频把信号短路' },
-      { k: 'miller', t: '密勒效应', d: 'C_μ 被放大 (1 + |A|) 倍，成了最大的拦路虎', f: 'C_M ≈ (1 + |A|)·C_μ' },
-      { k: 'bw', t: '通频带', d: 'f_L 到 f_H 之间', f: 'BW = f_H − f_L' }
+    9: { t: 'Frequency response: both ends fall off', f: [
+      { k: 'low', t: 'Low-frequency roll-off', d: 'The reactance of the coupling / bypass capacitors grows', f: 'X_C = 1/(2πfC)' },
+      { k: 'bode', t: 'Frequency-response curve', d: 'Log frequency on the horizontal axis: flat in the middle, falling at both ends', f: '−3 dB: 0.707 times' },
+      { k: 'cpi', t: 'High-frequency roll-off: junction capacitance', d: 'At high frequencies C_π and C_μ short out the signal' },
+      { k: 'miller', t: 'Miller effect', d: 'C_μ is multiplied by (1 + |A|) and becomes the biggest obstacle', f: 'C_M ≈ (1 + |A|)·C_μ' },
+      { k: 'bw', t: 'Passband', d: 'Between f_L and f_H', f: 'BW = f_H − f_L' }
     ] },
-    10: { t: '负反馈：用增益换稳定', f: [
-      { k: 'open', t: '开环太大', d: '1 mV 就饱和成方波' },
-      { k: 'fb', t: '接回一部分输出', d: '只接回 F，闭环增益几乎只看 F', f: 'A_f = A/(1+AF) ≈ 1/F' },
-      { k: 'good', t: '换来的好处', d: 'A 变化不影响 A_f；带宽变宽；输出电阻变小' },
-      { k: 'pos', t: '接反 = 正反馈', d: '输出顶到电源一边，锁死' },
-      { k: 'osc', t: '延迟太多 = 自激', d: '相移转了半圈，负反馈变正反馈；补偿后停振' }
+    10: { t: 'Negative feedback: trading gain for stability', f: [
+      { k: 'open', t: 'Open-loop gain is huge', d: 'Just 1 mV saturates the output into a square wave' },
+      { k: 'fb', t: 'Feed back part of the output', d: 'Only the fraction F is fed back, so the closed-loop gain depends almost only on F', f: 'A_f = A/(1+AF) ≈ 1/F' },
+      { k: 'good', t: 'What you get in return', d: 'A_f hardly changes when A changes; the bandwidth widens; the output resistance drops' },
+      { k: 'pos', t: 'Wrong polarity = positive feedback', d: 'The output slams into one supply rail and stays stuck' },
+      { k: 'osc', t: 'Too much delay = self-oscillation', d: 'The phase shift turns halfway around, so negative feedback becomes positive feedback; compensation stops the oscillation' }
     ] },
-    11: { t: '运算电路：虚短 + 虚断', f: [
-      { k: 'inv', t: '反相比例', d: '输入电流全部流过 R_f', f: 'u_O = −(R_f/R_1)·u_I' },
-      { k: 'vg', t: '虚短、虚断、虚地', d: '负反馈下 u_P ≈ u_N，输入端不取电流' },
-      { k: 'sum', t: '求和、减法', d: '几路电流在虚地处相加', f: 'u_O = −R_f(u_1/R_1 + u_2/R_2)' },
-      { k: 'int', t: '积分 / 微分', d: '电容换进来：方波 → 三角波，三角波 → 方波', f: 'u_O = −(1/RC)∫u_I dt' }
+    11: { t: 'Op-amp circuits: virtual short + virtual open', f: [
+      { k: 'inv', t: 'Inverting amplifier', d: 'All the input current flows through R_f', f: 'u_O = −(R_f/R_1)·u_I' },
+      { k: 'vg', t: 'Virtual short, virtual open, virtual ground', d: 'With negative feedback u_P ≈ u_N, and the inputs draw no current' },
+      { k: 'sum', t: 'Summing and subtracting', d: 'Several currents add at the virtual ground', f: 'u_O = −R_f(u_1/R_1 + u_2/R_2)' },
+      { k: 'int', t: 'Integrator / differentiator', d: 'Swap in a capacitor: square wave → triangle wave, triangle wave → square wave', f: 'u_O = −(1/RC)∫u_I dt' }
     ] },
-    12: { t: '有源滤波：留下想要的频率', f: [
-      { k: 'noise', t: '信号 + 干扰', d: '300 Hz 有用信号上叠着 3 kHz 干扰' },
-      { k: 'rc', t: 'RC 低通', d: '电容把快的干扰分流到地', f: 'f_c = 1/(2πRC)' },
-      { k: 'load', t: '一接负载就变样', d: '无源滤波怕负载' },
-      { k: 'buf', t: '加跟随器：有源', d: '前面安心滤，后面安心用' },
-      { k: 'two', t: '二阶更陡；R、C 对调成高通', d: '干扰从 32% 降到 11%' }
+    12: { t: 'Active filters: keep the frequencies you want', f: [
+      { k: 'noise', t: 'Signal + interference', d: 'A 3 kHz interference sits on top of a 300 Hz wanted signal' },
+      { k: 'rc', t: 'RC low-pass', d: 'The capacitor shunts the fast interference to ground', f: 'f_c = 1/(2πRC)' },
+      { k: 'load', t: 'Connecting a load changes everything', d: 'Passive filters do not like loads' },
+      { k: 'buf', t: 'Add a follower: active', d: 'The RC stage can filter without worry, and the load can draw without worry' },
+      { k: 'two', t: 'Second order is steeper; swap R and C for a high-pass', d: 'Interference drops from 32% to 11%' }
     ] },
-    13: { t: '振荡与比较器：故意用正反馈', f: [
-      { k: 'cmp', t: '比较器', d: '开环运放：输入过门限，输出翻到一边' },
-      { k: 'hys', t: '滞回比较器', d: '正反馈给出两个门限，干扰不再让输出乱跳' },
-      { k: 'sq', t: '方波 / 三角波发生器', d: '滞回比较器 + RC（或积分器）自己翻来翻去' },
-      { k: 'wien', t: '文氏桥', d: '正反馈在 f_0 处 1/3，放大 3 倍刚好起振', f: 'f_0 = 1/(2πRC)，A ≥ 3' },
-      { k: 'amp', t: '稳幅', d: '二极管让幅度大时增益自动降到 3' }
+    13: { t: 'Oscillators and comparators: positive feedback on purpose', f: [
+      { k: 'cmp', t: 'Comparator', d: 'Open-loop op-amp: when the input crosses the threshold, the output flips to one side' },
+      { k: 'hys', t: 'Schmitt trigger', d: 'Positive feedback sets two thresholds, so interference no longer makes the output chatter' },
+      { k: 'sq', t: 'Square / triangle wave generator', d: 'A Schmitt trigger plus RC (or an integrator) keeps flipping by itself' },
+      { k: 'wien', t: 'Wien bridge', d: 'At f_0 positive feedback is 1/3; a gain of 3 is just enough to start oscillation', f: 'f_0 = 1/(2πRC), A ≥ 3' },
+      { k: 'amp', t: 'Amplitude stabilisation', d: 'Diodes automatically lower the gain to 3 when the amplitude grows' }
     ] },
-    14: { t: '功率放大：要力气，也要效率', f: [
-      { k: 'spk', t: '喇叭要大电流', d: '电压放大器带不动 8 Ω' },
-      { k: 'a', t: '甲类', d: '静态电流大，不响也发烫', f: 'η 很低' },
-      { k: 'pp', t: '乙类推挽', d: '两只管子轮流上，静态不耗电', f: 'η_max = π/4 ≈ 78.5%' },
-      { k: 'cross', t: '交越失真', d: '过零附近两只都没导通', s: '交接时两人手都松开' },
-      { k: 'ab', t: '甲乙类', d: '两只二极管预先偏置，交接不断', f: '静态约 17 mA' }
+    14: { t: 'Power amplification: muscle, and efficiency too', f: [
+      { k: 'spk', t: 'The speaker wants a big current', d: 'A voltage amplifier cannot drive 8 Ω' },
+      { k: 'a', t: 'Class A', d: 'Large quiescent current; hot even with no sound', f: 'η is very low' },
+      { k: 'pp', t: 'Class B push-pull', d: 'Two transistors take turns; no quiescent drain', f: 'η_max = π/4 ≈ 78.5%' },
+      { k: 'cross', t: 'Crossover distortion', d: 'Near the zero crossing neither transistor conducts', s: 'Both hands let go at the handover' },
+      { k: 'ab', t: 'Class AB', d: 'Two diodes pre-bias them, so the handover never breaks', f: 'Quiescent current about 17 mA' }
     ] },
-    15: { t: '直流电源：从插座到稳定的直流', f: [
-      { k: 'ac', t: '变压', d: '220 V 交流降到合适的峰值' },
-      { k: 'rect', t: '整流', d: '二极管让负半周也朝一个方向', f: 'U_O(AV) ≈ 0.9·U_2（桥式）' },
-      { k: 'cap', t: '电容滤波', d: '在鼓包之间补水，纹波变小', f: '纹波 ≈ I_O/(2fC)' },
-      { k: 'zen', t: '稳压管', d: '电网变化时输出不动；电流大了带不动', s: '溢流阀' },
-      { k: 'reg', t: '串联型稳压', d: '调整管 + 误差放大，像三端稳压器 7805', f: 'U_O = U_Z(1 + R_1/R_2)' }
+    15: { t: 'DC power supply: from the wall socket to steady DC', f: [
+      { k: 'ac', t: 'Transformer', d: '220 V AC is stepped down to a suitable peak value' },
+      { k: 'rect', t: 'Rectification', d: 'Diodes make the negative half-cycle flow the same way too', f: 'U_O(AV) ≈ 0.9·U_2 (bridge)' },
+      { k: 'cap', t: 'Capacitor filter', d: 'Tops up the water between humps, so the ripple gets smaller', f: 'ripple ≈ I_O/(2fC)' },
+      { k: 'zen', t: 'Zener diode', d: 'When the mains varies the output stays put; it cannot cope when the current gets large', s: 'relief valve' },
+      { k: 'reg', t: 'Series regulator', d: 'Pass transistor + error amplifier, like a 7805 three-terminal regulator', f: 'U_O = U_Z(1 + R_1/R_2)' }
     ] },
-    16: { t: 'MOS 共源放大：栅极不取电流，也要偏置', f: [
-      { k: 'gate', t: '栅极接地 = 截止', d: '栅极电流为零，但 U_GS 要超过 U_th 才有沟道；直接接地，U_D = V_DD，不放大', s: '电磁铁不耗水，但水压要过最低吸力', f: 'U_GS > U_th' },
-      { k: 'div', t: 'R_g1、R_g2 分压 + R_s', d: 'U_G 由分压定，U_GS = U_G − I_D·R_s；解平方律，舍去使 U_GS < U_th 的根', s: '两根细管分出水压，出口细管自动刹车', f: 'I_D = K(U_GS − U_th)²' },
-      { k: 'q', t: 'Q 点在恒流区中间', d: 'I_D = 0.5 mA，U_GS = 3 V，U_D = 7 V，U_DS ≥ U_GS − U_th', f: 'U_G = V_DD·R_g2/(R_g1 + R_g2)' },
-      { k: 'amp', t: '跨导 g_m 与放大倍数', d: 'g_m = 2K(U_GS − U_th) = 1 mS；有 C_s：A_u = −g_m R_d = −10，去掉 C_s 只剩 −3.3', s: '吸力多一点，流量多多少', f: 'A_u = −g_m R_d' },
-      { k: 'buf', t: '输入电阻大', d: 'R_i = R_g1 ∥ R_g2 = 66.7 kΩ，比共射（约 1.3 kΩ）大得多；选讲共漏：A_u ≈ 0.67，输出电阻小', f: 'R_i = R_g1 ∥ R_g2' }
+    16: { t: 'MOS common-source amplifier: the gate draws no current, but it still needs biasing', f: [
+      { k: 'gate', t: 'Gate tied to ground = cutoff', d: 'The gate current is zero, but U_GS must exceed U_th for a channel to exist; tied straight to ground, U_D = V_DD and there is no amplification', s: 'The electromagnet uses no water, but the pressure still has to beat the minimum pull', f: 'U_GS > U_th' },
+      { k: 'div', t: 'R_g1, R_g2 divider + R_s', d: 'The divider sets U_G, and U_GS = U_G − I_D·R_s; solve the square law and reject the root with U_GS < U_th', s: 'Two thin pipes split the pressure, and the outlet pipe brakes automatically', f: 'I_D = K(U_GS − U_th)²' },
+      { k: 'q', t: 'Q point in the middle of the constant-current region', d: 'I_D = 0.5 mA, U_GS = 3 V, U_D = 7 V, U_DS ≥ U_GS − U_th', f: 'U_G = V_DD·R_g2/(R_g1 + R_g2)' },
+      { k: 'amp', t: 'Transconductance g_m and voltage gain', d: 'g_m = 2K(U_GS − U_th) = 1 mS; with C_s: A_u = −g_m R_d = −10, without C_s only −3.3', s: 'A little more pull, how much more flow?', f: 'A_u = −g_m R_d' },
+      { k: 'buf', t: 'Large input resistance', d: 'R_i = R_g1 ∥ R_g2 = 66.7 kΩ, far larger than common emitter (about 1.3 kΩ); optional common-drain: A_u ≈ 0.67, low output resistance', f: 'R_i = R_g1 ∥ R_g2' }
     ] },
-    17: { t: '运放的实际使用：纸上算对，板上还要补四个细节', f: [
-      { k: 'amp', t: '标准电路', d: '同相放大器 R_f = 10 kΩ、R_1 = 1 kΩ：增益 11，0.2 V 输入 → 2.2 V 输出，闭环带宽约 GBW/11 = 91 kHz', s: '回流细管定下放大 11 倍', f: 'A = 1 + R_f/R_1' },
-      { k: 'buf', t: '电源去耦', d: '电源线杂散电感 100 nH，输出级 20 mA/10 ns 的突变顶出约 210 mV 毛刺；0.1 µF 贴着电源脚约 22 mV，3 cm 远约 47 mV', s: '备用小水箱要贴着供水口放', f: 'U = L·di/dt' },
-      { k: 'gate', t: '输入保护', d: 'R_in = 10 kΩ + 两只二极管：误接 30 V 时输入脚夹在约 ±12.7 V，电流约 1.73 mA', s: '限流细管 + 单向阀把高水位引走', f: 'I = (30 − 12.7)/R_in' },
-      { k: 'clip', t: '容性负载与 R_iso', d: '100 nF 电缆：相位裕度约 33°，过冲约 38%；串 47 Ω 后约 74°，过冲约 1.9%，1 kHz 衰减约 0.04%', s: '出口串一根小细管，不再冲过头', f: 'f = 1/(2π·R_iso·C_L) ≈ 33.9 kHz' },
-      { k: 'div', t: '单电源：偏置与轨到轨', d: '2.5 V 偏置让输出在 0.3 ~ 4.7 V；普通运放只有 1.5 ~ 3.5 V（0.2 V 输入约 70% 削顶），轨到轨 0.05 ~ 4.95 V', s: '垫半高水位；出口能晃多大看阀门', f: '2.5 V ± 2.2 V' }
+    17: { t: 'Using an op-amp in practice: right on paper, but the board needs four more details', f: [
+      { k: 'amp', t: 'The standard circuit', d: 'Non-inverting amplifier with R_f = 10 kΩ and R_1 = 1 kΩ: gain 11, 0.2 V in → 2.2 V out, closed-loop bandwidth about GBW/11 = 91 kHz', s: 'The recirculation pipe sets a gain of 11', f: 'A = 1 + R_f/R_1' },
+      { k: 'buf', t: 'Supply decoupling', d: '100 nH of stray inductance in the supply line; the output stage\'s 20 mA/10 ns step produces about 210 mV of spike; a 0.1 µF capacitor right at the pin gives about 22 mV, 3 cm away about 47 mV', s: 'The spare little water tank has to sit right next to the supply outlet', f: 'U = L·di/dt' },
+      { k: 'gate', t: 'Input protection', d: 'R_in = 10 kΩ + two diodes: with 30 V accidentally applied, the input pin is clamped at about ±12.7 V and the current is about 1.73 mA', s: 'A current-limiting thin pipe plus check valves drain off the high water', f: 'I = (30 − 12.7)/R_in' },
+      { k: 'clip', t: 'Capacitive load and R_iso', d: '100 nF cable: phase margin about 33°, overshoot about 38%; adding 47 Ω gives about 74° and 1.9% overshoot, with about 0.04% attenuation at 1 kHz', s: 'A small thin pipe at the outlet stops it from overshooting', f: 'f = 1/(2π·R_iso·C_L) ≈ 33.9 kHz' },
+      { k: 'div', t: 'Single supply: biasing and rail-to-rail', d: 'A 2.5 V bias lets the output swing from 0.3 to 4.7 V; an ordinary op-amp only manages 1.5 to 3.5 V (about 70% clipped at 0.2 V input), rail-to-rail 0.05 to 4.95 V', s: 'Pad the water to half height; how far the outlet can swing depends on the valve', f: '2.5 V ± 2.2 V' }
     ] },
-    18: { t: '调试与测量：量的动作本身会改变电路', f: [
-      { k: 'div', t: '万用表也有输入电阻', d: '10 V 经 1 MΩ/1 MΩ 分压，理论 5.00 V；10 MΩ 的表读 4.76 V（−4.8%），换 100 kΩ 分压只差 0.5%', s: '水表的测量细管会偷喝一点水', f: 'U = 10 × (R_2∥R_m)/(R_1 + R_2∥R_m)' },
-      { k: 'buf', t: '探头 ×1 与 ×10', d: '信号源内阻 10 kΩ：×1（120 pF）上升时间约 2.64 µs，×10（15 pF）约 0.33 µs；1 MHz 基波只通过 0.13 与 0.73', s: '探头是个小水盆，灌满要时间', f: 't_r = 2.2·R_s·C' },
-      { k: 'clip', t: '探头补偿', d: 'C_1 = R_2C_2/R_1 = 15 pF 方波才平；12 pF 只有 82%，18 pF 冲到 118%', s: '拧小水盆，两边比例要一样', f: 'R_1C_1 = R_2C_2' },
-      { k: 'gate', t: '接地夹与带宽', d: '100 nH 长接地夹在约 130 MHz 振铃，过冲约 36%（弹簧针 10 nH 不振铃）；100 MHz 示波器看 5 ns 边沿显示约 6.1 ns', s: '长回水管惯性大；记录仪也有反应速度', f: 't_r = 0.35/BW' },
-      { k: 'amp', t: '耦合、触发与分级排查', d: 'AC 耦合让 50 mV 纹波在 10 mV/格占 5 格；触发电平设在信号里画面才稳；故障先查 V_CC，再查 U_B ≈ 2.28 V、U_C ≈ 7.32 V，再看信号（增益 −159，C_e 开路 −2.9）', s: '顺着水流方向一级一级查', f: '电源 → 静态 → 信号' }
+    18: { t: 'Debugging and measurement: the act of measuring changes the circuit', f: [
+      { k: 'div', t: 'Multimeters have input resistance too', d: '10 V across a 1 MΩ/1 MΩ divider should give 5.00 V; a 10 MΩ meter reads 4.76 V (−4.8%); with a 100 kΩ divider the difference is only 0.5%', s: 'The meter\'s thin measuring tube drinks a little water', f: 'U = 10 × (R_2∥R_m)/(R_1 + R_2∥R_m)' },
+      { k: 'buf', t: 'Probes: ×1 and ×10', d: 'Signal source resistance 10 kΩ: ×1 (120 pF) rise time about 2.64 µs, ×10 (15 pF) about 0.33 µs; the 1 MHz fundamental only passes 0.13 and 0.73', s: 'A probe is a little water basin; it takes time to fill', f: 't_r = 2.2·R_s·C' },
+      { k: 'clip', t: 'Probe compensation', d: 'Only with C_1 = R_2C_2/R_1 = 15 pF is the square wave flat; 12 pF gives only 82%, 18 pF shoots up to 118%', s: 'Twist the little basin until both sides have the same ratio', f: 'R_1C_1 = R_2C_2' },
+      { k: 'gate', t: 'Ground clip and bandwidth', d: 'A 100 nH long ground clip rings at about 130 MHz, about 36% overshoot (a 10 nH spring pin does not ring); a 100 MHz oscilloscope shows a 5 ns edge as about 6.1 ns', s: 'A long return pipe has a lot of inertia; the recorder has a reaction speed too', f: 't_r = 0.35/BW' },
+      { k: 'amp', t: 'Coupling, triggering and stage-by-stage troubleshooting', d: 'AC coupling puts 50 mV of ripple at 5 divisions on 10 mV/div; set the trigger level inside the signal to keep the picture steady; for a fault, check V_CC first, then U_B ≈ 2.28 V and U_C ≈ 7.32 V, then the signal (gain −159, with C_e open −2.9)', s: 'Follow the water flow and check stage by stage', f: 'supply → Q-point → signal' }
     ] },
-    19: { t: '信号调理链与 ADC：传感器 → 放大 → 滤波 → ADC', f: [
-      { k: 'amp', t: '放大到刚好占满量程', d: '称重电桥满量程 10 mV，不放大只占 3.3 V 量程的 0.3%（码 12，每码约 400 g）；仪放 G = 330（R_G = 152 Ω）后 3.3 V，码 4095，每码约 1.2 g', s: '小活塞推出的水位太低，先放大涨满量水尺', f: 'G = 1 + 50 kΩ/R_G' },
-      { k: 'div', t: '位数与 LSB', d: '12 位：1 LSB = 3.3 V/4096 = 0.806 mV，折到传感器端 2.44 µV；8 / 10 / 16 位为 39.1 / 9.77 / 0.153 µV；位数高不等于准', s: '量水尺切成多少格', f: '1 LSB = V_ref/2^N' },
-      { k: 'buf', t: '滤波去 50 Hz', d: '5 mV 的 50 Hz 干扰：一阶 RC（10 Hz）只剩 0.196（0.98 mV，约 400 码），不够；二阶 0.040（约 82 码）再加数字平均；稳定约 0.13 s', s: '细管加橡皮膜，一节不够，两节加平均', f: '|A| = 1/√(1 + (f/f₀)²)' },
-      { k: 'clip', t: '采样与混叠', d: '1 kHz 采样，900 Hz 被折成 100 Hz；10 Hz 抗混叠低通：一阶 55.6 µV ≈ 23 LSB，二阶 0.62 µV ≈ 0.25 LSB；必须在采样之前滤', s: '拍照太慢，快的被拍成假的慢', f: '|f − k·f_s|' },
-      { k: 'gate', t: '基准与 4–20 mA', d: '基准漂 0.1%：满量程码 4091.9，偏小 4.1 个 LSB（比例测量可抵消）；电流环线上电流不变，250 Ω 上 1–5 V，0 mA = 线断了', s: '刻度板会伸缩；管子再长水流不变', f: '码 = V_in/V_ref × 2^N' }
+    19: { t: 'The signal-conditioning chain and ADC: sensor → amplifier → filter → ADC', f: [
+      { k: 'amp', t: 'Amplify to just fill the range', d: 'Weighing bridge full scale 10 mV; without amplification it fills only 0.3% of the 3.3 V range (code 12, about 400 g per code); with an instrumentation amplifier G = 330 (R_G = 152 Ω) it becomes 3.3 V, code 4095, about 1.2 g per code', s: 'The little piston pushes the water level too low; amplify it first to fill the measuring stick', f: 'G = 1 + 50 kΩ/R_G' },
+      { k: 'div', t: 'Resolution and LSB', d: '12 bits: 1 LSB = 3.3 V/4096 = 0.806 mV, or 2.44 µV at the sensor; 8 / 10 / 16 bits give 39.1 / 9.77 / 0.153 µV; more bits does not mean more accurate', s: 'How many divisions the measuring stick is cut into', f: '1 LSB = V_ref/2^N' },
+      { k: 'buf', t: 'Filtering out 50 Hz', d: '5 mV of 50 Hz interference: a first-order RC (10 Hz) leaves only 0.196 (0.98 mV, about 400 codes), not enough; a second-order filter gives 0.040 (about 82 codes) plus digital averaging; settles in about 0.13 s', s: 'A thin tube plus a rubber membrane; one stage is not enough, two stages plus averaging', f: '|A| = 1/√(1 + (f/f₀)²)' },
+      { k: 'clip', t: 'Sampling and aliasing', d: 'Sampling at 1 kHz folds 900 Hz down to 100 Hz; a 10 Hz anti-aliasing low-pass: first order 55.6 µV ≈ 23 LSB, second order 0.62 µV ≈ 0.25 LSB; it has to filter before sampling', s: 'Take pictures too slowly and the fast ones come out as fake slow ones', f: '|f − k·f_s|' },
+      { k: 'gate', t: 'Reference and 4–20 mA', d: 'Reference drifts 0.1%: full-scale code 4091.9, about 4.1 LSB low (ratiometric measurement cancels it); in a current loop the current is the same along the wire, 1–5 V across 250 Ω, 0 mA = broken wire', s: 'The scale plate stretches and shrinks; however long the pipe, the flow stays the same', f: 'code = V_in/V_ref × 2^N' }
     ] }
   };
   /* 小图标：几笔线条示意（不追求像，只做视觉锚点） */

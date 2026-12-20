@@ -37,99 +37,99 @@
       { k: 'div', t: 'R_b1, R_b2 nageln U_B fest', d: 'Der Teilerstrom ist viel größer als der Basisstrom, U_B bewegt sich kaum', f: 'U_B ≈ V_CC·R_b2/(R_b1 + R_b2)' },
       { k: 'cap', t: 'C_e überbrückt', d: 'Gleichstrom bleibt genauso stabil, Wechselstrom geht an R_e vorbei, die Verstärkung ist wieder da', f: 'A_u ≈ −R_L′/R_e → −β·R_L′/r_be' }
     ] },
-    6: { t: '三种组态：各有所长', f: [
-      { k: 'amp', t: '共射', d: '电压放大大，但输入电阻不大、输出电阻不小', f: 'A_u = −β·R_L′/r_be' },
-      { k: 'buf', t: '共集（射极跟随器）', d: 'A_u ≈ 1，输入电阻大、输出电阻小：当缓冲', f: 'R_i ≈ (1+β)R_e′' },
-      { k: 'cb', t: '共基', d: '同相放大，输入电阻只有十几欧，高频好', f: 'R_i ≈ r_be/(1+β)' },
-      { k: 'tbl', t: '怎么选', d: '要增益用共射，要带负载/接高内阻源用共集，要高频用共基' }
+    6: { t: 'Die drei Grundschaltungen: jede mit ihren Stärken', f: [
+      { k: 'amp', t: 'Emitterschaltung', d: 'Große Spannungsverstärkung, aber kleiner Eingangs- und nicht gerade kleiner Ausgangswiderstand', f: 'A_u = −β·R_L′/r_be' },
+      { k: 'buf', t: 'Kollektorschaltung (Emitterfolger)', d: 'A_u ≈ 1, großer Eingangs- und kleiner Ausgangswiderstand: als Puffer', f: 'R_i ≈ (1+β)R_e′' },
+      { k: 'cb', t: 'Basisschaltung', d: 'Phasengleiche Verstärkung, Eingangswiderstand nur einige zehn Ohm, gut für hohe Frequenzen', f: 'R_i ≈ r_be/(1+β)' },
+      { k: 'tbl', t: 'Wie wählst du?', d: 'Für Verstärkung die Emitterschaltung, für schwere Lasten/Quellen mit hohem Innenwiderstand die Kollektorschaltung, für hohe Frequenzen die Basisschaltung' }
     ] },
-    7: { t: '多级与差分：放大"差"，压住"共"', f: [
-      { k: 'dc', t: '直接耦合', d: '电容挡慢信号，去掉电容就能放大直流' },
-      { k: 'drift', t: '零点漂移', d: '温度一变，输出自己漂', s: '没人动阀门，水位自己跑' },
-      { k: 'diff', t: '两只一样的管子取差', d: '漂移两边一样，相减抵消' },
-      { k: 'tail', t: '长尾 / 恒流源', d: '差模照样放大，共模被尾巴压住', f: 'K_CMR = |A_d/A_c|' }
+    7: { t: 'Mehrstufig & Differenz: die „Differenz“ verstärken, den „Gleichtakt“ unterdrücken', f: [
+      { k: 'dc', t: 'Direktkopplung', d: 'Ein Kondensator sperrt langsame Signale; ohne ihn kannst du auch Gleichspannung verstärken' },
+      { k: 'drift', t: 'Nullpunktdrift', d: 'Ändert sich die Temperatur, läuft der Ausgang von selbst davon', s: 'Niemand rührt das Ventil an, und der Wasserstand läuft trotzdem davon' },
+      { k: 'diff', t: 'Zwei gleiche Transistoren, die Differenz zählt', d: 'Die Drift ist auf beiden Seiten gleich und fällt bei der Subtraktion weg' },
+      { k: 'tail', t: 'Langer Schwanz / Konstantstromquelle', d: 'Gegentakt wird genauso verstärkt, Gleichtakt wird vom Schwanz gebremst', f: 'K_CMR = |A_d/A_c|' }
     ] },
-    8: { t: '集成运放：几级拼成一个三角形', f: [
-      { k: 'mirror', t: '电流镜', d: '一只管子定电流，另一只照抄', s: '共用一根手柄的两个水龙头' },
-      { k: 'act', t: '有源负载', d: '电流源当 R_c：增益大、又不饱和', f: 'A_u ≈ −1500' },
-      { k: 'opa', t: '差分输入 + 中间级 + 输出级', d: '缩成一个三角形：运放', s: '超级阀门' },
-      { k: 'vtc', t: '开环只有 ±0.1 mV 线性区', d: '必须接反馈才能用', f: 'u_O = A_od(u_P − u_N)' }
+    8: { t: 'Integrierter OPV: mehrere Stufen zu einem Dreieck zusammengesetzt', f: [
+      { k: 'mirror', t: 'Stromspiegel', d: 'Ein Transistor gibt den Strom vor, der andere kopiert ihn', s: 'Zwei Wasserhähne mit einem gemeinsamen Griff' },
+      { k: 'act', t: 'Aktive Last', d: 'Die Stromquelle als R_c: hohe Verstärkung, ohne in die Sättigung zu geraten', f: 'A_u ≈ −1500' },
+      { k: 'opa', t: 'Differenzeingang + Zwischenstufe + Ausgangsstufe', d: 'Zusammengeschrumpft zu einem Dreieck: der OPV', s: 'Das Superventil' },
+      { k: 'vtc', t: 'Leerlauf: linearer Bereich nur ±0.1 mV', d: 'Nur mit Rückkopplung nutzbar', f: 'u_O = A_od(u_P − u_N)' }
     ] },
-    9: { t: '频率响应：两头都会掉', f: [
-      { k: 'low', t: '低频掉', d: '耦合 / 旁路电容的容抗变大', f: 'X_C = 1/(2πfC)' },
-      { k: 'bode', t: '频率特性曲线', d: '横轴对数频率，中间平、两头掉', f: '−3 dB：0.707 倍' },
-      { k: 'cpi', t: '高频掉：结电容', d: 'C_π、C_μ 在高频把信号短路' },
-      { k: 'miller', t: '密勒效应', d: 'C_μ 被放大 (1 + |A|) 倍，成了最大的拦路虎', f: 'C_M ≈ (1 + |A|)·C_μ' },
-      { k: 'bw', t: '通频带', d: 'f_L 到 f_H 之间', f: 'BW = f_H − f_L' }
+    9: { t: 'Frequenzgang: An beiden Enden fällt die Verstärkung ab', f: [
+      { k: 'low', t: 'Tiefenabfall', d: 'Der Blindwiderstand von Koppel- / Überbrückungskondensatoren wird größer', f: 'X_C = 1/(2πfC)' },
+      { k: 'bode', t: 'Frequenzgangkurve', d: 'Waagerecht: Frequenz logarithmisch; in der Mitte flach, an beiden Enden fallend', f: '−3 dB: 0.707-fach' },
+      { k: 'cpi', t: 'Hochfrequenzabfall: Sperrschichtkapazitäten', d: 'C_π und C_μ schließen das Signal bei hohen Frequenzen kurz' },
+      { k: 'miller', t: 'Millereffekt', d: 'C_μ wird um (1 + |A|) vergrößert und wird zum größten Hindernis', f: 'C_M ≈ (1 + |A|)·C_μ' },
+      { k: 'bw', t: 'Durchlassbereich', d: 'zwischen f_L und f_H', f: 'BW = f_H − f_L' }
     ] },
-    10: { t: '负反馈：用增益换稳定', f: [
-      { k: 'open', t: '开环太大', d: '1 mV 就饱和成方波' },
-      { k: 'fb', t: '接回一部分输出', d: '只接回 F，闭环增益几乎只看 F', f: 'A_f = A/(1+AF) ≈ 1/F' },
-      { k: 'good', t: '换来的好处', d: 'A 变化不影响 A_f；带宽变宽；输出电阻变小' },
-      { k: 'pos', t: '接反 = 正反馈', d: '输出顶到电源一边，锁死' },
-      { k: 'osc', t: '延迟太多 = 自激', d: '相移转了半圈，负反馈变正反馈；补偿后停振' }
+    10: { t: 'Gegenkopplung: Stabilität gegen Verstärkung eingetauscht', f: [
+      { k: 'open', t: 'Leerlaufverstärkung zu groß', d: 'Schon 1 mV treibt sie in die Sättigung zum Rechteck' },
+      { k: 'fb', t: 'Einen Teil des Ausgangs zurückführen', d: 'Nur der Faktor F wird zurückgeführt; die geschlossene Verstärkung hängt fast nur von F ab', f: 'A_f = A/(1+AF) ≈ 1/F' },
+      { k: 'good', t: 'Der Gewinn', d: 'Änderungen von A wirken nicht auf A_f; die Bandbreite wächst; der Ausgangswiderstand sinkt' },
+      { k: 'pos', t: 'Falsch angeschlossen = Mitkopplung', d: 'Der Ausgang klebt an einer Versorgungsschiene und bleibt dort' },
+      { k: 'osc', t: 'Zu viel Verzögerung = Selbsterregung', d: 'Die Phasenverschiebung dreht sich um eine halbe Periode, aus Gegenkopplung wird Mitkopplung; mit Kompensation schwingt nichts mehr' }
     ] },
-    11: { t: '运算电路：虚短 + 虚断', f: [
-      { k: 'inv', t: '反相比例', d: '输入电流全部流过 R_f', f: 'u_O = −(R_f/R_1)·u_I' },
-      { k: 'vg', t: '虚短、虚断、虚地', d: '负反馈下 u_P ≈ u_N，输入端不取电流' },
-      { k: 'sum', t: '求和、减法', d: '几路电流在虚地处相加', f: 'u_O = −R_f(u_1/R_1 + u_2/R_2)' },
-      { k: 'int', t: '积分 / 微分', d: '电容换进来：方波 → 三角波，三角波 → 方波', f: 'u_O = −(1/RC)∫u_I dt' }
+    11: { t: 'Rechenschaltungen: virtueller Kurzschluss + virtueller Leerlauf', f: [
+      { k: 'inv', t: 'Invertierender Verstärker', d: 'Der gesamte Eingangsstrom fließt über R_f', f: 'u_O = −(R_f/R_1)·u_I' },
+      { k: 'vg', t: 'Virtueller Kurzschluss, virtueller Leerlauf, virtuelle Masse', d: 'Unter Gegenkopplung gilt u_P ≈ u_N, und die Eingänge ziehen keinen Strom' },
+      { k: 'sum', t: 'Summieren, Subtrahieren', d: 'Mehrere Ströme addieren sich am Punkt der virtuellen Masse', f: 'u_O = −R_f(u_1/R_1 + u_2/R_2)' },
+      { k: 'int', t: 'Integrieren / Differenzieren', d: 'Tausch den Kondensator ein: Rechteck → Dreieck, Dreieck → Rechteck', f: 'u_O = −(1/RC)∫u_I dt' }
     ] },
-    12: { t: '有源滤波：留下想要的频率', f: [
-      { k: 'noise', t: '信号 + 干扰', d: '300 Hz 有用信号上叠着 3 kHz 干扰' },
-      { k: 'rc', t: 'RC 低通', d: '电容把快的干扰分流到地', f: 'f_c = 1/(2πRC)' },
-      { k: 'load', t: '一接负载就变样', d: '无源滤波怕负载' },
-      { k: 'buf', t: '加跟随器：有源', d: '前面安心滤，后面安心用' },
-      { k: 'two', t: '二阶更陡；R、C 对调成高通', d: '干扰从 32% 降到 11%' }
+    12: { t: 'Aktive Filter: die gewünschte Frequenz behalten', f: [
+      { k: 'noise', t: 'Signal + Störung', d: 'Auf dem 300-Hz-Nutzsignal liegt eine 3-kHz-Störung' },
+      { k: 'rc', t: 'RC-Tiefpass', d: 'Der Kondensator leitet die schnelle Störung gegen Masse ab', f: 'f_c = 1/(2πRC)' },
+      { k: 'load', t: 'Mit Last ändert sich alles', d: 'Passive Filter reagieren empfindlich auf die Last' },
+      { k: 'buf', t: 'Folgerstufe dazu: aktiv', d: 'Vorne in Ruhe filtern, hinten in Ruhe nutzen' },
+      { k: 'two', t: 'Zweite Ordnung ist steiler; R und C tauschen ergibt einen Hochpass', d: 'Die Störung sinkt von 32 % auf 11 %' }
     ] },
-    13: { t: '振荡与比较器：故意用正反馈', f: [
-      { k: 'cmp', t: '比较器', d: '开环运放：输入过门限，输出翻到一边' },
-      { k: 'hys', t: '滞回比较器', d: '正反馈给出两个门限，干扰不再让输出乱跳' },
-      { k: 'sq', t: '方波 / 三角波发生器', d: '滞回比较器 + RC（或积分器）自己翻来翻去' },
-      { k: 'wien', t: '文氏桥', d: '正反馈在 f_0 处 1/3，放大 3 倍刚好起振', f: 'f_0 = 1/(2πRC)，A ≥ 3' },
-      { k: 'amp', t: '稳幅', d: '二极管让幅度大时增益自动降到 3' }
+    13: { t: 'Oszillatoren und Komparatoren: absichtlich Mitkopplung', f: [
+      { k: 'cmp', t: 'Komparator', d: 'OPV im Leerlauf: Überschreitet der Eingang die Schwelle, kippt der Ausgang auf eine Seite' },
+      { k: 'hys', t: 'Schmitt-Trigger', d: 'Mitkopplung liefert zwei Schwellen; Störungen lassen den Ausgang nicht mehr wild springen' },
+      { k: 'sq', t: 'Rechteck- / Dreieckgenerator', d: 'Schmitt-Trigger + RC (oder Integrator) kippen von selbst hin und her' },
+      { k: 'wien', t: 'Wien-Brücke', d: 'Die Mitkopplung liefert bei f_0 den Faktor 1/3; 3-fache Verstärkung reicht gerade fürs Anschwingen', f: 'f_0 = 1/(2πRC), A ≥ 3' },
+      { k: 'amp', t: 'Amplitudenstabilisierung', d: 'Dioden senken die Verstärkung bei großer Amplitude automatisch auf 3' }
     ] },
-    14: { t: '功率放大：要力气，也要效率', f: [
-      { k: 'spk', t: '喇叭要大电流', d: '电压放大器带不动 8 Ω' },
-      { k: 'a', t: '甲类', d: '静态电流大，不响也发烫', f: 'η 很低' },
-      { k: 'pp', t: '乙类推挽', d: '两只管子轮流上，静态不耗电', f: 'η_max = π/4 ≈ 78.5%' },
-      { k: 'cross', t: '交越失真', d: '过零附近两只都没导通', s: '交接时两人手都松开' },
-      { k: 'ab', t: '甲乙类', d: '两只二极管预先偏置，交接不断', f: '静态约 17 mA' }
+    14: { t: 'Leistungsverstärkung: Kraft und Wirkungsgrad', f: [
+      { k: 'spk', t: 'Der Lautsprecher braucht viel Strom', d: 'Ein Spannungsverstärker schafft 8 Ω nicht' },
+      { k: 'a', t: 'Klasse A', d: 'Großer Ruhestrom, wird auch ohne Ton heiß', f: 'η sehr niedrig' },
+      { k: 'pp', t: 'Klasse-B-Gegentakt', d: 'Zwei Transistoren wechseln sich ab, im Ruhezustand kein Verbrauch', f: 'η_max = π/4 ≈ 78.5%' },
+      { k: 'cross', t: 'Übergangsverzerrung', d: 'Nahe am Nulldurchgang leitet keiner der beiden', s: 'Bei der Übergabe lassen beide die Hände los' },
+      { k: 'ab', t: 'Klasse AB', d: 'Zwei Dioden sorgen für Vorspannung, die Übergabe reißt nicht ab', f: 'Ruhestrom etwa 17 mA' }
     ] },
-    15: { t: '直流电源：从插座到稳定的直流', f: [
-      { k: 'ac', t: '变压', d: '220 V 交流降到合适的峰值' },
-      { k: 'rect', t: '整流', d: '二极管让负半周也朝一个方向', f: 'U_O(AV) ≈ 0.9·U_2（桥式）' },
-      { k: 'cap', t: '电容滤波', d: '在鼓包之间补水，纹波变小', f: '纹波 ≈ I_O/(2fC)' },
-      { k: 'zen', t: '稳压管', d: '电网变化时输出不动；电流大了带不动', s: '溢流阀' },
-      { k: 'reg', t: '串联型稳压', d: '调整管 + 误差放大，像三端稳压器 7805', f: 'U_O = U_Z(1 + R_1/R_2)' }
+    15: { t: 'Gleichspannungsversorgung: von der Steckdose zur stabilen Gleichspannung', f: [
+      { k: 'ac', t: 'Transformieren', d: '220 V Wechselspannung werden auf einen passenden Scheitelwert heruntergesetzt' },
+      { k: 'rect', t: 'Gleichrichtung', d: 'Dioden lassen auch die negative Halbwelle in dieselbe Richtung fließen', f: 'U_O(AV) ≈ 0.9·U_2 (Brücke)' },
+      { k: 'cap', t: 'Kapazitive Glättung', d: 'Füllt zwischen den Buckeln nach, die Welligkeit wird kleiner', f: 'Welligkeit ≈ I_O/(2fC)' },
+      { k: 'zen', t: 'Zenerdiode', d: 'Schwankt das Netz, bleibt der Ausgang stehen; bei großem Strom kann sie nicht mehr', s: 'Überlaufventil' },
+      { k: 'reg', t: 'Längsregler', d: 'Stelltransistor + Fehlerverstärker, wie der Festspannungsregler 7805', f: 'U_O = U_Z(1 + R_1/R_2)' }
     ] },
-    16: { t: 'MOS 共源放大：栅极不取电流，也要偏置', f: [
-      { k: 'gate', t: '栅极接地 = 截止', d: '栅极电流为零，但 U_GS 要超过 U_th 才有沟道；直接接地，U_D = V_DD，不放大', s: '电磁铁不耗水，但水压要过最低吸力', f: 'U_GS > U_th' },
-      { k: 'div', t: 'R_g1、R_g2 分压 + R_s', d: 'U_G 由分压定，U_GS = U_G − I_D·R_s；解平方律，舍去使 U_GS < U_th 的根', s: '两根细管分出水压，出口细管自动刹车', f: 'I_D = K(U_GS − U_th)²' },
-      { k: 'q', t: 'Q 点在恒流区中间', d: 'I_D = 0.5 mA，U_GS = 3 V，U_D = 7 V，U_DS ≥ U_GS − U_th', f: 'U_G = V_DD·R_g2/(R_g1 + R_g2)' },
-      { k: 'amp', t: '跨导 g_m 与放大倍数', d: 'g_m = 2K(U_GS − U_th) = 1 mS；有 C_s：A_u = −g_m R_d = −10，去掉 C_s 只剩 −3.3', s: '吸力多一点，流量多多少', f: 'A_u = −g_m R_d' },
-      { k: 'buf', t: '输入电阻大', d: 'R_i = R_g1 ∥ R_g2 = 66.7 kΩ，比共射（约 1.3 kΩ）大得多；选讲共漏：A_u ≈ 0.67，输出电阻小', f: 'R_i = R_g1 ∥ R_g2' }
+    16: { t: 'MOS-Sourceschaltung: Am Gate fließt kein Strom, trotzdem braucht sie einen Bias', f: [
+      { k: 'gate', t: 'Gate an Masse = gesperrt', d: 'Der Gate-Strom ist null, aber erst mit U_GS über U_th gibt es einen Kanal; direkt an Masse bleibt U_D = V_DD, keine Verstärkung', s: 'Der Elektromagnet verbraucht kein Wasser, aber die Saugkraft muss die Mindestgrenze überschreiten', f: 'U_GS > U_th' },
+      { k: 'div', t: 'Spannungsteiler R_g1, R_g2 + R_s', d: 'U_G kommt vom Teiler, U_GS = U_G − I_D·R_s; Quadratgesetz lösen und die Wurzel mit U_GS < U_th verwerfen', s: 'Zwei dünne Rohre teilen den Wasserdruck, das dünne Ausgangsrohr bremst von selbst', f: 'I_D = K(U_GS − U_th)²' },
+      { k: 'q', t: 'Der Q-Punkt liegt mitten im Konstantstrombereich', d: 'I_D = 0.5 mA, U_GS = 3 V, U_D = 7 V, U_DS ≥ U_GS − U_th', f: 'U_G = V_DD·R_g2/(R_g1 + R_g2)' },
+      { k: 'amp', t: 'Steilheit g_m und Verstärkung', d: 'g_m = 2K(U_GS − U_th) = 1 mS; mit C_s: A_u = −g_m R_d = −10, ohne C_s nur −3.3', s: 'Etwas mehr Saugkraft, wie viel mehr Durchfluss?', f: 'A_u = −g_m R_d' },
+      { k: 'buf', t: 'Großer Eingangswiderstand', d: 'R_i = R_g1 ∥ R_g2 = 66.7 kΩ, viel größer als bei der Emitterschaltung (etwa 1.3 kΩ); als Bonus die Drainschaltung: A_u ≈ 0.67, kleiner Ausgangswiderstand', f: 'R_i = R_g1 ∥ R_g2' }
     ] },
-    17: { t: '运放的实际使用：纸上算对，板上还要补四个细节', f: [
-      { k: 'amp', t: '标准电路', d: '同相放大器 R_f = 10 kΩ、R_1 = 1 kΩ：增益 11，0.2 V 输入 → 2.2 V 输出，闭环带宽约 GBW/11 = 91 kHz', s: '回流细管定下放大 11 倍', f: 'A = 1 + R_f/R_1' },
-      { k: 'buf', t: '电源去耦', d: '电源线杂散电感 100 nH，输出级 20 mA/10 ns 的突变顶出约 210 mV 毛刺；0.1 µF 贴着电源脚约 22 mV，3 cm 远约 47 mV', s: '备用小水箱要贴着供水口放', f: 'U = L·di/dt' },
-      { k: 'gate', t: '输入保护', d: 'R_in = 10 kΩ + 两只二极管：误接 30 V 时输入脚夹在约 ±12.7 V，电流约 1.73 mA', s: '限流细管 + 单向阀把高水位引走', f: 'I = (30 − 12.7)/R_in' },
-      { k: 'clip', t: '容性负载与 R_iso', d: '100 nF 电缆：相位裕度约 33°，过冲约 38%；串 47 Ω 后约 74°，过冲约 1.9%，1 kHz 衰减约 0.04%', s: '出口串一根小细管，不再冲过头', f: 'f = 1/(2π·R_iso·C_L) ≈ 33.9 kHz' },
-      { k: 'div', t: '单电源：偏置与轨到轨', d: '2.5 V 偏置让输出在 0.3 ~ 4.7 V；普通运放只有 1.5 ~ 3.5 V（0.2 V 输入约 70% 削顶），轨到轨 0.05 ~ 4.95 V', s: '垫半高水位；出口能晃多大看阀门', f: '2.5 V ± 2.2 V' }
+    17: { t: 'OPV in der Praxis: Auf dem Papier stimmt es, auf der Platine brauchst du noch vier Details', f: [
+      { k: 'amp', t: 'Standardschaltung', d: 'Nicht invertierender Verstärker R_f = 10 kΩ, R_1 = 1 kΩ: Verstärkung 11, 0.2 V Eingang → 2.2 V Ausgang, Bandbreite bei geschlossener Schleife etwa GBW/11 = 91 kHz', s: 'Das dünne Rückkopplungsrohr legt den Faktor 11 fest', f: 'A = 1 + R_f/R_1' },
+      { k: 'buf', t: 'Versorgungsentkopplung', d: 'Streuinduktivität der Zuleitung 100 nH, der Sprung von 20 mA/10 ns der Ausgangsstufe erzeugt etwa 210 mV Störimpuls; mit 0.1 µF direkt am Versorgungsanschluss etwa 22 mV, 3 cm entfernt etwa 47 mV', s: 'Der kleine Reservebehälter gehört direkt an den Zulauf', f: 'U = L·di/dt' },
+      { k: 'gate', t: 'Eingangsschutz', d: 'R_in = 10 kΩ + zwei Dioden: Bei versehentlichen 30 V wird der Eingang bei etwa ±12.7 V geklemmt, der Strom beträgt etwa 1.73 mA', s: 'Ein dünnes Strombegrenzungsrohr und Rückschlagventile leiten den hohen Wasserstand ab', f: 'I = (30 − 12.7)/R_in' },
+      { k: 'clip', t: 'Kapazitive Last und R_iso', d: 'Kabel mit 100 nF: Phasenrand etwa 33°, Überschwingen etwa 38 %; mit 47 Ω in Reihe etwa 74°, Überschwingen etwa 1.9 %, bei 1 kHz Dämpfung etwa 0.04 %', s: 'Ein kleines dünnes Rohr am Ausgang, und es schießt nicht mehr über', f: 'f = 1/(2π·R_iso·C_L) ≈ 33.9 kHz' },
+      { k: 'div', t: 'Einfachversorgung: Bias und Rail-to-Rail', d: '2.5-V-Bias hält den Ausgang zwischen 0.3 und 4.7 V; ein gewöhnlicher OPV schafft nur 1.5 bis 3.5 V (bei 0.2 V Eingang etwa 70 % begrenzt), Rail-to-Rail 0.05 bis 4.95 V', s: 'Halbe Höhe als Fundament; wie weit der Ausgang schwingen kann, hängt vom Ventil ab', f: '2.5 V ± 2.2 V' }
     ] },
-    18: { t: '调试与测量：量的动作本身会改变电路', f: [
-      { k: 'div', t: '万用表也有输入电阻', d: '10 V 经 1 MΩ/1 MΩ 分压，理论 5.00 V；10 MΩ 的表读 4.76 V（−4.8%），换 100 kΩ 分压只差 0.5%', s: '水表的测量细管会偷喝一点水', f: 'U = 10 × (R_2∥R_m)/(R_1 + R_2∥R_m)' },
-      { k: 'buf', t: '探头 ×1 与 ×10', d: '信号源内阻 10 kΩ：×1（120 pF）上升时间约 2.64 µs，×10（15 pF）约 0.33 µs；1 MHz 基波只通过 0.13 与 0.73', s: '探头是个小水盆，灌满要时间', f: 't_r = 2.2·R_s·C' },
-      { k: 'clip', t: '探头补偿', d: 'C_1 = R_2C_2/R_1 = 15 pF 方波才平；12 pF 只有 82%，18 pF 冲到 118%', s: '拧小水盆，两边比例要一样', f: 'R_1C_1 = R_2C_2' },
-      { k: 'gate', t: '接地夹与带宽', d: '100 nH 长接地夹在约 130 MHz 振铃，过冲约 36%（弹簧针 10 nH 不振铃）；100 MHz 示波器看 5 ns 边沿显示约 6.1 ns', s: '长回水管惯性大；记录仪也有反应速度', f: 't_r = 0.35/BW' },
-      { k: 'amp', t: '耦合、触发与分级排查', d: 'AC 耦合让 50 mV 纹波在 10 mV/格占 5 格；触发电平设在信号里画面才稳；故障先查 V_CC，再查 U_B ≈ 2.28 V、U_C ≈ 7.32 V，再看信号（增益 −159，C_e 开路 −2.9）', s: '顺着水流方向一级一级查', f: '电源 → 静态 → 信号' }
+    18: { t: 'Fehlersuche und Messung: Der Messvorgang selbst verändert die Schaltung', f: [
+      { k: 'div', t: 'Auch Multimeter haben einen Eingangswiderstand', d: '10 V an einem 1-MΩ/1-MΩ-Teiler ergeben theoretisch 5.00 V; ein 10-MΩ-Multimeter liest 4.76 V (−4.8%), bei einem 100-kΩ-Teiler beträgt der Unterschied nur 0.5%', s: 'Das dünne Messrohr des Wasserzählers nimmt ein wenig Wasser mit', f: 'U = 10 × (R_2∥R_m)/(R_1 + R_2∥R_m)' },
+      { k: 'buf', t: 'Tastkopf ×1 und ×10', d: 'Signalquellen-Innenwiderstand 10 kΩ: ×1 (120 pF) Anstiegszeit etwa 2.64 µs, ×10 (15 pF) etwa 0.33 µs; die 1-MHz-Grundwelle kommt nur mit 0.13 bzw. 0.73 durch', s: 'Ein Tastkopf ist ein kleines Wasserbecken; es dauert, bis es gefüllt ist', f: 't_r = 2.2·R_s·C' },
+      { k: 'clip', t: 'Tastkopfkompensation', d: 'Nur mit C_1 = R_2C_2/R_1 = 15 pF ist die Rechteckwelle flach; 12 pF ergeben nur 82%, 18 pF schießen auf 118%', s: 'Dreh am kleinen Becken, bis beide Seiten dasselbe Verhältnis haben', f: 'R_1C_1 = R_2C_2' },
+      { k: 'gate', t: 'Masseklemme und Bandbreite', d: 'Eine lange Masseklemme mit 100 nH schwingt bei etwa 130 MHz nach, Überschwingen etwa 36% (Federmassekontaktstift 10 nH schwingt nicht nach); ein 100-MHz-Oszilloskop zeigt eine 5-ns-Flanke als etwa 6.1 ns', s: 'Ein langes Rücklaufrohr hat viel Trägheit; auch der Schreiber hat eine Reaktionsgeschwindigkeit', f: 't_r = 0.35/BW' },
+      { k: 'amp', t: 'Kopplung, Trigger und stufenweise Fehlersuche', d: 'Mit AC-Kopplung belegt die 50-mV-Welligkeit bei 10 mV/Teil 5 Teile; steht der Triggerpegel im Signal, bleibt das Bild ruhig; bei einer Störung prüfst du zuerst V_CC, dann U_B ≈ 2.28 V und U_C ≈ 7.32 V, danach das Signal (Verstärkung −159, bei unterbrochenem C_e −2.9)', s: 'Folge dem Wasserfluss und prüfe Stufe für Stufe', f: 'Versorgung → Arbeitspunkt → Signal' }
     ] },
-    19: { t: '信号调理链与 ADC：传感器 → 放大 → 滤波 → ADC', f: [
-      { k: 'amp', t: '放大到刚好占满量程', d: '称重电桥满量程 10 mV，不放大只占 3.3 V 量程的 0.3%（码 12，每码约 400 g）；仪放 G = 330（R_G = 152 Ω）后 3.3 V，码 4095，每码约 1.2 g', s: '小活塞推出的水位太低，先放大涨满量水尺', f: 'G = 1 + 50 kΩ/R_G' },
-      { k: 'div', t: '位数与 LSB', d: '12 位：1 LSB = 3.3 V/4096 = 0.806 mV，折到传感器端 2.44 µV；8 / 10 / 16 位为 39.1 / 9.77 / 0.153 µV；位数高不等于准', s: '量水尺切成多少格', f: '1 LSB = V_ref/2^N' },
-      { k: 'buf', t: '滤波去 50 Hz', d: '5 mV 的 50 Hz 干扰：一阶 RC（10 Hz）只剩 0.196（0.98 mV，约 400 码），不够；二阶 0.040（约 82 码）再加数字平均；稳定约 0.13 s', s: '细管加橡皮膜，一节不够，两节加平均', f: '|A| = 1/√(1 + (f/f₀)²)' },
-      { k: 'clip', t: '采样与混叠', d: '1 kHz 采样，900 Hz 被折成 100 Hz；10 Hz 抗混叠低通：一阶 55.6 µV ≈ 23 LSB，二阶 0.62 µV ≈ 0.25 LSB；必须在采样之前滤', s: '拍照太慢，快的被拍成假的慢', f: '|f − k·f_s|' },
-      { k: 'gate', t: '基准与 4–20 mA', d: '基准漂 0.1%：满量程码 4091.9，偏小 4.1 个 LSB（比例测量可抵消）；电流环线上电流不变，250 Ω 上 1–5 V，0 mA = 线断了', s: '刻度板会伸缩；管子再长水流不变', f: '码 = V_in/V_ref × 2^N' }
+    19: { t: 'Signalaufbereitungskette und ADC: Sensor → Verstärker → Filter → ADC', f: [
+      { k: 'amp', t: 'Genau bis zum Vollausschlag verstärken', d: 'Wägebrücke: Vollausschlag 10 mV, ohne Verstärkung nur 0.3% des 3.3-V-Bereichs (Code 12, etwa 400 g pro Code); mit Instrumentenverstärker G = 330 (R_G = 152 Ω) dann 3.3 V, Code 4095, etwa 1.2 g pro Code', s: 'Der kleine Kolben drückt den Wasserstand zu niedrig; verstärke zuerst, bis das Messlineal voll ist', f: 'G = 1 + 50 kΩ/R_G' },
+      { k: 'div', t: 'Bitanzahl und LSB', d: '12 Bit: 1 LSB = 3.3 V/4096 = 0.806 mV, auf die Sensorseite bezogen 2.44 µV; 8 / 10 / 16 Bit ergeben 39.1 / 9.77 / 0.153 µV; mehr Bits heißt nicht genauer', s: 'In wie viele Teile das Messlineal unterteilt ist', f: '1 LSB = V_ref/2^N' },
+      { k: 'buf', t: '50 Hz herausfiltern', d: '5 mV Störung bei 50 Hz: RC erster Ordnung (10 Hz) lässt nur 0.196 übrig (0.98 mV, etwa 400 Codes), zu wenig; zweite Ordnung ergibt 0.040 (etwa 82 Codes) plus digitale Mittelung; Einschwingen etwa 0.13 s', s: 'Dünnes Rohr plus Gummimembran; eine Stufe reicht nicht, zwei Stufen plus Mittelung', f: '|A| = 1/√(1 + (f/f₀)²)' },
+      { k: 'clip', t: 'Abtastung und Aliasing', d: 'Abtastung mit 1 kHz faltet 900 Hz auf 100 Hz; ein Antialiasing-Tiefpass bei 10 Hz: erste Ordnung 55.6 µV ≈ 23 LSB, zweite Ordnung 0.62 µV ≈ 0.25 LSB; gefiltert werden muss vor der Abtastung', s: 'Machst du zu langsam Fotos, werden schnelle Dinge zu falsch langsamen', f: '|f − k·f_s|' },
+      { k: 'gate', t: 'Referenz und 4–20 mA', d: 'Referenz driftet 0.1%: Vollausschlag-Code 4091.9, 4.1 LSB zu klein (ratiometrische Messung gleicht es aus); in der Stromschleife ist der Strom entlang der Leitung gleich, an 250 Ω liegen 1–5 V, 0 mA = Leitung unterbrochen', s: 'Die Skalenplatte dehnt sich und schrumpft; so lang die Leitung auch ist, der Fluss bleibt gleich', f: 'Code = V_in/V_ref × 2^N' }
     ] }
   };
   /* 小图标：几笔线条示意（不追求像，只做视觉锚点） */

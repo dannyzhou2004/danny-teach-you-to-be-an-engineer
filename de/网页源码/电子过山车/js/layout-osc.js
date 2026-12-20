@@ -96,43 +96,43 @@
       { node: 'p', pts: [[-2.6, -0.5], [-1, -0.5]], cur: () => 0, cond: tri }
     ],
     comps: [
-      { id: 'VI', sym: 'u_I', kind: 'S', na: 'gnd', pa: [-6, 2.4], nb: 'in', pb: [-6, 0.4], label: () => P.noise ? '输入 u_I（带干扰）' : '输入 u_I', soft: '活塞 u_I', lp: [-6, 1.4], lnode: 'in', ldx: -0.6, lcls: 'left', cond: inp },
-      { id: 'VR', sym: 'U_REF', sub: () => P.ref.toFixed(1) + ' V', kind: 'V', na: 'gnd', pa: [-3.5, 2.4], nb: 'n', pb: [-3.5, 1.0], label: () => '参考电压 U_REF = ' + P.ref.toFixed(1) + ' V', soft: '参考水位 U_REF', lp: [-3.5, 1.7], lnode: 'n', ldx: 0.5, cond: m('cmp') },
-      { id: 'R2I', sym: 'R_2', kind: 'R', na: 'in', pa: [-4.2, -0.5], nb: 'p', pb: [-2.6, -0.5], label: 'R_2', soft: '细管 R_2', lp: [-3.4, -0.95], lnode: 'p', ldx: 0, cond: m('sch') },
-      { id: 'R2T', sym: 'R_2', kind: 'R', na: 'ot', pa: [-4.2, -0.5], nb: 'p', pb: [-2.6, -0.5], label: 'R_2', soft: '细管 R_2', lp: [-3.4, -0.95], lnode: 'p', ldx: 0, cond: tri },
-      { id: 'RI', sym: 'R', kind: 'R', na: 'out', pa: [2.9, -0.5], nb: 'ni', pb: [3.9, -0.5], label: 'R（积分）', soft: '细管 R', lp: [3.4, -0.05], lnode: 'ni', ldx: 0, cond: tri },
-      { id: 'CI', sym: 'C', kind: 'C', na: 'ot', pa: [5.6, -1.3], nb: 'ni', pb: [4.8, -1.3], label: 'C（积分）', soft: '回流橡皮膜 C', lp: [5.2, -1.8], lnode: 'ni', ldx: 0, cond: tri, memb: n => n.by.CI.i * 3000 },
-      { id: 'OA2', kind: 'A', sym: '', np: 'gnd', pp: [4.2, 0.5], nn: 'ni', pn: [4.2, -0.5], no: 'ot', po: [6.4, 0], pos: [5.2, 0], swap: () => true, label: '运放 2（积分器）', soft: '超级阀门 2', lnode: 'ot', ldx: 0.6, ldz: 0.7, cond: tri },
-      { id: 'R2G', sym: 'R_2', kind: 'R', na: 'gnd', pa: [-4.2, -0.5], nb: 'p', pb: [-2.6, -0.5], label: 'R_2', soft: '细管 R_2', lp: [-3.4, -0.95], lnode: 'p', ldx: 0, cond: m('rel') },
-      { id: 'RF', sym: 'R_f', kind: 'R', na: 'out', pa: [1.4, -1.8], nb: 'p', pb: [-1.4, -1.8], label: 'R_f（正反馈）', soft: '回流细管 R_f（接 + 口）', lp: [0, -2.3], lnode: 'p', ldx: 0, cond: sch },
-      { id: 'RT', sym: 'R', kind: 'R', na: 'out', pa: [2.4, 1.6], nb: 'n', pb: [0.4, 1.6], label: 'R（给电容充电）', soft: '细管 R', lp: [1.4, 2.0], lnode: 'n', ldx: 0, cond: m('rel') },
-      { id: 'CT', sym: 'C', sside: -1, kind: 'C', na: 'n', pa: [-2.2, 2.2], nb: 'gnd', pb: [-2.2, 3.0], label: 'C', soft: '橡皮膜 C', lp: [-2.2, 2.6], lnode: 'n', ldx: -0.5, lcls: 'left', cond: m('rel'), memb: n => n.by.CT.i * 400 },
-      { id: 'CS', sym: 'C', kind: 'C', na: 'out', pa: [1.8, -2.2], nb: 'm', pb: [1.0, -2.2], label: 'C（串联）', soft: '橡皮膜（串）', lp: [1.4, -2.75], lnode: 'm', ldx: 0, cond: m('wien'), memb: n => n.by.CS.i * 2000 },
-      { id: 'RS', sym: 'R', kind: 'R', na: 'm', pa: [0.4, -2.2], nb: 'p', pb: [-1.4, -2.2], label: 'R（串联）', soft: '细管（串）', lp: [-0.5, -2.7], lnode: 'p', ldx: 0, cond: m('wien') },
-      { id: 'RP', sym: 'R', sside: -1, kind: 'R', na: 'p', pa: [-4.4, 0.2], nb: 'gnd', pb: [-4.4, 2.2], label: 'R（并联）', soft: '细管（并）', lp: [-4.4, 1.2], lnode: 'p', ldx: 0.5, cond: m('wien') },
-      { id: 'CP', sym: 'C', sside: -1, kind: 'C', na: 'p', pa: [-5.6, 0.8], nb: 'gnd', pb: [-5.6, 1.6], label: 'C（并联）', soft: '橡皮膜（并）', lp: [-5.6, 1.2], lnode: 'p', ldx: -0.5, lcls: 'left', cond: m('wien'), memb: n => n.by.CP.i * 2000 },
-      { id: 'RFA', sym: 'R_f', kind: 'R', na: 'out', pa: [2.6, 1.6], nb: 'j', pb: [1.2, 1.6], label: () => 'R_f', soft: '回流细管 R_f', lp: [1.9, 1.15], lnode: 'j', ldx: 0, cond: m('wien') },
-      { id: 'RFB', sym: "R_f'", kind: 'R', na: 'j', pa: [0.8, 1.6], nb: 'n', pb: [-1.0, 1.6], label: "R_f'", soft: "回流细管 R_f'", lp: [-0.1, 1.15], lnode: 'n', ldx: 0, cond: m('wien') },
-      { id: 'D1', sym: 'D_1', kind: 'D', na: 'j', pa: [0.8, 2.3], nb: 'n', pb: [-1.0, 2.3], label: 'D_1、D_2（反向并联，稳幅）', soft: '两个单向阀（稳幅）', lp: [-0.1, 2.55], lnode: 'n', ldx: 1.6, cond: () => P.mode === 'wien' && P.dio },
+      { id: 'VI', sym: 'u_I', kind: 'S', na: 'gnd', pa: [-6, 2.4], nb: 'in', pb: [-6, 0.4], label: () => P.noise ? 'Eingang u_I (mit Störung)' : 'Eingang u_I', soft: 'Kolben u_I', lp: [-6, 1.4], lnode: 'in', ldx: -0.6, lcls: 'left', cond: inp },
+      { id: 'VR', sym: 'U_REF', sub: () => P.ref.toFixed(1) + ' V', kind: 'V', na: 'gnd', pa: [-3.5, 2.4], nb: 'n', pb: [-3.5, 1.0], label: () => 'Referenzspannung U_REF = ' + P.ref.toFixed(1) + ' V', soft: 'Referenzpegel U_REF', lp: [-3.5, 1.7], lnode: 'n', ldx: 0.5, cond: m('cmp') },
+      { id: 'R2I', sym: 'R_2', kind: 'R', na: 'in', pa: [-4.2, -0.5], nb: 'p', pb: [-2.6, -0.5], label: 'R_2', soft: 'dünnes Rohr R_2', lp: [-3.4, -0.95], lnode: 'p', ldx: 0, cond: m('sch') },
+      { id: 'R2T', sym: 'R_2', kind: 'R', na: 'ot', pa: [-4.2, -0.5], nb: 'p', pb: [-2.6, -0.5], label: 'R_2', soft: 'dünnes Rohr R_2', lp: [-3.4, -0.95], lnode: 'p', ldx: 0, cond: tri },
+      { id: 'RI', sym: 'R', kind: 'R', na: 'out', pa: [2.9, -0.5], nb: 'ni', pb: [3.9, -0.5], label: 'R (Integration)', soft: 'dünnes Rohr R', lp: [3.4, -0.05], lnode: 'ni', ldx: 0, cond: tri },
+      { id: 'CI', sym: 'C', kind: 'C', na: 'ot', pa: [5.6, -1.3], nb: 'ni', pb: [4.8, -1.3], label: 'C (Integration)', soft: 'Rücklaufmembran C', lp: [5.2, -1.8], lnode: 'ni', ldx: 0, cond: tri, memb: n => n.by.CI.i * 3000 },
+      { id: 'OA2', kind: 'A', sym: '', np: 'gnd', pp: [4.2, 0.5], nn: 'ni', pn: [4.2, -0.5], no: 'ot', po: [6.4, 0], pos: [5.2, 0], swap: () => true, label: 'OPV 2 (Integrierer)', soft: 'Superventil 2', lnode: 'ot', ldx: 0.6, ldz: 0.7, cond: tri },
+      { id: 'R2G', sym: 'R_2', kind: 'R', na: 'gnd', pa: [-4.2, -0.5], nb: 'p', pb: [-2.6, -0.5], label: 'R_2', soft: 'dünnes Rohr R_2', lp: [-3.4, -0.95], lnode: 'p', ldx: 0, cond: m('rel') },
+      { id: 'RF', sym: 'R_f', kind: 'R', na: 'out', pa: [1.4, -1.8], nb: 'p', pb: [-1.4, -1.8], label: 'R_f (Mitkopplung)', soft: 'Rücklaufrohr R_f (an den +-Anschluss)', lp: [0, -2.3], lnode: 'p', ldx: 0, cond: sch },
+      { id: 'RT', sym: 'R', kind: 'R', na: 'out', pa: [2.4, 1.6], nb: 'n', pb: [0.4, 1.6], label: 'R (lädt den Kondensator)', soft: 'dünnes Rohr R', lp: [1.4, 2.0], lnode: 'n', ldx: 0, cond: m('rel') },
+      { id: 'CT', sym: 'C', sside: -1, kind: 'C', na: 'n', pa: [-2.2, 2.2], nb: 'gnd', pb: [-2.2, 3.0], label: 'C', soft: 'Gummimembran C', lp: [-2.2, 2.6], lnode: 'n', ldx: -0.5, lcls: 'left', cond: m('rel'), memb: n => n.by.CT.i * 400 },
+      { id: 'CS', sym: 'C', kind: 'C', na: 'out', pa: [1.8, -2.2], nb: 'm', pb: [1.0, -2.2], label: 'C (in Reihe)', soft: 'Gummimembran (in Reihe)', lp: [1.4, -2.75], lnode: 'm', ldx: 0, cond: m('wien'), memb: n => n.by.CS.i * 2000 },
+      { id: 'RS', sym: 'R', kind: 'R', na: 'm', pa: [0.4, -2.2], nb: 'p', pb: [-1.4, -2.2], label: 'R (in Reihe)', soft: 'dünnes Rohr (in Reihe)', lp: [-0.5, -2.7], lnode: 'p', ldx: 0, cond: m('wien') },
+      { id: 'RP', sym: 'R', sside: -1, kind: 'R', na: 'p', pa: [-4.4, 0.2], nb: 'gnd', pb: [-4.4, 2.2], label: 'R (parallel)', soft: 'dünnes Rohr (parallel)', lp: [-4.4, 1.2], lnode: 'p', ldx: 0.5, cond: m('wien') },
+      { id: 'CP', sym: 'C', sside: -1, kind: 'C', na: 'p', pa: [-5.6, 0.8], nb: 'gnd', pb: [-5.6, 1.6], label: 'C (parallel)', soft: 'Gummimembran (parallel)', lp: [-5.6, 1.2], lnode: 'p', ldx: -0.5, lcls: 'left', cond: m('wien'), memb: n => n.by.CP.i * 2000 },
+      { id: 'RFA', sym: 'R_f', kind: 'R', na: 'out', pa: [2.6, 1.6], nb: 'j', pb: [1.2, 1.6], label: () => 'R_f', soft: 'Rücklaufrohr R_f', lp: [1.9, 1.15], lnode: 'j', ldx: 0, cond: m('wien') },
+      { id: 'RFB', sym: "R_f'", kind: 'R', na: 'j', pa: [0.8, 1.6], nb: 'n', pb: [-1.0, 1.6], label: "R_f'", soft: "Rücklaufrohr R_f'", lp: [-0.1, 1.15], lnode: 'n', ldx: 0, cond: m('wien') },
+      { id: 'D1', sym: 'D_1', kind: 'D', na: 'j', pa: [0.8, 2.3], nb: 'n', pb: [-1.0, 2.3], label: 'D_1, D_2 (antiparallel, Amplitudenbegrenzung)', soft: 'zwei Einwegventile (Amplitudenbegrenzung)', lp: [-0.1, 2.55], lnode: 'n', ldx: 1.6, cond: () => P.mode === 'wien' && P.dio },
       { id: 'D2', sym: 'D_2', kind: 'D', na: 'n', pa: [-1.0, 2.8], nb: 'j', pb: [0.8, 2.8], label: '', soft: '', lp: [-0.1, 2.8], lnode: 'n', ldx: -0.7, lcls: 'left', cond: () => P.mode === 'wien' && P.dio },
-      { id: 'R1', sym: 'R_1', sside: -1, kind: 'R', na: 'n', pa: [-1.8, 1.9], nb: 'gnd', pb: [-1.8, 3.0], label: 'R_1', soft: '细管 R_1', lp: [-1.8, 2.45], lnode: 'n', ldx: -0.5, lcls: 'left', cond: m('wien') },
-      { id: 'OA', kind: 'A', sym: '', np: 'p', pp: [-1, -0.5], nn: 'n', pn: [-1, 0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: () => P.mode === 'cmp' ? '运放（开环 = 比较器）' : '运放', soft: '超级阀门', lnode: 'out', ldx: 0.6, get ldz() { return P.mode === 'wien' ? -0.9 : 0.7; } },
-      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [4.2, 0.6], nb: 'gnd', pb: [4.2, 2.4], label: '负载', soft: '负载细管', lp: [4.2, 1.5], lnode: 'out', ldx: 0.5, cond: () => !tri() }
+      { id: 'R1', sym: 'R_1', sside: -1, kind: 'R', na: 'n', pa: [-1.8, 1.9], nb: 'gnd', pb: [-1.8, 3.0], label: 'R_1', soft: 'dünnes Rohr R_1', lp: [-1.8, 2.45], lnode: 'n', ldx: -0.5, lcls: 'left', cond: m('wien') },
+      { id: 'OA', kind: 'A', sym: '', np: 'p', pp: [-1, -0.5], nn: 'n', pn: [-1, 0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: () => P.mode === 'cmp' ? 'OPV (offene Schleife = Komparator)' : 'OPV', soft: 'Superventil', lnode: 'out', ldx: 0.6, get ldz() { return P.mode === 'wien' ? -0.9 : 0.7; } },
+      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [4.2, 0.6], nb: 'gnd', pb: [4.2, 2.4], label: 'Last', soft: 'Lastrohr', lp: [4.2, 1.5], lnode: 'out', ldx: 0.5, cond: () => !tri() }
     ],
     grounds: [[1, 3.2]],
     schemText: [{ t: 'u_O', at: [3.5, -0.45], c: '#c2410c' }, { t: 'u_C', at: [-2.8, 1.25], c: '#1f5fe0', cond: m('rel') }],
     probes: [
-      { node: 'p', pt: [-1.6, -0.5], label: 'u_P', soft: '+ 口水位', dz: -0.35, cond: () => P.mode !== 'cmp' },
-      { node: 'n', pt: [-1.6, 0.5], label: 'u_N', soft: '− 口水位', dz: 0.35, cond: () => P.mode !== 'sch' },
-      { node: 'out', pt: [3.5, 0], label: 'u_O', soft: '输出水位', dz: -0.4 }
+      { node: 'p', pt: [-1.6, -0.5], label: 'u_P', soft: 'Wasserstand am +-Eingang', dz: -0.35, cond: () => P.mode !== 'cmp' },
+      { node: 'n', pt: [-1.6, 0.5], label: 'u_N', soft: 'Wasserstand am −-Eingang', dz: 0.35, cond: () => P.mode !== 'sch' },
+      { node: 'out', pt: [3.5, 0], label: 'u_O', soft: 'Wasserstand am Ausgang', dz: -0.4 }
     ],
-    inLabel: () => P.mode === 'tri' ? 'u_O2（三角波）' : P.mode === 'rel' ? 'u_C（电容电压）' : P.mode === 'wien' ? 'u_P（送回 + 端）' : 'u_I', outLabel: () => 'u_O',
-    thirdLabel: () => P.mode === 'cmp' ? 'U_REF' : P.mode === 'sch' ? '门限 ±U_T' : '',
+    inLabel: () => P.mode === 'tri' ? 'u_O2 (Dreieck)' : P.mode === 'rel' ? 'u_C (Kondensatorspannung)' : P.mode === 'wien' ? 'u_P (zurück an den +-Eingang)' : 'u_I', outLabel: () => 'u_O',
+    thirdLabel: () => P.mode === 'cmp' ? 'U_REF' : P.mode === 'sch' ? 'Schwellen ±U_T' : '',
     probe(net, W) { const k = P.mode; return [W.t, k === 'tri' ? net.v('ot') : k === 'rel' ? net.v('n') : k === 'wien' ? net.v('p') : net.v('in'), net.v('out'), k === 'cmp' ? P.ref : k === 'sch' ? (net.v('out') > 0 ? -1 : 1) * 11 * P.R2 / P.RF : 0]; },
     /* 传输特性：横轴 u_I，纵轴 u_O，把最近的轨迹画出来（滞回比较器会画出一个"回线"） */
     loadLine(c, g, net, W) {
       const { X0, Y0, PW, PH, mut, soft } = g, X = u => X0 + (u + 3) / 6 * PW, Y = v => Y0 - (v + 12) / 24 * PH;
-      c.fillText(soft ? '入口水位—出口水位 的关系' : '电压传输特性：u_O 随 u_I 怎样变', X0, 34);
+      c.fillText(soft ? 'Zusammenhang Eingangspegel – Ausgangspegel' : 'Spannungsübertragungskennlinie: u_O über u_I', X0, 34);
       c.font = '600 24px sans-serif'; c.fillStyle = mut; [-3, -2, -1, 0, 1, 2, 3].forEach(u => c.fillText(u + ' V', X(u) - 18, Y0 + 28)); [-10, 0, 10].forEach(v => c.fillText(v + ' V', X0 - 70, Y(v) + 8));
       c.fillText('u_I →', X0 + PW - 90, Y0 + 54); c.fillText('u_O', 14, 64);
       c.strokeStyle = mut; c.setLineDash([8, 8]); c.lineWidth = 2; c.beginPath(); c.moveTo(X(0), 40); c.lineTo(X(0), Y0); c.moveTo(X0, Y(0)); c.lineTo(X0 + PW, Y(0)); c.stroke(); c.setLineDash([]);
@@ -143,5 +143,5 @@
       if (S.length) { const s = S[S.length - 1]; c.fillStyle = '#d97706'; c.beginPath(); c.arc(X(Math.max(-3, Math.min(3, s[1]))), Y(s[2]), 13, 0, 7); c.fill(); }
     }
   };
-  CircuitLayouts.osc.variants = [{ label: '比较器', P: { mode: 'cmp' } }, { label: '滞回', P: { mode: 'sch' } }, { label: '方波', P: { mode: 'rel' } }, { label: '三角波', P: { mode: 'tri' } }, { label: '正弦', P: { mode: 'wien', dio: true } }];   // 电路图"并列对照"
+  CircuitLayouts.osc.variants = [{ label: 'Komparator', P: { mode: 'cmp' } }, { label: 'Hysterese', P: { mode: 'sch' } }, { label: 'Rechteck', P: { mode: 'rel' } }, { label: 'Dreieck', P: { mode: 'tri' } }, { label: 'Sinus', P: { mode: 'wien', dio: true } }];   // 电路图"并列对照"
 })();

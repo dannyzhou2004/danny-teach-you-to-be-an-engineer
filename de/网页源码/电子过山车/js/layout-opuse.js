@@ -224,38 +224,38 @@
       { node: 'gnd', pts: [[-2.4, 2.2], [-2.4, 3.0]], cur: n => n.by.IPH.i, cond: isLeak }
     ],
     comps: [
-      { id: 'VCC', sym: 'V_CC', sub: () => P.single ? '+5 V' : '+12 V', kind: 'V', na: 'gnd', pa: [7, 1.6], nb: 'vcc', pb: [7, -1.6], label: () => P.single ? 'V_CC（+5 V）' : 'V_CC（+12 V）', soft: '大水泵 V_CC', lp: [7, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left' },
-      { id: 'VEE', sym: 'V_EE', sub: '−12 V', kind: 'V', na: 'vee', pa: [8.4, 3.9], nb: 'gnd', pb: [8.4, 3.2], label: 'V_EE（−12 V）', soft: '负水泵 V_EE', lp: [8.4, 3.6], lnode: 'vee', ldx: 0.5, cond: dual },
-      { id: 'VS', sym: 'u_s', sub: '1 kHz', kind: 'S', na: 'gnd', pa: [-7, 2.0], nb: 'src', pb: [-7, 0.4], label: () => isLeak() ? '同相端接地（0 V）' : P.mode === 'prot' ? '输入（误接 ±30 V）' : '信号源 u_s', soft: () => isLeak() ? '同相口接水池' : P.mode === 'prot' ? '输入活塞（误接大推力）' : '小活塞 u_s', lp: [-7, 1.2], lnode: 'src', ldx: 0.7 },
-      { id: 'RIN', sym: 'R_in', kind: 'R', na: 'src', pa: [-6.2, -0.5], nb: 'inp', pb: [-4.6, -0.5], label: '限流电阻 R_in（10 kΩ）', soft: '限流细管 R_in', lp: [-5.4, -0.5], lnode: 'inp', ldx: 0, ldz: -0.45, lcls: 'left', cond: () => P.prot },
-      { id: 'CIN', sym: 'C_in', kind: 'C', na: 'src', pa: [-6.2, -0.5], nb: 'inp', pb: [-4.6, -0.5], label: '耦合电容 C_in（1 µF）', soft: '橡皮膜 C_in', lp: [-5.4, -0.5], lnode: 'inp', ldx: 0, ldz: -0.45, lcls: 'left', cond: () => P.bias },
-      { id: 'D1', sym: 'D_1', kind: 'D', na: 'inp', pa: [-2.6, -0.9], nb: 'vcc', pb: [-2.6, -3.1], label: '钳位二极管 D_1（到 +V）', soft: '单向阀 D_1', lp: [-2.6, -2.0], lnode: 'vcc', ldx: 0.4, cond: () => P.prot },
-      { id: 'D2', sym: 'D_2', kind: 'D', na: 'vee', pa: [-2.6, 3.7], nb: 'inp', pb: [-2.6, 1.1], label: '钳位二极管 D_2（到 −V）', soft: '单向阀 D_2', lp: [-2.6, 2.4], lnode: 'vee', ldx: -0.4, lcls: 'left', cond: () => P.prot },
-      { id: 'RB1', sym: 'R_b1', sside: -1, kind: 'R', na: 'vcc', pa: [-4.0, -3.4], nb: 'inp', pb: [-4.0, -1.4], label: 'R_b1（10 kΩ）', soft: '分压细管 R_b1', lp: [-4.0, -2.4], lnode: 'inp', ldx: -0.4, lcls: 'left', cond: () => P.bias },
-      { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'inp', pa: [-4.0, 0.3], nb: 'gnd', pb: [-4.0, 2.3], label: 'R_b2（10 kΩ）', soft: '泄水细管 R_b2', lp: [-4.0, 1.3], lnode: 'inp', ldx: -0.4, lcls: 'left', cond: () => P.bias },
-      { id: 'CB', sym: 'C_b', kind: 'C', na: 'inp', pa: [-3.4, 0.3], nb: 'gnd', pb: [-3.4, 2.3], label: '旁路电容 C_b（10 µF）', soft: '旁路橡皮膜 C_b', lp: [-3.4, 1.3], lnode: 'inp', ldx: 0.35, cond: () => P.bias },
-      { id: 'OA', kind: 'A', sym: 'A', np: 'inp', pp: [-1, -0.5], nn: 'inn', pn: [-1, 0.5], no: 'oa', po: [1.2, 0], pos: [0, 0], label: '运放', soft: '超级阀门（运放）', lnode: 'oa', ldx: 0.5, ldz: 0.95 },
-      { id: 'RF', sym: 'R_f', kind: 'R', na: 'oa', pa: [1.4, -1.6], nb: 'inn', pb: [-1.4, -1.6], label: () => isLeak() ? 'R_f（1 GΩ）' : 'R_f（' + (P.gain - 1) + ' kΩ）', soft: () => isLeak() ? '极细回流管 R_f' : '回流细管 R_f', lp: [0, -1.6], lnode: 'oa', ldx: 0, ldz: -0.5, lcls: 'left' },
-      { id: 'R1', sym: 'R_1', sside: -1, kind: 'R', na: 'inn', pa: [-1.8, 0.9], nb: 'g1', pb: [-1.8, 1.9], label: 'R_1（1 kΩ）', soft: '接地细管 R_1', lp: [-1.8, 1.4], lnode: 'inn', ldx: -0.4, lcls: 'left', cond: () => !isLeak() },
-      { id: 'CG', sym: 'C_g', kind: 'C', na: 'g1', pa: [-1.8, 2.1], nb: 'gnd', pb: [-1.8, 2.9], label: 'C_g（10 µF）', soft: '橡皮膜 C_g', lp: [-1.8, 2.5], lnode: 'g1', ldx: 0.45, cond: () => P.bias },
-      { id: 'RISO', sym: 'R_iso', kind: 'R', na: 'oa', pa: [2.6, 0], nb: 'out', pb: [4.0, 0], label: () => '隔离电阻 R_iso（' + P.riso + ' Ω）', soft: () => '隔离细管 R_iso（' + P.riso + ' Ω）', lp: [3.3, 0], lnode: 'out', ldx: 0, ldz: 0.5, lcls: 'left', cond: () => P.riso > 0 },
-      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [5.2, 0.6], nb: 'gnd', pb: [5.2, 2.4], label: '负载 R_L（10 kΩ）', soft: '负载细管 R_L', lp: [5.2, 1.5], lnode: 'out', ldx: -0.4, lcls: 'left', cond: () => P.load },
-      { id: 'CLN', sym: 'C_L', kind: 'C', na: 'out', pa: [6.2, 0.6], nb: 'gnd', pb: [6.2, 2.4], label: () => '电缆电容 C_L（' + (P.cl >= 1e-6 ? P.cl * 1e6 + ' µF' : P.cl * 1e9 + ' nF') + '）', soft: () => '电缆大橡皮膜 C_L（' + P.cl * 1e9 + ' nF）', lp: [6.2, 1.5], lnode: 'out', ldx: 0.45, cond: () => P.cl > 0 },
-      { id: 'LS', sym: 'L_s + R_s', sside: -1, kind: 'R', na: 'vcc', pa: [3.4, -3.6], nb: 'vp', pb: [3.4, -2.2], label: '供电线 L_s = 100 nH、R_s = 0.5 Ω', soft: '又细又长的水管（水有惯性）L_s', lp: [3.4, -2.9], lnode: 'vp', ldx: -0.4, lcls: 'left', cond: () => P.dec },
-      { id: 'ILD', sym: 'i_load', kind: 'I', na: 'vp', pa: [4.6, -1.7], nb: 'gnd', pb: [4.6, -0.3], label: '输出级突然多拉 20 mA', soft: '突然多开的出水口（20 mA）', lp: [4.6, -1.0], lnode: 'vp', ldx: 0.5, cond: () => P.dec },
-      { id: 'CD', sym: 'C_d', kind: 'C', na: 'vp', pa: [5.8, -1.7], nb: 'gnd', pb: [5.8, -0.3], label: () => '去耦电容 C_d（0.1 µF，连线电感 ' + (P.cd === 'far' ? '30' : P.cd === 'entry' ? '100' : '1') + ' nH）', soft: '备用小水箱 C_d', lp: [5.8, -1.0], lnode: 'vp', ldx: 0.45, cond: () => P.dec && P.cd !== 'none' },
-      { id: 'RLK', sym: 'R_leak', sside: -1, kind: 'R', na: 'vcc', pa: [-3.4, -3.4], nb: 'gr', pb: [-3.4, -2.2], label: '板面漏电 100 GΩ', soft: '板面漏水细管（100 GΩ）', lp: [-3.4, -2.8], lnode: 'gr', ldx: -0.4, lcls: 'left', cond: isLeak },
-      { id: 'RLG', sym: 'R_lg', kind: 'R', na: 'gr', pa: [-3.2, -1.6], nb: 'inn', pb: [-2.0, -1.6], label: () => P.guard ? '环到输入脚的漏电 100 GΩ' : '漏电直通输入脚', soft: () => P.guard ? '环到输入脚的漏水细管' : '漏水直通 − 口', lp: [-2.6, -1.6], lnode: 'inn', ldx: 0, ldz: -0.5, lcls: 'left', cond: isLeak },
-      { id: 'IPH', sym: 'I_ph', sub: '10 pA', kind: 'I', na: 'gnd', pa: [-2.4, 2.2], nb: 'inn', pb: [-2.4, 0.4], label: '光电流 I_ph（10 pA）', soft: '极细的光电水流 I_ph', lp: [-2.4, 1.3], lnode: 'inn', ldx: -0.4, lcls: 'left', cond: isLeak }
+      { id: 'VCC', sym: 'V_CC', sub: () => P.single ? '+5 V' : '+12 V', kind: 'V', na: 'gnd', pa: [7, 1.6], nb: 'vcc', pb: [7, -1.6], label: () => P.single ? 'V_CC (+5 V)' : 'V_CC (+12 V)', soft: 'große Wasserpumpe V_CC', lp: [7, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left' },
+      { id: 'VEE', sym: 'V_EE', sub: '−12 V', kind: 'V', na: 'vee', pa: [8.4, 3.9], nb: 'gnd', pb: [8.4, 3.2], label: 'V_EE (−12 V)', soft: 'negative Wasserpumpe V_EE', lp: [8.4, 3.6], lnode: 'vee', ldx: 0.5, cond: dual },
+      { id: 'VS', sym: 'u_s', sub: '1 kHz', kind: 'S', na: 'gnd', pa: [-7, 2.0], nb: 'src', pb: [-7, 0.4], label: () => isLeak() ? 'nicht invertierender Eingang an Masse (0 V)' : P.mode === 'prot' ? 'Eingang (versehentlich an ±30 V)' : 'Signalquelle u_s', soft: () => isLeak() ? 'nicht invertierender Eingang am Wasserbecken' : P.mode === 'prot' ? 'Eingangskolben (versehentlich große Kraft)' : 'kleiner Kolben u_s', lp: [-7, 1.2], lnode: 'src', ldx: 0.7 },
+      { id: 'RIN', sym: 'R_in', kind: 'R', na: 'src', pa: [-6.2, -0.5], nb: 'inp', pb: [-4.6, -0.5], label: 'Strombegrenzungswiderstand R_in (10 kΩ)', soft: 'Strombegrenzungsrohr R_in', lp: [-5.4, -0.5], lnode: 'inp', ldx: 0, ldz: -0.45, lcls: 'left', cond: () => P.prot },
+      { id: 'CIN', sym: 'C_in', kind: 'C', na: 'src', pa: [-6.2, -0.5], nb: 'inp', pb: [-4.6, -0.5], label: 'Koppelkondensator C_in (1 µF)', soft: 'Gummimembran C_in', lp: [-5.4, -0.5], lnode: 'inp', ldx: 0, ldz: -0.45, lcls: 'left', cond: () => P.bias },
+      { id: 'D1', sym: 'D_1', kind: 'D', na: 'inp', pa: [-2.6, -0.9], nb: 'vcc', pb: [-2.6, -3.1], label: 'Klemmdiode D_1 (nach +V)', soft: 'Rückschlagventil D_1', lp: [-2.6, -2.0], lnode: 'vcc', ldx: 0.4, cond: () => P.prot },
+      { id: 'D2', sym: 'D_2', kind: 'D', na: 'vee', pa: [-2.6, 3.7], nb: 'inp', pb: [-2.6, 1.1], label: 'Klemmdiode D_2 (nach −V)', soft: 'Rückschlagventil D_2', lp: [-2.6, 2.4], lnode: 'vee', ldx: -0.4, lcls: 'left', cond: () => P.prot },
+      { id: 'RB1', sym: 'R_b1', sside: -1, kind: 'R', na: 'vcc', pa: [-4.0, -3.4], nb: 'inp', pb: [-4.0, -1.4], label: 'R_b1 (10 kΩ)', soft: 'Teilerrohr R_b1', lp: [-4.0, -2.4], lnode: 'inp', ldx: -0.4, lcls: 'left', cond: () => P.bias },
+      { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'inp', pa: [-4.0, 0.3], nb: 'gnd', pb: [-4.0, 2.3], label: 'R_b2 (10 kΩ)', soft: 'dünnes Ablaufrohr R_b2', lp: [-4.0, 1.3], lnode: 'inp', ldx: -0.4, lcls: 'left', cond: () => P.bias },
+      { id: 'CB', sym: 'C_b', kind: 'C', na: 'inp', pa: [-3.4, 0.3], nb: 'gnd', pb: [-3.4, 2.3], label: 'Überbrückungskondensator C_b (10 µF)', soft: 'Überbrückungs-Gummimembran C_b', lp: [-3.4, 1.3], lnode: 'inp', ldx: 0.35, cond: () => P.bias },
+      { id: 'OA', kind: 'A', sym: 'A', np: 'inp', pp: [-1, -0.5], nn: 'inn', pn: [-1, 0.5], no: 'oa', po: [1.2, 0], pos: [0, 0], label: 'OPV', soft: 'Superventil (OPV)', lnode: 'oa', ldx: 0.5, ldz: 0.95 },
+      { id: 'RF', sym: 'R_f', kind: 'R', na: 'oa', pa: [1.4, -1.6], nb: 'inn', pb: [-1.4, -1.6], label: () => isLeak() ? 'R_f (1 GΩ)' : 'R_f (' + (P.gain - 1) + ' kΩ)', soft: () => isLeak() ? 'extrem dünnes Rücklaufrohr R_f' : 'Rücklaufrohr R_f', lp: [0, -1.6], lnode: 'oa', ldx: 0, ldz: -0.5, lcls: 'left' },
+      { id: 'R1', sym: 'R_1', sside: -1, kind: 'R', na: 'inn', pa: [-1.8, 0.9], nb: 'g1', pb: [-1.8, 1.9], label: 'R_1 (1 kΩ)', soft: 'dünnes Rohr R_1 nach Masse', lp: [-1.8, 1.4], lnode: 'inn', ldx: -0.4, lcls: 'left', cond: () => !isLeak() },
+      { id: 'CG', sym: 'C_g', kind: 'C', na: 'g1', pa: [-1.8, 2.1], nb: 'gnd', pb: [-1.8, 2.9], label: 'C_g (10 µF)', soft: 'Gummimembran C_g', lp: [-1.8, 2.5], lnode: 'g1', ldx: 0.45, cond: () => P.bias },
+      { id: 'RISO', sym: 'R_iso', kind: 'R', na: 'oa', pa: [2.6, 0], nb: 'out', pb: [4.0, 0], label: () => 'Isolationswiderstand R_iso (' + P.riso + ' Ω)', soft: () => 'Isolationsrohr R_iso (' + P.riso + ' Ω)', lp: [3.3, 0], lnode: 'out', ldx: 0, ldz: 0.5, lcls: 'left', cond: () => P.riso > 0 },
+      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [5.2, 0.6], nb: 'gnd', pb: [5.2, 2.4], label: 'Last R_L (10 kΩ)', soft: 'Lastrohr R_L', lp: [5.2, 1.5], lnode: 'out', ldx: -0.4, lcls: 'left', cond: () => P.load },
+      { id: 'CLN', sym: 'C_L', kind: 'C', na: 'out', pa: [6.2, 0.6], nb: 'gnd', pb: [6.2, 2.4], label: () => 'Kabelkapazität C_L (' + (P.cl >= 1e-6 ? P.cl * 1e6 + ' µF' : P.cl * 1e9 + ' nF') + ')', soft: () => 'große Kabel-Gummimembran C_L (' + P.cl * 1e9 + ' nF)', lp: [6.2, 1.5], lnode: 'out', ldx: 0.45, cond: () => P.cl > 0 },
+      { id: 'LS', sym: 'L_s + R_s', sside: -1, kind: 'R', na: 'vcc', pa: [3.4, -3.6], nb: 'vp', pb: [3.4, -2.2], label: 'Versorgungsleitung L_s = 100 nH, R_s = 0.5 Ω', soft: 'langes, dünnes Wasserrohr (Wasser hat Trägheit) L_s', lp: [3.4, -2.9], lnode: 'vp', ldx: -0.4, lcls: 'left', cond: () => P.dec },
+      { id: 'ILD', sym: 'i_load', kind: 'I', na: 'vp', pa: [4.6, -1.7], nb: 'gnd', pb: [4.6, -0.3], label: 'Endstufe zieht plötzlich 20 mA mehr', soft: 'plötzlich weiter geöffneter Auslass (20 mA)', lp: [4.6, -1.0], lnode: 'vp', ldx: 0.5, cond: () => P.dec },
+      { id: 'CD', sym: 'C_d', kind: 'C', na: 'vp', pa: [5.8, -1.7], nb: 'gnd', pb: [5.8, -0.3], label: () => 'Abkoppelkondensator C_d (0.1 µF, Zuleitungsinduktivität ' + (P.cd === 'far' ? '30' : P.cd === 'entry' ? '100' : '1') + ' nH)', soft: 'kleiner Vorratstank C_d', lp: [5.8, -1.0], lnode: 'vp', ldx: 0.45, cond: () => P.dec && P.cd !== 'none' },
+      { id: 'RLK', sym: 'R_leak', sside: -1, kind: 'R', na: 'vcc', pa: [-3.4, -3.4], nb: 'gr', pb: [-3.4, -2.2], label: 'Leckstrom über die Platine 100 GΩ', soft: 'dünnes Leckagerohr auf der Platine (100 GΩ)', lp: [-3.4, -2.8], lnode: 'gr', ldx: -0.4, lcls: 'left', cond: isLeak },
+      { id: 'RLG', sym: 'R_lg', kind: 'R', na: 'gr', pa: [-3.2, -1.6], nb: 'inn', pb: [-2.0, -1.6], label: () => P.guard ? 'Leckstrom vom Schutzring zum Eingangspin 100 GΩ' : 'Leckstrom direkt zum Eingangspin', soft: () => P.guard ? 'dünnes Leckagerohr vom Ring zum Eingangspin' : 'Leckwasser direkt zum −-Eingang', lp: [-2.6, -1.6], lnode: 'inn', ldx: 0, ldz: -0.5, lcls: 'left', cond: isLeak },
+      { id: 'IPH', sym: 'I_ph', sub: '10 pA', kind: 'I', na: 'gnd', pa: [-2.4, 2.2], nb: 'inn', pb: [-2.4, 0.4], label: 'Fotostrom I_ph (10 pA)', soft: 'extrem dünner Fotostrom I_ph', lp: [-2.4, 1.3], lnode: 'inn', ldx: -0.4, lcls: 'left', cond: isLeak }
     ],
     grounds: [{ at: [1.5, 3.0] }],
     schemText: [{ t: 'u_o', at: [4.6, -0.55], c: '#c2410c', cond: () => !P.dec && !isLeak() }, { t: 'u_P', at: [-3.3, -0.95], c: '#1f5fe0', cond: () => !P.dec }, { t: 'U_vp', at: [2.4, -2.35], c: '#c2410c', cond: () => P.dec }],
     probes: [
-      { node: 'inp', pt: [-3.3, -0.5], label: 'u_P', soft: '+ 口水位', dz: -0.5, cond: () => !P.dec && !isLeak() },
-      { node: 'out', pt: [4.6, 0], label: 'u_o', soft: '输出水位', dz: 0.5, cond: () => !P.dec },
-      { node: 'vp', pt: [2.2, -1.9], label: 'U_vp', soft: '供水口水位', dz: -0.5, cond: () => P.dec }
+      { node: 'inp', pt: [-3.3, -0.5], label: 'u_P', soft: 'Wasserstand am +-Eingang', dz: -0.5, cond: () => !P.dec && !isLeak() },
+      { node: 'out', pt: [4.6, 0], label: 'u_o', soft: 'Wasserstand am Ausgang', dz: 0.5, cond: () => !P.dec },
+      { node: 'vp', pt: [2.2, -1.9], label: 'U_vp', soft: 'Wasserstand am Versorgungseingang', dz: -0.5, cond: () => P.dec }
     ],
-    inLabel: () => P.mode === 'prot' ? 'u_s（接线端）' : 'u_s', outLabel: () => 'u_o', outGain: () => 1, thirdLabel: () => P.mode === 'prot' ? '运放 + 输入脚 u_P' : null,
+    inLabel: () => P.mode === 'prot' ? 'u_s (Anschlussklemme)' : 'u_s', outLabel: () => 'u_o', outGain: () => 1, thirdLabel: () => P.mode === 'prot' ? 'OPV-Plus-Eingangspin u_P' : null,
     probe(net, W) { return [W.t, net.v('src'), net.v('out'), net.v('inp')]; },
     /* 后面的面板：时域小仿真的曲线图（电源脚毛刺、阶跃响应）和高阻漏电的柱状图 */
     loadLine(c, g, net, W) {
@@ -270,27 +270,27 @@
       const line = (pts, X, Y, col, w, dash) => { if (pts.length < 2) return; c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))); c.stroke(); c.setLineDash([]); };
       c.textAlign = 'left';
       if (P.mode === 'dec') {
-        const nm = { none: '没有去耦电容', near: '0.1 µF 贴着电源脚（连线电感 1 nH）', far: '0.1 µF 离电源脚 3 cm（连线电感 30 nH）', entry: '0.1 µF 放在电源入口（100 nH 在中间）' }, k = P.cdBroken ? 'none' : P.cd;
-        c.fillStyle = ink; c.font = '800 36px sans-serif'; c.fillText(soft ? '运放供水口水位的小抖动（放大看，单位 mV）' : '运放电源脚电压的毛刺（相对 12 V，单位 mV）', X0, 34);
-        const { X, Y } = frame(1500, -240, 60, [0, 500, 1000, 1500], [-200, -100, 0], v => v + ' ns', v => v, '时间 / ns（实际 ns 级，这里放慢约 1e6 倍）', 'mV');
+        const nm = { none: 'kein Abkoppelkondensator', near: '0.1 µF direkt am Versorgungspin (Zuleitungsinduktivität 1 nH)', far: '0.1 µF 3 cm vom Versorgungspin entfernt (Zuleitungsinduktivität 30 nH)', entry: '0.1 µF am Versorgungseingang (100 nH dazwischen)' }, k = P.cdBroken ? 'none' : P.cd;
+        c.fillStyle = ink; c.font = '800 36px sans-serif'; c.fillText(soft ? 'Kleine Schwankung des Wasserstands am OPV-Versorgungseingang (vergrößert, in mV)' : 'Spannungsspitzen am OPV-Versorgungspin (relativ zu 12 V, in mV)', X0, 34);
+        const { X, Y } = frame(1500, -240, 60, [0, 500, 1000, 1500], [-200, -100, 0], v => v + ' ns', v => v, 'Zeit / ns (real im ns-Bereich, hier etwa 1e6-fach verlangsamt)', 'mV');
         if (T.dec.prev) line(T.dec.prev, X, Y, 'rgba(194,65,12,.3)', 4);
         line(T.dec.tr, X, Y, '#c2410c', 6);
         const pp = MEAS.dec[k], cur = T.dec.tr.length ? T.dec.tr[T.dec.tr.length - 1] : null;
         if (cur) { c.fillStyle = '#d97706'; c.beginPath(); c.arc(X(cur[0]), Y(cur[1]), 12, 0, 7); c.fill(); }
-        c.font = '800 30px sans-serif'; c.fillStyle = '#c2410c'; c.textAlign = 'left'; c.fillText(nm[k] + '：峰峰值 ' + (pp >= 100 ? pp.toFixed(0) : pp.toFixed(1)) + ' mV', X0 + 30, 120);
+        c.font = '800 30px sans-serif'; c.fillStyle = '#c2410c'; c.textAlign = 'left'; c.fillText(nm[k] + ': Spitze-Spitze ' + (pp >= 100 ? pp.toFixed(0) : pp.toFixed(1)) + ' mV', X0 + 30, 120);
       } else if (P.mode === 'capl') {
         const m = capOf(P.cl, P.riso, P.gain), st = T.cap, ideal = OUCORE.CAP.vin * P.gain, nd = ideal < 1 ? 2 : 1;
-        c.fillStyle = ink; c.font = '800 36px sans-serif'; c.fillText(soft ? '阶跃：出口水位怎样追上目标' : '阶跃响应：输入突然从 0 升到 0.2 V，量 C_L 两端的输出', X0, 34);
-        const { X, Y } = frame(150, 0, ideal * 1.65, [0, 50, 100, 150], [0, ideal / 2, ideal, ideal * 1.5], v => v + ' µs', v => v.toFixed(nd) + ' V', '时间 / µs', 'u_o');
+        c.fillStyle = ink; c.font = '800 36px sans-serif'; c.fillText(soft ? 'Sprung: Wie der Ausgangswasserstand dem Ziel folgt' : 'Sprungantwort: Eingang springt plötzlich von 0 auf 0.2 V, gemessen wird der Ausgang an C_L', X0, 34);
+        const { X, Y } = frame(150, 0, ideal * 1.65, [0, 50, 100, 150], [0, ideal / 2, ideal, ideal * 1.5], v => v + ' µs', v => v.toFixed(nd) + ' V', 'Zeit / µs', 'u_o');
         line([[0, 0], [OUCORE.CAP.t0 * 1e6, 0], [OUCORE.CAP.t0 * 1e6, ideal], [150, ideal]], X, Y, 'rgba(122,112,104,.8)', 4, [14, 10]);
         if (st.prev) line(st.prev, X, Y, 'rgba(194,65,12,.3)', 4);
         line(st.tr, X, Y, '#c2410c', 6);
         const cur = st.tr.length ? st.tr[st.tr.length - 1] : null; if (cur) { c.fillStyle = '#d97706'; c.beginPath(); c.arc(X(cur[0]), Y(cur[1]), 12, 0, 7); c.fill(); }
-        c.font = '800 30px sans-serif'; c.fillStyle = '#c2410c'; c.textAlign = 'left'; c.fillText('C_L = ' + +(P.cl * 1e9).toPrecision(3) + ' nF，R_iso = ' + P.riso + ' Ω，增益 ' + P.gain + '：过冲 ' + m.os.toFixed(1) + ' %，相位裕度 ' + m.pm.toFixed(0) + '°', X0 + 30, 120);
+        c.font = '800 30px sans-serif'; c.fillStyle = '#c2410c'; c.textAlign = 'left'; c.fillText('C_L = ' + +(P.cl * 1e9).toPrecision(3) + ' nF, R_iso = ' + P.riso + ' Ω, Verstärkung ' + P.gain + ': Überschwingen ' + m.os.toFixed(1) + ' %, Phasenrand ' + m.pm.toFixed(0) + '°', X0 + 30, 120);
       } else if (P.mode === 'leak') {
         const s = Math.abs(P.Iph * P.RFleak) * 1e3, e1 = P.Vtr / P.Rleak * P.RFleak * 1e3, e2 = P.Vgd / P.Rleak * P.RFleak * 1e3;
-        c.fillStyle = ink; c.font = '800 36px sans-serif'; c.fillText(soft ? '想要的水位变化 和 漏水造成的误差（mV）' : '输出：想要的信号 和 漏电造成的误差（mV）', X0, 34);
-        const bars = [['想要的信号', s, '#1f5fe0'], ['漏电误差（没有保护环）', e1, '#c2410c'], ['漏电误差（有保护环）', e2, '#0f766e']], ym = Math.max(e1, s) * 1.1;
+        c.fillStyle = ink; c.font = '800 36px sans-serif'; c.fillText(soft ? 'Gewünschte Wasserstandsänderung und Fehler durch Leckage (mV)' : 'Ausgang: gewünschtes Signal und Fehler durch Leckstrom (mV)', X0, 34);
+        const bars = [['gewünschtes Signal', s, '#1f5fe0'], ['Leckfehler (ohne Schutzring)', e1, '#c2410c'], ['Leckfehler (mit Schutzring)', e2, '#0f766e']], ym = Math.max(e1, s) * 1.1;
         bars.forEach((b, i) => { const x = X0 + 90 + i * 400, h = Math.max(2, b[1] / ym * (PH - 40)); c.fillStyle = b[2]; c.fillRect(x, Y0 - h, 220, h); c.fillStyle = ink; c.font = '800 30px sans-serif'; c.textAlign = 'center'; c.fillText((b[1] >= 1 ? b[1].toFixed(0) : b[1] >= 0.1 ? b[1].toFixed(1) : b[1].toFixed(3)) + ' mV', x + 110, Y0 - h - 12); c.font = '600 24px sans-serif'; c.fillStyle = mut; c.fillText(b[0], x + 110, Y0 + 32); });
       }
     }
