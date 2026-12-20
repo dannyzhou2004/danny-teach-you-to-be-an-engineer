@@ -125,7 +125,7 @@ python -m http.server 8000
 | `模电讲义/`、`模电答案/` | 20 篇讲义、11 篇答案（Markdown） |
 | `assets/vendor/` | `three.min.js`（0.160.0）+ `THREE-LICENSE.txt`（MIT） |
 | `assets/fonts/` | Libre Franklin、Archivo 的 woff2 子集 + `fonts.css` + OFL 许可文本 |
-| `docs/images/` | README 与首页截图（`hero-main-3d.jpg` 等 7 张）+ 社交预览图 `social-preview.png` |
+| `docs/images/` | README/landing 截图：中文 5 张（`hero-main-3d.jpg`、`main-pn.jpg`、`le-ea-lab.jpg`、`le-ea-home.jpg`、`lab.jpg`），`en/`、`de/` 各 5 张本地化同名截图，`landing.jpg`（中文 landing 全页）；`social-preview.png` 为三语选择页社交预览（1280×640，2026-12-20 更新） |
 | `en/`、`de/` | 英文 / 德文 landing + `网页源码/电子过山车/` 同构副本（P1 已完成全部 19 章；全部 397 条术语已译；不再显示“翻译中”提示）。`lab/` 副本已完成 EN/DE 翻译 |
 | `README.en.md`、`README.de.md` | 英文 / 德文 README（根 README 顶部有语言切换） |
 | `docs/i18n/` | 中-英-德术语对照表 `glossary.md` 与多语言进度说明 |

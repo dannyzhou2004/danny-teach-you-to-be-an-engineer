@@ -21,6 +21,9 @@ b{font-weight:800}
 .blocks{display:flex;gap:6px;margin:8px 0;align-items:stretch}.blocks span{flex:1;border:1.5px solid currentColor;border-radius:8px;padding:6px 6px;text-align:center;font-weight:700;font-size:13px;position:relative}.blocks span+span:before{content:"→";position:absolute;left:-11px;top:40%}.blocks small{font-weight:400;opacity:.8;font-size:11.5px;line-height:1.35;display:block;margin-top:3px}
 
 }
+
+/* EN/DE: longer labels need a slightly narrower schematic card */
+#schem{width:min(360px,30vw)}#schem .shint{display:none}
 </style>
 </head>
 <body data-skin="toy">
@@ -75,6 +78,8 @@ body[data-skin=doc] .btn.pri,body[data-skin=doc] .btn[aria-pressed=true]{color:#
 .btn[disabled]{opacity:.45;cursor:default}
 kbd{font:12px var(--F);border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--mut)}
 .secs{display:flex;gap:4px;flex-wrap:wrap}
+@media (min-width:761px){ .top .secs{flex:1 1 700px;min-width:0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin} .top .secs button{flex:0 0 auto;white-space:nowrap} }
+
 .chs{display:flex;gap:2px;border:1.5px solid var(--line);border-radius:10px;padding:2px;margin-right:6px}
 .chs a{padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;min-height:32px;display:flex;align-items:center}
 .chs a[aria-current=page]{background:var(--ink);color:var(--panel)}
@@ -160,7 +165,7 @@ body[data-skin=doc] #sumBox .sumin{background:#0e1321;color:#e8f0ff;--sumbg:#141
 body[data-skin=doc] #gloss{background:rgba(14,19,33,.96);border-color:rgba(150,190,255,.35)}
 #gloss .ghead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 #gloss .ghead b{flex:1;font-size:15px}
-#schem{position:fixed;left:14px;top:64px;width:min(420px,30vw);z-index:4;border-radius:14px;padding:8px 10px 6px;cursor:zoom-in;
+#schem{position:fixed;left:14px;top:calc(var(--topbar,64px) + 6px);width:min(420px,30vw);z-index:4;border-radius:14px;padding:8px 10px 6px;cursor:zoom-in;
   background:rgba(255,253,248,.9);border:1px solid var(--line);box-shadow:0 8px 26px rgba(60,40,20,.14);transition:width .25s}
 #schem.big{width:min(1000px,70vw);cursor:zoom-out;z-index:20}
 body[data-skin=doc] #schem{background:rgba(11,16,32,.9);border-color:rgba(150,190,255,.35)}
@@ -173,8 +178,8 @@ body[data-skin=doc] #schem{background:rgba(11,16,32,.9);border-color:rgba(150,19
 #schem .sh{flex-wrap:nowrap}#schem .shint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .gspd{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink);margin-left:8px;white-space:nowrap}.gspd input{width:96px;accent-color:#1f5fe0}.gspd output{min-width:38px;font-variant-numeric:tabular-nums}
 #schem canvas{width:100%;display:block}
-body.circ #card{max-height:calc(100vh - 64px - min(420px,30vw) * .474 - 70px)}
-body.circ:has(#schem.min) #card{max-height:calc(100vh - 150px)}
+body.circ #card{max-height:calc(100vh - var(--topbar,64px) - min(360px,30vw) * .474 - 80px)}
+body.circ:has(#schem.min) #card{max-height:calc(100vh - var(--topbar,64px) - 86px)}
 .ovhot{position:fixed;inset:0;pointer-events:none;z-index:5}
 .ovhot .term{position:absolute;pointer-events:auto;background:rgba(31,95,224,.06);border-bottom:2px dotted rgba(31,95,224,.7);border-radius:3px}
 .ovhot .term:hover,.ovhot .term:focus-visible{background:rgba(31,95,224,.16)}
@@ -229,7 +234,7 @@ body[data-skin=doc] #card .nav{background:rgba(14,19,33,.86)}
 #card .intro{margin:6px 0 8px;padding:8px 12px;border-radius:10px;font-size:13.5px;color:var(--ink);background:color-mix(in srgb,var(--acc) 7%,transparent);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent)}
 #card .intro summary{color:var(--acc);font-weight:800}#card .intro ol{margin:2px 0 0;padding-left:20px}#card .intro div{margin-top:4px}#card .intro a{color:var(--acc);font-weight:700}
 #card .endrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-weight:700}
-#resume{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;display:flex;gap:8px;align-items:center;padding:8px 10px 8px 16px;border-radius:12px;font-size:14px;
+#resume{position:fixed;left:50%;top:calc(var(--topbar,64px) + 6px);transform:translateX(-50%);z-index:30;display:flex;gap:8px;align-items:center;padding:8px 10px 8px 16px;border-radius:12px;font-size:14px;
   background:rgba(255,252,247,.97);border:1px solid var(--line);box-shadow:0 8px 26px rgba(60,40,20,.18);color:var(--ink);max-width:calc(100vw - 24px)}
 body[data-skin=doc] #resume,body[data-skin=doc] #legend,body[data-skin=doc] #tour .tbub{background:rgba(14,19,33,.97);border-color:rgba(150,190,255,.35)}
 #legend{position:fixed;right:14px;bottom:14px;z-index:12;width:min(330px,calc(100vw - 28px));max-height:calc(100vh - 90px);overflow:auto;padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.55;
@@ -341,5 +346,6 @@ body[data-skin=doc] #resume,body[data-skin=doc] #legend,body[data-skin=doc] #tou
 <script src="js/labview.js"></script>
 <script src="js/main.js"></script>
 <script>document.addEventListener("click",e=>{if(e.target.closest("#card .k")&&matchMedia("(max-width:760px)").matches)document.body.classList.toggle("cardmin")});</script>
+<script>(function(){var t=document.querySelector('header.top');if(!t)return;function f(){document.documentElement.style.setProperty('--topbar',t.getBoundingClientRect().height+'px');}f();addEventListener('resize',f);setTimeout(f,300);if(window.ResizeObserver)new ResizeObserver(f).observe(t);})();</script>
 </body>
 </html>

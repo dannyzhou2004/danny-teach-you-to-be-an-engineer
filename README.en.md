@@ -18,7 +18,7 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 
 </div>
 
-![Game Analog Electronics, chapter 8: integrated op-amps, step-by-step 3D walkthrough](docs/images/hero-main-3d.jpg)
+![Game Analog Electronics, chapter 8: integrated op-amps, step-by-step 3D walkthrough](docs/images/en/hero-main-3d.jpg)
 
 > **Translations:** this README, the landing page, both interactive tutorials (Game Analog Electronics — 19 chapters; LE-EA — 11 chapters + lab) and the lecture notes (20) and answer sheets (11) are available in English and German. The Chinese originals remain at the repository root. Links below point to the English editions; the Chinese originals are linked from the language chooser.
 
@@ -48,10 +48,10 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 
 ## More screenshots
 
-| <img src="docs/images/main-pn.jpg" width="420" alt="PN junction: why a diode conducts in only one direction"> | <img src="docs/images/le-ea-lab.jpg" width="420" alt="LE-EA lab: H-bridge DC motor four-quadrant drive"> |
+| <img src="docs/images/en/main-pn.jpg" width="420" alt="PN junction: why a diode conducts in only one direction"> | <img src="docs/images/en/le-ea-lab.jpg" width="420" alt="LE-EA lab: H-bridge DC motor four-quadrant drive"> |
 |:---:|:---:|
 | **PN junction · why a diode conducts in one direction**<br>3D circuit board + guess first + step cards | **LE-EA lab · H-bridge four-quadrant drive**<br>Drag duty cycle and load, watch energy flow back |
-| <img src="docs/images/le-ea-home.jpg" width="420" alt="LE-EA home: energy chain from grid to wheel"> | <img src="docs/images/lab.jpg" width="420" alt="Classic lab: common-emitter amplifier bench"> |
+| <img src="docs/images/en/le-ea-home.jpg" width="420" alt="LE-EA home: energy chain from grid to wheel"> | <img src="docs/images/en/lab.jpg" width="420" alt="Classic lab: common-emitter amplifier bench"> |
 | **LE-EA home · the energy chain**<br>From grid to wheel — see every loss | **Classic lab · common-emitter bench**<br>Drag the bias resistor and watch Q-point, load line and waveform change |
 
 ## Quick start
@@ -97,7 +97,7 @@ More (GitHub Pages publishing, nginx config, known issues) in [PUBLISHING.md](PU
 ├── assets/
 │   ├── vendor/three.min.js         # self-hosted three.js 0.160.0 (MIT)
 │   └── fonts/                      # Libre Franklin / Archivo (OFL) + fonts.css
-├── docs/images/                    # screenshots for README / landing & social preview
+├── docs/images/                    # screenshots for README / landing (zh, en/, de/) & social preview
 ├── zh/ · en/ · de/                  # three-language landings (zh landing in zh/; en/ and de/ hold the full localized mirrors)
 ├── docs/i18n/glossary.md           # Chinese–English–German terminology glossary
 ├── deploy/nginx.conf               # nginx config for a private server

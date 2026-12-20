@@ -95,7 +95,7 @@ docker compose up -d --build
 ├── assets/
 │   ├── vendor/three.min.js         # 自托管 three.js 0.160.0（MIT）
 │   └── fonts/                      # Libre Franklin / Archivo（OFL）+ fonts.css
-├── docs/images/                    # README / 首页截图 & 社交预览图
+├── docs/images/                    # README / 首页截图（中/英/德）& 三语社交预览
 ├── docs/i18n/                      # 中-英-德术语表与翻译进度（P0 试点）
 ├── zh/ · en/ · de/                  # 三语 landing；中文 landing 在 zh/；en/·de/ 下为两门课与讲义/答案的完整本地化镜像
 ├── deploy/nginx.conf               # 私有服务器 nginx 配置

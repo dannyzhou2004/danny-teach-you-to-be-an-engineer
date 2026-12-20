@@ -18,7 +18,7 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 
 </div>
 
-![Analog-Elektronik zum Spielen, Kapitel 8: integrierte Operationsverstärker, Schritt für Schritt in 3D](docs/images/hero-main-3d.jpg)
+![Analog-Elektronik zum Spielen, Kapitel 8: integrierte Operationsverstärker, Schritt für Schritt in 3D](docs/images/de/hero-main-3d.jpg)
 
 > **Übersetzungen:** Diese README, die Startseite, beide interaktiven Tutorials (Analog-Elektronik zum Spielen – 19 Kapitel; LE-EA – 11 Kapitel + Labor) sowie die 20 Skriptkapitel und 11 Lösungskapitel gibt es auf Englisch und Deutsch. Die chinesischen Originale bleiben im Repository-Stamm. Die Links unten zeigen auf die deutsche Ausgabe; die chinesischen Originale sind über die Sprachauswahl verlinkt.
 
@@ -48,10 +48,10 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 
 ## Weitere Screenshots
 
-| <img src="docs/images/main-pn.jpg" width="420" alt="PN-Übergang: Warum leitet eine Diode nur in eine Richtung?"> | <img src="docs/images/le-ea-lab.jpg" width="420" alt="LE-EA-Labor: H-Brücken-Gleichstromantrieb im Vierquadrantenbetrieb"> |
+| <img src="docs/images/de/main-pn.jpg" width="420" alt="PN-Übergang: Warum leitet eine Diode nur in eine Richtung?"> | <img src="docs/images/de/le-ea-lab.jpg" width="420" alt="LE-EA-Labor: H-Brücken-Gleichstromantrieb im Vierquadrantenbetrieb"> |
 |:---:|:---:|
 | **PN-Übergang · Warum leitet eine Diode nur in eine Richtung?**<br>3D-Platine + erst raten + Schrittkarten | **LE-EA-Labor · H-Brücke im Vierquadrantenbetrieb**<br>Zieh Tastverhältnis und Last, sieh zu, wie Energie zurückfließt |
-| <img src="docs/images/le-ea-home.jpg" width="420" alt="LE-EA-Startseite: die Energiekette vom Netz bis zum Rad"> | <img src="docs/images/lab.jpg" width="420" alt="Klassisches Labor: Messplatz für die Emitterschaltung"> |
+| <img src="docs/images/de/le-ea-home.jpg" width="420" alt="LE-EA-Startseite: die Energiekette vom Netz bis zum Rad"> | <img src="docs/images/de/lab.jpg" width="420" alt="Klassisches Labor: Messplatz für die Emitterschaltung"> |
 | **LE-EA-Startseite · die Energiekette**<br>Vom Netz bis zum Rad – jede Verluststelle sichtbar | **Klassisches Labor · Messplatz Emitterschaltung**<br>Zieh den Basiswiderstand und beobachte Arbeitspunkt, Lastgerade und Signal |
 
 ## Schnellstart
@@ -97,7 +97,7 @@ Mehr dazu (GitHub Pages, nginx-Konfiguration, bekannte Hinweise) in [PUBLISHING.
 ├── assets/
 │   ├── vendor/three.min.js         # selbst gehostetes three.js 0.160.0 (MIT)
 │   └── fonts/                      # Libre Franklin / Archivo (OFL) + fonts.css
-├── docs/images/                    # Screenshots für README / Startseite & Social Preview
+├── docs/images/                    # Screenshots für README / Startseite (zh, en/, de/) & Social Preview
 ├── zh/ · en/ · de/                  # dreisprachige Startseiten (zh-Startseite in zh/; en/ und de/ enthalten die vollständigen lokalisierten Spiegel)
 ├── docs/i18n/glossary.md           # Glossar Chinesisch–Englisch–Deutsch
 ├── deploy/nginx.conf               # nginx-Konfiguration für einen privaten Server
