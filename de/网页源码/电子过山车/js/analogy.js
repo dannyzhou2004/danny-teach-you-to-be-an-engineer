@@ -2,7 +2,7 @@
    关键地方再给第二个比喻，说清各自适用在哪、不适用在哪。出现在章末总结图的下方（"比喻对照表"）。
    rows：[比喻里的东西, 真实里对应, 在哪类问题上会推错]；second：[第二个比喻, 适合讲什么, 不适合讲什么]。 */
 window.Analogy = (function () {
-  const WATER = '水路：水泵 = 电源 V_CC，水位 = 电压（高度），水流 = 电流，细管 = 电阻，水池水面 = 地（0 V），橡皮膜 = 电容';
+  const WATER = 'Wasserweg: Pumpe = Versorgung V_CC, Wasserstand = Spannung (Höhe), Wasserfluss = Strom, dünnes Rohr = Widerstand, Wasserbecken-Oberfläche = Masse (0 V), Gummimembran = Kondensator';
   return {
     1: {
       base: 'Murmeltisch: Murmeln = Elektronen, Mulden = Löcher, Rütteln des Tisches = Wärmebewegung, Rampe = Potenzialbarriere, Wagenheber = angelegte Spannung',
@@ -34,23 +34,23 @@ window.Analogy = (function () {
       second: [['Wasserhahn-Öffnung', 'Zeigt „Spannungssteuerung; nach der Sättigung ändert sich der Fluss nicht mehr“', 'Kann nicht erklären, „warum das Gate keinen Strom zieht“']]
     },
     4: {
-      base: WATER + '；阀门 = 三极管，控制口 = 基极',
+      base: WATER + '; Ventil = Bipolartransistor, Steueranschluss = Basis',
       rows: [
-        ['水位 = 电压', '电压（电位）', '水位只表示电压，不表示电流。电阻两头水位一样，里面就没有电流。'],
-        ['阀门的控制口', '基极', '真实的基极自己也要吃一点电流 I_B；水路里控制口像一根不吃水的细管，容易让人忘记这一点。'],
-        ['橡皮膜', '耦合电容', '水不会穿过膜，膜被推得鼓起来再回去，所以"隔直通交"；但真实电容慢信号下被充满，低频会掉。'],
-        ['小活塞', '信号源', '活塞通水池，会把控制口的水放跑；真实的话筒不是这样，所以直接接上去的结果是"基极被拉到 0 V 附近"，不能照搬活塞的样子。']
+        ['Wasserstand = Spannung', 'Spannung (Potenzial)', 'Der Wasserstand steht für Spannung, nicht für Strom. Steht das Wasser an beiden Enden eines Widerstands gleich hoch, fließt kein Strom.'],
+        ['Steueranschluss des Ventils', 'Basis', 'Auch die echte Basis zieht selbst ein wenig Strom I_B; im Wasserweg verhält sich der Steueranschluss wie ein dünnes Rohr, das kein Wasser trinkt – das vergisst man leicht.'],
+        ['Gummimembran', 'Koppelkondensator', 'Wasser geht nicht durch die Membran; sie wölbt sich, wenn man drückt, und geht zurück – daher „blockt Gleichstrom, lässt Wechselstrom durch“. Ein echter Kondensator wird von langsamen Signalen aber voll geladen, deshalb fällt die Verstärkung bei niedrigen Frequenzen ab.'],
+        ['Kleiner Kolben', 'Signalquelle', 'Der Kolben ist zum Becken offen und lässt das Wasser am Steueranschluss entweichen; ein echtes Mikrofon ist nicht so. Schließt du es direkt an, wird die Basis in die Nähe von 0 V gezogen – übernimm den Kolben also nicht eins zu eins.']
       ],
-      second: [['杠杆（支点在中间）', '讲 A_u 的负号：一头往下压，另一头往上翘 = 反相', '讲不了能量：杠杆不放大功率，放大器的功率来自电源']]
+      second: [['Hebel (Drehpunkt in der Mitte)', 'Zeigt das Minuszeichen bei A_u: Ein Ende drückst du nach unten, das andere schnippt nach oben = Phasenumkehr', 'Erklärt keine Energie: Ein Hebel verstärkt keine Leistung, die Leistung des Verstärkers kommt aus der Versorgung']]
     },
     5: {
-      base: WATER + '；出口细管 R_e = 会自己刹车的浮球',
+      base: WATER + '; Auslassrohr R_e = ein Schwimmer, der von selbst bremst',
       rows: [
-        ['浮球纠正水位', 'R_e 的负反馈', '浮球要慢慢动；电路里是同时满足一组方程，没有"先冲高、再被拉回"的先后。算静态值要直接联立，别按故事顺序推。'],
-        ['阀门变松', 'β 变大 / 温度升高', '阀门变松多是磨损，回不去；β 随温度的变化降温后会变回来。'],
-        ['钉住的水位', 'U_B（分压）', '分压要比基极电流大得多才"钉得住"，否则 U_B 会被拉低。']
+        ['Schwimmer korrigiert den Wasserstand', 'Gegenkopplung durch R_e', 'Der Schwimmer bewegt sich langsam; in der Schaltung gilt ein Gleichungssystem gleichzeitig – es gibt kein Nacheinander von „erst hochschießen, dann zurückgeholt werden“. Für die Berechnung des Arbeitspunkts löst du die Gleichungen direkt zusammen, nicht in der Reihenfolge der Geschichte.'],
+        ['Ventil wird locker', 'β steigt / Temperatur steigt', 'Ein Ventil wird meist durch Verschleiß locker und springt nicht zurück; die Temperaturabhängigkeit von β geht nach dem Abkühlen wieder zurück.'],
+        ['Festgenagelter Wasserstand', 'U_B (Spannungsteiler)', 'Der Teilerstrom muss viel größer als der Basisstrom sein, damit der Stand „festgenagelt“ bleibt; sonst wird U_B heruntergezogen.']
       ],
-      second: [['恒温器', '讲"偏差自动纠正"的想法', '讲不了"静态量同时成立"这件事：这要靠方程']]
+      second: [['Thermostat', 'Zeigt die Idee „Abweichung automatisch korrigieren“', 'Erklärt nicht, dass mehrere Gleichstromgrößen gleichzeitig gelten: Dafür brauchst du Gleichungen']]
     },
     6: {
       base: WATER + '；控制口接大膜 / 小膜 = 输入电阻大 / 小',

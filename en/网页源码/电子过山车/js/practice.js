@@ -6,63 +6,63 @@
    其他章节的数据在 practice-a.js、practice-b.js 里，用 Object.assign(Practice, {...}) 追加。 */
 window.Practice = {
   4: {
-    t: '共射放大电路',
-    src: '数字来自第 4 章：第 9 步（R_B = 560 kΩ，量到 A_u ≈ −234）、第 11 步（R_B = 2.2 MΩ，U_CEQ = 10.45 V）、第 12 步（R_B = 300 kΩ，U_CEQ = 0.69 V）。U_BE 取 0.7 V，页面里实际是 0.64–0.69 V，随电流略变。',
+    t: 'Common-emitter amplifier',
+    src: 'Numbers from Chapter 4: step 9 (R_B = 560 kΩ, measured A_u ≈ −234), step 11 (R_B = 2.2 MΩ, U_CEQ = 10.45 V), step 12 (R_B = 300 kΩ, U_CEQ = 0.69 V). U_BE is taken as 0.7 V; the page actually shows 0.64–0.69 V, varying slightly with current.',
     items: [
       {
-        q: 'V_CC = 12 V，R_B = 560 kΩ，R_C = 3 kΩ，β = 100，U_BE ≈ 0.7 V。求静态工作点 I_BQ、I_CQ、U_CEQ，再求 r_be 和 A_u（空载）。',
+        q: 'V_CC = 12 V, R_B = 560 kΩ, R_C = 3 kΩ, β = 100, U_BE ≈ 0.7 V. Find the quiescent point I_BQ, I_CQ, U_CEQ, then r_be and A_u (no load).',
         steps: [
           'I_BQ = (V_CC − U_BE) / R_B = (12 − 0.7) V / 560 kΩ ≈ <b>20.2 µA</b>',
           'I_CQ = β·I_BQ = 100 × 20.2 µA ≈ <b>2.02 mA</b>',
-          'U_CEQ = V_CC − I_CQ·R_C = 12 − 2.02 mA × 3 kΩ ≈ <b>5.94 V</b>（页面读数 5.93 V，约在 V_CC 的一半，信号上下都有空间）',
-          'r_be ≈ 26 mV / I_BQ = 26 mV / 20.2 µA ≈ <b>1.29 kΩ</b>（页面 1.28 kΩ）'
+          'U_CEQ = V_CC − I_CQ·R_C = 12 − 2.02 mA × 3 kΩ ≈ <b>5.94 V</b> (the page reads 5.93 V, about half of V_CC, so the signal has room both up and down)',
+          'r_be ≈ 26 mV / I_BQ = 26 mV / 20.2 µA ≈ <b>1.29 kΩ</b> (page: 1.28 kΩ)'
         ],
-        a: 'A_u = −β·R_C / r_be = −100 × 3 kΩ / 1.29 kΩ ≈ <b>−233</b>。页面示波器量到 −234，对得上。',
+        a: 'A_u = −β·R_C / r_be = −100 × 3 kΩ / 1.29 kΩ ≈ <b>−233</b>. The oscilloscope on the page reads −234, which matches.',
         S: {
-          q: '水泵 12 V；控制口接一根 560 kΩ 的细管，大管上的出口细管 R_C = 3 kΩ；阀门放大 β = 100 倍。求平时（没有信号时）控制口流量、大管流量、出口水位，再求放大倍数。',
+          q: 'Water pump 12 V; the control port is fed through a 560 kΩ narrow pipe, the outlet narrow pipe on the main pipe is R_C = 3 kΩ, and the valve amplifies β = 100 times. Find the control-port flow, main-pipe flow, and outlet water level at rest (no signal), then find the voltage gain.',
           steps: [
-            '控制口流量 = (12 − 0.7) ÷ 560 kΩ ≈ <b>20.2 µA</b>（0.7 V 是控制口自己要吃掉的那一点压差）',
-            '大管流量 = 100 × 20.2 µA ≈ <b>2.02 mA</b>',
-            '出口水位 = 12 − 2.02 mA × 3 kΩ ≈ <b>5.94 V</b>（页面 5.93 V，正好在水泵和水池的中间）',
-            '控制口那截"细管"的阻力 r_be ≈ 26 mV ÷ 20.2 µA ≈ <b>1.29 kΩ</b>'
+            'Control-port flow = (12 − 0.7) ÷ 560 kΩ ≈ <b>20.2 µA</b> (0.7 V is the small pressure drop the control port itself swallows)',
+            'Main-pipe flow = 100 × 20.2 µA ≈ <b>2.02 mA</b>',
+            'Outlet water level = 12 − 2.02 mA × 3 kΩ ≈ <b>5.94 V</b> (page: 5.93 V, right in the middle between pump and tank)',
+            'Resistance of that short "narrow pipe" at the control port: r_be ≈ 26 mV ÷ 20.2 µA ≈ <b>1.29 kΩ</b>'
           ],
-          a: '放大倍数 = 100 × 3 kΩ ÷ 1.29 kΩ ≈ <b>233 倍</b>（出口水位晃动的方向和控制口相反）。页面记录仪量到 234，对得上。'
+          a: 'Voltage gain = 100 × 3 kΩ ÷ 1.29 kΩ ≈ <b>233 times</b> (the outlet water level wobbles in the opposite direction to the control port). The recorder on the page reads 234, which matches.'
         }
       },
       {
-        q: '同一个电路，只把 R_B 换成 2.2 MΩ。求 Q 点，并判断它偏向截止还是饱和。',
+        q: 'Same circuit, only R_B is changed to 2.2 MΩ. Find the Q-point and decide whether it leans toward cutoff or saturation.',
         steps: [
-          'I_BQ = (12 − 0.7) V / 2.2 MΩ ≈ <b>5.1 µA</b>（页面显示 5.2 µA，差在 U_BE 实际是 0.64 V）',
+          'I_BQ = (12 − 0.7) V / 2.2 MΩ ≈ <b>5.1 µA</b> (the page shows 5.2 µA; the difference is because U_BE is actually 0.64 V)',
           'I_CQ = β·I_BQ = 100 × 5.1 µA ≈ <b>0.51 mA</b>'
         ],
-        last: 'U_CEQ = V_CC − I_CQ·R_C = 12 − 0.51 mA × 3 kΩ ≈ <b>10.5 V</b>（页面 10.45 V）。离 V_CC 只差 1.5 V：Q 点太低，信号一往上就先到顶，会出现<b>截止失真</b>（输出顶部被削平）。',
-        a: '结论：Q 点偏向截止。要让 U_CEQ 回到 6 V 左右，应该把 R_B 减小。',
+        last: 'U_CEQ = V_CC − I_CQ·R_C = 12 − 0.51 mA × 3 kΩ ≈ <b>10.5 V</b> (page: 10.45 V). Only 1.5 V below V_CC: the Q-point is too low, so the first upward swing hits the ceiling and you get <b>cutoff distortion</b> (the top of the output is clipped flat).',
+        a: 'Conclusion: the Q-point leans toward cutoff. To bring U_CEQ back to about 6 V, decrease R_B.',
         S: {
-          q: '同一个电路，只把控制口那根细管换成 2.2 MΩ（更细）。求平时流量和出口水位，并判断水位偏高还是偏低。',
+          q: 'Same circuit, only the narrow pipe at the control port is changed to 2.2 MΩ (narrower). Find the resting flow and outlet water level, and decide whether the water level is too high or too low.',
           steps: [
-            '控制口流量 = (12 − 0.7) ÷ 2.2 MΩ ≈ <b>5.1 µA</b>（页面 5.2 µA）',
-            '大管流量 = 100 × 5.1 µA ≈ <b>0.51 mA</b>'
+            'Control-port flow = (12 − 0.7) ÷ 2.2 MΩ ≈ <b>5.1 µA</b> (page: 5.2 µA)',
+            'Main-pipe flow = 100 × 5.1 µA ≈ <b>0.51 mA</b>'
           ],
-          last: '出口水位 = 12 − 0.51 mA × 3 kΩ ≈ <b>10.5 V</b>（页面 10.45 V）。几乎贴着水泵的水位：来个往上的晃动，很快就被"天花板"顶住，波形的顶部会被削平（截止失真）。',
-          a: '结论：水位停得太高。想让它回到中间，要把控制口的细管换粗（R_B 减小）。'
+          last: 'Outlet water level = 12 − 0.51 mA × 3 kΩ ≈ <b>10.5 V</b> (page: 10.45 V). It is almost at the pump water level: an upward wobble quickly hits the "ceiling" and the top of the waveform is clipped flat (cutoff distortion).',
+          a: 'Conclusion: the water level sits far too high. To bring it back to the middle, make the control-port narrow pipe wider (decrease R_B).'
         }
       },
       {
-        q: '再换一个：R_B = 300 kΩ，其余不变。求 I_BQ、I_CQ 和 U_CEQ，判断 Q 点偏哪边，会出现哪种失真。',
+        q: 'Change it again: R_B = 300 kΩ, everything else unchanged. Find I_BQ, I_CQ, and U_CEQ, decide which way the Q-point leans, and what kind of distortion appears.',
         steps: [
           'I_BQ = (12 − 0.7) V / 300 kΩ ≈ <b>37.7 µA</b>',
           'I_CQ = 100 × 37.7 µA ≈ <b>3.77 mA</b>',
-          'U_CEQ = 12 − 3.77 mA × 3 kΩ ≈ <b>0.69 V</b>（页面读数 0.69 V）。管子上只剩零点几伏，已经接近饱和。'
+          'U_CEQ = 12 − 3.77 mA × 3 kΩ ≈ <b>0.69 V</b> (page reading: 0.69 V). Only a fraction of a volt is left across the transistor — it is already close to saturation.'
         ],
-        a: '结论：Q 点太高，偏向饱和；信号一往上，U_CE 就压到底，输出底部被削平，是<b>饱和失真</b>。U_CE 只剩零点几伏，已经贴着饱和的边：再往上推一点，I_C 就到不了 β·I_B 那么大了。',
+        a: 'Conclusion: the Q-point is too high, leaning toward saturation. On an upward swing U_CE drops to the bottom and the low end of the output is clipped flat — <b>saturation distortion</b>. Only tenths of a volt remain across U_CE, already at the edge of saturation: push up a little further and I_C can no longer reach β·I_B.',
         S: {
-          q: '再换一个：控制口细管换成 300 kΩ（更粗），其余不变。求控制口流量、大管流量和出口水位，判断水位偏高还是偏低，会出什么失真。',
+          q: 'Change it again: the control-port narrow pipe is changed to 300 kΩ (wider), everything else unchanged. Find the control-port flow, main-pipe flow, and outlet water level, decide whether the water level is too high or too low, and what distortion appears.',
           steps: [
-            '控制口流量 = (12 − 0.7) ÷ 300 kΩ ≈ <b>37.7 µA</b>',
-            '大管流量 = 100 × 37.7 µA ≈ <b>3.77 mA</b>',
-            '出口水位 = 12 − 3.77 mA × 3 kΩ ≈ <b>0.69 V</b>（页面读数 0.69 V）。几乎贴着水池的水面。'
+            'Control-port flow = (12 − 0.7) ÷ 300 kΩ ≈ <b>37.7 µA</b>',
+            'Main-pipe flow = 100 × 37.7 µA ≈ <b>3.77 mA</b>',
+            'Outlet water level = 12 − 3.77 mA × 3 kΩ ≈ <b>0.69 V</b> (page reading: 0.69 V). Almost at the tank surface.'
           ],
-          a: '结论：水位停得太低。来个往下的晃动，立刻就被"地板"顶住，波形的底部被削平（饱和失真）。出口水位只剩零点几伏，已经贴着饱和的边：再往下晃一点，大管流量就上不去 β 倍了。'
+          a: 'Conclusion: the water level sits far too low. A downward wobble is immediately stopped by the "floor" and the bottom of the waveform is clipped flat (saturation distortion). Only tenths of a volt remain at the outlet water level, already at the edge of saturation: wobble down a little more and the main-pipe flow can no longer rise β times.'
         }
       }
     ]

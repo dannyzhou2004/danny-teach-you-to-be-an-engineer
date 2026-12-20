@@ -24,18 +24,18 @@
       { k: 'pinch', t: 'Pinch-off → constant current', d: 'When U_DS is large enough, the drain end becomes a "waterfall" and current stops rising with U_DS', s: 'The river ends as a waterfall', f: 'I_D = K(U_GS − U_th)²' },
       { k: 'amp', t: 'Amplification', d: 'A small wobble of the gate voltage makes the drain current wobble', f: 'g_m = 2K(U_GS − U_th)' }
     ] },
-    4: { t: '共射放大电路是怎么长出来的', f: [
-      { k: 'rc', t: '三极管 + R_C + V_CC', d: 'R_C 把电流变化变成电压变化', s: '阀门 + 细管 + 水泵' },
-      { k: 'q', t: 'Q 点放中间', d: 'R_B 给基极一个合适的直流电流', f: 'I_B = (V_CC − 0.7)/R_B' },
-      { k: 'cap', t: '耦合电容 C_1、C_2', d: '隔直通交：信号进得来，直流不互相干扰', s: '橡皮膜：传晃动，不传水' },
-      { k: 'amp', t: '放大倍数', d: '输入一点点，输出反相放大', f: 'A_u = −β·R_L′/r_be' },
-      { k: 'clip', t: '失真', d: 'Q 点太低截止（顶削），太高饱和（底削）', s: '水位撞到天花板 / 地板' }
+    4: { t: 'How the common-emitter amplifier grows', f: [
+      { k: 'rc', t: 'BJT + R_C + V_CC', d: 'R_C turns a current change into a voltage change', s: 'Valve + narrow pipe + water pump' },
+      { k: 'q', t: 'Put the Q-point in the middle', d: 'R_B sets a suitable DC current into the base', f: 'I_B = (V_CC − 0.7)/R_B' },
+      { k: 'cap', t: 'Coupling capacitors C_1, C_2', d: 'Blocks DC, passes AC: the signal gets in, and DC levels do not interfere with each other', s: 'Rubber membrane: passes the wobble, not the water' },
+      { k: 'amp', t: 'Voltage gain', d: 'A tiny input comes out amplified and inverted', f: 'A_u = −β·R_L′/r_be' },
+      { k: 'clip', t: 'Distortion', d: 'Q-point too low → cutoff (top clipped), too high → saturation (bottom clipped)', s: 'The water level hits the ceiling / the floor' }
     ] },
-    5: { t: 'Q 点稳定：分压偏置', f: [
-      { k: 'q', t: '固定偏置怕换管、怕热', d: 'β 翻倍、升温 → I_C 跟着跑，甚至饱和' },
-      { k: 'fb', t: '加 R_e', d: 'I_C 一大，U_E 抬高，U_BE 变小，把 I_C 拉回来（负反馈）', f: 'I_C ≈ (U_B − 0.7)/R_e' },
-      { k: 'div', t: 'R_b1、R_b2 钉住 U_B', d: '分压比基极电流大得多，U_B 几乎不动', f: 'U_B ≈ V_CC·R_b2/(R_b1 + R_b2)' },
-      { k: 'cap', t: 'C_e 旁路', d: '直流照样稳，交流绕过 R_e，放大倍数回来', f: 'A_u ≈ −R_L′/R_e → −β·R_L′/r_be' }
+    5: { t: 'Stable Q-point: voltage-divider bias', f: [
+      { k: 'q', t: 'Fixed bias fears a swapped transistor and heat', d: 'β doubles or temperature rises → I_C follows, and it may even saturate' },
+      { k: 'fb', t: 'Add R_e', d: 'When I_C rises, U_E goes up, U_BE goes down, and I_C is pulled back (negative feedback)', f: 'I_C ≈ (U_B − 0.7)/R_e' },
+      { k: 'div', t: 'R_b1, R_b2 pin down U_B', d: 'The divider current is much larger than the base current, so U_B hardly moves', f: 'U_B ≈ V_CC·R_b2/(R_b1 + R_b2)' },
+      { k: 'cap', t: 'C_e bypasses', d: 'DC stays just as stable, while AC goes around R_e and the gain comes back', f: 'A_u ≈ −R_L′/R_e → −β·R_L′/r_be' }
     ] },
     6: { t: '三种组态：各有所长', f: [
       { k: 'amp', t: '共射', d: '电压放大大，但输入电阻不大、输出电阻不小', f: 'A_u = −β·R_L′/r_be' },

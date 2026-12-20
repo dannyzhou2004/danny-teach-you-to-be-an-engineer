@@ -2,65 +2,65 @@
    数字全部在页面上实测：用各章"自己玩"沙盒步改参数后读 W.info / P.cu；手算与页面读数的差在题里写明。 */
 Object.assign(window.Practice = window.Practice || {}, {
   5: {
-    t: '分压式偏置',
-    src: '数字来自第 5 章：第 3 步（R_b1 = 30 kΩ，I_CQ = 1.81 mA，U_CEQ = 4.39 V，换 β = 200 后 I_CQ = 1.87 mA，没有 C_e 时 A_u ≈ −1.2）；换 R_b1 = 40 kΩ 与 R_b1 = 20 kΩ、R_e = 2.2 kΩ 两组参数后在"自己玩"里重新量得。U_BE 取 0.7 V，页面里实际约 0.67 V；另外基极电流会从分压点分走一点，U_B 比 3 V 略低（页面 2.86 V），所以手算的 I_CQ 偏大约 5%。',
+    t: 'Voltage-divider bias',
+    src: 'Numbers from Chapter 5: step 3 (R_b1 = 30 kΩ, I_CQ = 1.81 mA, U_CEQ = 4.39 V; after changing β = 200, I_CQ = 1.87 mA; without C_e, A_u ≈ −1.2); re-measured in "Play it yourself" after switching to R_b1 = 40 kΩ and to the pair R_b1 = 20 kΩ, R_e = 2.2 kΩ. U_BE is taken as 0.7 V, the page actually gives about 0.67 V; also the base current draws a little from the divider node, so U_B is slightly below 3 V (page: 2.86 V), which makes the hand-calculated I_CQ about 5% too high.',
     items: [
       {
-        q: 'V_CC = 12 V，R_b1 = 30 kΩ，R_b2 = 10 kΩ，R_e = 1.2 kΩ，R_C = 3 kΩ，R_L = 3 kΩ，β = 100，U_BE ≈ 0.7 V。求 U_BQ、I_CQ、U_CEQ，再求没有 C_e 时的 A_u。',
+        q: 'V_CC = 12 V, R_b1 = 30 kΩ, R_b2 = 10 kΩ, R_e = 1.2 kΩ, R_C = 3 kΩ, R_L = 3 kΩ, β = 100, U_BE ≈ 0.7 V. Find U_BQ, I_CQ, U_CEQ, then A_u without C_e.',
         steps: [
-          'U_BQ ≈ R_b2/(R_b1 + R_b2)·V_CC = 10/(30 + 10) × 12 V = <b>3.0 V</b>（页面 2.86 V：基极电流从分压点拉走了一点）',
-          'I_EQ = (U_BQ − U_BEQ)/R_e = (3.0 − 0.7) V / 1.2 kΩ ≈ <b>1.9 mA</b>，I_CQ ≈ I_EQ ≈ <b>1.9 mA</b>（页面 1.81 mA，差约 5%）',
-          'U_CEQ ≈ V_CC − I_CQ(R_C + R_e) = 12 − 1.9 mA × 4.2 kΩ ≈ <b>4.0 V</b>（页面 4.39 V，差 0.4 V，同样来自 U_B 比 3 V 略低）。离饱和还有好几伏，在放大区',
-          '没有 C_e：r_be ≈ 26 mV / I_BQ = 26 mV / 19 µA ≈ 1.37 kΩ，R_L′ = R_C ∥ R_L = 1.5 kΩ；A_u = −β·R_L′ / [r_be + (1+β)R_e] = −100 × 1.5 / (1.37 + 101 × 1.2) ≈ <b>−1.2</b>（页面 −1.2）'
+          'U_BQ ≈ R_b2/(R_b1 + R_b2)·V_CC = 10/(30 + 10) × 12 V = <b>3.0 V</b> (page: 2.86 V — the base current pulls a little current out of the divider node)',
+          'I_EQ = (U_BQ − U_BEQ)/R_e = (3.0 − 0.7) V / 1.2 kΩ ≈ <b>1.9 mA</b>, I_CQ ≈ I_EQ ≈ <b>1.9 mA</b> (page: 1.81 mA, about 5% off)',
+          'U_CEQ ≈ V_CC − I_CQ(R_C + R_e) = 12 − 1.9 mA × 4.2 kΩ ≈ <b>4.0 V</b> (page: 4.39 V, a 0.4 V difference, also because U_B is slightly below 3 V). Several volts of headroom to saturation — it is in the active region.',
+          'No C_e: r_be ≈ 26 mV / I_BQ = 26 mV / 19 µA ≈ 1.37 kΩ, R_L′ = R_C ∥ R_L = 1.5 kΩ; A_u = −β·R_L′ / [r_be + (1+β)R_e] = −100 × 1.5 / (1.37 + 101 × 1.2) ≈ <b>−1.2</b> (page: −1.2)'
         ],
-        a: '结论：Q 点在 I_CQ ≈ 1.9 mA、U_CEQ ≈ 4 V；没有 C_e 时 A_u ≈ −1.2，稳但几乎不放大。再把 β 换成 200：公式里根本没有 β，页面 I_CQ 只从 1.81 mA 变到 1.87 mA（约 +3%），而固定偏置会翻倍。',
+        a: 'Conclusion: the Q-point is at I_CQ ≈ 1.9 mA, U_CEQ ≈ 4 V; without C_e, A_u ≈ −1.2 — stable but hardly amplifying. Now change β to 200: β does not appear in the formula at all, and on the page I_CQ only goes from 1.81 mA to 1.87 mA (about +3%), whereas fixed bias would double it.',
         S: {
-          q: '水泵 12 V；控制口上面一根细管 R_b1 = 30 kΩ、下面一根泄水细管 R_b2 = 10 kΩ；出口细管 R_e = 1.2 kΩ，阀门入口细管 R_C = 3 kΩ，下游负载细管 3 kΩ，阀门放大 100 倍。求控制口水位、平时的大管流量、阀门两端的落差，再求没有旁路膜时的放大倍数。',
+          q: 'Water pump 12 V; the control port has an upper narrow pipe R_b1 = 30 kΩ and a lower drain narrow pipe R_b2 = 10 kΩ; the outlet narrow pipe is R_e = 1.2 kΩ, the valve inlet narrow pipe is R_C = 3 kΩ, the downstream load narrow pipe is 3 kΩ, and the valve amplifies 100 times. Find the control-port water level, the resting main-pipe flow, and the drop across the valve, then the gain without the bypass membrane.',
           steps: [
-            '控制口水位 = 12 V × 10/(30 + 10) = <b>3.0 V</b>（两根细管按长短比例把水位“分”出来；页面 2.86 V，因为控制口还要分走一小股水）',
-            '出口水位 = 3.0 − 0.7 = 2.3 V，大管流量 = 出口水位 ÷ 出口细管 = 2.3 V ÷ 1.2 kΩ ≈ <b>1.9 mA</b>（页面 1.81 mA，差约 5%）',
-            '阀门两端的落差 = 12 − 1.9 mA × (3 + 1.2) kΩ ≈ <b>4.0 V</b>（页面 4.39 V，差来自控制口水位比 3 V 略低）。落差还有好几伏，阀门没到底',
-            '没有旁路膜：放大倍数 ≈ 并在一起的入口细管和负载细管（1.5 kΩ）÷ 出口细管（1.2 kΩ）≈ <b>1.2 倍</b>（页面 1.2，方向相反）'
+            'Control-port water level = 12 V × 10/(30 + 10) = <b>3.0 V</b> (the two narrow pipes split the water level in proportion to their lengths; page: 2.86 V, because the control port also draws a small stream)',
+            'Outlet water level = 3.0 − 0.7 = 2.3 V, main-pipe flow = outlet water level ÷ outlet narrow pipe = 2.3 V ÷ 1.2 kΩ ≈ <b>1.9 mA</b> (page: 1.81 mA, about 5% off)',
+            'Drop across the valve = 12 − 1.9 mA × (3 + 1.2) kΩ ≈ <b>4.0 V</b> (page: 4.39 V; the difference comes from the control-port water level being slightly below 3 V). Several volts of drop remain — the valve is not at the bottom.',
+            'No bypass membrane: gain ≈ inlet and load narrow pipes in parallel (1.5 kΩ) ÷ outlet narrow pipe (1.2 kΩ) ≈ <b>1.2 times</b> (page: 1.2, opposite direction)'
           ],
-          a: '结论：平时流量约 1.9 mA、阀门落差约 4 V；没有旁路膜时只放大约 1.2 倍。再换一只更松的阀门（200 倍）：流量只从 1.81 mA 变到 1.87 mA，因为流量只看出口细管，不看阀门松紧。'
+          a: 'Conclusion: resting flow about 1.9 mA, valve drop about 4 V; without a bypass membrane it amplifies only about 1.2 times. Now swap in a looser valve (200 times): the flow only goes from 1.81 mA to 1.87 mA, because the flow depends only on the outlet narrow pipe, not on how loose the valve is.'
         }
       },
       {
-        q: '同一个电路，只把 R_b1 换成 40 kΩ。求 Q 点，并说明换成 β = 200 的管子后 I_CQ 大约怎么变。',
+        q: 'Same circuit, only R_b1 is changed to 40 kΩ. Find the Q-point and explain roughly how I_CQ changes if the transistor is replaced with β = 200.',
         steps: [
           'U_BQ = 10/(40 + 10) × 12 V = <b>2.4 V</b>',
-          'I_EQ = (2.4 − 0.7) V / 1.2 kΩ ≈ <b>1.4 mA</b>，所以 I_CQ ≈ <b>1.4 mA</b>（页面 1.34 mA）'
+          'I_EQ = (2.4 − 0.7) V / 1.2 kΩ ≈ <b>1.4 mA</b>, so I_CQ ≈ <b>1.4 mA</b> (page: 1.34 mA)'
         ],
-        last: 'U_CEQ = V_CC − I_CQ(R_C + R_e) = 12 − 1.4 mA × 4.2 kΩ ≈ <b>6.1 V</b>（页面 6.35 V，差约 4%）。正好落在 V_CC 的一半左右：信号上下都有余地。',
-        a: '结论：Q 点在 1.4 mA、6 V 附近。公式里没有 β，所以换成 β = 200，I_CQ 几乎不动：页面 1.34 mA → 1.39 mA（+4%）；固定偏置下同样换管，I_C 会翻一倍。',
+        last: 'U_CEQ = V_CC − I_CQ(R_C + R_e) = 12 − 1.4 mA × 4.2 kΩ ≈ <b>6.1 V</b> (page: 6.35 V, about 4% off). Right around half of V_CC: the signal has room both up and down.',
+        a: 'Conclusion: the Q-point sits near 1.4 mA and 6 V. β is not in the formula, so with β = 200, I_CQ hardly moves: on the page 1.34 mA → 1.39 mA (+4%); with fixed bias the same transistor swap would double I_C.',
         S: {
-          q: '同一套水路，只把控制口上面那根细管换成 40 kΩ。求平时流量和阀门落差，并说明换成更松的阀门（200 倍）后流量大约怎么变。',
+          q: 'Same water circuit, only the upper narrow pipe at the control port is changed to 40 kΩ. Find the resting flow and valve drop, and explain roughly how the flow changes with a looser valve (200 times).',
           steps: [
-            '控制口水位 = 12 V × 10/(40 + 10) = <b>2.4 V</b>',
-            '出口水位 = 2.4 − 0.7 = 1.7 V，流量 = 1.7 V ÷ 1.2 kΩ ≈ <b>1.4 mA</b>（页面 1.34 mA）'
+            'Control-port water level = 12 V × 10/(40 + 10) = <b>2.4 V</b>',
+            'Outlet water level = 2.4 − 0.7 = 1.7 V, flow = 1.7 V ÷ 1.2 kΩ ≈ <b>1.4 mA</b> (page: 1.34 mA)'
           ],
-          last: '阀门两端的落差 = 12 − 1.4 mA × (3 + 1.2) kΩ ≈ <b>6.1 V</b>（页面 6.35 V，差约 4%）。落在水泵和水池的中间：晃动上下都有余地。',
-          a: '结论：流量约 1.4 mA、落差约 6 V。流量只看控制口水位和出口细管，不看阀门松紧，所以换成更松的阀门，页面流量只从 1.34 mA 变到 1.39 mA（+4%）；细流定死的那种接法同样换阀门，流量会翻倍。'
+          last: 'Drop across the valve = 12 − 1.4 mA × (3 + 1.2) kΩ ≈ <b>6.1 V</b> (page: 6.35 V, about 4% off). It lands midway between pump and tank: the wobble has room both up and down.',
+          a: 'Conclusion: flow about 1.4 mA, drop about 6 V. The flow depends only on the control-port water level and the outlet narrow pipe, not on how loose the valve is, so with a looser valve the page flow only goes from 1.34 mA to 1.39 mA (+4%); in the fixed-bias version, the same valve swap would double the flow.'
         }
       },
       {
-        q: '再换一组：R_b1 = 20 kΩ，R_b2 = 10 kΩ，R_e = 2.2 kΩ，其余不变（V_CC = 12 V，R_C = R_L = 3 kΩ，β = 100）。求 U_BQ、I_CQ、U_CEQ，再求没有 C_e 时的 A_u。',
+        q: 'One more set: R_b1 = 20 kΩ, R_b2 = 10 kΩ, R_e = 2.2 kΩ, everything else unchanged (V_CC = 12 V, R_C = R_L = 3 kΩ, β = 100). Find U_BQ, I_CQ, U_CEQ, then A_u without C_e.',
         steps: [
-          'U_BQ = 10/(20 + 10) × 12 V = <b>4.0 V</b>（页面 3.90 V）',
-          'I_EQ = (4.0 − 0.7) V / 2.2 kΩ = <b>1.5 mA</b>，I_CQ ≈ <b>1.5 mA</b>（页面 1.46 mA）',
-          'U_CEQ = 12 − 1.5 mA × (3 + 2.2) kΩ = 12 − 7.8 = <b>4.2 V</b>（页面 4.40 V）',
-          '没有 C_e：A_u ≈ −R_L′/R_e = −1.5 kΩ / 2.2 kΩ ≈ <b>−0.68</b>（页面 −0.7）。更完整的式子 −β·R_L′/[r_be + (1+β)R_e]，r_be ≈ 26 mV/15 µA ≈ 1.7 kΩ：−150/(1.7 + 222) ≈ −0.67，一样'
+          'U_BQ = 10/(20 + 10) × 12 V = <b>4.0 V</b> (page: 3.90 V)',
+          'I_EQ = (4.0 − 0.7) V / 2.2 kΩ = <b>1.5 mA</b>, I_CQ ≈ <b>1.5 mA</b> (page: 1.46 mA)',
+          'U_CEQ = 12 − 1.5 mA × (3 + 2.2) kΩ = 12 − 7.8 = <b>4.2 V</b> (page: 4.40 V)',
+          'No C_e: A_u ≈ −R_L′/R_e = −1.5 kΩ / 2.2 kΩ ≈ <b>−0.68</b> (page: −0.7). The fuller expression −β·R_L′/[r_be + (1+β)R_e], with r_be ≈ 26 mV/15 µA ≈ 1.7 kΩ: −150/(1.7 + 222) ≈ −0.67 — same thing'
         ],
-        a: '结论：Q 点 I_CQ ≈ 1.5 mA、U_CEQ ≈ 4.2 V（在放大区）；没有 C_e 时 |A_u| < 1，R_e 越大越稳，但越不放大。加上 C_e 后 A_u = −β·R_L′/r_be ≈ −100 × 1.5 / 1.7 ≈ −87，页面 −82（页面 I_CQ 略小，r_be 略大，差约 5%）。',
+        a: 'Conclusion: Q-point I_CQ ≈ 1.5 mA, U_CEQ ≈ 4.2 V (in the active region); without C_e, |A_u| < 1 — a larger R_e is more stable but amplifies less. With C_e added, A_u = −β·R_L′/r_be ≈ −100 × 1.5 / 1.7 ≈ −87; page: −82 (the page I_CQ is slightly smaller and r_be slightly larger, about 5% off).',
         S: {
-          q: '再换一组：上面细管 20 kΩ、下面泄水细管 10 kΩ，出口细管换成 2.2 kΩ，其余不变（水泵 12 V，入口细管和负载细管都是 3 kΩ，阀门 100 倍）。求控制口水位、平时流量、阀门落差，再求没有旁路膜时的放大倍数。',
+          q: 'One more set: upper narrow pipe 20 kΩ, lower drain narrow pipe 10 kΩ, outlet narrow pipe changed to 2.2 kΩ, everything else unchanged (pump 12 V, inlet and load narrow pipes both 3 kΩ, valve 100 times). Find the control-port water level, resting flow, valve drop, then the gain without the bypass membrane.',
           steps: [
-            '控制口水位 = 12 V × 10/(20 + 10) = <b>4.0 V</b>（页面 3.90 V）',
-            '出口水位 = 4.0 − 0.7 = 3.3 V，流量 = 3.3 V ÷ 2.2 kΩ = <b>1.5 mA</b>（页面 1.46 mA）',
-            '阀门两端的落差 = 12 − 1.5 mA × (3 + 2.2) kΩ = 12 − 7.8 = <b>4.2 V</b>（页面 4.40 V）',
-            '没有旁路膜：放大倍数 ≈ 并起来的入口、负载细管（1.5 kΩ）÷ 出口细管（2.2 kΩ）≈ <b>0.68 倍</b>（页面 0.7）'
+            'Control-port water level = 12 V × 10/(20 + 10) = <b>4.0 V</b> (page: 3.90 V)',
+            'Outlet water level = 4.0 − 0.7 = 3.3 V, flow = 3.3 V ÷ 2.2 kΩ = <b>1.5 mA</b> (page: 1.46 mA)',
+            'Drop across the valve = 12 − 1.5 mA × (3 + 2.2) kΩ = 12 − 7.8 = <b>4.2 V</b> (page: 4.40 V)',
+            'No bypass membrane: gain ≈ inlet and load narrow pipes in parallel (1.5 kΩ) ÷ outlet narrow pipe (2.2 kΩ) ≈ <b>0.68 times</b> (page: 0.7)'
           ],
-          a: '结论：流量约 1.5 mA、落差约 4.2 V；没有旁路膜时，出口细管比入口那头还粗（长），晃动连 1 倍都放大不到。出口细管越长越稳，也越不放大。加上旁路膜后，晃动绕道泄走，放大回到约 87 倍（页面 82，差约 5%）。'
+          a: 'Conclusion: flow about 1.5 mA, drop about 4.2 V; without the bypass membrane, the outlet narrow pipe is thicker (longer) than the inlet side, so even a 1x wobble is not amplified. The longer the outlet narrow pipe, the more stable but the less it amplifies. With the bypass membrane added, the wobble gets a detour and the gain comes back to about 87 times (page: 82, about 5% off).'
         }
       }
     ]

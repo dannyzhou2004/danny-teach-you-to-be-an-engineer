@@ -57,25 +57,25 @@
       { node: 'gnd', pts: [[6.5, 2.7], [6.5, 4]], cur: n => n.by.RL.i, cond: () => P.loadOn }
     ],
     comps: [
-      { id: 'VCC', sym: 'V_CC', sub: '12 V', kind: 'V', na: 'gnd', pa: [8, 1.6], nb: 'vcc', pb: [8, -1.6], label: 'V_CC（12 V）', soft: '大水泵 V_CC', lp: [8, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left' },
-      { id: 'VS', sym: 'u_s', kind: 'S', na: 'gnd', pa: [-7.5, 3.2], nb: 'in', pb: [-7.5, 0.8], label: '信号源 u_s', soft: '小活塞 u_s', lp: [-7.5, 2], lnode: 'in', ldx: 0.7 },
-      { id: 'C1', kind: 'C', na: 'in', pa: [-6.1, 0], nb: 'b', pb: [-5.3, 0], label: 'C_1', soft: '橡皮膜 C_1', lp: [-5.7, -0.6], lnode: 'b', ldx: 0, lcls: 'left', memb: n => n.by.C1.i * 400 },
-      { id: 'RB1', sym: () => P.div ? 'R_b1' : 'R_B', sside: -1, kind: 'R', na: 'vcc', pa: [-3, -3.1], nb: 'b', pb: [-3, -0.9], label: () => P.div ? 'R_b1' : 'R_B', soft: () => P.div ? '细管 R_b1' : '细管 R_B', lp: [-3, -2], lnode: 'b', ldx: -0.4, lcls: 'left' },
-      { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'b', pa: [-3, 0.9], nb: 'gnd', pb: [-3, 3.1], label: 'R_b2', soft: '泄水细管 R_b2', lp: [-3, 2], lnode: 'b', ldx: -0.4, lcls: 'left', cond: () => P.div },
-      { id: 'RC', sym: 'R_C', kind: 'R', na: 'vcc', pa: [2, -3.1], nb: 'c', pb: [2, -1.5], label: 'R_C', soft: '细管 R_C', lp: [2, -2.3], lnode: 'c', ldx: -0.4, lcls: 'left' },
-      { id: 'Q', kind: 'Q', nc: 'c', pc: [2, -0.75], nb: 'b', pb: [0.75, 0], ne: 'e', pe: [2, 0.75], pos: [1.5, 0], label: '三极管', soft: '阀门（三极管）', lnode: 'b', ldx: 0.6, ldz: 0.6 },
-      { id: 'RE', sym: 'R_e', sside: -1, kind: 'R', na: 'e', pa: [2, 1.0], nb: 'gnd', pb: [2, 3.1], label: 'R_e', soft: '出口细管 R_e', lp: [2, 2], lnode: 'e', ldx: -0.4, lcls: 'left', cond: () => P.re },
-      { id: 'CE', sym: 'C_e', kind: 'C', na: 'e', pa: [3.4, 1.8], nb: 'gnd', pb: [3.4, 2.6], label: 'C_e', soft: '旁路橡皮膜 C_e', lp: [3.4, 2.2], lnode: 'e', ldx: 0.5, cond: () => P.re && P.ce },
-      { id: 'C2', kind: 'C', na: 'c', pa: [4.1, -1.1], nb: 'out', pb: [4.9, -1.1], label: 'C_2', soft: '橡皮膜 C_2', lp: [4.5, -1.7], lnode: 'out', ldx: 0, lcls: 'left', memb: n => n.by.C2.i * 400 },
-      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [6.5, 0.7], nb: 'gnd', pb: [6.5, 2.7], label: '负载 R_L', soft: '负载细管 R_L', lp: [6.5, 1.7], lnode: 'out', ldx: 0.4, cond: () => P.loadOn }
+      { id: 'VCC', sym: 'V_CC', sub: '12 V', kind: 'V', na: 'gnd', pa: [8, 1.6], nb: 'vcc', pb: [8, -1.6], label: 'V_CC (12 V)', soft: 'Big pump V_CC', lp: [8, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left' },
+      { id: 'VS', sym: 'u_s', kind: 'S', na: 'gnd', pa: [-7.5, 3.2], nb: 'in', pb: [-7.5, 0.8], label: 'Signal source u_s', soft: 'Small piston u_s', lp: [-7.5, 2], lnode: 'in', ldx: 0.7 },
+      { id: 'C1', kind: 'C', na: 'in', pa: [-6.1, 0], nb: 'b', pb: [-5.3, 0], label: 'C_1', soft: 'Rubber membrane C_1', lp: [-5.7, -0.6], lnode: 'b', ldx: 0, lcls: 'left', memb: n => n.by.C1.i * 400 },
+      { id: 'RB1', sym: () => P.div ? 'R_b1' : 'R_B', sside: -1, kind: 'R', na: 'vcc', pa: [-3, -3.1], nb: 'b', pb: [-3, -0.9], label: () => P.div ? 'R_b1' : 'R_B', soft: () => P.div ? 'Thin tube R_b1' : 'Thin tube R_B', lp: [-3, -2], lnode: 'b', ldx: -0.4, lcls: 'left' },
+      { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'b', pa: [-3, 0.9], nb: 'gnd', pb: [-3, 3.1], label: 'R_b2', soft: 'Drain tube R_b2', lp: [-3, 2], lnode: 'b', ldx: -0.4, lcls: 'left', cond: () => P.div },
+      { id: 'RC', sym: 'R_C', kind: 'R', na: 'vcc', pa: [2, -3.1], nb: 'c', pb: [2, -1.5], label: 'R_C', soft: 'Thin tube R_C', lp: [2, -2.3], lnode: 'c', ldx: -0.4, lcls: 'left' },
+      { id: 'Q', kind: 'Q', nc: 'c', pc: [2, -0.75], nb: 'b', pb: [0.75, 0], ne: 'e', pe: [2, 0.75], pos: [1.5, 0], label: 'Transistor', soft: 'Valve (transistor)', lnode: 'b', ldx: 0.6, ldz: 0.6 },
+      { id: 'RE', sym: 'R_e', sside: -1, kind: 'R', na: 'e', pa: [2, 1.0], nb: 'gnd', pb: [2, 3.1], label: 'R_e', soft: 'Outlet tube R_e', lp: [2, 2], lnode: 'e', ldx: -0.4, lcls: 'left', cond: () => P.re },
+      { id: 'CE', sym: 'C_e', kind: 'C', na: 'e', pa: [3.4, 1.8], nb: 'gnd', pb: [3.4, 2.6], label: 'C_e', soft: 'Bypass membrane C_e', lp: [3.4, 2.2], lnode: 'e', ldx: 0.5, cond: () => P.re && P.ce },
+      { id: 'C2', kind: 'C', na: 'c', pa: [4.1, -1.1], nb: 'out', pb: [4.9, -1.1], label: 'C_2', soft: 'Rubber membrane C_2', lp: [4.5, -1.7], lnode: 'out', ldx: 0, lcls: 'left', memb: n => n.by.C2.i * 400 },
+      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [6.5, 0.7], nb: 'gnd', pb: [6.5, 2.7], label: 'Load R_L', soft: 'Load tube R_L', lp: [6.5, 1.7], lnode: 'out', ldx: 0.4, cond: () => P.loadOn }
     ],
     schemText: [{ t: 'u_o', at: [6.0, -1.65], c: '#c2410c' }, { t: 'u_i', at: [-6.6, -0.55], c: '#1f5fe0' }, { t: 'U_E', at: [1.0, 1.25], c: '#0f766e', cond: () => P.re }],
     probes: [
-      { node: 'b', pt: [-1.2, 0], label: 'U_B', soft: '基极处水位' },
-      { node: 'c', pt: [3.2, -1.1], label: 'U_C', soft: '集电极处水位', dz: 0.5 },
-      { node: 'e', pt: [1.0, 1.0], label: 'U_E', soft: '发射极处水位', dz: 0.5, cond: () => P.re },
-      { node: 'out', pt: [5.8, -1.1], label: 'u_o', soft: '输出处水位', dz: 0.4 },
-      { node: 'in', pt: [-6.8, 0], label: 'u_i', soft: '输入处水位', dz: 0.4 }
+      { node: 'b', pt: [-1.2, 0], label: 'U_B', soft: 'Water level at the base' },
+      { node: 'c', pt: [3.2, -1.1], label: 'U_C', soft: 'Water level at the collector', dz: 0.5 },
+      { node: 'e', pt: [1.0, 1.0], label: 'U_E', soft: 'Water level at the emitter', dz: 0.5, cond: () => P.re },
+      { node: 'out', pt: [5.8, -1.1], label: 'u_o', soft: 'Water level at the output', dz: 0.4 },
+      { node: 'in', pt: [-6.8, 0], label: 'u_i', soft: 'Water level at the input', dz: 0.4 }
     ],
     outGain: () => P.re && !P.ce ? 100 : 1,
     probe(net, W) { return [W.t, net.v('in'), net.v('out')]; }

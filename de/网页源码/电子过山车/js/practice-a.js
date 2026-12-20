@@ -2,65 +2,65 @@
    数字全部在页面上实测：用各章"自己玩"沙盒步改参数后读 W.info / P.cu；手算与页面读数的差在题里写明。 */
 Object.assign(window.Practice = window.Practice || {}, {
   5: {
-    t: '分压式偏置',
-    src: '数字来自第 5 章：第 3 步（R_b1 = 30 kΩ，I_CQ = 1.81 mA，U_CEQ = 4.39 V，换 β = 200 后 I_CQ = 1.87 mA，没有 C_e 时 A_u ≈ −1.2）；换 R_b1 = 40 kΩ 与 R_b1 = 20 kΩ、R_e = 2.2 kΩ 两组参数后在"自己玩"里重新量得。U_BE 取 0.7 V，页面里实际约 0.67 V；另外基极电流会从分压点分走一点，U_B 比 3 V 略低（页面 2.86 V），所以手算的 I_CQ 偏大约 5%。',
+    t: 'Spannungsteilerbias',
+    src: 'Die Zahlen stammen aus Kapitel 5: Schritt 3 (R_b1 = 30 kΩ, I_CQ = 1.81 mA, U_CEQ = 4.39 V; nach Wechsel auf β = 200: I_CQ = 1.87 mA; ohne C_e: A_u ≈ −1.2); nach Ändern auf R_b1 = 40 kΩ sowie auf R_b1 = 20 kΩ, R_e = 2.2 kΩ wurden die beiden Parametersätze im „Selbst spielen“ neu gemessen. U_BE wird mit 0.7 V angenommen, auf der Seite real etwa 0.67 V; außerdem zweigt der Basisstrom ein wenig vom Spannungsteilerpunkt ab, sodass U_B etwas unter 3 V liegt (Seite 2.86 V). Deshalb ist das handgerechnete I_CQ um etwa 5 % zu groß.',
     items: [
       {
-        q: 'V_CC = 12 V，R_b1 = 30 kΩ，R_b2 = 10 kΩ，R_e = 1.2 kΩ，R_C = 3 kΩ，R_L = 3 kΩ，β = 100，U_BE ≈ 0.7 V。求 U_BQ、I_CQ、U_CEQ，再求没有 C_e 时的 A_u。',
+        q: 'V_CC = 12 V, R_b1 = 30 kΩ, R_b2 = 10 kΩ, R_e = 1.2 kΩ, R_C = 3 kΩ, R_L = 3 kΩ, β = 100, U_BE ≈ 0.7 V. Bestimme U_BQ, I_CQ, U_CEQ und dann A_u ohne C_e.',
         steps: [
-          'U_BQ ≈ R_b2/(R_b1 + R_b2)·V_CC = 10/(30 + 10) × 12 V = <b>3.0 V</b>（页面 2.86 V：基极电流从分压点拉走了一点）',
-          'I_EQ = (U_BQ − U_BEQ)/R_e = (3.0 − 0.7) V / 1.2 kΩ ≈ <b>1.9 mA</b>，I_CQ ≈ I_EQ ≈ <b>1.9 mA</b>（页面 1.81 mA，差约 5%）',
-          'U_CEQ ≈ V_CC − I_CQ(R_C + R_e) = 12 − 1.9 mA × 4.2 kΩ ≈ <b>4.0 V</b>（页面 4.39 V，差 0.4 V，同样来自 U_B 比 3 V 略低）。离饱和还有好几伏，在放大区',
-          '没有 C_e：r_be ≈ 26 mV / I_BQ = 26 mV / 19 µA ≈ 1.37 kΩ，R_L′ = R_C ∥ R_L = 1.5 kΩ；A_u = −β·R_L′ / [r_be + (1+β)R_e] = −100 × 1.5 / (1.37 + 101 × 1.2) ≈ <b>−1.2</b>（页面 −1.2）'
+          'U_BQ ≈ R_b2/(R_b1 + R_b2)·V_CC = 10/(30 + 10) × 12 V = <b>3.0 V</b> (Seite 2.86 V: Der Basisstrom zweigt ein wenig vom Spannungsteilerpunkt ab)',
+          'I_EQ = (U_BQ − U_BEQ)/R_e = (3.0 − 0.7) V / 1.2 kΩ ≈ <b>1.9 mA</b>, I_CQ ≈ I_EQ ≈ <b>1.9 mA</b> (Seite 1.81 mA, Unterschied etwa 5 %)',
+          'U_CEQ ≈ V_CC − I_CQ(R_C + R_e) = 12 − 1.9 mA × 4.2 kΩ ≈ <b>4.0 V</b> (Seite 4.39 V, Unterschied 0.4 V, ebenfalls weil U_B etwas unter 3 V liegt). Bis zur Sättigung sind es noch mehrere Volt, also Verstärkerbereich',
+          'Ohne C_e: r_be ≈ 26 mV / I_BQ = 26 mV / 19 µA ≈ 1.37 kΩ, R_L′ = R_C ∥ R_L = 1.5 kΩ; A_u = −β·R_L′ / [r_be + (1+β)R_e] = −100 × 1.5 / (1.37 + 101 × 1.2) ≈ <b>−1.2</b> (Seite −1.2)'
         ],
-        a: '结论：Q 点在 I_CQ ≈ 1.9 mA、U_CEQ ≈ 4 V；没有 C_e 时 A_u ≈ −1.2，稳但几乎不放大。再把 β 换成 200：公式里根本没有 β，页面 I_CQ 只从 1.81 mA 变到 1.87 mA（约 +3%），而固定偏置会翻倍。',
+        a: 'Ergebnis: Der Q-Punkt liegt bei I_CQ ≈ 1.9 mA und U_CEQ ≈ 4 V; ohne C_e ist A_u ≈ −1.2 – stabil, aber kaum verstärkend. Nun setze β = 200: In der Formel kommt β gar nicht vor, auf der Seite steigt I_CQ nur von 1.81 mA auf 1.87 mA (etwa +3 %), während sich der Wert bei fester Vorspannung verdoppeln würde.',
         S: {
-          q: '水泵 12 V；控制口上面一根细管 R_b1 = 30 kΩ、下面一根泄水细管 R_b2 = 10 kΩ；出口细管 R_e = 1.2 kΩ，阀门入口细管 R_C = 3 kΩ，下游负载细管 3 kΩ，阀门放大 100 倍。求控制口水位、平时的大管流量、阀门两端的落差，再求没有旁路膜时的放大倍数。',
+          q: 'Pumpe 12 V; über dem Steueranschluss ein dünnes Rohr R_b1 = 30 kΩ, darunter ein Ablassrohr R_b2 = 10 kΩ; Auslassrohr R_e = 1.2 kΩ, Zulaufrohr am Ventileingang R_C = 3 kΩ, Lastrohr stromab 3 kΩ, das Ventil verstärkt 100-fach. Bestimme den Wasserstand am Steueranschluss, den Ruhestrom im großen Rohr und das Gefälle über dem Ventil und dann die Verstärkung ohne Umgehungsmembran.',
           steps: [
-            '控制口水位 = 12 V × 10/(30 + 10) = <b>3.0 V</b>（两根细管按长短比例把水位“分”出来；页面 2.86 V，因为控制口还要分走一小股水）',
-            '出口水位 = 3.0 − 0.7 = 2.3 V，大管流量 = 出口水位 ÷ 出口细管 = 2.3 V ÷ 1.2 kΩ ≈ <b>1.9 mA</b>（页面 1.81 mA，差约 5%）',
-            '阀门两端的落差 = 12 − 1.9 mA × (3 + 1.2) kΩ ≈ <b>4.0 V</b>（页面 4.39 V，差来自控制口水位比 3 V 略低）。落差还有好几伏，阀门没到底',
-            '没有旁路膜：放大倍数 ≈ 并在一起的入口细管和负载细管（1.5 kΩ）÷ 出口细管（1.2 kΩ）≈ <b>1.2 倍</b>（页面 1.2，方向相反）'
+            'Wasserstand am Steueranschluss = 12 V × 10/(30 + 10) = <b>3.0 V</b> (die beiden dünnen Rohre „teilen“ den Wasserstand im Verhältnis ihrer Längen; Seite 2.86 V, weil der Steueranschluss noch ein kleines Bisschen Wasser abzweigt)',
+            'Wasserstand am Auslass = 3.0 − 0.7 = 2.3 V, Strom im großen Rohr = Wasserstand am Auslass ÷ Auslassrohr = 2.3 V ÷ 1.2 kΩ ≈ <b>1.9 mA</b> (Seite 1.81 mA, Unterschied etwa 5 %)',
+            'Gefälle über dem Ventil = 12 − 1.9 mA × (3 + 1.2) kΩ ≈ <b>4.0 V</b> (Seite 4.39 V; der Unterschied kommt daher, dass der Wasserstand am Steueranschluss etwas unter 3 V liegt). Es bleiben noch mehrere Volt Gefälle, das Ventil ist nicht am Anschlag',
+            'Ohne Umgehungsmembran: Verstärkung ≈ parallelgeschaltetes Zulauf- und Lastrohr (1.5 kΩ) ÷ Auslassrohr (1.2 kΩ) ≈ <b>1.2-fach</b> (Seite 1.2, Richtung umgekehrt)'
           ],
-          a: '结论：平时流量约 1.9 mA、阀门落差约 4 V；没有旁路膜时只放大约 1.2 倍。再换一只更松的阀门（200 倍）：流量只从 1.81 mA 变到 1.87 mA，因为流量只看出口细管，不看阀门松紧。'
+          a: 'Ergebnis: Der Ruhestrom beträgt etwa 1.9 mA, das Ventilgefälle etwa 4 V; ohne Umgehungsmembran wird nur etwa 1.2-fach verstärkt. Tauschst du das Ventil gegen ein lockereres (200-fach): Der Strom steigt nur von 1.81 mA auf 1.87 mA, denn der Strom hängt nur vom Auslassrohr ab, nicht davon, wie locker das Ventil sitzt.'
         }
       },
       {
-        q: '同一个电路，只把 R_b1 换成 40 kΩ。求 Q 点，并说明换成 β = 200 的管子后 I_CQ 大约怎么变。',
+        q: 'Dieselbe Schaltung, nur R_b1 wird auf 40 kΩ geändert. Bestimme den Q-Punkt und erkläre, wie sich I_CQ ungefähr ändert, wenn du den Transistor gegen einen mit β = 200 tauschst.',
         steps: [
           'U_BQ = 10/(40 + 10) × 12 V = <b>2.4 V</b>',
-          'I_EQ = (2.4 − 0.7) V / 1.2 kΩ ≈ <b>1.4 mA</b>，所以 I_CQ ≈ <b>1.4 mA</b>（页面 1.34 mA）'
+          'I_EQ = (2.4 − 0.7) V / 1.2 kΩ ≈ <b>1.4 mA</b>, also I_CQ ≈ <b>1.4 mA</b> (Seite 1.34 mA)'
         ],
-        last: 'U_CEQ = V_CC − I_CQ(R_C + R_e) = 12 − 1.4 mA × 4.2 kΩ ≈ <b>6.1 V</b>（页面 6.35 V，差约 4%）。正好落在 V_CC 的一半左右：信号上下都有余地。',
-        a: '结论：Q 点在 1.4 mA、6 V 附近。公式里没有 β，所以换成 β = 200，I_CQ 几乎不动：页面 1.34 mA → 1.39 mA（+4%）；固定偏置下同样换管，I_C 会翻一倍。',
+        last: 'U_CEQ = V_CC − I_CQ(R_C + R_e) = 12 − 1.4 mA × 4.2 kΩ ≈ <b>6.1 V</b> (Seite 6.35 V, Unterschied etwa 4 %). Das liegt genau etwa in der Mitte von V_CC: Das Signal hat nach oben und unten Reserve.',
+        a: 'Ergebnis: Der Q-Punkt liegt bei 1.4 mA und etwa 6 V. In der Formel steht kein β; tauschst du also auf β = 200, bewegt sich I_CQ kaum: Seite 1.34 mA → 1.39 mA (+4 %); bei fester Vorspannung würde sich I_C beim selben Tausch verdoppeln.',
         S: {
-          q: '同一套水路，只把控制口上面那根细管换成 40 kΩ。求平时流量和阀门落差，并说明换成更松的阀门（200 倍）后流量大约怎么变。',
+          q: 'Dieselbe Wasseranlage, nur das obere dünne Rohr am Steueranschluss wird gegen 40 kΩ getauscht. Bestimme den Ruhestrom und das Ventilgefälle und erkläre, wie sich der Strom ungefähr ändert, wenn du ein lockereres Ventil (200-fach) einsetzt.',
           steps: [
-            '控制口水位 = 12 V × 10/(40 + 10) = <b>2.4 V</b>',
-            '出口水位 = 2.4 − 0.7 = 1.7 V，流量 = 1.7 V ÷ 1.2 kΩ ≈ <b>1.4 mA</b>（页面 1.34 mA）'
+            'Wasserstand am Steueranschluss = 12 V × 10/(40 + 10) = <b>2.4 V</b>',
+            'Wasserstand am Auslass = 2.4 − 0.7 = 1.7 V, Strom = 1.7 V ÷ 1.2 kΩ ≈ <b>1.4 mA</b> (Seite 1.34 mA)'
           ],
-          last: '阀门两端的落差 = 12 − 1.4 mA × (3 + 1.2) kΩ ≈ <b>6.1 V</b>（页面 6.35 V，差约 4%）。落在水泵和水池的中间：晃动上下都有余地。',
-          a: '结论：流量约 1.4 mA、落差约 6 V。流量只看控制口水位和出口细管，不看阀门松紧，所以换成更松的阀门，页面流量只从 1.34 mA 变到 1.39 mA（+4%）；细流定死的那种接法同样换阀门，流量会翻倍。'
+          last: 'Gefälle über dem Ventil = 12 − 1.4 mA × (3 + 1.2) kΩ ≈ <b>6.1 V</b> (Seite 6.35 V, Unterschied etwa 4 %). Es liegt zwischen Pumpe und Becken: Das Wackeln hat nach oben und unten Reserve.',
+          a: 'Ergebnis: Der Strom beträgt etwa 1.4 mA, das Gefälle etwa 6 V. Der Strom hängt nur vom Wasserstand am Steueranschluss und vom Auslassrohr ab, nicht davon, wie locker das Ventil sitzt. Mit dem lockereren Ventil steigt der Strom auf der Seite nur von 1.34 mA auf 1.39 mA (+4 %); bei fester Vorspannung würde sich der Strom beim selben Ventiltausch verdoppeln.'
         }
       },
       {
-        q: '再换一组：R_b1 = 20 kΩ，R_b2 = 10 kΩ，R_e = 2.2 kΩ，其余不变（V_CC = 12 V，R_C = R_L = 3 kΩ，β = 100）。求 U_BQ、I_CQ、U_CEQ，再求没有 C_e 时的 A_u。',
+        q: 'Noch ein Parametersatz: R_b1 = 20 kΩ, R_b2 = 10 kΩ, R_e = 2.2 kΩ, sonst nichts geändert (V_CC = 12 V, R_C = R_L = 3 kΩ, β = 100). Bestimme U_BQ, I_CQ, U_CEQ und dann A_u ohne C_e.',
         steps: [
-          'U_BQ = 10/(20 + 10) × 12 V = <b>4.0 V</b>（页面 3.90 V）',
-          'I_EQ = (4.0 − 0.7) V / 2.2 kΩ = <b>1.5 mA</b>，I_CQ ≈ <b>1.5 mA</b>（页面 1.46 mA）',
-          'U_CEQ = 12 − 1.5 mA × (3 + 2.2) kΩ = 12 − 7.8 = <b>4.2 V</b>（页面 4.40 V）',
-          '没有 C_e：A_u ≈ −R_L′/R_e = −1.5 kΩ / 2.2 kΩ ≈ <b>−0.68</b>（页面 −0.7）。更完整的式子 −β·R_L′/[r_be + (1+β)R_e]，r_be ≈ 26 mV/15 µA ≈ 1.7 kΩ：−150/(1.7 + 222) ≈ −0.67，一样'
+          'U_BQ = 10/(20 + 10) × 12 V = <b>4.0 V</b> (Seite 3.90 V)',
+          'I_EQ = (4.0 − 0.7) V / 2.2 kΩ = <b>1.5 mA</b>, I_CQ ≈ <b>1.5 mA</b> (Seite 1.46 mA)',
+          'U_CEQ = 12 − 1.5 mA × (3 + 2.2) kΩ = 12 − 7.8 = <b>4.2 V</b> (Seite 4.40 V)',
+          'Ohne C_e: A_u ≈ −R_L′/R_e = −1.5 kΩ / 2.2 kΩ ≈ <b>−0.68</b> (Seite −0.7). Genauere Formel: −β·R_L′/[r_be + (1+β)R_e] mit r_be ≈ 26 mV/15 µA ≈ 1.7 kΩ: −150/(1.7 + 222) ≈ −0.67, passt'
         ],
-        a: '结论：Q 点 I_CQ ≈ 1.5 mA、U_CEQ ≈ 4.2 V（在放大区）；没有 C_e 时 |A_u| < 1，R_e 越大越稳，但越不放大。加上 C_e 后 A_u = −β·R_L′/r_be ≈ −100 × 1.5 / 1.7 ≈ −87，页面 −82（页面 I_CQ 略小，r_be 略大，差约 5%）。',
+        a: 'Ergebnis: Der Q-Punkt liegt bei I_CQ ≈ 1.5 mA und U_CEQ ≈ 4.2 V (im Verstärkerbereich); ohne C_e ist |A_u| < 1 – je größer R_e, desto stabiler, aber auch desto weniger Verstärkung. Mit C_e wird A_u = −β·R_L′/r_be ≈ −100 × 1.5 / 1.7 ≈ −87, auf der Seite −82 (dort ist I_CQ etwas kleiner und r_be etwas größer, Unterschied etwa 5 %).',
         S: {
-          q: '再换一组：上面细管 20 kΩ、下面泄水细管 10 kΩ，出口细管换成 2.2 kΩ，其余不变（水泵 12 V，入口细管和负载细管都是 3 kΩ，阀门 100 倍）。求控制口水位、平时流量、阀门落差，再求没有旁路膜时的放大倍数。',
+          q: 'Noch ein Parametersatz: oberes dünnes Rohr 20 kΩ, unteres Ablassrohr 10 kΩ, das Auslassrohr wird gegen 2.2 kΩ getauscht, sonst nichts geändert (Pumpe 12 V, Zulauf- und Lastrohr beide 3 kΩ, Ventil 100-fach). Bestimme Wasserstand am Steueranschluss, Ruhestrom, Ventilgefälle und dann die Verstärkung ohne Umgehungsmembran.',
           steps: [
-            '控制口水位 = 12 V × 10/(20 + 10) = <b>4.0 V</b>（页面 3.90 V）',
-            '出口水位 = 4.0 − 0.7 = 3.3 V，流量 = 3.3 V ÷ 2.2 kΩ = <b>1.5 mA</b>（页面 1.46 mA）',
-            '阀门两端的落差 = 12 − 1.5 mA × (3 + 2.2) kΩ = 12 − 7.8 = <b>4.2 V</b>（页面 4.40 V）',
-            '没有旁路膜：放大倍数 ≈ 并起来的入口、负载细管（1.5 kΩ）÷ 出口细管（2.2 kΩ）≈ <b>0.68 倍</b>（页面 0.7）'
+            'Wasserstand am Steueranschluss = 12 V × 10/(20 + 10) = <b>4.0 V</b> (Seite 3.90 V)',
+            'Wasserstand am Auslass = 4.0 − 0.7 = 3.3 V, Strom = 3.3 V ÷ 2.2 kΩ = <b>1.5 mA</b> (Seite 1.46 mA)',
+            'Gefälle über dem Ventil = 12 − 1.5 mA × (3 + 2.2) kΩ = 12 − 7.8 = <b>4.2 V</b> (Seite 4.40 V)',
+            'Ohne Umgehungsmembran: Verstärkung ≈ parallelgeschaltetes Zulauf- und Lastrohr (1.5 kΩ) ÷ Auslassrohr (2.2 kΩ) ≈ <b>0.68-fach</b> (Seite 0.7)'
           ],
-          a: '结论：流量约 1.5 mA、落差约 4.2 V；没有旁路膜时，出口细管比入口那头还粗（长），晃动连 1 倍都放大不到。出口细管越长越稳，也越不放大。加上旁路膜后，晃动绕道泄走，放大回到约 87 倍（页面 82，差约 5%）。'
+          a: 'Ergebnis: Der Strom beträgt etwa 1.5 mA, das Gefälle etwa 4.2 V; ohne Umgehungsmembran ist das Auslassrohr noch dicker (länger) als die Zulaufseite, das Wackeln wird nicht einmal 1-fach verstärkt. Je länger das Auslassrohr, desto stabiler und desto weniger Verstärkung. Mit Umgehungsmembran nimmt das Wackeln den Umweg und entweicht, die Verstärkung kommt auf etwa das 87-Fache zurück (Seite 82, Unterschied etwa 5 %).'
         }
       }
     ]

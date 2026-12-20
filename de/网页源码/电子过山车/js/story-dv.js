@@ -12,134 +12,134 @@
     function setup(o) { Object.assign(P, FIX, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); net.Tc = 27; W.restart(); key = ''; sync(true); W.info = ''; W.timeScale = 1; }
     /* 同一个电路，β = 100 和 β = 200 各算一次静态工作点，放进表格比较 */
     function qTable(extra) {
-      const b0 = P.bf, T0 = net.Tc, rows = [[100, 27, '原来的管子'], [200, 27, '换一只 β = 200 的管子'], [100, 80, '原来的管子，升温到 80 °C']].map(([b, T, name]) => { P.bf = b; net.Tc = T; L.apply(net); W.ts = 0, net.op(0); return { name, ic: net.by.Q.ic, uce: net.v('c') - net.v('e') }; });
+      const b0 = P.bf, T0 = net.Tc, rows = [[100, 27, 'Originaltransistor'], [200, 27, 'Ein Transistor mit β = 200'], [100, 80, 'Originaltransistor, auf 80 °C erwärmt']].map(([b, T, name]) => { P.bf = b; net.Tc = T; L.apply(net); W.ts = 0, net.op(0); return { name, ic: net.by.Q.ic, uce: net.v('c') - net.v('e') }; });
       P.bf = b0; net.Tc = T0; key = ''; sync(true);
-      return '<table class="stair"><tr><th></th><th>I_CQ</th><th>U_CEQ</th><th>状态</th></tr>' + rows.map(r => `<tr><td>${r.name}</td><td>${fI(r.ic)}</td><td>${fV(r.uce)}</td><td>${r.uce < 0.4 ? '<b>饱和了</b>' : '放大'}</td></tr>`).join('') + '</table>' + (extra || '');
+      return '<table class="stair"><tr><th></th><th>I_CQ</th><th>U_CEQ</th><th>Status</th></tr>' + rows.map(r => `<tr><td>${r.name}</td><td>${fI(r.ic)}</td><td>${fV(r.uce)}</td><td>${r.uce < 0.4 ? '<b>Gesättigt</b>' : 'Aktiv'}</td></tr>`).join('') + '</table>' + (extra || '');
     }
     function amp() { const S = W.recent(1.6); if (!S) return null; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; S.forEach(s => { a = Math.min(a, s[1]); b = Math.max(b, s[1]); c = Math.min(c, s[2]); d = Math.max(d, s[2]); }); return { i: (b - a) / 2, o: (d - c) / 2 }; }
     const LBL = () => W.labelIds();
     const S = [];
 
     S.push({
-      sec: 'A Das Problem', title: '上一章的电路：换只管子就坏了', cam: cams.scope,
-      why: ['上一章：固定偏置在实验台上调好了，可量产时每只管子都不一样。', '先看清毛病：I_B 被定死，I_C = β·I_B 就跟着 β 和温度跑。', '日常：同一批音响、收音机有的正常有的失真，夏天发热后更明显｜工业现场：控制柜、户外设备在 −40 ~ 85 °C 工作温度下，放大电路的 Q 点会漂'],
-      whyS: ['上一章：水路在一个阀门上调好了，换一个阀门呢？', '看清毛病：控制口细流定死，阀门一松主流量就跑。', '日常里：夏天音响发热后，声音更容易变“毛”｜工厂里：成批量产的变送器，每台元件都略有差别，不可能每台重新调'],
-      noteS: '真实阀门变松多半是磨损，回不去；三极管的 β 是天生不同，温度造成的变化降温后会变回来。',
-      q: '上一章的放大电路，放到实际产品里靠得住吗？',
-      body: '还是上一章那个电路（R_B = 560 kΩ 直接接 V_CC，这叫<b>固定偏置</b>）。现在把三极管换一只——同一型号的管子，β 可能是 100，也可能是 200（数据手册上本来就写着一个范围）。<br>几秒后换成 β = 200：I_B 还是 20 µA，可 I_C = β·I_B 翻了一倍，R_C 上的压降翻倍，<b>U_CE 掉到零点几伏</b>——Q 点跑到了饱和区，示波器上输出底部被削平。<b>升温</b>也一样：温度一高，β 变大、U_BE 变小，Q 点也往上跑。',
-      bodyS: '还是上一章的水路：控制口的细管 R_B 直接接大水泵 V_CC（固定偏置）。<br>现在换一只阀门（三极管）。同型号的阀门有松有紧，β 可能是 100，也可能是 200。<br>换成“松”的那只：控制口的细流没变，主通道的水流却大了一倍。出水口的水位掉到只剩零点几伏，输出底部被削平。天热了阀门也会变松，效果一样。',
-      mis: '"同一型号的三极管 β 都一样"——不是。同型号的 β 可以相差一倍以上，还随温度变，所以电路不能依赖 β 的具体值。',
-      note: '表格里的数值都是仿真直接算出来的；温度只改了模型里的 I_S 和 β，真实管子还有别的参数随温度变。',
-      one: '固定偏置：I_B 被定死，I_C = β·I_B 跟着 β 和温度跑。', oneS: '控制口的细流定死了，阀门一松，主流量就跟着变。',
-      next: '能不能让电路自己"发现"电流变大了，并且把它拉回来？',
+      sec: 'A Das Problem', title: 'Die Schaltung aus dem letzten Kapitel: Ein anderer Transistor – und sie versagt', cam: cams.scope,
+      why: ['Letztes Kapitel: Die feste Basisvorspannung war auf dem Labortisch eingestellt, doch in der Serienfertigung ist jeder Transistor ein bisschen anders.', 'Sieh dir zuerst das Problem an: I_B ist festgenagelt, also folgt I_C = β·I_B dem β und der Temperatur.', 'Alltag: Bei derselben Charge Lautsprecher und Radios funktionieren einige einwandfrei, andere verzerren – im Sommer nach dem Aufheizen noch deutlicher | Industrie: In Schaltschränken und Außengeräten, die von −40 bis 85 °C arbeiten, wandert der Q-Punkt der Verstärkerschaltung'],
+      whyS: ['Letztes Kapitel: Der Wasserkreis war an einem Ventil eingestellt – was ist, wenn du ein anderes Ventil einsetzt?', 'Sieh dir das Problem an: Der dünne Zufluss am Steueranschluss ist fest vorgegeben, und sobald das Ventil locker wird, läuft der Hauptstrom davon.', 'Im Alltag: Wenn Lautsprecher im Sommer heiß werden, klingt der Ton rauer | In der Fabrik: Bei serienmäßig gefertigten Messumformern unterscheidet sich jedes Bauteil ein wenig – man kann nicht jedes einzelne neu abgleichen.'],
+      noteS: 'Ein echtes Ventil wird meist durch Verschleiß locker und bleibt so; das β eines Bipolartransistors ist von Natur aus verschieden, und die Temperaturänderung geht nach dem Abkühlen wieder zurück.',
+      q: 'Kann man der Verstärkerschaltung aus dem letzten Kapitel in einem echten Produkt trauen?',
+      body: 'Es ist noch dieselbe Schaltung wie im letzten Kapitel (R_B = 560 kΩ direkt an V_CC – das nennt man <b>feste Basisvorspannung</b>). Jetzt tauschst du den Transistor: Beim gleichen Typ kann β 100 sein – oder auch 200 (im Datenblatt steht ohnehin ein Bereich).<br>Nach ein paar Sekunden schalten wir auf β = 200 um: I_B ist noch 20 µA, aber I_C = β·I_B hat sich verdoppelt, der Spannungsabfall an R_C hat sich verdoppelt, und <b>U_CE fällt auf wenige Zehntel Volt</b> – der Q-Punkt ist in den Sättigungsbereich gelaufen, und die Ausgangskurve wird unten abgeschnitten. <b>Erwärmung</b> bewirkt dasselbe: Steigt die Temperatur, wird β größer und U_BE kleiner, und auch der Q-Punkt wandert nach oben.',
+      bodyS: 'Noch derselbe Wasserkreis wie im letzten Kapitel: Das dünne Rohr R_B am Steueranschluss hängt direkt an der großen Pumpe V_CC (feste Basisvorspannung).<br>Jetzt tauschst du das Ventil (den Transistor). Ventile desselben Typs sind mal locker, mal straff; β kann 100 sein oder 200.<br>Setz das „lockere“ ein: Der dünne Zufluss am Steueranschluss bleibt gleich, doch der Hauptstrom verdoppelt sich. Der Wasserstand am Auslass fällt auf nur noch ein paar Zehntel Volt, und die Ausgangskurve wird unten abgeschnitten. Wird es heiß, wird auch das Ventil lockerer – mit demselben Effekt.',
+      mis: '„Alle Transistoren desselben Typs haben dasselbe β“ – nein. Das β desselben Typs kann um mehr als den Faktor zwei auseinanderliegen und ändert sich mit der Temperatur; eine Schaltung darf sich daher nicht auf einen bestimmten β-Wert verlassen.',
+      note: 'Die Zahlen in der Tabelle stammen direkt aus der Simulation; die Temperatur ändert im Modell nur I_S und β – ein echter Transistor hat noch andere temperaturabhängige Parameter.',
+      one: 'Feste Basisvorspannung: I_B ist festgenagelt, also folgt I_C = β·I_B dem β und der Temperatur.', oneS: 'Der dünne Zufluss am Steueranschluss ist fest vorgegeben; wird das Ventil locker, folgt der Hauptstrom.',
+      next: 'Kann die Schaltung selbst „merken“, dass der Strom gestiegen ist, und ihn zurückholen?',
       labels: LBL(), enter() { setup({ view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 4 && !this.done) { this.done = true; P.bf = 200; sync(); } W.info = (this.done ? '已换成 β = 200 的管子 · ' : '原来的管子 β = 100 · ') + `I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b><br>` + (t > 5 ? qTable() : ''); }
+      tick(t) { if (t > 4 && !this.done) { this.done = true; P.bf = 200; sync(); } W.info = (this.done ? 'Umgebaut auf einen Transistor mit β = 200 · ' : 'Originaltransistor β = 100 · ') + `I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b><br>` + (t > 5 ? qTable() : ''); }
     });
     S.push({
-      sec: 'B Die Bremse', title: '发射极加一个电阻 R_e：电流一大就自己刹车', g: { q: '换上一只 β 大一倍的管子。R_e 的“刹车”是怎样发生的？', o: ['电流、U_E、U_BE 同时落到一组新的平衡值上，没有“先冲高再拉回”', 'I_C 先冲高，然后 U_E 才慢慢升上来把它拉回', 'R_e 只在 I_C 变化的那一瞬间起作用，稳定后就没用了'], a: 0, why: '“I_C 变大 → U_E 升高 → U_BE 变小 → I_C 被拉回”是帮你理解的因果链，不是先后发生的几步。电路里这些量是<b>同时</b>满足一组方程的：直接联立就得到 I_B = (V_CC − U_BE)/[R_b + (1+β)R_e]。（经典误解：顺序推理）' }, cam: cams.board,
-      why: ['上一步：β 或温度一变，I_C 就跟着跑，Q 点进了饱和区。', '在发射极串 R_e：电流一大 U_E 就升高，自动把 U_BE 压回去——负反馈。', '日常：汽车音响、家用音响冬夏都要正常工作，靠的就是这种自动纠正｜工业现场：控制柜里的变送器、测量仪器在 −40 ~ 85 °C 都要正常，靠这种负反馈稳 Q 点'],
-      gS: { q: '换一只更“松”的阀门（β 大一倍）。出口细管 R_e 的“刹车”是怎么发生的？', o: ['水流、出口水位、压差一起落到新平衡，没有“先冲高再拉回”', '水流先冲高，出口水位才慢慢升上来把它拉回', '出口细管只在水流变化的一瞬间有用，稳定后就没用了'], why: '“水流变大 → 出口水位升高 → 阀门被压回去”只是帮你理解的因果链，不是先后发生的几步。这几个量是<b>同时</b>落到新平衡的。（常见误会：以为是先后发生）' },
-      whyS: ['上一步：阀门一松，主流量就跟着跑，水位到底。', '出口加一根细管 R_e：水流一大，出口水位就升高，自动把阀门压回去。', '日常里：音响夏天发热也不跑偏，靠出口细管自动压回去｜工厂里：控制柜里的放大电路冬夏都稳，靠同样的自动纠正'],
-      note: '只换了 β（或温度），U_BE 仍按约 0.7 V 估算；R_B 同时改成 470 kΩ，是为了让 Q 点先回到原来附近再比较。',
-      noteS: '浮球要等水位慢慢涨上来才起作用；电路里的负反馈几乎同时发生，电流刚想变大就被拉回来了。',
-      q: '能不能让电路自己"发现"电流变大了，并且把它拉回来？',
-      body: '新零件：在发射极和地之间串一个电阻 <b>R_e</b>（1.2 kΩ），R_B 相应改成 470 kΩ，让 Q 点回到原来附近。<br>现在发射极不再是 0 V，而是 <b>U_E = I_E·R_e</b>（约 2.3 V）。如果 I_C 想变大：I_E 变大 → <b>U_E 升高</b> → 加在发射结上的 U_BE = U_B − U_E 变小 → I_B 变小 → I_C 被拉回来。电路自己检查、自己纠正——这叫<b>负反馈</b>。<br>可看下面的表：换管子后 I_C 从 3.9 mA 降到 2.8 mA，好了一些，但<b>还是饱和了</b>。',
-      bodyS: '新零件：在阀门出口和水池之间加一根<b>出口细管 R_e</b>。<br>出口水位不再是 0，而是被细管“顶”高了一点（约 2.3 V）。阀门一松、水流一大，出口水位就升高，控制口和出口之间的压差变小，阀门被压回去一点。电路自己刹车，这叫<b>负反馈</b>。<br>可看表：换成松阀门后，还是掉到底了。刹车不够狠。',
-      mis: '"R_e 越大越好"——R_e 越大 Q 点越稳，但它占掉的电压越多，也会把交流放大倍数压低（后面用 C_e 解决）。',
-      one: 'R_e：I_C 一大，U_E 就升高，把 U_BE 压下去——负反馈。', oneS: '出口细管：流量一大，出口水位升高，自动把阀门往回压。',
-      next: '为什么刹车不够狠？因为基极电压自己也跟着变了。怎样把它钉住？',
-      hard: '固定偏置加 R_e 后：I_BQ = (V_CC − U_BE)/[R_B + (1+β)R_e]，β 仍在分母里起很大作用（R_B ≫ (1+β)R_e）。<br>怎么来的：沿“V_CC → R_B → 发射结 → R_e → 地”列电压：V_CC = I_B·R_B + U_BE + I_E·R_e，再把 I_E = (1+β)I_B 代进去解出 I_B。分母主要还是 R_B，I_B 仍几乎定死，所以刹车不够狠。',
+      sec: 'B Die Bremse', title: 'Emitterwiderstand R_e ergänzen: Die Schaltung bremst sich selbst, sobald der Strom steigt', g: { q: 'Setz einen Transistor mit doppelt so großem β ein. Wie wirkt die „Bremse“ von R_e?', o: ['Strom, U_E und U_BE stellen sich gleichzeitig auf neue Werte ein – nichts „schießt erst hoch und wird dann zurückgeholt“', 'I_C schießt zuerst hoch, und erst dann steigt U_E langsam an und holt es zurück', 'R_e wirkt nur im Moment der Änderung von I_C; im eingeschwungenen Zustand tut es nichts mehr'], a: 0, why: '„I_C steigt → U_E steigt → U_BE sinkt → I_C wird zurückgeholt“ ist eine Wirkungskette zum Verständnis, keine zeitliche Abfolge. In der Schaltung erfüllen diese Größen <b>gleichzeitig</b> ein Gleichungssystem: Löst man es direkt, erhält man I_B = (V_CC − U_BE)/[R_b + (1+β)R_e]. (Klassisches Missverständnis: schrittweises Denken)' }, cam: cams.board,
+      why: ['Letzter Schritt: Ändert sich β oder die Temperatur, läuft I_C hinterher und der Q-Punkt landet im Sättigungsbereich.', 'R_e in Reihe zum Emitter: Steigt der Strom, steigt U_E und drückt U_BE automatisch zurück – Gegenkopplung.', 'Alltag: Autoradios und Hi-Fi-Anlagen müssen im Winter wie im Sommer funktionieren, und dafür sorgt diese automatische Korrektur | Industrie: Messumformer und Messgeräte in Schaltschränken müssen von −40 bis 85 °C arbeiten; diese Gegenkopplung hält den Q-Punkt stabil'],
+      gS: { q: 'Setz ein „lockeres“ Ventil ein (β doppelt so groß). Wie kommt die „Bremse“ des Auslassrohrs R_e zustande?', o: ['Strömung, Auslasspegel und Druckdifferenz stellen sich gemeinsam auf ein neues Gleichgewicht ein – nichts „schießt erst hoch und wird dann zurückgeholt“', 'Die Strömung schießt zuerst hoch, und erst dann steigt der Auslasspegel langsam an und holt sie zurück', 'Das Auslassrohr wirkt nur im Augenblick der Strömungsänderung; ist alles stabil, tut es nichts mehr'], why: '„Die Strömung steigt → der Auslasspegel steigt → das Ventil wird zurückgedrückt“ ist nur eine Wirkungskette zum Verständnis, keine zeitliche Abfolge. Diese Größen gehen <b>gleichzeitig</b> in das neue Gleichgewicht über. (Häufiges Missverständnis: Man denkt, es geschehe nacheinander)' },
+      whyS: ['Letzter Schritt: Wird das Ventil locker, läuft der Hauptstrom hinterher, und der Wasserstand fällt ganz nach unten.', 'Ein Auslassrohr R_e ergänzen: Steigt die Strömung, steigt der Auslasspegel und drückt das Ventil automatisch zurück.', 'Im Alltag: Lautsprecher driften auch im Sommer nicht weg, weil das Auslassrohr sie automatisch zurückdrückt | In der Fabrik: Verstärkerschaltungen im Schaltschrank bleiben im Winter wie im Sommer stabil, dank derselben automatischen Korrektur'],
+      note: 'Nur β (bzw. die Temperatur) wurde geändert; U_BE wird weiterhin mit etwa 0.7 V abgeschätzt. R_B wurde zugleich auf 470 kΩ geändert, damit der Q-Punkt vor dem Vergleich wieder in die Nähe des ursprünglichen Werts kommt.',
+      noteS: 'Ein Schwimmer wirkt erst, wenn der Wasserstand langsam angestiegen ist; in der Schaltung geschieht die Gegenkopplung fast gleichzeitig – kaum will der Strom steigen, wird er schon zurückgeholt.',
+      q: 'Kann die Schaltung selbst „merken“, dass der Strom gestiegen ist, und ihn zurückholen?',
+      body: 'Neues Bauteil: Zwischen Emitter und Masse liegt jetzt ein Widerstand <b>R_e</b> (1.2 kΩ), und R_B wird entsprechend auf 470 kΩ geändert, damit der Q-Punkt wieder in die Nähe des ursprünglichen Werts kommt.<br>Jetzt liegt der Emitter nicht mehr auf 0 V, sondern auf <b>U_E = I_E·R_e</b> (etwa 2.3 V). Will I_C steigen: I_E steigt → <b>U_E steigt</b> → die Spannung U_BE = U_B − U_E am Emitter-Basis-Übergang sinkt → I_B sinkt → I_C wird zurückgeholt. Die Schaltung prüft sich selbst und korrigiert sich selbst – das nennt man <b>Gegenkopplung</b>.<br>Schau dir die Tabelle unten an: Nach dem Transistortausch sinkt I_C von 3.9 mA auf 2.8 mA – besser, aber <b>immer noch in der Sättigung</b>.',
+      bodyS: 'Neues Bauteil: Zwischen Ventilauslass und Becken kommt ein <b>Auslassrohr R_e</b>.<br>Der Auslasspegel ist nicht mehr 0, sondern wird vom Rohr ein wenig „hochgedrückt“ (etwa 2.3 V). Wird das Ventil locker und die Strömung größer, steigt der Auslasspegel, die Druckdifferenz zwischen Steueranschluss und Auslass wird kleiner, und das Ventil wird ein Stück zurückgedrückt. Die Schaltung bremst sich selbst – das nennt man <b>Gegenkopplung</b>.<br>Doch sieh dir die Tabelle an: Mit dem lockeren Ventil fällt sie trotzdem ganz nach unten. Die Bremse ist nicht stark genug.',
+      mis: '„Je größer R_e, desto besser“ – ein größeres R_e macht den Q-Punkt stabiler, nimmt aber mehr Spannung weg und drückt auch die Wechselstromverstärkung nach unten (später löst C_e das).',
+      one: 'R_e: Steigt I_C, steigt U_E und drückt U_BE nach unten – Gegenkopplung.', oneS: 'Auslassrohr: Steigt die Strömung, steigt der Auslasspegel und drückt das Ventil automatisch zurück.',
+      next: 'Warum ist die Bremse nicht stark genug? Weil sich auch die Basisspannung mitbewegt. Wie nagelt man sie fest?',
+      hard: 'Mit R_e zusätzlich zur festen Basisvorspannung: I_BQ = (V_CC − U_BE)/[R_B + (1+β)R_e]; β spielt im Nenner immer noch eine große Rolle (R_B ≫ (1+β)R_e).<br>Woher das kommt: Entlang „V_CC → R_B → Emitter-Basis-Übergang → R_e → Masse“ die Spannungen aufsummieren: V_CC = I_B·R_B + U_BE + I_E·R_e, dann I_E = (1+β)I_B einsetzen und nach I_B auflösen. Der Nenner besteht weiterhin hauptsächlich aus R_B, also ist I_B noch fast festgenagelt – die Bremse ist nicht stark genug.',
       labels: LBL(), enter() { setup({ P: FIX }); this.done = false; },
-      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, RE1); P.isNew = 'RE'; sync(); } W.info = this.done ? qTable() : '固定偏置（还没加 R_e）'; }
+      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, RE1); P.isNew = 'RE'; sync(); } W.info = this.done ? qTable() : 'Feste Basisvorspannung (noch ohne R_e)'; }
     });
     S.push({
-      sec: 'B Die Bremse', title: '把基极电压钉住：R_b1、R_b2 分压', cam: cams.board,
-      why: ['上一步：加了 R_e 还不够稳，因为基极电压也跟着管子变。', '用 R_b1、R_b2 分压钉住 U_B，I_E 只由电阻决定，与 β 无关。', '日常：话筒前置放大板上，标准偏置到处都是｜工业现场：传感器放大板上，分压式偏置到处都是'],
-      whyS: ['上一步：出口细管刹车不够狠，控制口水位自己也在变。', '用两根细管把控制口水位钉住，流量只看出口细管。', '日常里：话筒前置放大板上到处都用这种偏置｜工厂里：传感器变送器的放大板同样用这种偏置'],
-      note: '按“流过 R_b1、R_b2 的电流远大于 I_B”近似，忽略了基极电流对分压的影响；实际 U_B 比 3 V 略低（找故障那一步量到约 2.9 V）。',
-      q: '为什么刹车不够狠？因为基极电压自己也跟着变了。怎样把它钉住？',
-      body: '新零件：在基极和地之间再加一个电阻 <b>R_b2</b>（10 kΩ），上面的电阻换成 <b>R_b1</b> = 30 kΩ。两个电阻串在 V_CC 和地之间，像一个<b>分压器</b>：U_B ≈ 12 V × 10/(30+10) = <b>3 V</b>。只要流过它们的电流比 I_B 大很多，U_B 就几乎不受管子影响，被<b>钉住</b>了。<br>于是 U_E ≈ U_B − 0.7 V ≈ 2.3 V 也被钉住，<b>I_E = U_E / R_e ≈ 1.9 mA</b>——里面根本没有 β！看表：换管子、升温，I_C 几乎不动。这就是<b>分压式偏置</b>（射极偏置），分立放大电路的标准写法。',
-      bodyS: '新零件：从控制口再引一根<b>泄水细管 R_b2</b> 通到水池，上面那根换成 R_b1。<br>两根细管一上一下，把控制口的水位“分”出来，约 3 V。流过它们的水比流进控制口的多得多，所以这个水位几乎不受阀门影响，被<b>钉住</b>了。<br>出口水位也就钉在约 2.3 V。水流只看出口细管，跟阀门松紧几乎无关。这就是<b>分压式偏置</b>。',
-      mis: '"分压电阻随便取多大都行"——不行。流过 R_b1、R_b2 的电流要比基极电流大得多（一般 5–10 倍），基极电压才"钉"得住。',
-      one: '分压钉住 U_B → U_E 钉住 → I_E = (U_B − U_BE)/R_e，与 β 无关。', oneS: '两根细管钉住控制口水位 → 流量只看出口细管，不看阀门松紧。',
-      next: '代价是什么？看看放大倍数。',
-      hard: 'U_BQ ≈ R_b2/(R_b1 + R_b2)·V_CC，I_EQ = (U_BQ − U_BEQ)/R_e，U_CEQ ≈ V_CC − I_CQ(R_c + R_e)。设计条件：I_1 ≫ I_BQ，U_BQ ≫ U_BEQ。<br>怎么来的：I_1 ≫ I_BQ 时，R_b1、R_b2 就是一个不带负载的分压器，U_BQ 按电阻比例分 V_CC；发射极比基极低一个 U_BEQ，除以 R_e 得 I_EQ；I_C 依次流过 R_c 和 R_e，两段压降从 V_CC 里减掉就是 U_CEQ。U_BQ ≫ U_BEQ 是为了让 U_BE 随温度的小变化影响不大。',
+      sec: 'B Die Bremse', title: 'Die Basisspannung festnageln: Der Spannungsteiler R_b1, R_b2', cam: cams.board,
+      why: ['Letzter Schritt: Mit R_e allein ist es noch nicht stabil genug, weil sich die Basisspannung mit dem Transistor ändert.', 'Mit R_b1 und R_b2 als Spannungsteiler wird U_B festgenagelt; I_E hängt dann nur noch von den Widerständen ab, nicht von β.', 'Alltag: Standardvorspannung findest du überall auf Mikrofon-Vorverstärkerplatinen | Industrie: Spannungsteiler-Vorspannung findest du überall auf Sensor-Verstärkerplatinen'],
+      whyS: ['Letzter Schritt: Die Bremse des Auslassrohrs ist nicht stark genug, und auch der Pegel am Steueranschluss bewegt sich.', 'Mit zwei dünnen Rohren wird der Pegel am Steueranschluss festgenagelt; die Strömung hängt nur noch vom Auslassrohr ab.', 'Im Alltag: Auf Mikrofon-Vorverstärkerplatinen ist diese Vorspannung überall zu finden | In der Fabrik: Die Verstärkerplatinen von Sensor-Messumformern nutzen dieselbe Vorspannung'],
+      note: 'Hier wird mit der Näherung „Der Strom durch R_b1 und R_b2 ist viel größer als I_B“ gerechnet; der Einfluss des Basisstroms auf den Teiler bleibt unberücksichtigt. Tatsächlich liegt U_B etwas unter 3 V (beim Messen im Fehlersuche-Schritt etwa 2.9 V).',
+      q: 'Warum ist die Bremse nicht stark genug? Weil sich auch die Basisspannung mitbewegt. Wie nagelt man sie fest?',
+      body: 'Neues Bauteil: Zwischen Basis und Masse kommt ein weiterer Widerstand <b>R_b2</b> (10 kΩ), der obere Widerstand wird zu <b>R_b1</b> = 30 kΩ. Die beiden Widerstände liegen in Reihe zwischen V_CC und Masse, wie ein <b>Spannungsteiler</b>: U_B ≈ 12 V × 10/(30+10) = <b>3 V</b>. Solange der Strom durch sie viel größer ist als I_B, bleibt U_B vom Transistor nahezu unbeeinflusst – es ist <b>festgenagelt</b>.<br>Damit ist auch U_E ≈ U_B − 0.7 V ≈ 2.3 V festgenagelt, und <b>I_E = U_E / R_e ≈ 1.9 mA</b> – ein β kommt darin gar nicht vor! Schau in die Tabelle: Transistor tauschen, erwärmen – I_C bewegt sich kaum. Das ist die <b>Spannungsteiler-Vorspannung</b> (Emittervorspannung), die Standardbauweise diskreter Verstärkerschaltungen.',
+      bodyS: 'Neues Bauteil: Vom Steueranschluss führt jetzt ein weiteres <b>Ablassrohr R_b2</b> zum Becken, das obere Rohr wird durch R_b1 ersetzt.<br>Ein Rohr oben, eines unten – sie „teilen“ den Pegel am Steueranschluss auf etwa 3 V. Durch sie fließt viel mehr Wasser als in den Steueranschluss, deshalb bleibt dieser Pegel vom Ventil nahezu unbeeinflusst und ist <b>festgenagelt</b>.<br>Der Auslasspegel ist damit ebenfalls bei etwa 2.3 V festgenagelt. Die Strömung hängt nur vom Auslassrohr ab, kaum davon, wie locker das Ventil sitzt. Das ist die <b>Spannungsteiler-Vorspannung</b>.',
+      mis: '„Die Teilerwiderstände kann man beliebig groß wählen“ – nein. Der Strom durch R_b1 und R_b2 muss viel größer sein als der Basisstrom (meist um den Faktor 5–10), damit die Basisspannung „festgenagelt“ bleibt.',
+      one: 'Teiler nagelt U_B fest → U_E festgenagelt → I_E = (U_B − U_BE)/R_e, unabhängig von β.', oneS: 'Zwei dünne Rohre nageln den Pegel am Steueranschluss fest → die Strömung hängt nur vom Auslassrohr ab, nicht davon, wie locker das Ventil sitzt.',
+      next: 'Was kostet das? Schau dir die Verstärkung an.',
+      hard: 'U_BQ ≈ R_b2/(R_b1 + R_b2)·V_CC, I_EQ = (U_BQ − U_BEQ)/R_e, U_CEQ ≈ V_CC − I_CQ(R_c + R_e). Entwurfsbedingungen: I_1 ≫ I_BQ, U_BQ ≫ U_BEQ.<br>Woher das kommt: Bei I_1 ≫ I_BQ sind R_b1 und R_b2 ein unbelasteter Spannungsteiler, und U_BQ teilt V_CC im Widerstandsverhältnis. Der Emitter liegt um ein U_BEQ unter der Basis; geteilt durch R_e ergibt das I_EQ. I_C fließt durch R_c und dann durch R_e; zieht man beide Spannungsabfälle von V_CC ab, erhält man U_CEQ. U_BQ ≫ U_BEQ sorgt dafür, dass kleine temperaturabhängige Änderungen von U_BE kaum ins Gewicht fallen.',
       labels: LBL(), enter() { setup({ P: RE1 }); this.done = false; },
       tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, DIV); P.isNew = 'RB2'; sync(); } W.info = qTable(this.done ? `<br>U_B = <b>${fV(net.v('b'))}</b> · U_E = <b>${fV(net.v('e'))}</b>` : ''); }
     });
     S.push({
-      sec: 'C Der Preis dafür', title: '代价：放大倍数几乎没了', cam: cams.scope,
-      why: ['上一步：分压偏置把 Q 点稳住了，可还没看交流放大倍数。', '看清代价：R_e 不分直流交流，信号也被负反馈压小了。', '日常：高保真音响前级有时故意留一部分 R_e 不旁路，用一点增益换更稳、更不失真｜工业现场：测量仪器的输入放大也常用负反馈，拿一点增益换更稳'],
-      whyS: ['上一步：水位稳住了，晃动还能放大吗？', '出口细管连晃动也一起刹住了，放大没了。', '日常里：音响前级为了更稳，有时故意少放大一点｜工厂里：测量仪器的放大级，也要在稳和放大倍数之间取舍'],
-      note: '估算 A_u ≈ −R_L′/R_e 时忽略了 r_be、把 β 当成很大；完整的式子见“显示公式”。',
-      noteS: '这里是粗略估算，把阀门当成“很松”；更精确的算法在硬核里。',
-      q: '代价是什么？看看放大倍数。',
-      body: '加上信号一看：输出几乎和输入一样大，放大倍数只剩 <b>−1.2</b> 左右！原因：R_e 不分直流交流——信号让 I_C 变大时，它<b>同样</b>把 U_BE 压下去，把信号也"刹"住了。<br>这个数怎么来的？发射极总比基极低约 0.7 V，基极晃多少，发射极就跟着晃多少——u_i 几乎全加在 R_e 上，信号电流 ≈ u_i / R_e。同样大的电流流过 R_L′（= R_C ∥ R_L），输出 ≈ −(u_i / R_e)·R_L′。所以 A_u ≈ −R_L′ / R_e：只由电阻决定，和 β 无关——很稳，但太小。',
-      bodyS: '加上信号（小活塞来回推）一看：输出只比输入大一点点，放大倍数只剩约 1.2 倍。<br>原因：出口细管 R_e 分不清是“阀门变松”还是“活塞在推”，一律刹车。活塞一推，出口水位也跟着升差不多一样多，阀门几乎没多开。<br>结果很稳，但太小：放大倍数只看负载细管 R_C 和出口细管 R_e 的比例，跟阀门松紧无关。',
-      mis: '"负反馈只影响直流"——R_e 对交流同样有负反馈，所以交流放大倍数也被压到约 R_C/R_e。',
-      one: 'R_e 对信号也起负反馈：A_u ≈ −R_L′/R_e，稳但小。', oneS: '出口细管连信号也一起刹住了。',
-      next: '能不能让 R_e 只管直流、不管信号？',
-      hard: 'A_u = −β·R_L′ / [r_be + (1+β)R_e]。发射极电阻折算到基极要乘 (1+β)。<br>怎么来的：基极电流 i_b 流过 r_be，发射极的 (1+β)i_b 流过 R_e，所以 u_i = i_b·[r_be + (1+β)R_e]；输出 u_o = −β·i_b·R_L′，两者相除。(1+β)R_e 远大于 r_be 时，就约成 −R_L′/R_e。',
+      sec: 'C Der Preis dafür', title: 'Der Preis: Die Verstärkung ist fast weg', cam: cams.scope,
+      why: ['Letzter Schritt: Die Spannungsteiler-Vorspannung hat den Q-Punkt stabilisiert, doch die Wechselstromverstärkung haben wir noch nicht angesehen.', 'Sieh dir den Preis an: R_e unterscheidet nicht zwischen Gleich- und Wechselstrom – auch das Signal wird durch die Gegenkopplung kleiner.', 'Alltag: Hi-Fi-Vorstufen lassen manchmal absichtlich einen Teil von R_e unüberbrückt, um etwas Verstärkung gegen mehr Stabilität und weniger Verzerrung zu tauschen | Industrie: Auch Eingangsverstärker von Messgeräten nutzen Gegenkopplung und tauschen etwas Verstärkung gegen Stabilität'],
+      whyS: ['Letzter Schritt: Der Wasserstand ist stabil – lässt sich die Welligkeit noch verstärken?', 'Das Auslassrohr bremst auch die Welligkeit, also ist die Verstärkung weg.', 'Im Alltag: Vorstufen von Hi-Fi-Anlagen verstärken manchmal absichtlich etwas weniger, um stabiler zu sein | In der Fabrik: Auch Verstärkerstufen von Messgeräten müssen zwischen Stabilität und Verstärkung abwägen'],
+      note: 'Bei der Abschätzung A_u ≈ −R_L′/R_e bleiben r_be unberücksichtigt und β wird als sehr groß angenommen; die vollständige Formel findest du unter „Formeln anzeigen“.',
+      noteS: 'Hier handelt es sich um eine grobe Abschätzung, die das Ventil als „sehr locker“ ansieht; die genauere Rechnung steht im Hard-Core-Modus.',
+      q: 'Was kostet das? Schau dir die Verstärkung an.',
+      body: 'Jetzt das Signal dazugeben: Der Ausgang ist fast so groß wie der Eingang, die Verstärkung beträgt nur noch etwa <b>−1.2</b>! Der Grund: R_e unterscheidet nicht zwischen Gleich- und Wechselstrom – wenn das Signal I_C größer macht, drückt es <b>ebenso</b> U_BE nach unten und „bremst“ auch das Signal.<br>Woher kommt diese Zahl? Der Emitter liegt immer etwa 0.7 V unter der Basis; bewegt sich die Basis um einen Betrag, folgt der Emitter – u_i liegt fast vollständig an R_e, der Signalstrom ist ≈ u_i / R_e. Derselbe Strom fließt durch R_L′ (= R_C ∥ R_L), der Ausgang ist ≈ −(u_i / R_e)·R_L′. Also A_u ≈ −R_L′ / R_e: hängt nur von Widerständen ab, unabhängig von β – sehr stabil, aber zu klein.',
+      bodyS: 'Jetzt das Signal dazugeben (der kleine Kolben drückt hin und her): Der Ausgang ist nur ein kleines bisschen größer als der Eingang, die Verstärkung beträgt nur noch etwa das 1.2-Fache.<br>Der Grund: Das Auslassrohr R_e kann nicht unterscheiden, ob „das Ventil lockerer geworden ist“ oder „der Kolben drückt“ – es bremst beides. Drückt der Kolben, steigt der Auslasspegel fast genauso stark an, und das Ventil öffnet kaum weiter.<br>Das Ergebnis ist sehr stabil, aber zu klein: Die Verstärkung hängt nur vom Verhältnis des Lastrohrs R_C zum Auslassrohr R_e ab, nicht davon, wie locker das Ventil sitzt.',
+      mis: '„Gegenkopplung wirkt nur auf Gleichstrom“ – R_e koppelt auch Wechselstrom gegen, deshalb wird auch die Wechselstromverstärkung auf etwa R_C/R_e gedrückt.',
+      one: 'R_e koppelt auch das Signal gegen: A_u ≈ −R_L′/R_e – stabil, aber klein.', oneS: 'Das Auslassrohr bremst auch das Signal.',
+      next: 'Kann man R_e nur für Gleichstrom zuständig machen und das Signal in Ruhe lassen?',
+      hard: 'A_u = −β·R_L′ / [r_be + (1+β)R_e]. Der auf die Basis umgerechnete Emitterwiderstand wird mit (1+β) multipliziert.<br>Woher das kommt: Der Basisstrom i_b fließt durch r_be, der Emitterstrom (1+β)i_b durch R_e, also u_i = i_b·[r_be + (1+β)R_e]; der Ausgang ist u_o = −β·i_b·R_L′, und die Division der beiden ergibt die Formel. Ist (1+β)R_e viel größer als r_be, bleibt näherungsweise −R_L′/R_e.',
       labels: LBL(), enter() { setup({ P: DIV, view: { scope: 1 } }); },
-      tick() { const a = amp(); W.info = a ? `示波器量到 A_u ≈ <b>−${(a.o / a.i).toFixed(2)}</b>（R_L′/R_e = ${(1.5 / 1.2).toFixed(2)}）` : '正在测量…'; }
+      tick() { const a = amp(); W.info = a ? `Oszilloskop misst A_u ≈ <b>−${(a.o / a.i).toFixed(2)}</b> (R_L′/R_e = ${(1.5 / 1.2).toFixed(2)})` : 'Wird gemessen…'; }
     });
     S.push({
-      sec: 'C Der Preis dafür', title: '给 R_e 并一个电容 C_e：直流刹车，信号放行', cam: cams.scope,
-      why: ['上一步：R_e 把信号也刹住了，放大倍数只剩约 1.2。', '在 R_e 旁并旁路电容 C_e：直流仍由 R_e 稳 Q 点，信号绕过 R_e，增益回来。', '日常：分立音频放大器、收音机的放大级，发射极上几乎都并着旁路电容｜工业现场：传感器变送器的前级放大，同样并着旁路电容'],
-      whyS: ['上一步：出口细管连晃动也一起刹住了。', '旁边并一张膜：平时的水流照样被管着，晃动绕道泄走。', '日常里：收音机的放大级旁边，都并着这样的“分洪道”｜工厂里：传感器变送器的放大级，同样如此'],
-      note: 'C_e 取得足够大，在 1 kHz 下近似短路；频率低了它就旁路不住（第 9 章）。',
-      q: '能不能让 R_e 只管直流、不管信号？',
-      body: '新零件：在 R_e 两端并一个大电容 <b>C_e</b>（旁路电容）。电容<b>隔直通交</b>：对直流它是断开的，R_e 照样稳住 Q 点；对信号它几乎是短路，发射极的晃动被它"放"到地，R_e 就不再刹信号了。<br>示波器上：放大倍数从 −1.2 一下回到 <b>约 −95</b>。而换管子、升温时 Q 点照样稳。',
-      bodyS: '新零件：在出口细管 R_e 旁边并一张<b>旁路橡皮膜 C_e</b>。<br>稳定的水流过不去膜，R_e 照样管着阀门的平时开度。可晃动能推着膜一鼓一瘪，直接泄到水池，不经过 R_e，信号就不被刹车了。<br>结果：放大倍数从约 1.2 倍回到约 95 倍。换阀门、天热，平时的水流照样稳。',
-      mis: '"C_e 会破坏 Q 点的稳定"——不会。C_e 只对交流短路，直流仍然全部流过 R_e，直流负反馈照旧。',
-      one: 'C_e：直流上 R_e 稳 Q 点，交流上被短路，增益回来。', oneS: '旁路膜：平时的水流照管，晃动直接泄走。',
-      next: '自己动手：换管子、升温、拔掉 C_e。',
-      hard: '有 C_e：A_u = −β·R_L′/r_be ≈ −95，R_i = R_b1 ∥ R_b2 ∥ r_be ≈ 1.3 kΩ。<br>怎么来的：C_e 让发射极交流接地，上一步式子里的 (1+β)R_e 就消失了，只剩 r_be；从基极看进去有三条到地的路（R_b1 经 V_CC、R_b2、r_be），所以输入电阻是三者并联。',
+      sec: 'C Der Preis dafür', title: 'Einen Kondensator C_e parallel zu R_e: Gleichstrom bremsen, Signal durchlassen', cam: cams.scope,
+      why: ['Letzter Schritt: R_e bremst auch das Signal, die Verstärkung beträgt nur noch etwa 1.2.', 'Einen Überbrückungskondensator C_e parallel zu R_e: Für Gleichstrom stabilisiert R_e weiterhin den Q-Punkt, das Signal geht an R_e vorbei, und die Verstärkung kehrt zurück.', 'Alltag: Bei diskreten Audioverstärkern und Verstärkerstufen in Radios liegt fast immer ein Überbrückungskondensator am Emitter | Industrie: Auch die Vorverstärker von Sensor-Messumformern haben einen Überbrückungskondensator'],
+      whyS: ['Letzter Schritt: Das Auslassrohr bremst auch die Welligkeit.', 'Eine Membran daneben: Die gleichmäßige Strömung wird weiterhin geführt, die Welligkeit nimmt einen Umweg und fließt ab.', 'Im Alltag: Neben den Verstärkerstufen von Radios liegt immer so ein „Entlastungskanal“ | In der Fabrik: Bei den Verstärkerstufen von Sensor-Messumformern ist es genauso'],
+      note: 'C_e wird groß genug gewählt, um bei 1 kHz näherungsweise ein Kurzschluss zu sein; bei tieferen Frequenzen kann er nicht mehr überbrücken (Kapitel 9).',
+      q: 'Kann man R_e nur für Gleichstrom zuständig machen und das Signal in Ruhe lassen?',
+      body: 'Neues Bauteil: Parallel zu R_e liegt ein großer Kondensator <b>C_e</b> (Überbrückungskondensator). Ein Kondensator <b>sperrt Gleichstrom und lässt Wechselstrom durch</b>: Für Gleichstrom ist er offen, R_e stabilisiert also weiterhin den Q-Punkt; für das Signal ist er fast ein Kurzschluss, die Emitterbewegung wird nach Masse „entlassen“, und R_e bremst das Signal nicht mehr.<br>Auf dem Oszilloskop: Die Verstärkung springt von −1.2 zurück auf <b>etwa −95</b>. Und beim Transistortausch oder Erwärmen bleibt der Q-Punkt stabil.',
+      bodyS: 'Neues Bauteil: Neben dem Auslassrohr R_e liegt eine <b>Überbrückungsmembran C_e</b>.<br>Die gleichmäßige Strömung kommt nicht durch die Membran, R_e bestimmt also weiterhin die Ruheöffnung des Ventils. Die Welligkeit aber kann die Membran abwechselnd wölben und eindrücken und direkt ins Becken entweichen, an R_e vorbei – das Signal wird nicht mehr gebremst.<br>Ergebnis: Die Verstärkung kehrt von etwa dem 1.2-Fachen auf etwa das 95-Fache zurück. Ventil tauschen oder heiß werden lassen – die gleichmäßige Strömung bleibt stabil.',
+      mis: '„C_e zerstört die Stabilität des Q-Punkts“ – nein. C_e schließt nur Wechselstrom kurz; der gesamte Gleichstrom fließt weiterhin durch R_e, die Gleichstrom-Gegenkopplung bleibt erhalten.',
+      one: 'C_e: Für Gleichstrom stabilisiert R_e den Q-Punkt, für Wechselstrom wird er kurzgeschlossen, die Verstärkung kehrt zurück.', oneS: 'Überbrückungsmembran: Die gleichmäßige Strömung wird weiter geführt, die Welligkeit fließt direkt ab.',
+      next: 'Jetzt bist du dran: Transistor tauschen, erwärmen, C_e abziehen.',
+      hard: 'Mit C_e: A_u = −β·R_L′/r_be ≈ −95, R_i = R_b1 ∥ R_b2 ∥ r_be ≈ 1.3 kΩ.<br>Woher das kommt: C_e legt den Emitter für Wechselstrom an Masse, damit verschwindet der Term (1+β)R_e aus der Formel des letzten Schritts und nur r_be bleibt; von der Basis aus gibt es drei Wege nach Masse (R_b1 über V_CC, R_b2 und r_be), der Eingangswiderstand ist also die Parallelschaltung der drei.',
       labels: LBL(), enter() { setup({ P: DIV, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2.5 && !this.done) { this.done = true; P.ce = true; P.isNew = 'CE'; sync(); W.scope = []; } const a = amp(); W.info = (this.done ? '已加 C_e · ' : '还没加 C_e · ') + (a ? `A_u ≈ <b>−${(a.o / a.i).toFixed(1)}</b>` : '正在测量…'); }
+      tick(t) { if (t > 2.5 && !this.done) { this.done = true; P.ce = true; P.isNew = 'CE'; sync(); W.scope = []; } const a = amp(); W.info = (this.done ? 'C_e eingefügt · ' : 'Noch kein C_e · ') + (a ? `A_u ≈ <b>−${(a.o / a.i).toFixed(1)}</b>` : 'Wird gemessen…'); }
     });
     S.push({
-      sec: 'C Der Preis dafür', title: '自己玩：Q 点稳定', cam: cams.scope, play: 'C',
-      q: '亲手试试：换管子、升温、拔掉 C_e。',
-      body: '可以切换三种偏置、改 β、改温度、拔插 C_e。试试：① 固定偏置下把 β 拖到 200；② 换成分压偏置再拖 β；③ 拔掉 C_e 看放大倍数掉多少；④ 升温到 100 °C，比较三种偏置的 I_CQ。',
-      bodyS: '这是加了旁路膜的完整水路，下面的按钮和滑块可以随便换：<br>① 点“固定”，再把 β 从 100 拖到 200（换一个“松”阀门），看读数里是不是出现“饱和了”；<br>② 点“分压”，再拖 β，看平时的流量 I_CQ 几乎不动；<br>③ 把 C_e 点成“没有”（拿掉旁路膜），看放大倍数从约 95 掉到 1 左右；<br>④ 把温度拖到 100 °C，三种接法轮流点一遍，比一比哪种的 I_CQ 跑得最少。',
-      one: '分压偏置 + C_e：直流稳，交流大。', next: '电路坏了怎么办？下一步：找故障。',
+      sec: 'C Der Preis dafür', title: 'Selbst ausprobieren: Q-Punkt stabil', cam: cams.scope, play: 'C',
+      q: 'Probier es selbst: Transistor tauschen, erwärmen, C_e abziehen.',
+      body: 'Du kannst zwischen drei Vorspannungsarten wechseln, β ändern, die Temperatur ändern und C_e ein- oder ausstecken. Probier: ① Bei fester Basisvorspannung β auf 200 ziehen; ② Auf Spannungsteiler-Vorspannung umschalten und β erneut ziehen; ③ C_e abziehen und sehen, wie weit die Verstärkung fällt; ④ Auf 100 °C erwärmen und I_CQ bei den drei Vorspannungsarten vergleichen.',
+      bodyS: 'Das ist der vollständige Wasserkreis mit der Überbrückungsmembran; die Knöpfe und Schieber unten kannst du nach Belieben ausprobieren:<br>① Auf „Fest“ klicken und dann β von 100 auf 200 ziehen (ein „lockeres“ Ventil) – erscheint in der Anzeige „Gesättigt“?<br>② Auf „Teiler“ klicken und β erneut ziehen – die Ruheströmung I_CQ bewegt sich kaum;<br>③ C_e auf „Ohne“ stellen (Überbrückungsmembran entfernen) und sehen, wie die Verstärkung von etwa 95 auf etwa 1 fällt;<br>④ Die Temperatur auf 100 °C ziehen, alle drei Beschaltungen durchklicken und vergleichen, bei welcher I_CQ am wenigsten wegläuft.',
+      one: 'Spannungsteiler-Vorspannung + C_e: Gleichstrom stabil, Wechselstrom groß.', next: 'Was, wenn die Schaltung kaputt ist? Nächster Schritt: Fehlersuche.',
       labels: LBL(), enter() { setup({ P: Object.assign({}, DIV, { ce: true }), view: { scope: 1 } }); },
-      tick() { sync(); const a = amp(); W.info = `I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b>` + (W.qpt.u < 0.4 ? ' · <b>饱和了</b>' : '') + (a ? ` · A_u ≈ <b>−${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''); },
+      tick() { sync(); const a = amp(); W.info = `I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b>` + (W.qpt.u < 0.4 ? ' · <b>Gesättigt</b>' : '') + (a ? ` · A_u ≈ <b>−${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''); },
       knobs: [
-        { type: 'chips', label: '偏置', opts: [['fix', '固定'], ['re', '加 R_e'], ['div', '分压']], cur: () => P.div ? 'div' : P.re ? 're' : 'fix', on: v => { Object.assign(P, v === 'div' ? DIV : v === 're' ? RE1 : { RB1: 560e3, div: false, re: false }); W.scope = []; } },
-        { type: 'chips', label: 'C_e', opts: [['on', '有'], ['off', '没有']], cur: () => P.ce ? 'on' : 'off', on: v => { P.ce = v === 'on'; W.scope = []; } },
+        { type: 'chips', label: 'Vorspannung', opts: [['fix', 'Fest'], ['re', 'Mit R_e'], ['div', 'Teiler']], cur: () => P.div ? 'div' : P.re ? 're' : 'fix', on: v => { Object.assign(P, v === 'div' ? DIV : v === 're' ? RE1 : { RB1: 560e3, div: false, re: false }); W.scope = []; } },
+        { type: 'chips', label: 'C_e', opts: [['on', 'Mit'], ['off', 'Ohne']], cur: () => P.ce ? 'on' : 'off', on: v => { P.ce = v === 'on'; W.scope = []; } },
         { k: 'bf', label: 'β', min: 50, max: 300, step: 5, get: () => P.bf, set: v => P.bf = v, fmt: v => v.toFixed(0) },
-        { k: 'Tc', label: '温度', min: -20, max: 120, step: 1, get: () => net.Tc, set: v => net.Tc = v, fmt: v => v.toFixed(0) + ' °C' },
-        { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
+        { k: 'Tc', label: 'Temperatur', min: -20, max: 120, step: 1, get: () => net.Tc, set: v => net.Tc = v, fmt: v => v.toFixed(0) + ' °C' },
+        { k: 'speed', label: 'Wiedergabegeschwindigkeit', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
     /* 找故障：分压偏置电路里随机坏一个零件（症状已用仿真核对） */
     S.push(FaultStep({ W,
       faults: {
-        RB1: { name: '上偏置电阻 R_b1 断了', look: '基极掉到 0 V，发射极 0 V，集电极停在 12 V，输出不动。', why: '基极只剩 R_b2 接地，没有电流流进基极，三极管截止。', hint: '基极电压是不是约 2.9 V？现在是多少？' },
-        RB2: { name: '下偏置电阻 R_b2 断了', look: '基极被抬到 4 V 多，发射极 3.6 V，集电极掉到 3.7 V——U_CE 几乎为 0，输出几乎不动。', why: '没有 R_b2 分走电流，基极电压升高，集电极电流大到三极管饱和：U_C 和 U_E 贴在一起。', hint: '算一算 U_CE = U_C − U_E，是不是几乎为 0？' },
-        RE: { name: '发射极电阻 R_e 断了', look: '基极、发射极电压都还在（约 3 V），可集电极停在 12 V，没有电流。', why: '发射极没有路回到地（C_e 隔直流），电流无处可去。发射极的电压只是"浮"在那里，不代表有电流。', hint: '各点电压看着不离谱，但集电极电流是多少？' },
-        CE: { name: '旁路电容 C_e 断了', look: '直流电压全都正常，但输出只晃一点点：放大倍数从约 100 掉到约 1。', why: 'C_e 不影响直流；它断了以后，交流信号也要经过 R_e，就回到了第 4 步那个"稳定但不放大"的电路。', hint: '直流都正常，那看放大倍数：还是一百倍左右吗？' },
-        RC: { name: '集电极电阻 R_C 断了', look: '集电极掉到 0.3 V 左右，跟发射极几乎一样，基极只有约 1 V，没有集电极电流。', why: '集电极和电源断开，基极电流只能从发射极流走，发射极和集电极都只剩很低的电压。', hint: '集电极电压是太高还是太低？' } },
+        RB1: { name: 'Oberer Basiswiderstand R_b1 ist unterbrochen', look: 'Die Basis fällt auf 0 V, der Emitter liegt auf 0 V, der Kollektor bleibt bei 12 V, der Ausgang bewegt sich nicht.', why: 'An der Basis bleibt nur R_b2 nach Masse; es fließt kein Strom in die Basis, der Transistor sperrt.', hint: 'Sollte die Basisspannung etwa 2.9 V betragen? Was zeigt sie jetzt?' },
+        RB2: { name: 'Unterer Basiswiderstand R_b2 ist unterbrochen', look: 'Die Basis wird auf über 4 V hochgezogen, der Emitter liegt auf 3.6 V, der Kollektor fällt auf 3.7 V – U_CE ist fast 0, der Ausgang bewegt sich kaum.', why: 'Ohne R_b2, das Strom ableitet, steigt die Basisspannung, und der Kollektorstrom wird so groß, dass der Transistor in die Sättigung geht: U_C und U_E liegen dicht beieinander.', hint: 'Rechne U_CE = U_C − U_E aus – ist es fast 0?' },
+        RE: { name: 'Emitterwiderstand R_e ist unterbrochen', look: 'Basis- und Emitterspannung sind noch da (etwa 3 V), doch der Kollektor bleibt bei 12 V – kein Strom.', why: 'Der Emitter hat keinen Weg zurück zur Masse (C_e sperrt Gleichstrom), der Strom kann nirgendwohin. Die Emitterspannung „schwebt“ nur dort und bedeutet nicht, dass Strom fließt.', hint: 'Die Knotenspannungen sehen unauffällig aus – aber wie groß ist der Kollektorstrom?' },
+        CE: { name: 'Überbrückungskondensator C_e ist unterbrochen', look: 'Alle Gleichspannungen sind normal, doch der Ausgang bewegt sich nur ein winziges Stück: Die Verstärkung fällt von etwa 100 auf etwa 1.', why: 'C_e beeinflusst den Gleichstrom nicht; ist er unterbrochen, muss auch das Wechselstromsignal durch R_e, und wir sind wieder bei der Schaltung aus Schritt 4: „stabil, aber ohne Verstärkung“.', hint: 'Gleichstrom ist alles normal – schau dann auf die Verstärkung: Sind es noch etwa hundert?' },
+        RC: { name: 'Kollektorwiderstand R_C ist unterbrochen', look: 'Der Kollektor fällt auf etwa 0.3 V, fast wie der Emitter, die Basis liegt nur bei etwa 1 V, und es fließt kein Kollektorstrom.', why: 'Der Kollektor ist von der Versorgung getrennt, der Basisstrom kann nur über den Emitter abfließen; Emitter und Kollektor bleiben auf sehr niedrigen Spannungen.', hint: 'Ist die Kollektorspannung zu hoch oder zu niedrig?' } },
       opts: [['RB1', 'R_b1'], ['RB2', 'R_b2'], ['RE', 'R_e'], ['CE', 'C_e'], ['RC', 'R_C']],
       set(k) { setup({ P: Object.assign({}, DIV, { ce: true, fault: k }), view: { scope: 1 } }); },
       tick() { sync(); },
-      read: () => { const a = amp(); return `U_B = <b>${fV(net.v('b'))}</b> · U_E = <b>${fV(net.v('e'))}</b> · U_C = <b>${fV(net.v('c'))}</b> · I_C = <b>${fI(net.by.Q.ic)}</b>` + (a ? ` · 放大倍数 ≈ <b>${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''); },
+      read: () => { const a = amp(); return `U_B = <b>${fV(net.v('b'))}</b> · U_E = <b>${fV(net.v('e'))}</b> · U_C = <b>${fV(net.v('c'))}</b> · I_C = <b>${fI(net.by.Q.ic)}</b>` + (a ? ` · Verstärkung ≈ <b>${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''); },
       card: {
-        sec: 'D Fehlersuche', title: '找故障：分压偏置电路哪里坏了？', cam: cams.board, play: 'D',
-        q: '电路多了几个零件，故障也多了几种。还能只靠量电压找出来吗？',
-        body: '我们偷偷弄坏了<b>一个零件</b>。正常时：U_B ≈ 2.9 V，U_E ≈ 2.2 V（比基极低 0.7 V），U_C ≈ 6.8 V，放大约 100 倍。<br>先对照这几个数：<br>① 基极、发射极之间是不是差 0.7 V 左右？<br>② U_CE = U_C − U_E 是不是有好几伏（三极管在放大区）？<br>③ 直流都正常的话，再看放大倍数。<br>然后在下面选出坏掉的零件。',
-        bodyS: '我们偷偷弄坏了<b>一个零件</b>。正常时：控制口水位约 2.9 V，出水口约 2.2 V，晃动放大约 100 倍。<br>先对照：控制口和出水口差不差 0.7 V？阀门上下游之间有没有好几格的落差？水位都正常，再看晃动放大了多少。',
-        mis: '"某一点电压不为 0，就说明那里有电流"——不一定。R_e 断开时发射极照样有约 3 V，但一点电流都没有：电压只是"浮"在那里。判断有没有电流，要看电阻两端有没有电压差。',
-        note: '真实电路里量"浮空"的点，万用表的内阻会把它拉低一些，读数会和这里不完全一样。',
-        one: '先对照正常值：U_BE ≈ 0.7 V，U_CE 有好几伏；直流正常再看交流。', oneS: '先对照正常水位，再看晃动。',
-        next: '回放整章。', labels: LBL() } }));
+        sec: 'D Fehlersuche', title: 'Fehlersuche: Was ist an der Spannungsteiler-Vorspannungsschaltung kaputt?', cam: cams.board, play: 'D',
+        q: 'Die Schaltung hat ein paar Bauteile mehr – und ein paar Fehlerarten mehr. Kannst du den Fehler noch allein durch Messen der Spannungen finden?',
+        body: 'Wir haben heimlich <b>ein Bauteil</b> kaputt gemacht. Im Normalzustand: U_B ≈ 2.9 V, U_E ≈ 2.2 V (0.7 V unter der Basis), U_C ≈ 6.8 V, Verstärkung etwa 100.<br>Vergleiche zuerst diese Zahlen:<br>① Liegt zwischen Basis und Emitter ein Unterschied von etwa 0.7 V?<br>② Sind es bei U_CE = U_C − U_E mehrere Volt (Transistor im Verstärkerbereich)?<br>③ Wenn der Gleichstrom stimmt, schau auf die Verstärkung.<br>Dann wähle unten das kaputte Bauteil aus.',
+        bodyS: 'Wir haben heimlich <b>ein Bauteil</b> kaputt gemacht. Im Normalzustand: Der Pegel am Steueranschluss beträgt etwa 2.9 V, der Auslass etwa 2.2 V, die Welligkeit wird etwa 100-fach verstärkt.<br>Vergleiche zuerst: Liegt der Steueranschluss etwa 0.7 V über dem Auslass? Gibt es über das Ventil hinweg einen Abfall von mehreren Skalenstrichen? Wenn die Pegel alle stimmen, schau, wie stark die Welligkeit verstärkt wird.',
+        mis: '„Wenn die Spannung an einem Knoten nicht 0 ist, fließt dort Strom“ – nicht unbedingt. Ist R_e unterbrochen, liegt der Emitter trotzdem bei etwa 3 V, doch es fließt überhaupt kein Strom: Die Spannung „schwebt“ nur. Ob Strom fließt, erkennst du daran, ob an einem Widerstand eine Spannungsdifferenz liegt.',
+        note: 'Misst man einen „schwebenden“ Knoten in einer realen Schaltung, zieht der Innenwiderstand des Multimeters ihn etwas nach unten; der Messwert weicht dann von dem hier ab.',
+        one: 'Vergleiche zuerst die Normalwerte: U_BE ≈ 0.7 V, U_CE mehrere Volt; wenn der Gleichstrom stimmt, schau auf den Wechselstrom.', oneS: 'Vergleiche zuerst die normalen Pegel, dann schau auf die Welligkeit.',
+        next: 'Das ganze Kapitel noch einmal abspielen.', labels: LBL() } }));
     S.push({
-      sec: 'E Wiederholung', title: '回放：分压偏置是怎么长出来的', cam: cams.board,
-      q: '回头看：分压偏置是怎么一步步长出来的？',
-      body: '<b>固定偏置</b>（换管子、升温，Q 点就跑）→ <b>加 R_e</b>（电流一大就自己刹车：负反馈）→ <b>R_b1、R_b2 分压</b>（钉住 U_B，I_E 与 β 无关）→ <b>代价</b>（信号也被刹住，A_u ≈ −1.2）→ <b>加 C_e</b>（直流刹车、信号放行，A_u 回到约 −95）。',
-      bodyS: '<b>细流定死</b>（换个松阀门、天一热，水位就到底）→ <b>出口细管 R_e</b>（流量一大出口水位升高，自动刹车：负反馈）→ <b>两根细管 R_b1、R_b2 钉住控制口水位</b>（流量只看出口细管，不看阀门松紧）→ <b>代价</b>（连晃动也刹住了，只放大约 1.2 倍）→ <b>旁路膜 C_e</b>（平时的水流照样刹车，晃动绕道泄走，放大回到约 95 倍）。',
-      one: '每一个新零件，都回答了上一步留下的一个问题。', next: '下一章：三种基本组态。',
+      sec: 'E Wiederholung', title: 'Rückblick: So ist die Spannungsteiler-Vorspannung entstanden', cam: cams.board,
+      q: 'Schau zurück: Wie ist die Spannungsteiler-Vorspannung Schritt für Schritt entstanden?',
+      body: '<b>Feste Basisvorspannung</b> (Transistor tauschen, erwärmen – und der Q-Punkt läuft weg) → <b>R_e ergänzen</b> (die Schaltung bremst sich selbst, sobald der Strom steigt: Gegenkopplung) → <b>Spannungsteiler R_b1, R_b2</b> (nagelt U_B fest, I_E ist unabhängig von β) → <b>Der Preis</b> (auch das Signal wird gebremst, A_u ≈ −1.2) → <b>C_e ergänzen</b> (Gleichstrom bremsen, Signal durchlassen, A_u geht zurück auf etwa −95).',
+      bodyS: '<b>Der dünne Zufluss ist fest vorgegeben</b> (lockeres Ventil einsetzen oder heiß werden lassen – und der Wasserstand fällt ganz nach unten) → <b>Auslassrohr R_e</b> (steigt die Strömung, steigt der Auslasspegel und bremst automatisch: Gegenkopplung) → <b>Zwei dünne Rohre R_b1, R_b2 nageln den Pegel am Steueranschluss fest</b> (die Strömung hängt nur vom Auslassrohr ab, nicht davon, wie locker das Ventil sitzt) → <b>Der Preis</b> (auch die Welligkeit wird gebremst, nur noch etwa 1.2-fache Verstärkung) → <b>Überbrückungsmembran C_e</b> (die gleichmäßige Strömung wird weiter gebremst, die Welligkeit entweicht auf einem Umweg, und die Verstärkung steigt zurück auf etwa das 95-Fache).',
+      one: 'Jedes neue Bauteil beantwortet eine Frage, die der vorherige Schritt offen gelassen hat.', next: 'Nächstes Kapitel: Die drei Grundschaltungen.',
       labels: LBL(), enter() { setup({ P: FIX, view: { scope: 1 } }); this.s = 0; },
       tick(t) { const plan = [[2, () => Object.assign(P, RE1, { isNew: 'RE' })], [5, () => Object.assign(P, DIV, { isNew: 'RB2' })], [8, () => { P.ce = true; P.isNew = 'CE'; }]]; while (this.s < plan.length && t > plan[this.s][0]) { plan[this.s][1](); this.s++; sync(); W.scope = []; } }
     });

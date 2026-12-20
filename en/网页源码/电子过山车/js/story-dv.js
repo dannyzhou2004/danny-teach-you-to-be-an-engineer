@@ -12,134 +12,134 @@
     function setup(o) { Object.assign(P, FIX, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); net.Tc = 27; W.restart(); key = ''; sync(true); W.info = ''; W.timeScale = 1; }
     /* 同一个电路，β = 100 和 β = 200 各算一次静态工作点，放进表格比较 */
     function qTable(extra) {
-      const b0 = P.bf, T0 = net.Tc, rows = [[100, 27, '原来的管子'], [200, 27, '换一只 β = 200 的管子'], [100, 80, '原来的管子，升温到 80 °C']].map(([b, T, name]) => { P.bf = b; net.Tc = T; L.apply(net); W.ts = 0, net.op(0); return { name, ic: net.by.Q.ic, uce: net.v('c') - net.v('e') }; });
+      const b0 = P.bf, T0 = net.Tc, rows = [[100, 27, 'Original transistor'], [200, 27, 'A different transistor, β = 200'], [100, 80, 'Original transistor, heated to 80 °C']].map(([b, T, name]) => { P.bf = b; net.Tc = T; L.apply(net); W.ts = 0, net.op(0); return { name, ic: net.by.Q.ic, uce: net.v('c') - net.v('e') }; });
       P.bf = b0; net.Tc = T0; key = ''; sync(true);
-      return '<table class="stair"><tr><th></th><th>I_CQ</th><th>U_CEQ</th><th>状态</th></tr>' + rows.map(r => `<tr><td>${r.name}</td><td>${fI(r.ic)}</td><td>${fV(r.uce)}</td><td>${r.uce < 0.4 ? '<b>饱和了</b>' : '放大'}</td></tr>`).join('') + '</table>' + (extra || '');
+      return '<table class="stair"><tr><th></th><th>I_CQ</th><th>U_CEQ</th><th>Status</th></tr>' + rows.map(r => `<tr><td>${r.name}</td><td>${fI(r.ic)}</td><td>${fV(r.uce)}</td><td>${r.uce < 0.4 ? '<b>Saturated</b>' : 'Active'}</td></tr>`).join('') + '</table>' + (extra || '');
     }
     function amp() { const S = W.recent(1.6); if (!S) return null; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; S.forEach(s => { a = Math.min(a, s[1]); b = Math.max(b, s[1]); c = Math.min(c, s[2]); d = Math.max(d, s[2]); }); return { i: (b - a) / 2, o: (d - c) / 2 }; }
     const LBL = () => W.labelIds();
     const S = [];
 
     S.push({
-      sec: 'A What Goes Wrong', title: '上一章的电路：换只管子就坏了', cam: cams.scope,
-      why: ['上一章：固定偏置在实验台上调好了，可量产时每只管子都不一样。', '先看清毛病：I_B 被定死，I_C = β·I_B 就跟着 β 和温度跑。', '日常：同一批音响、收音机有的正常有的失真，夏天发热后更明显｜工业现场：控制柜、户外设备在 −40 ~ 85 °C 工作温度下，放大电路的 Q 点会漂'],
-      whyS: ['上一章：水路在一个阀门上调好了，换一个阀门呢？', '看清毛病：控制口细流定死，阀门一松主流量就跑。', '日常里：夏天音响发热后，声音更容易变“毛”｜工厂里：成批量产的变送器，每台元件都略有差别，不可能每台重新调'],
-      noteS: '真实阀门变松多半是磨损，回不去；三极管的 β 是天生不同，温度造成的变化降温后会变回来。',
-      q: '上一章的放大电路，放到实际产品里靠得住吗？',
-      body: '还是上一章那个电路（R_B = 560 kΩ 直接接 V_CC，这叫<b>固定偏置</b>）。现在把三极管换一只——同一型号的管子，β 可能是 100，也可能是 200（数据手册上本来就写着一个范围）。<br>几秒后换成 β = 200：I_B 还是 20 µA，可 I_C = β·I_B 翻了一倍，R_C 上的压降翻倍，<b>U_CE 掉到零点几伏</b>——Q 点跑到了饱和区，示波器上输出底部被削平。<b>升温</b>也一样：温度一高，β 变大、U_BE 变小，Q 点也往上跑。',
-      bodyS: '还是上一章的水路：控制口的细管 R_B 直接接大水泵 V_CC（固定偏置）。<br>现在换一只阀门（三极管）。同型号的阀门有松有紧，β 可能是 100，也可能是 200。<br>换成“松”的那只：控制口的细流没变，主通道的水流却大了一倍。出水口的水位掉到只剩零点几伏，输出底部被削平。天热了阀门也会变松，效果一样。',
-      mis: '"同一型号的三极管 β 都一样"——不是。同型号的 β 可以相差一倍以上，还随温度变，所以电路不能依赖 β 的具体值。',
-      note: '表格里的数值都是仿真直接算出来的；温度只改了模型里的 I_S 和 β，真实管子还有别的参数随温度变。',
-      one: '固定偏置：I_B 被定死，I_C = β·I_B 跟着 β 和温度跑。', oneS: '控制口的细流定死了，阀门一松，主流量就跟着变。',
-      next: '能不能让电路自己"发现"电流变大了，并且把它拉回来？',
+      sec: 'A What Goes Wrong', title: 'The circuit from the last chapter: swap one transistor and it breaks', cam: cams.scope,
+      why: ['Last chapter: fixed bias was tuned on the bench, but in mass production every transistor is a little different.', 'First, see the problem: I_B is pinned, so I_C = β·I_B follows β and temperature.', 'Everyday: in the same batch of speakers and radios, some work and some distort—worse when they heat up in summer | Industry: in control cabinets and outdoor equipment operating from −40 to 85 °C, the Q-point of the amplifier circuit drifts'],
+      whyS: ['Last chapter: the water circuit was tuned for one valve—what if we swap the valve?', 'See the problem: the control-port trickle is fixed, so when the valve loosens, the main flow runs away.', 'Everyday: when speakers heat up in summer, the sound gets rougher | Factory: in mass-produced transmitters, every unit has slightly different parts—you cannot retune each one.'],
+      noteS: 'A real valve usually loosens from wear and never comes back; the β of a transistor differs by nature, and the change from temperature reverses once it cools down.',
+      q: 'Can the amplifier from the last chapter be trusted in a real product?',
+      body: 'Still the same circuit from the last chapter (R_B = 560 kΩ tied straight to V_CC—this is called <b>fixed bias</b>). Now swap the transistor: for the same model, β might be 100 or it might be 200 (the datasheet already gives a range).<br>A few seconds later we switch to β = 200: I_B is still 20 µA, but I_C = β·I_B has doubled, the drop across R_C has doubled, and <b>U_CE falls to a few tenths of a volt</b>—the Q-point has run into the saturation region, and the bottom of the output is clipped on the oscilloscope. <b>Heating</b> does the same: as temperature rises, β grows and U_BE shrinks, so the Q-point also drifts up.',
+      bodyS: 'Still the water circuit from the last chapter: the thin tube R_B at the control port runs straight to the big pump V_CC (fixed bias).<br>Now swap in another valve (the transistor). Valves of the same model come loose or tight; β might be 100 or 200.<br>Fit the "loose" one: the trickle at the control port stays the same, but the flow in the main channel doubles. The water level at the outlet drops to only a few tenths of a volt, and the bottom of the output is clipped. When it gets hot, the valve also loosens—same effect.',
+      mis: '"All transistors of the same model have the same β"—no. The β of the same model can differ by more than a factor of two, and it changes with temperature, so a circuit cannot rely on a specific β.',
+      note: 'The numbers in the table come straight from the simulation; the temperature only changes I_S and β in the model—real transistors have other parameters that change with temperature too.',
+      one: 'Fixed bias: I_B is pinned, so I_C = β·I_B follows β and temperature.', oneS: 'The control-port trickle is fixed, so when the valve loosens, the main flow follows.',
+      next: 'Can the circuit "notice" on its own that the current has risen and pull it back?',
       labels: LBL(), enter() { setup({ view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 4 && !this.done) { this.done = true; P.bf = 200; sync(); } W.info = (this.done ? '已换成 β = 200 的管子 · ' : '原来的管子 β = 100 · ') + `I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b><br>` + (t > 5 ? qTable() : ''); }
+      tick(t) { if (t > 4 && !this.done) { this.done = true; P.bf = 200; sync(); } W.info = (this.done ? 'Swapped to a β = 200 transistor · ' : 'Original transistor, β = 100 · ') + `I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b><br>` + (t > 5 ? qTable() : ''); }
     });
     S.push({
-      sec: 'B Putting on the Brakes', title: '发射极加一个电阻 R_e：电流一大就自己刹车', g: { q: '换上一只 β 大一倍的管子。R_e 的“刹车”是怎样发生的？', o: ['电流、U_E、U_BE 同时落到一组新的平衡值上，没有“先冲高再拉回”', 'I_C 先冲高，然后 U_E 才慢慢升上来把它拉回', 'R_e 只在 I_C 变化的那一瞬间起作用，稳定后就没用了'], a: 0, why: '“I_C 变大 → U_E 升高 → U_BE 变小 → I_C 被拉回”是帮你理解的因果链，不是先后发生的几步。电路里这些量是<b>同时</b>满足一组方程的：直接联立就得到 I_B = (V_CC − U_BE)/[R_b + (1+β)R_e]。（经典误解：顺序推理）' }, cam: cams.board,
-      why: ['上一步：β 或温度一变，I_C 就跟着跑，Q 点进了饱和区。', '在发射极串 R_e：电流一大 U_E 就升高，自动把 U_BE 压回去——负反馈。', '日常：汽车音响、家用音响冬夏都要正常工作，靠的就是这种自动纠正｜工业现场：控制柜里的变送器、测量仪器在 −40 ~ 85 °C 都要正常，靠这种负反馈稳 Q 点'],
-      gS: { q: '换一只更“松”的阀门（β 大一倍）。出口细管 R_e 的“刹车”是怎么发生的？', o: ['水流、出口水位、压差一起落到新平衡，没有“先冲高再拉回”', '水流先冲高，出口水位才慢慢升上来把它拉回', '出口细管只在水流变化的一瞬间有用，稳定后就没用了'], why: '“水流变大 → 出口水位升高 → 阀门被压回去”只是帮你理解的因果链，不是先后发生的几步。这几个量是<b>同时</b>落到新平衡的。（常见误会：以为是先后发生）' },
-      whyS: ['上一步：阀门一松，主流量就跟着跑，水位到底。', '出口加一根细管 R_e：水流一大，出口水位就升高，自动把阀门压回去。', '日常里：音响夏天发热也不跑偏，靠出口细管自动压回去｜工厂里：控制柜里的放大电路冬夏都稳，靠同样的自动纠正'],
-      note: '只换了 β（或温度），U_BE 仍按约 0.7 V 估算；R_B 同时改成 470 kΩ，是为了让 Q 点先回到原来附近再比较。',
-      noteS: '浮球要等水位慢慢涨上来才起作用；电路里的负反馈几乎同时发生，电流刚想变大就被拉回来了。',
-      q: '能不能让电路自己"发现"电流变大了，并且把它拉回来？',
-      body: '新零件：在发射极和地之间串一个电阻 <b>R_e</b>（1.2 kΩ），R_B 相应改成 470 kΩ，让 Q 点回到原来附近。<br>现在发射极不再是 0 V，而是 <b>U_E = I_E·R_e</b>（约 2.3 V）。如果 I_C 想变大：I_E 变大 → <b>U_E 升高</b> → 加在发射结上的 U_BE = U_B − U_E 变小 → I_B 变小 → I_C 被拉回来。电路自己检查、自己纠正——这叫<b>负反馈</b>。<br>可看下面的表：换管子后 I_C 从 3.9 mA 降到 2.8 mA，好了一些，但<b>还是饱和了</b>。',
-      bodyS: '新零件：在阀门出口和水池之间加一根<b>出口细管 R_e</b>。<br>出口水位不再是 0，而是被细管“顶”高了一点（约 2.3 V）。阀门一松、水流一大，出口水位就升高，控制口和出口之间的压差变小，阀门被压回去一点。电路自己刹车，这叫<b>负反馈</b>。<br>可看表：换成松阀门后，还是掉到底了。刹车不够狠。',
-      mis: '"R_e 越大越好"——R_e 越大 Q 点越稳，但它占掉的电压越多，也会把交流放大倍数压低（后面用 C_e 解决）。',
-      one: 'R_e：I_C 一大，U_E 就升高，把 U_BE 压下去——负反馈。', oneS: '出口细管：流量一大，出口水位升高，自动把阀门往回压。',
-      next: '为什么刹车不够狠？因为基极电压自己也跟着变了。怎样把它钉住？',
-      hard: '固定偏置加 R_e 后：I_BQ = (V_CC − U_BE)/[R_B + (1+β)R_e]，β 仍在分母里起很大作用（R_B ≫ (1+β)R_e）。<br>怎么来的：沿“V_CC → R_B → 发射结 → R_e → 地”列电压：V_CC = I_B·R_B + U_BE + I_E·R_e，再把 I_E = (1+β)I_B 代进去解出 I_B。分母主要还是 R_B，I_B 仍几乎定死，所以刹车不够狠。',
+      sec: 'B Putting on the Brakes', title: 'Add a resistor R_e at the emitter: it brakes itself when the current rises', g: { q: 'Fit a transistor with twice the β. How does the "brake" in R_e happen?', o: ['Current, U_E, and U_BE all settle to a new equilibrium at the same time—nothing "overshoots first and is then pulled back"', 'I_C overshoots first, and only then does U_E slowly rise and pull it back', 'R_e only acts at the instant I_C changes; once things are stable, it does nothing'], a: 0, why: '"I_C rises → U_E rises → U_BE falls → I_C is pulled back" is a causal chain to help you understand, not a sequence of steps in time. In the circuit these quantities <b>simultaneously</b> satisfy one set of equations: solve them together and you get I_B = (V_CC − U_BE)/[R_b + (1+β)R_e]. (Classic misconception: sequential reasoning)' }, cam: cams.board,
+      why: ['Last step: change β or temperature and I_C follows, driving the Q-point into saturation.', 'Put R_e in series with the emitter: when the current rises, U_E rises and automatically pushes U_BE back down—negative feedback.', 'Everyday: car stereos and home audio must work in both winter and summer, and this automatic correction is how | Industry: transmitters and measuring instruments in control cabinets must work from −40 to 85 °C; this negative feedback keeps the Q-point stable'],
+      gS: { q: 'Fit a "looser" valve (twice the β). How does the "brake" of the outlet tube R_e happen?', o: ['Flow, outlet level, and pressure difference all settle into a new balance together—nothing "overshoots first and is then pulled back"', 'The flow overshoots first, and only then does the outlet level slowly rise and pull it back', 'The outlet tube only matters at the instant the flow changes; once stable, it does nothing'], why: '"The flow rises → the outlet level rises → the valve is pushed back" is only a causal chain to help you understand, not a sequence of steps in time. These quantities fall into the new balance <b>simultaneously</b>. (Common misunderstanding: thinking they happen one after another)' },
+      whyS: ['Last step: when the valve loosens, the main flow follows and the water level bottoms out.', 'Add an outlet tube R_e: when the flow rises, the outlet level rises and automatically pushes the valve back.', 'Everyday: speakers do not drift even when they heat up in summer—the outlet tube pushes them back automatically | Factory: amplifier circuits in control cabinets stay stable in winter and summer thanks to the same automatic correction'],
+      note: 'Only β (or temperature) was changed; U_BE is still estimated at about 0.7 V. R_B was also changed to 470 kΩ to bring the Q-point back near its original value before comparing.',
+      noteS: 'A float only acts after the water level has slowly risen; in the circuit, negative feedback happens almost instantly—the moment the current tries to rise, it is pulled back.',
+      q: 'Can the circuit "notice" on its own that the current has risen and pull it back?',
+      body: 'New part: put a resistor <b>R_e</b> (1.2 kΩ) in series between the emitter and ground, and change R_B to 470 kΩ so the Q-point returns near where it was.<br>Now the emitter is no longer at 0 V, but at <b>U_E = I_E·R_e</b> (about 2.3 V). If I_C tries to rise: I_E rises → <b>U_E rises</b> → the U_BE = U_B − U_E across the emitter junction falls → I_B falls → I_C is pulled back. The circuit checks itself and corrects itself—this is called <b>negative feedback</b>.<br>Now look at the table below: after swapping the transistor, I_C drops from 3.9 mA to 2.8 mA. Better, but <b>it is still saturated</b>.',
+      bodyS: 'New part: add an <b>outlet tube R_e</b> between the valve outlet and the pool.<br>The outlet level is no longer 0; the tube "holds it up" a little (about 2.3 V). When the valve loosens and the flow rises, the outlet level rises, the pressure difference between the control port and the outlet shrinks, and the valve is pushed back a little. The circuit brakes itself—this is called <b>negative feedback</b>.<br>But look at the table: with the loose valve, it still drops all the way down. The brake is not strong enough.',
+      mis: '"The larger R_e, the better"—a larger R_e makes the Q-point more stable, but it also takes more voltage and pushes down the AC gain (C_e fixes that later).',
+      one: 'R_e: when I_C rises, U_E rises and pushes U_BE down—negative feedback.', oneS: 'Outlet tube: when the flow rises, the outlet level rises and automatically pushes the valve back.',
+      next: 'Why is the brake not strong enough? Because the base voltage moves too. How do we pin it down?',
+      hard: 'With R_e added to fixed bias: I_BQ = (V_CC − U_BE)/[R_B + (1+β)R_e], and β still plays a big role in the denominator (R_B ≫ (1+β)R_e).<br>Where it comes from: add up voltages along "V_CC → R_B → emitter junction → R_e → ground": V_CC = I_B·R_B + U_BE + I_E·R_e, then substitute I_E = (1+β)I_B and solve for I_B. The denominator is still mostly R_B, so I_B is still nearly fixed—the brake is not strong enough.',
       labels: LBL(), enter() { setup({ P: FIX }); this.done = false; },
-      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, RE1); P.isNew = 'RE'; sync(); } W.info = this.done ? qTable() : '固定偏置（还没加 R_e）'; }
+      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, RE1); P.isNew = 'RE'; sync(); } W.info = this.done ? qTable() : 'Fixed bias (no R_e yet)'; }
     });
     S.push({
-      sec: 'B Putting on the Brakes', title: '把基极电压钉住：R_b1、R_b2 分压', cam: cams.board,
-      why: ['上一步：加了 R_e 还不够稳，因为基极电压也跟着管子变。', '用 R_b1、R_b2 分压钉住 U_B，I_E 只由电阻决定，与 β 无关。', '日常：话筒前置放大板上，标准偏置到处都是｜工业现场：传感器放大板上，分压式偏置到处都是'],
-      whyS: ['上一步：出口细管刹车不够狠，控制口水位自己也在变。', '用两根细管把控制口水位钉住，流量只看出口细管。', '日常里：话筒前置放大板上到处都用这种偏置｜工厂里：传感器变送器的放大板同样用这种偏置'],
-      note: '按“流过 R_b1、R_b2 的电流远大于 I_B”近似，忽略了基极电流对分压的影响；实际 U_B 比 3 V 略低（找故障那一步量到约 2.9 V）。',
-      q: '为什么刹车不够狠？因为基极电压自己也跟着变了。怎样把它钉住？',
-      body: '新零件：在基极和地之间再加一个电阻 <b>R_b2</b>（10 kΩ），上面的电阻换成 <b>R_b1</b> = 30 kΩ。两个电阻串在 V_CC 和地之间，像一个<b>分压器</b>：U_B ≈ 12 V × 10/(30+10) = <b>3 V</b>。只要流过它们的电流比 I_B 大很多，U_B 就几乎不受管子影响，被<b>钉住</b>了。<br>于是 U_E ≈ U_B − 0.7 V ≈ 2.3 V 也被钉住，<b>I_E = U_E / R_e ≈ 1.9 mA</b>——里面根本没有 β！看表：换管子、升温，I_C 几乎不动。这就是<b>分压式偏置</b>（射极偏置），分立放大电路的标准写法。',
-      bodyS: '新零件：从控制口再引一根<b>泄水细管 R_b2</b> 通到水池，上面那根换成 R_b1。<br>两根细管一上一下，把控制口的水位“分”出来，约 3 V。流过它们的水比流进控制口的多得多，所以这个水位几乎不受阀门影响，被<b>钉住</b>了。<br>出口水位也就钉在约 2.3 V。水流只看出口细管，跟阀门松紧几乎无关。这就是<b>分压式偏置</b>。',
-      mis: '"分压电阻随便取多大都行"——不行。流过 R_b1、R_b2 的电流要比基极电流大得多（一般 5–10 倍），基极电压才"钉"得住。',
-      one: '分压钉住 U_B → U_E 钉住 → I_E = (U_B − U_BE)/R_e，与 β 无关。', oneS: '两根细管钉住控制口水位 → 流量只看出口细管，不看阀门松紧。',
-      next: '代价是什么？看看放大倍数。',
-      hard: 'U_BQ ≈ R_b2/(R_b1 + R_b2)·V_CC，I_EQ = (U_BQ − U_BEQ)/R_e，U_CEQ ≈ V_CC − I_CQ(R_c + R_e)。设计条件：I_1 ≫ I_BQ，U_BQ ≫ U_BEQ。<br>怎么来的：I_1 ≫ I_BQ 时，R_b1、R_b2 就是一个不带负载的分压器，U_BQ 按电阻比例分 V_CC；发射极比基极低一个 U_BEQ，除以 R_e 得 I_EQ；I_C 依次流过 R_c 和 R_e，两段压降从 V_CC 里减掉就是 U_CEQ。U_BQ ≫ U_BEQ 是为了让 U_BE 随温度的小变化影响不大。',
+      sec: 'B Putting on the Brakes', title: 'Pin the base voltage: the R_b1, R_b2 divider', cam: cams.board,
+      why: ['Last step: adding R_e is not stable enough, because the base voltage also changes with the transistor.', 'Use R_b1, R_b2 as a divider to pin U_B; then I_E is set only by resistors, independent of β.', 'Everyday: standard bias is everywhere on microphone preamp boards | Industry: the voltage-divider bias is everywhere on sensor amplifier boards'],
+      whyS: ['Last step: the outlet tube brake is not strong enough, and the control-port level moves too.', 'Use two thin tubes to pin the control-port level; then the flow depends only on the outlet tube.', 'Everyday: microphone preamp boards use this bias everywhere | Factory: the amplifier boards of sensor transmitters use the same bias'],
+      note: 'This uses the approximation that the current through R_b1 and R_b2 is much larger than I_B, ignoring the effect of base current on the divider; the actual U_B is slightly below 3 V (about 2.9 V when you measure it in the fault-finding step).',
+      q: 'Why is the brake not strong enough? Because the base voltage moves too. How do we pin it down?',
+      body: 'New part: add another resistor <b>R_b2</b> (10 kΩ) between the base and ground, and change the upper resistor to <b>R_b1</b> = 30 kΩ. The two resistors are in series between V_CC and ground, like a <b>voltage divider</b>: U_B ≈ 12 V × 10/(30+10) = <b>3 V</b>. As long as the current through them is much larger than I_B, U_B is almost unaffected by the transistor—it is <b>pinned</b>.<br>Then U_E ≈ U_B − 0.7 V ≈ 2.3 V is pinned too, and <b>I_E = U_E / R_e ≈ 1.9 mA</b>—there is no β in there at all! Look at the table: swap the transistor, heat it up, and I_C barely moves. This is <b>voltage-divider bias</b> (emitter bias), the standard way to build discrete amplifier circuits.',
+      bodyS: 'New part: run another <b>drain tube R_b2</b> from the control port down to the pool, and replace the upper tube with R_b1.<br>One tube above and one below "divide" the control-port level to about 3 V. Much more water flows through them than into the control port, so this level is almost unaffected by the valve—it is <b>pinned</b>.<br>The outlet level is pinned at about 2.3 V too. The flow depends only on the outlet tube, almost independent of how loose the valve is. This is <b>voltage-divider bias</b>.',
+      mis: '"The divider resistors can be any value"—no. The current through R_b1 and R_b2 must be much larger than the base current (usually 5–10 times) for the base voltage to stay "pinned".',
+      one: 'Divider pins U_B → U_E is pinned → I_E = (U_B − U_BE)/R_e, independent of β.', oneS: 'Two thin tubes pin the control-port level → the flow depends only on the outlet tube, not on how loose the valve is.',
+      next: 'What is the trade-off? Look at the gain.',
+      hard: 'U_BQ ≈ R_b2/(R_b1 + R_b2)·V_CC, I_EQ = (U_BQ − U_BEQ)/R_e, U_CEQ ≈ V_CC − I_CQ(R_c + R_e). Design conditions: I_1 ≫ I_BQ, U_BQ ≫ U_BEQ.<br>Where it comes from: when I_1 ≫ I_BQ, R_b1 and R_b2 form an unloaded voltage divider, and U_BQ splits V_CC in proportion to the resistors; the emitter sits one U_BEQ below the base, and dividing by R_e gives I_EQ; I_C flows through R_c and then R_e, and subtracting both drops from V_CC gives U_CEQ. U_BQ ≫ U_BEQ keeps small temperature changes in U_BE from mattering much.',
       labels: LBL(), enter() { setup({ P: RE1 }); this.done = false; },
       tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, DIV); P.isNew = 'RB2'; sync(); } W.info = qTable(this.done ? `<br>U_B = <b>${fV(net.v('b'))}</b> · U_E = <b>${fV(net.v('e'))}</b>` : ''); }
     });
     S.push({
-      sec: 'C The Trade-Off', title: '代价：放大倍数几乎没了', cam: cams.scope,
-      why: ['上一步：分压偏置把 Q 点稳住了，可还没看交流放大倍数。', '看清代价：R_e 不分直流交流，信号也被负反馈压小了。', '日常：高保真音响前级有时故意留一部分 R_e 不旁路，用一点增益换更稳、更不失真｜工业现场：测量仪器的输入放大也常用负反馈，拿一点增益换更稳'],
-      whyS: ['上一步：水位稳住了，晃动还能放大吗？', '出口细管连晃动也一起刹住了，放大没了。', '日常里：音响前级为了更稳，有时故意少放大一点｜工厂里：测量仪器的放大级，也要在稳和放大倍数之间取舍'],
-      note: '估算 A_u ≈ −R_L′/R_e 时忽略了 r_be、把 β 当成很大；完整的式子见“显示公式”。',
-      noteS: '这里是粗略估算，把阀门当成“很松”；更精确的算法在硬核里。',
-      q: '代价是什么？看看放大倍数。',
-      body: '加上信号一看：输出几乎和输入一样大，放大倍数只剩 <b>−1.2</b> 左右！原因：R_e 不分直流交流——信号让 I_C 变大时，它<b>同样</b>把 U_BE 压下去，把信号也"刹"住了。<br>这个数怎么来的？发射极总比基极低约 0.7 V，基极晃多少，发射极就跟着晃多少——u_i 几乎全加在 R_e 上，信号电流 ≈ u_i / R_e。同样大的电流流过 R_L′（= R_C ∥ R_L），输出 ≈ −(u_i / R_e)·R_L′。所以 A_u ≈ −R_L′ / R_e：只由电阻决定，和 β 无关——很稳，但太小。',
-      bodyS: '加上信号（小活塞来回推）一看：输出只比输入大一点点，放大倍数只剩约 1.2 倍。<br>原因：出口细管 R_e 分不清是“阀门变松”还是“活塞在推”，一律刹车。活塞一推，出口水位也跟着升差不多一样多，阀门几乎没多开。<br>结果很稳，但太小：放大倍数只看负载细管 R_C 和出口细管 R_e 的比例，跟阀门松紧无关。',
-      mis: '"负反馈只影响直流"——R_e 对交流同样有负反馈，所以交流放大倍数也被压到约 R_C/R_e。',
-      one: 'R_e 对信号也起负反馈：A_u ≈ −R_L′/R_e，稳但小。', oneS: '出口细管连信号也一起刹住了。',
-      next: '能不能让 R_e 只管直流、不管信号？',
-      hard: 'A_u = −β·R_L′ / [r_be + (1+β)R_e]。发射极电阻折算到基极要乘 (1+β)。<br>怎么来的：基极电流 i_b 流过 r_be，发射极的 (1+β)i_b 流过 R_e，所以 u_i = i_b·[r_be + (1+β)R_e]；输出 u_o = −β·i_b·R_L′，两者相除。(1+β)R_e 远大于 r_be 时，就约成 −R_L′/R_e。',
+      sec: 'C The Trade-Off', title: 'The cost: the gain is almost gone', cam: cams.scope,
+      why: ['Last step: voltage-divider bias has stabilized the Q-point, but we have not looked at the AC gain yet.', 'See the cost: R_e does not distinguish DC from AC, so negative feedback shrinks the signal too.', 'Everyday: hi-fi preamps sometimes deliberately leave part of R_e unbypassed, trading a little gain for more stability and less distortion | Industry: input amplifiers in measuring instruments also use negative feedback, trading some gain for stability'],
+      whyS: ['Last step: the water level is steady—can the wiggle still be amplified?', 'The outlet tube brakes even the wiggle, so the amplification is gone.', 'Everyday: preamps sometimes deliberately amplify less for stability | Factory: amplifier stages in measuring instruments also trade stability against gain'],
+      note: 'Estimating A_u ≈ −R_L′/R_e ignores r_be and assumes β is very large; see "Show formulas" for the complete expression.',
+      noteS: 'This is a rough estimate that treats the valve as "very loose"; the more exact calculation is in hard-core mode.',
+      q: 'What is the trade-off? Look at the gain.',
+      body: 'Now add the signal: the output is almost as large as the input, and the gain is only about <b>−1.2</b>! The reason: R_e does not distinguish DC from AC—when the signal raises I_C, it <b>also</b> pushes U_BE down and "brakes" the signal too.<br>Where does this number come from? The emitter is always about 0.7 V below the base; the base moves by some amount and the emitter follows—u_i appears almost entirely across R_e, so the signal current is ≈ u_i / R_e. The same current flows through R_L′ (= R_C ∥ R_L), so the output is ≈ −(u_i / R_e)·R_L′. Hence A_u ≈ −R_L′ / R_e: it depends only on resistors, independent of β—very stable, but too small.',
+      bodyS: 'Now add the signal (the small piston pushing back and forth): the output is only a little larger than the input—the gain is only about 1.2.<br>Why: the outlet tube R_e cannot tell "the valve loosened" from "the piston is pushing"—it brakes both. When the piston pushes, the outlet level rises by almost the same amount, and the valve barely opens any further.<br>The result is very stable but too small: the gain depends only on the ratio of the load tube R_C to the outlet tube R_e, not on how loose the valve is.',
+      mis: '"Negative feedback only affects DC"—R_e also gives negative feedback to AC, so the AC gain is pushed down to about R_C/R_e.',
+      one: 'R_e also applies negative feedback to the signal: A_u ≈ −R_L′/R_e—stable, but small.', oneS: 'The outlet tube brakes the signal too.',
+      next: 'Can we make R_e handle DC only and leave the signal alone?',
+      hard: 'A_u = −β·R_L′ / [r_be + (1+β)R_e]. The emitter resistance, reflected to the base, is multiplied by (1+β).<br>Where it comes from: the base current i_b flows through r_be, while the emitter current (1+β)i_b flows through R_e, so u_i = i_b·[r_be + (1+β)R_e]; the output is u_o = −β·i_b·R_L′, and dividing the two gives the result. When (1+β)R_e is much larger than r_be, this reduces to −R_L′/R_e.',
       labels: LBL(), enter() { setup({ P: DIV, view: { scope: 1 } }); },
-      tick() { const a = amp(); W.info = a ? `示波器量到 A_u ≈ <b>−${(a.o / a.i).toFixed(2)}</b>（R_L′/R_e = ${(1.5 / 1.2).toFixed(2)}）` : '正在测量…'; }
+      tick() { const a = amp(); W.info = a ? `Scope reads A_u ≈ <b>−${(a.o / a.i).toFixed(2)}</b> (R_L′/R_e = ${(1.5 / 1.2).toFixed(2)})` : 'Measuring…'; }
     });
     S.push({
-      sec: 'C The Trade-Off', title: '给 R_e 并一个电容 C_e：直流刹车，信号放行', cam: cams.scope,
-      why: ['上一步：R_e 把信号也刹住了，放大倍数只剩约 1.2。', '在 R_e 旁并旁路电容 C_e：直流仍由 R_e 稳 Q 点，信号绕过 R_e，增益回来。', '日常：分立音频放大器、收音机的放大级，发射极上几乎都并着旁路电容｜工业现场：传感器变送器的前级放大，同样并着旁路电容'],
-      whyS: ['上一步：出口细管连晃动也一起刹住了。', '旁边并一张膜：平时的水流照样被管着，晃动绕道泄走。', '日常里：收音机的放大级旁边，都并着这样的“分洪道”｜工厂里：传感器变送器的放大级，同样如此'],
-      note: 'C_e 取得足够大，在 1 kHz 下近似短路；频率低了它就旁路不住（第 9 章）。',
-      q: '能不能让 R_e 只管直流、不管信号？',
-      body: '新零件：在 R_e 两端并一个大电容 <b>C_e</b>（旁路电容）。电容<b>隔直通交</b>：对直流它是断开的，R_e 照样稳住 Q 点；对信号它几乎是短路，发射极的晃动被它"放"到地，R_e 就不再刹信号了。<br>示波器上：放大倍数从 −1.2 一下回到 <b>约 −95</b>。而换管子、升温时 Q 点照样稳。',
-      bodyS: '新零件：在出口细管 R_e 旁边并一张<b>旁路橡皮膜 C_e</b>。<br>稳定的水流过不去膜，R_e 照样管着阀门的平时开度。可晃动能推着膜一鼓一瘪，直接泄到水池，不经过 R_e，信号就不被刹车了。<br>结果：放大倍数从约 1.2 倍回到约 95 倍。换阀门、天热，平时的水流照样稳。',
-      mis: '"C_e 会破坏 Q 点的稳定"——不会。C_e 只对交流短路，直流仍然全部流过 R_e，直流负反馈照旧。',
-      one: 'C_e：直流上 R_e 稳 Q 点，交流上被短路，增益回来。', oneS: '旁路膜：平时的水流照管，晃动直接泄走。',
-      next: '自己动手：换管子、升温、拔掉 C_e。',
-      hard: '有 C_e：A_u = −β·R_L′/r_be ≈ −95，R_i = R_b1 ∥ R_b2 ∥ r_be ≈ 1.3 kΩ。<br>怎么来的：C_e 让发射极交流接地，上一步式子里的 (1+β)R_e 就消失了，只剩 r_be；从基极看进去有三条到地的路（R_b1 经 V_CC、R_b2、r_be），所以输入电阻是三者并联。',
+      sec: 'C The Trade-Off', title: 'Add a capacitor C_e across R_e: brake DC, let the signal through', cam: cams.scope,
+      why: ['Last step: R_e brakes the signal too, so the gain is only about 1.2.', 'Add a bypass capacitor C_e in parallel with R_e: DC still uses R_e to stabilize the Q-point, while the signal bypasses R_e and the gain returns.', 'Everyday: in discrete audio amplifiers and radio amplifier stages, the emitter almost always has a bypass capacitor across it | Industry: preamplifiers in sensor transmitters likewise have a bypass capacitor'],
+      whyS: ['Last step: the outlet tube brakes the wiggle too.', 'Add a membrane alongside: the steady flow is still controlled, while the wiggle takes a detour and drains away.', 'Everyday: radio amplifier stages all have such a "flood bypass" alongside | Factory: amplifier stages in sensor transmitters work the same way'],
+      note: 'C_e is chosen large enough to be nearly a short at 1 kHz; at lower frequencies it can no longer bypass (Chapter 9).',
+      q: 'Can we make R_e handle DC only and leave the signal alone?',
+      body: 'New part: put a large capacitor <b>C_e</b> across R_e (a bypass capacitor). A capacitor <b>blocks DC and passes AC</b>: for DC it is open, so R_e still stabilizes the Q-point; for the signal it is almost a short, so the emitter wiggle is "released" to ground and R_e no longer brakes the signal.<br>On the scope: the gain jumps from −1.2 back to <b>about −95</b>. And the Q-point stays stable when you swap the transistor or heat it up.',
+      bodyS: 'New part: put a <b>bypass rubber membrane C_e</b> alongside the outlet tube R_e.<br>Steady water cannot pass the membrane, so R_e still sets the resting opening of the valve. But the wiggle can push the membrane in and out and drain straight to the pool, bypassing R_e, so the signal is no longer braked.<br>Result: the gain goes from about 1.2 back to about 95. Swap the valve or heat it up, and the steady flow stays stable.',
+      mis: '"C_e will ruin the Q-point stability"—no. C_e only shorts AC; all the DC still flows through R_e, so the DC negative feedback is unchanged.',
+      one: 'C_e: for DC, R_e stabilizes the Q-point; for AC, C_e shorts it out and the gain comes back.', oneS: 'Bypass membrane: steady flow is still controlled; the wiggle drains away directly.',
+      next: 'Your turn: swap the transistor, heat it up, and pull out C_e.',
+      hard: 'With C_e: A_u = −β·R_L′/r_be ≈ −95, R_i = R_b1 ∥ R_b2 ∥ r_be ≈ 1.3 kΩ.<br>Where it comes from: C_e grounds the emitter for AC, so the (1+β)R_e term in the previous formula disappears and only r_be remains; looking into the base there are three paths to ground (R_b1 via V_CC, R_b2, and r_be), so the input resistance is the three in parallel.',
       labels: LBL(), enter() { setup({ P: DIV, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2.5 && !this.done) { this.done = true; P.ce = true; P.isNew = 'CE'; sync(); W.scope = []; } const a = amp(); W.info = (this.done ? '已加 C_e · ' : '还没加 C_e · ') + (a ? `A_u ≈ <b>−${(a.o / a.i).toFixed(1)}</b>` : '正在测量…'); }
+      tick(t) { if (t > 2.5 && !this.done) { this.done = true; P.ce = true; P.isNew = 'CE'; sync(); W.scope = []; } const a = amp(); W.info = (this.done ? 'C_e added · ' : 'No C_e yet · ') + (a ? `A_u ≈ <b>−${(a.o / a.i).toFixed(1)}</b>` : 'Measuring…'); }
     });
     S.push({
-      sec: 'C The Trade-Off', title: '自己玩：Q 点稳定', cam: cams.scope, play: 'C',
-      q: '亲手试试：换管子、升温、拔掉 C_e。',
-      body: '可以切换三种偏置、改 β、改温度、拔插 C_e。试试：① 固定偏置下把 β 拖到 200；② 换成分压偏置再拖 β；③ 拔掉 C_e 看放大倍数掉多少；④ 升温到 100 °C，比较三种偏置的 I_CQ。',
-      bodyS: '这是加了旁路膜的完整水路，下面的按钮和滑块可以随便换：<br>① 点“固定”，再把 β 从 100 拖到 200（换一个“松”阀门），看读数里是不是出现“饱和了”；<br>② 点“分压”，再拖 β，看平时的流量 I_CQ 几乎不动；<br>③ 把 C_e 点成“没有”（拿掉旁路膜），看放大倍数从约 95 掉到 1 左右；<br>④ 把温度拖到 100 °C，三种接法轮流点一遍，比一比哪种的 I_CQ 跑得最少。',
-      one: '分压偏置 + C_e：直流稳，交流大。', next: '电路坏了怎么办？下一步：找故障。',
+      sec: 'C The Trade-Off', title: 'Try it yourself: Q-point stability', cam: cams.scope, play: 'C',
+      q: 'Try it yourself: swap the transistor, heat it up, and pull out C_e.',
+      body: 'You can switch between three bias types, change β, change the temperature, and plug or pull C_e. Try: ① drag β to 200 with fixed bias; ② switch to voltage-divider bias and drag β again; ③ pull C_e and see how far the gain drops; ④ heat to 100 °C and compare I_CQ for all three bias types.',
+      bodyS: 'This is the full water circuit with the bypass membrane; the buttons and sliders below are all yours to try:<br>① Click "Fixed", then drag β from 100 to 200 (a "loose" valve) and see whether "Saturated" appears in the readout;<br>② Click "Divider", drag β again, and watch the steady flow I_CQ barely move;<br>③ Click C_e to "Off" (remove the bypass membrane) and watch the gain drop from about 95 to around 1;<br>④ Drag the temperature to 100 °C, click through all three configurations, and compare which I_CQ drifts the least.',
+      one: 'Voltage-divider bias + C_e: stable DC, large AC gain.', next: 'What if the circuit breaks? Next: find the fault.',
       labels: LBL(), enter() { setup({ P: Object.assign({}, DIV, { ce: true }), view: { scope: 1 } }); },
-      tick() { sync(); const a = amp(); W.info = `I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b>` + (W.qpt.u < 0.4 ? ' · <b>饱和了</b>' : '') + (a ? ` · A_u ≈ <b>−${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''); },
+      tick() { sync(); const a = amp(); W.info = `I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b>` + (W.qpt.u < 0.4 ? ' · <b>Saturated</b>' : '') + (a ? ` · A_u ≈ <b>−${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''); },
       knobs: [
-        { type: 'chips', label: '偏置', opts: [['fix', '固定'], ['re', '加 R_e'], ['div', '分压']], cur: () => P.div ? 'div' : P.re ? 're' : 'fix', on: v => { Object.assign(P, v === 'div' ? DIV : v === 're' ? RE1 : { RB1: 560e3, div: false, re: false }); W.scope = []; } },
-        { type: 'chips', label: 'C_e', opts: [['on', '有'], ['off', '没有']], cur: () => P.ce ? 'on' : 'off', on: v => { P.ce = v === 'on'; W.scope = []; } },
+        { type: 'chips', label: 'Bias', opts: [['fix', 'Fixed'], ['re', 'Add R_e'], ['div', 'Divider']], cur: () => P.div ? 'div' : P.re ? 're' : 'fix', on: v => { Object.assign(P, v === 'div' ? DIV : v === 're' ? RE1 : { RB1: 560e3, div: false, re: false }); W.scope = []; } },
+        { type: 'chips', label: 'C_e', opts: [['on', 'On'], ['off', 'Off']], cur: () => P.ce ? 'on' : 'off', on: v => { P.ce = v === 'on'; W.scope = []; } },
         { k: 'bf', label: 'β', min: 50, max: 300, step: 5, get: () => P.bf, set: v => P.bf = v, fmt: v => v.toFixed(0) },
-        { k: 'Tc', label: '温度', min: -20, max: 120, step: 1, get: () => net.Tc, set: v => net.Tc = v, fmt: v => v.toFixed(0) + ' °C' },
-        { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
+        { k: 'Tc', label: 'Temperature', min: -20, max: 120, step: 1, get: () => net.Tc, set: v => net.Tc = v, fmt: v => v.toFixed(0) + ' °C' },
+        { k: 'speed', label: 'Playback speed', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
     /* 找故障：分压偏置电路里随机坏一个零件（症状已用仿真核对） */
     S.push(FaultStep({ W,
       faults: {
-        RB1: { name: '上偏置电阻 R_b1 断了', look: '基极掉到 0 V，发射极 0 V，集电极停在 12 V，输出不动。', why: '基极只剩 R_b2 接地，没有电流流进基极，三极管截止。', hint: '基极电压是不是约 2.9 V？现在是多少？' },
-        RB2: { name: '下偏置电阻 R_b2 断了', look: '基极被抬到 4 V 多，发射极 3.6 V，集电极掉到 3.7 V——U_CE 几乎为 0，输出几乎不动。', why: '没有 R_b2 分走电流，基极电压升高，集电极电流大到三极管饱和：U_C 和 U_E 贴在一起。', hint: '算一算 U_CE = U_C − U_E，是不是几乎为 0？' },
-        RE: { name: '发射极电阻 R_e 断了', look: '基极、发射极电压都还在（约 3 V），可集电极停在 12 V，没有电流。', why: '发射极没有路回到地（C_e 隔直流），电流无处可去。发射极的电压只是"浮"在那里，不代表有电流。', hint: '各点电压看着不离谱，但集电极电流是多少？' },
-        CE: { name: '旁路电容 C_e 断了', look: '直流电压全都正常，但输出只晃一点点：放大倍数从约 100 掉到约 1。', why: 'C_e 不影响直流；它断了以后，交流信号也要经过 R_e，就回到了第 4 步那个"稳定但不放大"的电路。', hint: '直流都正常，那看放大倍数：还是一百倍左右吗？' },
-        RC: { name: '集电极电阻 R_C 断了', look: '集电极掉到 0.3 V 左右，跟发射极几乎一样，基极只有约 1 V，没有集电极电流。', why: '集电极和电源断开，基极电流只能从发射极流走，发射极和集电极都只剩很低的电压。', hint: '集电极电压是太高还是太低？' } },
+        RB1: { name: 'Upper bias resistor R_b1 is open', look: 'The base falls to 0 V, the emitter is 0 V, the collector sits at 12 V, and the output does not move.', why: 'The base is left with only R_b2 to ground; no current flows into the base, so the transistor is cut off.', hint: 'Should the base voltage be about 2.9 V? What is it now?' },
+        RB2: { name: 'Lower bias resistor R_b2 is open', look: 'The base is pulled up to above 4 V, the emitter is at 3.6 V, and the collector drops to 3.7 V—U_CE is nearly 0 and the output barely moves.', why: 'With no R_b2 to divert current, the base voltage rises and the collector current becomes large enough to saturate the transistor: U_C and U_E sit right on top of each other.', hint: 'Work out U_CE = U_C − U_E—is it almost 0?' },
+        RE: { name: 'Emitter resistor R_e is open', look: 'The base and emitter voltages are still there (about 3 V), but the collector sits at 12 V—no current.', why: 'The emitter has no path back to ground (C_e blocks DC), so the current has nowhere to go. The emitter voltage is just "floating" there and does not mean current is flowing.', hint: 'The node voltages look reasonable—but what is the collector current?' },
+        CE: { name: 'Bypass capacitor C_e is open', look: 'All the DC voltages are normal, but the output barely moves: the gain drops from about 100 to about 1.', why: 'C_e does not affect DC; once it is open, the AC signal must go through R_e too, bringing us back to the "stable but no gain" circuit from step 4.', hint: 'DC is all normal, so look at the gain: is it still around a hundred?' },
+        RC: { name: 'Collector resistor R_C is open', look: 'The collector falls to about 0.3 V, almost the same as the emitter, the base is only about 1 V, and there is no collector current.', why: 'The collector is disconnected from the supply, so the base current can only leave through the emitter; both emitter and collector are left at very low voltages.', hint: 'Is the collector voltage too high or too low?' } },
       opts: [['RB1', 'R_b1'], ['RB2', 'R_b2'], ['RE', 'R_e'], ['CE', 'C_e'], ['RC', 'R_C']],
       set(k) { setup({ P: Object.assign({}, DIV, { ce: true, fault: k }), view: { scope: 1 } }); },
       tick() { sync(); },
-      read: () => { const a = amp(); return `U_B = <b>${fV(net.v('b'))}</b> · U_E = <b>${fV(net.v('e'))}</b> · U_C = <b>${fV(net.v('c'))}</b> · I_C = <b>${fI(net.by.Q.ic)}</b>` + (a ? ` · 放大倍数 ≈ <b>${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''); },
+      read: () => { const a = amp(); return `U_B = <b>${fV(net.v('b'))}</b> · U_E = <b>${fV(net.v('e'))}</b> · U_C = <b>${fV(net.v('c'))}</b> · I_C = <b>${fI(net.by.Q.ic)}</b>` + (a ? ` · Gain ≈ <b>${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''); },
       card: {
-        sec: 'D Find the Fault', title: '找故障：分压偏置电路哪里坏了？', cam: cams.board, play: 'D',
-        q: '电路多了几个零件，故障也多了几种。还能只靠量电压找出来吗？',
-        body: '我们偷偷弄坏了<b>一个零件</b>。正常时：U_B ≈ 2.9 V，U_E ≈ 2.2 V（比基极低 0.7 V），U_C ≈ 6.8 V，放大约 100 倍。<br>先对照这几个数：<br>① 基极、发射极之间是不是差 0.7 V 左右？<br>② U_CE = U_C − U_E 是不是有好几伏（三极管在放大区）？<br>③ 直流都正常的话，再看放大倍数。<br>然后在下面选出坏掉的零件。',
-        bodyS: '我们偷偷弄坏了<b>一个零件</b>。正常时：控制口水位约 2.9 V，出水口约 2.2 V，晃动放大约 100 倍。<br>先对照：控制口和出水口差不差 0.7 V？阀门上下游之间有没有好几格的落差？水位都正常，再看晃动放大了多少。',
-        mis: '"某一点电压不为 0，就说明那里有电流"——不一定。R_e 断开时发射极照样有约 3 V，但一点电流都没有：电压只是"浮"在那里。判断有没有电流，要看电阻两端有没有电压差。',
-        note: '真实电路里量"浮空"的点，万用表的内阻会把它拉低一些，读数会和这里不完全一样。',
-        one: '先对照正常值：U_BE ≈ 0.7 V，U_CE 有好几伏；直流正常再看交流。', oneS: '先对照正常水位，再看晃动。',
-        next: '回放整章。', labels: LBL() } }));
+        sec: 'D Find the Fault', title: 'Find the fault: what is wrong with the voltage-divider bias circuit?', cam: cams.board, play: 'D',
+        q: 'The circuit has a few more parts, and a few more ways to fail. Can we still find the fault just by measuring voltages?',
+        body: 'We secretly broke <b>one part</b>. When everything works: U_B ≈ 2.9 V, U_E ≈ 2.2 V (0.7 V below the base), U_C ≈ 6.8 V, and the gain is about 100.<br>First check these numbers:<br>① Is the base-to-emitter difference about 0.7 V?<br>② Is U_CE = U_C − U_E several volts (transistor in the forward-active region)?<br>③ If DC is all normal, look at the gain.<br>Then pick the broken part below.',
+        bodyS: 'We secretly broke <b>one part</b>. When everything works: the control-port level is about 2.9 V, the outlet about 2.2 V, and the wiggle is amplified about 100 times.<br>First check: is the control port about 0.7 V above the outlet? Is there a drop of several tick marks across the valve? If the levels are all normal, see how much the wiggle is amplified.',
+        mis: '"If a node voltage is not 0, there is current there"—not necessarily. With R_e open, the emitter still sits at about 3 V, yet no current flows at all: the voltage is just "floating" there. To tell whether there is current, check whether there is a voltage difference across a resistor.',
+        note: 'When measuring a "floating" node in a real circuit, the multimeter resistance pulls it down a little, so the reading will not be exactly the same as here.',
+        one: 'First check the normal values: U_BE ≈ 0.7 V and U_CE is several volts; if DC is normal, check AC.', oneS: 'First check the normal water levels, then look at the wiggle.',
+        next: 'Replay the whole chapter.', labels: LBL() } }));
     S.push({
-      sec: 'E Recap', title: '回放：分压偏置是怎么长出来的', cam: cams.board,
-      q: '回头看：分压偏置是怎么一步步长出来的？',
-      body: '<b>固定偏置</b>（换管子、升温，Q 点就跑）→ <b>加 R_e</b>（电流一大就自己刹车：负反馈）→ <b>R_b1、R_b2 分压</b>（钉住 U_B，I_E 与 β 无关）→ <b>代价</b>（信号也被刹住，A_u ≈ −1.2）→ <b>加 C_e</b>（直流刹车、信号放行，A_u 回到约 −95）。',
-      bodyS: '<b>细流定死</b>（换个松阀门、天一热，水位就到底）→ <b>出口细管 R_e</b>（流量一大出口水位升高，自动刹车：负反馈）→ <b>两根细管 R_b1、R_b2 钉住控制口水位</b>（流量只看出口细管，不看阀门松紧）→ <b>代价</b>（连晃动也刹住了，只放大约 1.2 倍）→ <b>旁路膜 C_e</b>（平时的水流照样刹车，晃动绕道泄走，放大回到约 95 倍）。',
-      one: '每一个新零件，都回答了上一步留下的一个问题。', next: '下一章：三种基本组态。',
+      sec: 'E Recap', title: 'Recap: how voltage-divider bias grew up', cam: cams.board,
+      q: 'Looking back: how did voltage-divider bias grow step by step?',
+      body: '<b>Fixed bias</b> (swap the transistor or heat it up, and the Q-point runs) → <b>add R_e</b> (it brakes itself when the current rises: negative feedback) → <b>R_b1, R_b2 divider</b> (pins U_B, so I_E is independent of β) → <b>the cost</b> (the signal is braked too, A_u ≈ −1.2) → <b>add C_e</b> (brake DC, let the signal through, A_u returns to about −95).',
+      bodyS: '<b>The trickle is fixed</b> (swap in a loose valve or let it get hot, and the level bottoms out) → <b>outlet tube R_e</b> (when the flow rises, the outlet level rises and brakes automatically: negative feedback) → <b>two thin tubes R_b1, R_b2 pin the control-port level</b> (flow depends only on the outlet tube, not on how loose the valve is) → <b>the cost</b> (the wiggle is braked too—only about 1.2 times amplification) → <b>bypass membrane C_e</b> (the steady flow is still braked, the wiggle drains through a detour, and amplification returns to about 95).',
+      one: 'Every new part answers a question left by the previous step.', next: 'Next chapter: the three basic configurations.',
       labels: LBL(), enter() { setup({ P: FIX, view: { scope: 1 } }); this.s = 0; },
       tick(t) { const plan = [[2, () => Object.assign(P, RE1, { isNew: 'RE' })], [5, () => Object.assign(P, DIV, { isNew: 'RB2' })], [8, () => { P.ce = true; P.isNew = 'CE'; }]]; while (this.s < plan.length && t > plan[this.s][0]) { plan[this.s][1](); this.s++; sync(); W.scope = []; } }
     });

@@ -249,7 +249,7 @@
         o.body = cyl(0.36, k === 'S' ? M.face : k === 'I' ? M.valve : M.black); o.top = cyl(0.37, k === 'S' ? M.red : M.gold); o.top.scale.y = 0.18;
         o.s1 = cyl(0.05, M.lead); o.s2 = cyl(0.05, M.lead); o.hard.add(o.body, o.top, o.s1, o.s2);
         o.plus = ctx.textSprite('+', { color: '#fff', bg: '#d92d20', h: 0.36 }); o.minus = ctx.textSprite('−', { color: '#fff', bg: '#1e3a8a', h: 0.36 }); o.g.add(o.plus, o.minus);
-        if (k === 'I') { o.plus.visible = o.minus.visible = false; o.wave = ctx.textSprite('↓ 恒流', { color: '#fff', bg: '#b45309', h: 0.36 }); o.hard.add(o.wave); }
+        if (k === 'I') { o.plus.visible = o.minus.visible = false; o.wave = ctx.textSprite('↓ I = konst.', { color: '#fff', bg: '#b45309', h: 0.36 }); o.hard.add(o.wave); }
         if (k === 'S') { o.wave = ctx.textSprite('~', { color: '#fff', bg: '#1f5fe0', h: 0.5 }); o.hard.add(o.wave); }
         o.tk = cyl(0.5, M.tank); o.ts1 = cyl(0.17, M.narrow); o.ts2 = cyl(0.17, M.narrow); o.soft.add(o.tk, o.ts1, o.ts2);
         o.wheel = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 8, 20), M.red); o.soft.add(o.wheel);
@@ -309,9 +309,9 @@
       c.strokeStyle = mut; c.lineWidth = 3; c.beginPath(); c.moveTo(X0, 40); c.lineTo(X0, Y0); c.lineTo(X0 + PWc, Y0); c.stroke();
       c.font = '800 36px sans-serif'; c.fillStyle = ink; c.textAlign = 'left';
       if (W.V.scopeMode === 'load' && L.loadLine) { L.loadLine(c, { X0, Y0, PW: PWc, PH: PHc, ink, mut, soft }, net, W); tex.needsUpdate = true; return; }
-      c.fillText(soft ? '水位记录仪：输入、输出两处的水位晃动' : '示波器：输入 ' + (L.inLabel ? L.inLabel() : 'u_i') + ((L.inGain || 100) > 1 ? '（放大 ' + (L.inGain || 100) + ' 倍画）' : '') + '和输出 ' + (L.outLabel ? L.outLabel() : 'u_o') + ((L.outGain ? L.outGain() : 1) > 1 ? '（也放大 ' + L.outGain() + ' 倍画）' : ''), X0, 34);
+      c.fillText(soft ? 'Wasserstandsschreiber: Wasserstände an Eingang und Ausgang' : 'Oszilloskop: Eingang ' + (L.inLabel ? L.inLabel() : 'u_i') + ((L.inGain || 100) > 1 ? ' (×' + (L.inGain || 100) + ' vergrößert gezeichnet)' : '') + ' und Ausgang ' + (L.outLabel ? L.outLabel() : 'u_o') + ((L.outGain ? L.outGain() : 1) > 1 ? ' (ebenfalls ×' + L.outGain() + ' vergrößert gezeichnet)' : ''), X0, 34);
       { const T = 260 * SDT * (W.tsc || 1e-3), ft = T >= 1 ? T.toFixed(1) + ' s' : T >= 1e-3 ? +(T * 1e3).toPrecision(3) + ' ms' : +(T * 1e6).toPrecision(3) + ' µs';
-        c.font = '600 24px sans-serif'; c.fillStyle = mut; c.textAlign = 'right'; c.fillText((soft ? '横轴：时间 → 整幅 ≈ ' : '横轴：时间 t → 整幅 ≈ ') + ft, X0 + PWc, Y0 + 40); c.textAlign = 'left'; }   // 各章时间尺度不同，标出来免得以为频率都一样
+        c.font = '600 24px sans-serif'; c.fillStyle = mut; c.textAlign = 'right'; c.fillText((soft ? 'Waagerechte Achse: Zeit → ganze Breite ≈ ' : 'Waagerechte Achse: Zeit t → ganze Breite ≈ ') + ft, X0 + PWc, Y0 + 40); c.textAlign = 'left'; }   // 各章时间尺度不同，标出来免得以为频率都一样
       const S = W.scope; if (S.length < 2) { tex.needsUpdate = true; return; }
       const A0 = L.scopeAmp || 3, gi = L.inGain || 100, go = L.outGain ? L.outGain() : 1; let m = 0; S.forEach(x => { m = Math.max(m, Math.abs(x[1] * gi), Math.abs(x[2] * go), Math.abs(x[3] || 0)); });
       /* 量程自动放大：信号超出默认量程就换成 1.5 / 2 / 3 倍，信号变小后再缩回去（留一点回差，免得来回跳） */
@@ -323,13 +323,13 @@
       [['#1f5fe0', 1, (L.inGain || 100)], ['#c2410c', 2, (L.outGain ? L.outGain() : 1)]].forEach(([colr, k, g]) => { c.strokeStyle = colr; c.lineWidth = k === 1 && (L.inGain || 100) === 1 ? 16 : 6; c.beginPath(); S.forEach((s, i) => { const yy = Y(Math.max(-A * 1.1, Math.min(A * 1.1, s[k] * g))); i ? c.lineTo(Xs(i), yy) : c.moveTo(Xs(i), yy); }); c.stroke(); });
       const l3 = L.thirdLabel && L.thirdLabel();
       if (l3) { c.strokeStyle = '#0f9f6e'; c.lineWidth = 5; c.setLineDash([14, 8]); c.beginPath(); S.forEach((s, i) => { const yy = Y(Math.max(-A * 1.1, Math.min(A * 1.1, s[3] || 0))); i ? c.lineTo(Xs(i), yy) : c.moveTo(Xs(i), yy); }); c.stroke(); c.setLineDash([]); c.font = '800 30px sans-serif'; c.fillStyle = '#0f9f6e'; c.fillText(l3, X0 + 640, 84); }
-      c.font = '800 30px sans-serif'; c.fillStyle = '#1f5fe0'; c.fillText(soft ? '输入处水位' + ((L.inGain || 100) > 1 ? ' × ' + (L.inGain || 100) : '') : (L.inLabel ? L.inLabel() : 'u_i') + ((L.inGain || 100) > 1 ? ' × ' + (L.inGain || 100) : ''), X0 + 20, 84); c.fillStyle = '#c2410c'; c.fillText((soft ? '输出处水位' : (L.outLabel ? L.outLabel() : 'u_o')) + ((L.outGain ? L.outGain() : 1) > 1 ? ' × ' + L.outGain() : ''), X0 + 330, 84);
+      c.font = '800 30px sans-serif'; c.fillStyle = '#1f5fe0'; c.fillText(soft ? 'Wasserstand am Eingang' + ((L.inGain || 100) > 1 ? ' × ' + (L.inGain || 100) : '') : (L.inLabel ? L.inLabel() : 'u_i') + ((L.inGain || 100) > 1 ? ' × ' + (L.inGain || 100) : ''), X0 + 20, 84); c.fillStyle = '#c2410c'; c.fillText((soft ? 'Wasserstand am Ausgang' : (L.outLabel ? L.outLabel() : 'u_o')) + ((L.outGain ? L.outGain() : 1) > 1 ? ' × ' + L.outGain() : ''), X0 + 330, 84);
       tex.needsUpdate = true;
     }
 
     W.draw = function (dt) {
       const soft = W.level === 'easy', doc = ctx.skin === 'doc';
-      { const yz = KV * VOFF * (1 - W.V.flat); zero.position.y = zeroEdge.position.y = yz + WY - 0.02; zero.visible = zeroEdge.visible = W.V.flat < 0.98; const zl = lab('zeroL', soft ? '水池水面 = 0 V（地）' : '0 V 参考面（地）：比它低就是负电压', 'dim'); zl.pos.set(7.6, yz + WY, 5.4); zl.el.classList.add('left'); zl.hide = !zero.visible; }
+      { const yz = KV * VOFF * (1 - W.V.flat); zero.position.y = zeroEdge.position.y = yz + WY - 0.02; zero.visible = zeroEdge.visible = W.V.flat < 0.98; const zl = lab('zeroL', soft ? 'Wasseroberfläche im Tank = 0 V (Masse)' : '0-V-Bezugsebene (Masse): Darunter liegt negative Spannung', 'dim'); zl.pos.set(7.6, yz + WY, 5.4); zl.el.classList.add('left'); zl.hide = !zero.visible; }
       // 导线
       segs.forEach((s, i) => {
         const ya = y(s.w.node) + WY; p.set(s.a[0], ya, s.a[1]); p2.set(s.b[0], ya, s.b[1]);

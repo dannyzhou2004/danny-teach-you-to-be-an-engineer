@@ -2,7 +2,7 @@
    关键地方再给第二个比喻，说清各自适用在哪、不适用在哪。出现在章末总结图的下方（"比喻对照表"）。
    rows：[比喻里的东西, 真实里对应, 在哪类问题上会推错]；second：[第二个比喻, 适合讲什么, 不适合讲什么]。 */
 window.Analogy = (function () {
-  const WATER = '水路：水泵 = 电源 V_CC，水位 = 电压（高度），水流 = 电流，细管 = 电阻，水池水面 = 地（0 V），橡皮膜 = 电容';
+  const WATER = 'Water pipes: pump = supply V_CC, water level = voltage (height), flow = current, narrow pipe = resistance, tank surface = ground (0 V), rubber membrane = capacitor';
   return {
     1: {
       base: 'Marble board: marbles = electrons, pits = holes, shaking = thermal motion, hill = potential barrier, jack = applied voltage',
@@ -34,23 +34,23 @@ window.Analogy = (function () {
       second: [['Tap opening', 'Shows "voltage control; after saturation the flow stops changing"', 'Cannot explain "why the gate draws no current"']]
     },
     4: {
-      base: WATER + '；阀门 = 三极管，控制口 = 基极',
+      base: WATER + '; valve = transistor, control port = base',
       rows: [
-        ['水位 = 电压', '电压（电位）', '水位只表示电压，不表示电流。电阻两头水位一样，里面就没有电流。'],
-        ['阀门的控制口', '基极', '真实的基极自己也要吃一点电流 I_B；水路里控制口像一根不吃水的细管，容易让人忘记这一点。'],
-        ['橡皮膜', '耦合电容', '水不会穿过膜，膜被推得鼓起来再回去，所以"隔直通交"；但真实电容慢信号下被充满，低频会掉。'],
-        ['小活塞', '信号源', '活塞通水池，会把控制口的水放跑；真实的话筒不是这样，所以直接接上去的结果是"基极被拉到 0 V 附近"，不能照搬活塞的样子。']
+        ['Water level = voltage', 'Voltage (potential)', 'Water level stands for voltage, not current. With the same water level at both ends of a resistor, there is no current through it.'],
+        ['Control port of the valve', 'Base', 'A real base also draws a little current I_B itself; in the water analogy the control port acts like a narrow pipe that drinks no water, so it is easy to forget this.'],
+        ['Rubber membrane', 'Coupling capacitor', 'Water does not pass through the membrane; the membrane bulges out when pushed and then returns, which is "blocks DC, passes AC"; but a real capacitor gets fully charged by slow signals, so the gain drops at low frequencies.'],
+        ['Small piston', 'Signal source', 'The piston is open to the tank, so it drains water from the control port; a real microphone is not like that, so connecting it directly "pulls the base down near 0 V" — do not copy the piston.']
       ],
-      second: [['杠杆（支点在中间）', '讲 A_u 的负号：一头往下压，另一头往上翘 = 反相', '讲不了能量：杠杆不放大功率，放大器的功率来自电源']]
+      second: [['Lever (fulcrum in the middle)', 'Explains the minus sign in A_u: push one end down and the other end tips up = inversion', 'Cannot explain energy: a lever does not amplify power; an amplifier gets its power from the supply']]
     },
     5: {
-      base: WATER + '；出口细管 R_e = 会自己刹车的浮球',
+      base: WATER + '; outlet narrow pipe R_e = a float that brakes by itself',
       rows: [
-        ['浮球纠正水位', 'R_e 的负反馈', '浮球要慢慢动；电路里是同时满足一组方程，没有"先冲高、再被拉回"的先后。算静态值要直接联立，别按故事顺序推。'],
-        ['阀门变松', 'β 变大 / 温度升高', '阀门变松多是磨损，回不去；β 随温度的变化降温后会变回来。'],
-        ['钉住的水位', 'U_B（分压）', '分压要比基极电流大得多才"钉得住"，否则 U_B 会被拉低。']
+        ['Float corrects the water level', 'Negative feedback through R_e', 'The float has to move slowly; in a circuit a set of equations holds at the same time — there is no "first overshoot, then pulled back" sequence. To find the DC operating point, solve the equations together, not in story order.'],
+        ['Valve gets loose', 'β increases / temperature rises', 'A valve usually gets loose from wear and does not return; β changes with temperature do return when it cools down again.'],
+        ['Pinned water level', 'U_B (from the divider)', 'The divider current must be much larger than the base current for the level to stay "pinned"; otherwise U_B gets pulled down.']
       ],
-      second: [['恒温器', '讲"偏差自动纠正"的想法', '讲不了"静态量同时成立"这件事：这要靠方程']]
+      second: [['Thermostat', 'Captures the idea of "automatically correcting a deviation"', 'Cannot capture "several DC quantities hold at the same time": that takes equations']]
     },
     6: {
       base: WATER + '；控制口接大膜 / 小膜 = 输入电阻大 / 小',

@@ -21,16 +21,16 @@
       { q: "When U_GS is below the threshold voltage, the MOSFET is in ...?", o: ["the ohmic (variable-resistance) region", "the constant-current region", "the cutoff (pinch-off) region", "the breakdown region"], a: 2, e: "There is no channel, so no current flows between drain and source: the device is cut off." }
     ],
     4: [
-      { q: '为什么信号源和基极之间要串一个电容 C_1？', o: ['放大信号', '隔直通交，不让信号源破坏静态工作点', '限制电流', '滤除高频'], a: 1, e: '直接连上，信号源会改变基极的直流电位，Q 点就乱了。电容挡住直流、放过交流。' },
-      { q: '共射放大电路的输出和输入相比？', o: ['同相', '反相', '超前 90°', '完全无关'], a: 1, e: '基极电压升高 → I_C 增大 → R_C 上压降变大 → 集电极电压下降，所以反相。' },
-      { q: 'Q 点设得太低（I_C 太小），大信号时会出现？', o: ['饱和失真', '截止失真', '交越失真', '不会失真'], a: 1, e: '信号负半周时三极管进入截止，I_C 不能再小于 0，输出波形被削掉一半，叫截止失真。' },
-      { q: '接上负载 R_L 以后，电压放大倍数会？', o: ['变大', '不变', '变小', '变为零'], a: 2, e: '交流上 R_L 与 R_C 并联，等效集电极电阻变小，放大倍数 −β(R_C ∥ R_L)/r_be 变小。' }
+      { q: "Why is a capacitor C_1 placed in series between the signal source and the base?", o: ["To amplify the signal", "To block DC while passing AC, so the source does not disturb the quiescent point", "To limit the current", "To filter out high frequencies"], a: 1, e: "If connected directly, the signal source would change the base DC potential and upset the Q point. The capacitor blocks DC and lets AC through." },
+      { q: "How does the output of a common-emitter amplifier compare with the input?", o: ["In phase", "Inverted (180\u00b0 out of phase)", "Leading by 90\u00b0", "Completely unrelated"], a: 1, e: "Base voltage rises \u2192 I_C increases \u2192 the drop across R_C grows \u2192 collector voltage falls, so the output is inverted." },
+      { q: "If the Q point is set too low (I_C too small), a large signal will cause...", o: ["Saturation distortion", "Cutoff distortion", "Crossover distortion", "No distortion"], a: 1, e: "On the negative half-cycle the transistor goes into cutoff; I_C cannot go below zero, so half of the output waveform is clipped \u2014 cutoff distortion." },
+      { q: "After connecting a load R_L, the voltage gain will...", o: ["Increase", "Stay the same", "Decrease", "Become zero"], a: 2, e: "At AC, R_L is in parallel with R_C, so the effective collector resistance drops and the gain \u2212\u03b2(R_C \u2225 R_L)/r_be becomes smaller." }
     ],
     5: [
-      { q: '固定偏置电路最大的问题是？', o: ['放大倍数太小', '换管子（β 变）或升温时 I_C 变化很大，Q 点不稳', '输入电阻太大', '不能放大交流'], a: 1, e: '固定偏置的 I_B 是定的，I_C = βI_B 直接跟着 β 和温度走。' },
-      { q: '发射极电阻 R_e 起什么作用？', o: ['提高放大倍数', '引入直流负反馈，稳定 I_C', '隔直流', '提供基准电压'], a: 1, e: 'I_C 一增大，R_e 上压降增大，U_BE 被压小，I_C 又被拉回——这是负反馈。' },
-      { q: '分压式偏置中，R_b1、R_b2 的作用是？', o: ['把基极电位钉在一个几乎不变的值', '提高输入电阻', '旁路交流', '限制集电极电流'], a: 0, e: '分压电流远大于基极电流时，U_B 基本只由两个电阻决定，再配合 R_e 就能稳住 I_C。' },
-      { q: '在 R_e 两端并上大电容 C_e，是为了？', o: ['稳定 Q 点', '让交流不经过 R_e，恢复放大倍数', '滤除电源噪声', '提高输入电阻'], a: 1, e: 'R_e 对交流也有负反馈，会把放大倍数压得很低；C_e 把交流旁路掉，直流仍然稳定。' }
+      { q: "What is the biggest problem with a fixed-bias circuit?", o: ["The gain is too small", "When the transistor is replaced (\u03b2 changes) or the temperature rises, I_C changes a lot and the Q point drifts", "The input resistance is too high", "It cannot amplify AC signals"], a: 1, e: "In fixed bias, I_B is fixed, so I_C = \u03b2I_B follows \u03b2 and temperature directly." },
+      { q: "What does the emitter resistor R_e do?", o: ["Increases the voltage gain", "Adds DC negative feedback that stabilises I_C", "Blocks DC", "Provides a reference voltage"], a: 1, e: "When I_C rises, the drop across R_e rises, U_BE is reduced, and I_C is pulled back \u2014 that is negative feedback." },
+      { q: "In a voltage-divider bias circuit, what is the job of R_b1 and R_b2?", o: ["They hold the base potential at an almost constant value", "They increase the input resistance", "They bypass the AC signal", "They limit the collector current"], a: 0, e: "When the divider current is much larger than the base current, U_B is set almost entirely by the two resistors; together with R_e this keeps I_C stable." },
+      { q: "A large capacitor C_e is placed across R_e in order to...", o: ["stabilise the Q point", "let the AC signal bypass R_e and restore the voltage gain", "filter out supply noise", "increase the input resistance"], a: 1, e: "R_e also gives AC negative feedback, which pushes the gain down a lot; C_e bypasses the AC, while the DC operating point stays stable." }
     ],
     6: [
       { q: '共集电极电路（射极跟随器）的电压放大倍数约为？', o: ['−100', '约 1，同相', '约 1，反相', '无穷大'], a: 1, e: '输出取自发射极，发射极电压紧跟基极电压，所以放大倍数略小于 1、同相。' },

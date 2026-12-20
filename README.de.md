@@ -20,7 +20,7 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 
 ![Game Analog Electronics, Kapitel 8: integrierte Operationsverstärker, Schritt für Schritt in 3D](docs/images/hero-main-3d.jpg)
 
-> **Übersetzung läuft (P0/P1):** Diese README, die Startseite sowie die Oberfläche und die Kapitel 1–3 von Game Analog Electronics gibt es auf Englisch und Deutsch. Kapitel 4–19, LE-EA sowie Skript und Lösungen werden noch übersetzt – wo es noch keine Übersetzung gibt, führen die Links unten zu den chinesischen Originalen.
+> **Übersetzung läuft (P0/P1):** Diese README, die Startseite sowie die Oberfläche und die Kapitel 1–5 von Game Analog Electronics gibt es auf Englisch und Deutsch. Kapitel 6–19, LE-EA sowie Skript und Lösungen werden noch übersetzt – wo es noch keine Übersetzung gibt, führen die Links unten zu den chinesischen Originalen.
 
 ## Was ist das?
 
