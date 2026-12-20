@@ -145,11 +145,21 @@
   const ic = k => ICON[k] || '';   // 没有专门图标的帧就不画，免得出现没意义的空圈
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const sup = s => esc(s).replace(/\^\{([^}]*)\}/g, '<tspan baseline-shift="super" font-size="10">$1</tspan>');
-  /* 按宽度把中文折行（每行约 n 个字） */
-  const wrapT = (s, n) => { const out = []; let cur = ''; for (const ch of String(s)) { cur += ch; if (cur.length >= n && /[，、；：。 ）)]/.test(ch)) { out.push(cur); cur = ''; } else if (cur.length >= n + 4) { out.push(cur); cur = ''; } } if (cur) out.push(cur); return out; };
+  /* Wrap summary text. CJK: ~n chars per line; Latin: word-wrap at ~26 chars. */
+  const wrapT = (s, n) => {
+    const str = String(s);
+    if (/\s/.test(str) && !/[\u4e00-\u9fff]/.test(str)) {
+      const out = []; let cur = '';
+      for (const w of str.split(/\s+/)) { if (!w) continue; if (!cur) cur = w; else if ((cur + ' ' + w).length > 26) { out.push(cur); cur = w; } else cur += ' ' + w; }
+      if (cur) out.push(cur); return out;
+    }
+    const out = []; let cur = ''; for (const ch of str) { cur += ch; if (cur.length >= n && /[，、；：。 ）)]/.test(ch)) { out.push(cur); cur = ''; } else if (cur.length >= n + 4) { out.push(cur); cur = ''; } } if (cur) out.push(cur); return out;
+  };
   function svg(ch, soft) {
     const c = D[ch]; if (!c) return '';
-    const n = c.f.length, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), W = 220, H = soft ? 130 : 170, gx = 46, gy = 40;
+    const lines = c.f.map(fr => wrapT(soft && fr.s ? fr.s : fr.d, 14));
+    const maxL = Math.max(...lines.map(l => l.length));
+    const n = c.f.length, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), W = 220, H = (soft ? 130 : 170) + Math.max(0, maxL - 4) * 20, gx = 46, gy = 40;
     const w = cols * W + (cols - 1) * gx + 20, h = rows * H + (rows - 1) * gy + 60;
     let g = `<text x="${w / 2}" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">${esc(c.t)}</text>`;
     const pos = i => { const r = Math.floor(i / cols), cc = r % 2 ? cols - 1 - (i % cols) : i % cols; return [10 + cc * (W + gx), 50 + r * (H + gy)]; };   // 蛇形排列：第二行从右往左，箭头不交叉
@@ -159,7 +169,7 @@
       g += `<circle cx="22" cy="22" r="13" fill="#1f5fe0"/><text x="22" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${i + 1}</text>`;
       g += `<g transform="translate(${W - 34},24)" fill="currentColor" color="currentColor">${ic(fr.k)}</g>`;
       g += `<text x="42" y="28" font-size="15" font-weight="800" fill="currentColor">${esc(fr.t)}</text>`;
-      wrapT(soft && fr.s ? fr.s : fr.d, 14).slice(0, 4).forEach((ln, j) => { g += `<text x="14" y="${58 + j * 20}" font-size="13.5" fill="currentColor" fill-opacity=".85">${esc(ln)}</text>`; });
+      lines[i].forEach((ln, j) => { g += `<text x="14" y="${58 + j * 20}" font-size="13.5" fill="currentColor" fill-opacity=".85">${esc(ln)}</text>`; });
       if (fr.f && !soft) g += `<rect x="10" y="${H - 38}" width="${W - 20}" height="28" rx="6" fill="#1f5fe0" fill-opacity=".09"/><text x="${W / 2}" y="${H - 19}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1f5fe0">${sup(fr.f)}</text>`;
       g += '</g>';
       if (i < n - 1) { const [x2, y2] = pos(i + 1); let a, b;

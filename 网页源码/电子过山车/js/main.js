@@ -108,7 +108,7 @@
     $('bPrev').disabled = idx === 0; $('bNext').textContent = idx === steps.length - 1 ? '从头再看' : '下一步';
     /* 最后一步：做本章小测验 / 去下一章 */
     const last = idx === steps.length - 1, qb = document.querySelector('.qbtns [data-q]');
-    $('cEnd').innerHTML = last ? (window.Summary && Summary.has(CH) ? '<button class="btn" type="button" data-e="s">看本章总结图</button>' : '') + (qb ? '<button class="btn" type="button" data-e="q">做本章小测验</button>' : '') + (CH < CHAPTERS.length ? `<button class="btn pri" type="button" data-e="n">下一章：${CHAPTERS[CH][0]} →</button>` : '<span>全书完，辛苦了！</span>') : '';
+    $('cEnd').innerHTML = last ? (window.Summary && Summary.has(CH) ? '<button class="btn" type="button" data-e="s">看本章总结图</button>' : '') + (qb ? '<button class="btn" type="button" data-e="q">做本章小测验</button>' : '') + (CH < CHAPTERS.length ? `<button class="btn pri" type="button" data-e="n">下一章：${CHAPTERS[CH][0]} →</button>` : '<span>全书完，辛苦了！</span><a class="btn pri" href="' + LANG_HOME + '">← 返回语言选择</a>') : '';
     $('cEnd').hidden = !last;
     /* 实验室入口：每章第一步和最后一步 */
     { const lv = window.LabView && LabView.viewFor(CH), bx = $('cLab'); if (bx) { bx.hidden = !(lv && (idx === 0 || last)); bx.innerHTML = lv ? '<button class="btn" type="button" data-lab="' + lv + '">拖一拖这一章的交互图 →</button>' : ''; } }
@@ -141,6 +141,7 @@
   function labelsFor(st) { return $('bLbl').getAttribute('aria-pressed') === 'true' && !fp && !guessing() ? st.labels : []; }
   /* i18n: language switch — keeps chapter & step via ?step=N#chN */
   const LANG = 'zh';
+  const LANG_HOME = '../../';
   const LANG_URLS = { zh: './index.html', en: '../../en/网页源码/电子过山车/index.html', de: '../../de/网页源码/电子过山车/index.html' };
   function syncLangLinks() {
     var q = '?step=' + (idx + 1) + '#ch' + CH;

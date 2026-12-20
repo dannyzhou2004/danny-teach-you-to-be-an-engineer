@@ -36,10 +36,11 @@ nav a[aria-current=page]{opacity:1;background:var(--red);color:#fff;font-weight:
 .mode{margin-left:auto;display:flex;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:3px}
 .mode button{background:none;border:0;color:#fff;padding:6px 16px;border-radius:999px;min-height:38px;cursor:pointer;font-size:15px;opacity:.75}
 .mode button[aria-pressed=true]{background:#fff;color:#111;opacity:1;font-weight:700}
+.tohome{color:#fff;text-decoration:none;opacity:.9;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:7px 12px;font-size:14px;min-height:38px;display:inline-flex;align-items:center;white-space:nowrap}.tohome:hover{opacity:1;background:rgba(255,255,255,.14)}
 html[data-mode=soft] .hard,html[data-mode=hard] .soft,html[data-mode=soft] .adv,html[data-mode=hard] .soft-only{display:none!important}
 </style>
 <header class="top">
-  <div class="wrap"><a class="brand" href="#home">LE + EA 图解入门<small>电力电子 · 电气传动 · 本科入门</small></a><div class="mode" role="group" aria-label="难度"><button type="button" data-m="soft" title="比喻为主：水路和自行车">软核</button><button type="button" data-m="hard" title="公式、推导、例题、国内外教材写法">硬核</button></div></div>
+  <div class="wrap"><a class="brand" href="#home">LE + EA 图解入门<small>电力电子 · 电气传动 · 本科入门</small></a><div class="mode" role="group" aria-label="难度"><button type="button" data-m="soft" title="比喻为主：水路和自行车">软核</button><button type="button" data-m="hard" title="公式、推导、例题、国内外教材写法">硬核</button></div><a class="tohome" href="../../" title="退出，返回语言选择">← 语言选择</a></div>
   <div class="wrap"><nav class="scroll" id="nav">
     <a href="#home">首页</a><a href="#lab">实验台</a><a href="#ch0">0 全局与复习</a><a href="#ch1">1 功率半导体</a><a href="#ch2">2 整流</a><a href="#ch3">3 斩波</a><a href="#ch4">4 逆变器</a><a href="#ch5">5 传动基础</a><a href="#ch6">6 直流电机</a><a href="#ch7">7 级联控制</a><a href="#ch8">8 旋转磁场</a><a href="#ch9">9 异步电机</a><a href="#ch10">10 永磁同步</a><a href="#cheat">速查卡</a><a href="#terms">术语表</a>
   </nav></div>

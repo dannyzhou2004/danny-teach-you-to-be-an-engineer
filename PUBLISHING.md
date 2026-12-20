@@ -126,7 +126,7 @@ python -m http.server 8000
 | `assets/vendor/` | `three.min.js`（0.160.0）+ `THREE-LICENSE.txt`（MIT） |
 | `assets/fonts/` | Libre Franklin、Archivo 的 woff2 子集 + `fonts.css` + OFL 许可文本 |
 | `docs/images/` | README 与首页截图（`hero-main-3d.jpg` 等 7 张）+ 社交预览图 `social-preview.png` |
-| `en/`、`de/` | 英文 / 德文 landing + `网页源码/电子过山车/` 同构副本（P1 第一批：界面壳 + 第 1 章软核/硬核；2–19 章正文暂中文）。`lab/` 副本暂保留中文 |
+| `en/`、`de/` | 英文 / 德文 landing + `网页源码/电子过山车/` 同构副本（P1 已完成第 1–3 章；第 4–19 章正文暂中文，界面有“翻译中”提示；全部 397 条术语已译）。`lab/` 副本暂保留中文 |
 | `README.en.md`、`README.de.md` | 英文 / 德文 README（根 README 顶部有语言切换） |
 | `docs/i18n/` | 中-英-德术语对照表 `glossary.md` 与多语言进度说明 |
 | `deploy/nginx.conf`、`Dockerfile`、`compose.yaml`、`.dockerignore` | 私有服务器 Docker 部署 |
@@ -150,5 +150,5 @@ python -m http.server 8000
 - **GitHub Pages 配置**：`.nojekyll` 存在，workflow 的 `upload-pages-artifact` 设了 `include-hidden-files: true`（默认会排除 `.nojekyll`）。
 - **仓库展示**：README 已补横幅截图、状态徽章、在线入口表、2×2 截图、快速开始、目录树与各目录索引页（`网页源码/README.md`、`模电讲义/README.md`、`模电答案/README.md`、`assets/README.md`、`docs/README.md`）；首页加了 4 张截图与锚点（`#main` / `#leea` / `#lab`）。GitHub 的社交预览图需在仓库 **Settings → General → Social preview** 手动上传 `docs/images/social-preview.png`（API 不支持设置）；仓库 homepage、description、topics 已通过 CLI 设置。
 - **多语言（2026-12-19 起）**：同仓库、`zh/` `en/` `de/` 三语 landing 并列，根 `/` 为三语选择页（三张等权卡片，不检测语言）；中文交互站与讲义留在根目录（原有深链接不变），共享 `assets/`、`docs/images/`。P0（README、landing、约 230 条中英德术语表）已上线。**P1 已完成第 1–2 批（第 1–3 章）**：`en/`、`de/` 的 `网页源码/电子过山车/` 副本——全站界面壳（19 章名、小节名、新手指南、UI 文案等）+ 第 1 章（硬核 29 步、软核 15 步）、第 2 章（16/14 步）、第 3 章（13/11 步）全部正文/3D 标签/总结/比喻/小测验；`glossary.js` 两个语言都覆盖注入了全部 397 条术语译文。第 4–19 章正文保留中文并在卡片顶部显示“翻译中”提示（`main.js` 的阈值 `CH > 3`）；章节下拉保留可点。站内顶栏右侧有 中 · EN · DE 切换，保留当前章/步（`?step=N#chN`，N 为 1-based 显示步号）；中文/英文/德文页面均支持 `?step=`；切换章节会自动清掉旧的 `?step`。英文/德文 landing 的《游戏模电》按钮已指向对应语言版本，其它按钮暂指向中文原版。德文用 du 口吻；术语按 `docs/i18n/glossary.md`。⏳ 待做：P1 第 4–19 章逐批、P2 LE-EA、P3 讲义/答案；截图替换待 P1/P2 完成后。
-- **上线验证（2026-12-19）**：GitHub Actions “Deploy static site to GitHub Pages” 已成功运行并发布；线上 9 条路由（首页、游戏模电首页/第 1 章/第 19 章/实验室、LE-EA 首页/第 1 章/实验室、旧版实验室）用 headless Chrome 检查：0 个报错、0 个 404、0 个外部主机请求，3D 与字体正常加载。
+- **上线验证（2026-12-19/20）**：GitHub Actions “Deploy static site to GitHub Pages” 已成功发布；此前 9 条中文路由 headless Chrome 检查 0 报错/0 404/0 外部主机请求；第 1–3 章批次后 live-check 扩到 15 条路由（新增 en/de 游戏模电第 1–3 章）同样 0 错误、0 外部主机；线上 `main.js`/`glossary.js` 与本地哈希一致。后续修复与“返回语言选择”链接见 git 记录与 `_review/部署记录-2026-12-19.md`。
 - **仍未实测**：Docker 镜像构建与运行（本机未安装 Docker）、私有服务器真机部署；可在服务器上按上文 `docker compose up -d --build` 验收。

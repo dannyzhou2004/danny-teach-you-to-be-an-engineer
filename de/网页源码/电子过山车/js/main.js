@@ -108,7 +108,7 @@
     $('bPrev').disabled = idx === 0; $('bNext').textContent = idx === steps.length - 1 ? 'Von vorn ansehen' : 'Weiter';
     /* 最后一步：Kapitel-Quiz starten / 去下一章 */
     const last = idx === steps.length - 1, qb = document.querySelector('.qbtns [data-q]');
-    $('cEnd').innerHTML = last ? (window.Summary && Summary.has(CH) ? '<button class="btn" type="button" data-e="s">Kapitelübersicht ansehen</button>' : '') + (qb ? '<button class="btn" type="button" data-e="q">Kapitel-Quiz starten</button>' : '') + (CH < CHAPTERS.length ? `<button class="btn pri" type="button" data-e="n">Nächstes Kapitel: ${CHAPTERS[CH][0]} →</button>` : '<span>Du hast alle Kapitel geschafft!</span>') : '';
+    $('cEnd').innerHTML = last ? (window.Summary && Summary.has(CH) ? '<button class="btn" type="button" data-e="s">Kapitelübersicht ansehen</button>' : '') + (qb ? '<button class="btn" type="button" data-e="q">Kapitel-Quiz starten</button>' : '') + (CH < CHAPTERS.length ? `<button class="btn pri" type="button" data-e="n">Nächstes Kapitel: ${CHAPTERS[CH][0]} →</button>` : '<span>Du hast alle Kapitel geschafft!</span><a class="btn pri" href="' + LANG_HOME + '">← Zurück zur Sprachauswahl</a>') : '';
     $('cEnd').hidden = !last;
     /* 实验室入口：每章第一步和最后一步 */
     { const lv = window.LabView && LabView.viewFor(CH), bx = $('cLab'); if (bx) { bx.hidden = !(lv && (idx === 0 || last)); bx.innerHTML = lv ? '<button class="btn" type="button" data-lab="' + lv + '">Probier die interaktiven Grafiken zum Kapitel aus →</button>' : ''; } }
@@ -141,6 +141,7 @@
   function labelsFor(st) { return $('bLbl').getAttribute('aria-pressed') === 'true' && !fp && !guessing() ? st.labels : []; }
   /* i18n: language switch — keeps chapter & step via ?step=N#chN */
   const LANG = 'de';
+  const LANG_HOME = '../../../';
   const LANG_URLS = { zh: '../../../网页源码/电子过山车/index.html', en: '../../../en/网页源码/电子过山车/index.html', de: '../../../de/网页源码/电子过山车/index.html' };
   function syncLangLinks() {
     var q = '?step=' + (idx + 1) + '#ch' + CH;

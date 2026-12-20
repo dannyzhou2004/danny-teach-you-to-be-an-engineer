@@ -20,7 +20,7 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 
 ![Game Analog Electronics, chapter 8: integrated op-amps, step-by-step 3D walkthrough](docs/images/hero-main-3d.jpg)
 
-> **Translation pilot (P0):** this README and the landing page are available in English and German. The interactive tutorials, the lecture notes and the answers are still being translated (phases P1–P3); links below lead to the original Chinese versions until then.
+> **Translation in progress (P0/P1):** this README, the landing page and the interface plus chapters 1–3 of Game Analog Electronics are available in English and German. Chapters 4–19, LE-EA and the lecture notes and answers are still being translated — links below lead to the original Chinese versions where no translation exists yet.
 
 ## What is this?
 
@@ -30,11 +30,11 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 
 | Site | Subject | What's inside | Open |
 |:--|:--|:--|:--:|
-| **Game Analog Electronics** | Analog electronics | 19 chapters of step-by-step 3D explanations: inside the device → amplifiers → feedback → op-amps → power supply → MOS common source → real-world op-amp use → debugging and measurement → signal conditioning and ADC. Every chapter has interactive figures; the "Lab" button in the top bar opens the common-emitter bench | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
+| **Game Analog Electronics** | Analog electronics | 19 chapters of step-by-step 3D explanations: inside the device → amplifiers → feedback → op-amps → power supply → MOS common source → real-world op-amp use → debugging and measurement → signal conditioning and ADC. Every chapter has interactive figures; the "Lab" button in the top bar opens the common-emitter bench | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
 | **Introduction to Power Electronics and Electrical Drives (LE-EA)** | Power electronics + electrical drives | 11 chapters (0–10) + an H-bridge DC motor four-quadrant drive bench + extra modules (PFC, complete converter systems, gate drive and protection, encoders, V/f and FOC, nameplate duty cycles, …) | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
 | **Analog Electronics Visual Lab (classic)** | Analog electronics · interactive figures | A graphical revision lab keyed to Tong Shibai's *Fundamentals of Analog Electronic Technology* (童诗白《模拟电子技术基础》): common-emitter bench, oscilloscope, load line and Q-point, plus 10 chapters of interactive figures. The new version lives inside "Lab" in Game Analog Electronics | [Open classic](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%A8%A1%E7%94%B5%E5%9B%BE%E8%A7%A3%E5%AE%9E%E9%AA%8C%E5%AE%A4/index.html) |
 
-> Language chooser: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> — 中文: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>zh/ · English: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>en/ · Deutsch: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>de/ ; for local preview see [Quick start](#quick-start).
+> Language chooser: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> — 中文: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/> · English: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/> · Deutsch: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/> ; for local preview see [Quick start](#quick-start).
 
 ## Highlights
 

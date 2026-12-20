@@ -20,7 +20,7 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 
 ![Game Analog Electronics, Kapitel 8: integrierte Operationsverstärker, Schritt für Schritt in 3D](docs/images/hero-main-3d.jpg)
 
-> **Übersetzungspilot (P0):** Diese README und die Startseite gibt es jetzt auf Englisch und Deutsch. Die interaktiven Tutorials, das Skript und die Lösungen werden noch übersetzt (Phasen P1–P3); bis dahin führen die Links unten zu den chinesischen Originalen.
+> **Übersetzung läuft (P0/P1):** Diese README, die Startseite sowie die Oberfläche und die Kapitel 1–3 von Game Analog Electronics gibt es auf Englisch und Deutsch. Kapitel 4–19, LE-EA sowie Skript und Lösungen werden noch übersetzt – wo es noch keine Übersetzung gibt, führen die Links unten zu den chinesischen Originalen.
 
 ## Was ist das?
 
@@ -30,11 +30,11 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 
 | Webseite | Thema | Inhalt | Öffnen |
 |:--|:--|:--|:--:|
-| **Game Analog Electronics** | Analogelektronik | 19 Kapitel Schritt für Schritt in 3D: Inneres des Bauelements → Verstärker → Rückkopplung → Operationsverstärker → Netzteil → MOS-Sourceschaltung → OPV in der Praxis → Fehlersuche und Messung → Signalaufbereitung und ADC. Jedes Kapitel hat interaktive Bilder; über „Labor“ in der Kopfzeile öffnest du den Messplatz für die Emitterschaltung | [Öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
+| **Game Analog Electronics** | Analogelektronik | 19 Kapitel Schritt für Schritt in 3D: Inneres des Bauelements → Verstärker → Rückkopplung → Operationsverstärker → Netzteil → MOS-Sourceschaltung → OPV in der Praxis → Fehlersuche und Messung → Signalaufbereitung und ADC. Jedes Kapitel hat interaktive Bilder; über „Labor“ in der Kopfzeile öffnest du den Messplatz für die Emitterschaltung | [Öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
 | **Einführung in Leistungselektronik und Elektrische Antriebe (LE-EA)** | Leistungselektronik + Antriebstechnik | 11 Kapitel (0–10) + ein Vierquadranten-Prüfstand für den H-Brücken-Gleichstromantrieb + Zusatzmodule (PFC, komplette Umrichter, Ansteuerung und Schutz, Geber, U/f- und FOC-Regelung, Betriebsarten laut Typenschild, …) | [Öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
 | **Analog-Elektronik-Labor (klassische Version)** | Analogelektronik · interaktive Diagramme | Ein grafischer Wiederholungskurs nach Tong Shibai, *Grundlagen der analogen Elektroniktechnik* (童诗白《模拟电子技术基础》): Messplatz für die Emitterschaltung, Oszilloskop, Lastgerade und Arbeitspunkt sowie 10 Kapitel mit interaktiven Diagrammen. Die neue Version steckt im „Labor“ von Game Analog Electronics | [Klassiker öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%A8%A1%E7%94%B5%E5%9B%BE%E8%A7%A3%E5%AE%9E%E9%AA%8C%E5%AE%A4/index.html) |
 
-> Sprachauswahl: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> – 中文: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>zh/ · English: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>en/ · Deutsch: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>de/ ; für die lokale Vorschau siehe [Schnellstart](#schnellstart).
+> Sprachauswahl: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> – 中文: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/> · English: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/> · Deutsch: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/> ; für die lokale Vorschau siehe [Schnellstart](#schnellstart).
 
 ## Highlights
 
