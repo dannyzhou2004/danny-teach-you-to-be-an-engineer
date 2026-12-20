@@ -180,7 +180,7 @@
       q: 'Try it yourself. Go back to the first circuit diagram and adjust the battery.',
       body: 'It’s the same circuit as at the start: <b>battery + diode + light bulb</b>. Adjust the battery voltage (negative = reverse bias) and watch the jack move and the belt and bulb respond.<br>Try this: ① Slowly raise the voltage from 0. When does the bulb start to glow? ② Drag to a negative voltage. The slope rises and the bulb goes out. ③ Raise the voltage to 3 V. Only about 0.7 V drops across the diode, so the slope only goes down that far. The rest of the voltage is across the bulb. Press F to ride along with Little Blue.',
       one: 'Forward bias lowers the slope, so more current flows and the bulb lights up. Reverse bias raises the slope, so almost no current flows.', next: 'Finally, put the marble table and the real crystal side by side.',
-      hard: 'V_S = U_D + I·R，I = I_S(e^{U_D/U_T} − 1)。',
+      hard: 'V_S = U_D + I·R, I = I_S(e^{U_D/U_T} − 1).',
       note: 'The model treats the bulb as a fixed 150 Ω resistor. The jack follows the voltage across the diode.',
       labels: ML2.concat(['mP', 'mN', 'mSlope', 'mJack', 'mBelt', 'mLamp']), cam: cams.wide,
       enter() { mset({ mode: 'joined', V: 0.6, warm: 3, view: { circuit: 'battery', ammeterOn: true, lamp: true } }, { jack: true, belt: true, lamp: true, gate: true }); W.Vsrc = 2; W.solve(); W.pickHero(c => c.x > 2); W.autoHero = true; },

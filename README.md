@@ -32,7 +32,7 @@
 | **电力电子与电气传动入门（LE-EA）** | 电力电子 + 电气传动 | 11 章（0–10）+ H 桥直流电机四象限驱动实验台 + 补充模块（PFC、变频器整机、驱动保护、编码器、V/f 与 FOC、铭牌工作制等） | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
 | **模电图解实验室（旧版）** | 模拟电子 · 交互图 | 参考童诗白《模拟电子技术基础》的图解复习站：共射放大电路实验台、示波器、负载线与 Q 点，以及 10 章交互图。新版已并入《游戏模电》的「实验室」 | [打开旧版](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%A8%A1%E7%94%B5%E5%9B%BE%E8%A7%A3%E5%AE%9E%E9%AA%8C%E5%AE%A4/index.html) |
 
-> 语言选择页：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> ；中文入口：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>zh/ · 英文：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>en/ · 德文：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/>de/ ；本地预览见[快速开始](#快速开始)。
+> 语言选择页：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> ；中文入口：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/> · 英文：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/> · 德文：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/> ；本地预览见[快速开始](#快速开始)。
 
 ## 功能亮点
 
@@ -97,7 +97,7 @@ docker compose up -d --build
 │   └── fonts/                      # Libre Franklin / Archivo（OFL）+ fonts.css
 ├── docs/images/                    # README / 首页截图 & 社交预览图
 ├── docs/i18n/                      # 中-英-德术语表与翻译进度（P0 试点）
-├── zh/ · en/ · de/                  # 三语 landing；中文 landing 已搬到 zh/；en/de 的交互站副本随后加入
+├── zh/ · en/ · de/                  # 三语 landing；中文 landing 在 zh/；en/·de/ 下为两门课与讲义/答案的完整本地化镜像
 ├── deploy/nginx.conf               # 私有服务器 nginx 配置
 ├── Dockerfile · compose.yaml       # 私有服务器一键启动
 ├── .github/workflows/pages.yml     # push main 自动发布 GitHub Pages

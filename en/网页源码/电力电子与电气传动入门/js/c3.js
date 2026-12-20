@@ -94,11 +94,7 @@ App.def('ch3', root => {
     };
     const back = key === 'p-' || key === 'n+';
     return `<svg viewBox="0 0 360 262" role="img" aria-label="H-bridge conduction state"><path d="M40 30 H270 M40 230 H270 M90 30 V112 M90 148 V230 M270 30 V112 M270 148 V230 M90 112 V148 M270 112 V148 M90 130 H158 M202 130 H270 M40 30 V112 M40 148 V230 M26 112 H54 M32 148 H48" stroke="var(--ink)" stroke-width="2" fill="none"/>
-      <path d="M\${P[key].map(p => p.join(' ')).join(' L')}" fill="none" stroke="var(--red)" stroke-width="5" stroke-dasharray="9 10" stroke-linecap="round" opacity=".85"/>
-      \${dev(1, 90, 72)}\${dev(2, 90, 190)}\${dev(3, 270, 72)}\${dev(4, 270, 190)}
-      <circle cx="180" cy="130" r="22" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><text x="180" y="136" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">M</text>
-      <text x="12" y="104" font-size="13" fill="var(--ink)">+</text><text x="8" y="134" font-size="12" fill="var(--mut)">Ud</text>
-      <text x="180" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="\${back ? 'var(--red)' : 'var(--blue)'}">\${back ? 'Energy: motor → DC link' : 'Energy: DC link → motor'}</text></svg>${P[key].map(p => p.join(' ')).join(' L')}" fill="none" stroke="var(--red)" stroke-width="5" stroke-dasharray="9 10" stroke-linecap="round" opacity=".85"/>
+      <path d="M${P[key].map(p => p.join(' ')).join(' L')}" fill="none" stroke="var(--red)" stroke-width="5" stroke-dasharray="9 10" stroke-linecap="round" opacity=".85"/>
       ${dev(1, 90, 72)}${dev(2, 90, 190)}${dev(3, 270, 72)}${dev(4, 270, 190)}
       <circle cx="180" cy="130" r="22" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><text x="180" y="136" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">M</text>
       <text x="12" y="104" font-size="13" fill="var(--ink)">+</text><text x="8" y="134" font-size="12" fill="var(--mut)">Ud</text>

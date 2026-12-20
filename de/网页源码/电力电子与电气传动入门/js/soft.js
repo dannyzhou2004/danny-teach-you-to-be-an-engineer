@@ -77,8 +77,8 @@ var SOFTSTAT = {
     'Effektivwert der Lastspannung': 'der „wirksame“ Druck an der Lampe (bestimmt die Helligkeit)', 'Leistung am 50-Ω-Widerstand': 'die Heizleistung der Lampe', 'Leitdauer pro Periode': 'wie lange die Klapptür pro Periode offen ist'
   },
   ch2: {
-    'Mittelwert Ud': 'die mittlere Druckdifferenz zwischen den Sammelleitungen', 'Welligkeit Spitze–Spitze': 'das Auf und Ab der Druckdifferenz', 'Welligkeit / Mittelwert': 'wie viel das Auf und Ab vom Mittelwert ausmacht', 'Wellenköpfe pro Periode · Welligkeitsfrequenz': 'wie oft pro Periode gewechselt wird · die Frequenz des Auf und Ab',
-    'U_di0': 'die mittlere Druckdifferenz, wenn der Türsteher nicht wartet', 'Mittelwert Udα': 'die mittlere Druckdifferenz', 'Netzleistung (aus dem Netz entnommen)': 'die aus dem Wassernetz entnommene Leistung (negativ = zurück ins Netz)',
+    'Mittelwert Ud': 'die mittlere Druckdifferenz zwischen den Sammelleitungen', 'Mittelwert ≈ 0.9 × 230 V': 'die mittlere Druckdifferenz', 'Mittelwert ≈ 1.35 × 400 V': 'die mittlere Druckdifferenz', 'Welligkeit Spitze–Spitze': 'das Auf und Ab der Druckdifferenz', 'Welligkeit / Mittelwert': 'wie viel das Auf und Ab vom Mittelwert ausmacht', 'Wellenköpfe pro Periode · Welligkeitsfrequenz': 'wie oft pro Periode gewechselt wird · die Frequenz des Auf und Ab',
+    'U_di0': 'die mittlere Druckdifferenz, wenn der Türsteher nicht wartet', 'Mittelwert Udα': 'die mittlere Druckdifferenz', 'Leistung (Entnahme aus dem Netz)': 'die aus dem Wassernetz entnommene Leistung', 'Leistung (negativ = Rückspeisung ins Netz)': 'die zurück ins Wassernetz gespeiste Leistung',
     'Verschiebungsfaktor der Grundschwingung': 'wie genau Wasserstrom und Druck „im Takt“ sind', 'Blindleistung der Grundschwingung': 'der Teil, der hin und her schwappt, ohne Arbeit zu leisten (Blindleistung)'
   },
   ch3: {

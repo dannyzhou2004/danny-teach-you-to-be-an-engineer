@@ -79,7 +79,7 @@
   $('cGuess').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (!b) return; guessed[gKey()] = +b.dataset.g; if (W._gHide) { Object.assign(W.V, W._gHide); W._gHide = null; } ctx.showLabels(labelsFor(steps[idx])); render(); });
   const sup = s => (s || '').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
   /* [6,7,13,14,15,16] → "7–8、14–17" */
-  function rangeTxt(a) { a = [...a].sort((x, y) => x - y); const out = []; let s0 = a[0], p = a[0]; for (let i = 1; i <= a.length; i++) { if (a[i] === p + 1) { p = a[i]; continue; } out.push(s0 === p ? `${s0 + 1}` : `${s0 + 1}–${p + 1}`); s0 = p = a[i]; } return out.join('、'); }
+  function rangeTxt(a) { a = [...a].sort((x, y) => x - y); const out = []; let s0 = a[0], p = a[0]; for (let i = 1; i <= a.length; i++) { if (a[i] === p + 1) { p = a[i]; continue; } out.push(s0 === p ? `${s0 + 1}` : `${s0 + 1}–${p + 1}`); s0 = p = a[i]; } return out.join(', '); }
   function render() {
     const trNote = $('trNote'); if (trNote) trNote.hidden = true;
     const st = steps[idx];
@@ -91,7 +91,7 @@
     $('cQ').textContent = st.q; $('cTitle').textContent = st.title;
     const S2 = k => level === 'easy' && st[k + 'S'] ? st[k + 'S'] : st[k];
     /* why / whyS = [为什么要引入, 有什么用, 工程里解决什么]：只写在新概念第一次出现的那一步 */
-    { const w = S2('why'); $('cWhy').innerHTML = w ? ['Why introduce it?', 'What does it do?', level === 'easy' ? 'Where do we use it?' : 'In engineering'].map((h, i) => w[i] ? `<dt>${h}</dt><dd>${i === 2 ? String(w[i]).split('｜').map(p => '<span class="wl">' + p.replace(/^([^：<]{1,6})：/, '<b>$1：</b>') + '</span>').join('') : w[i]}</dd>` : '').join('') : ''; }
+    { const w = S2('why'); $('cWhy').innerHTML = w ? ['Why introduce it?', 'What does it do?', level === 'easy' ? 'Where do we use it?' : 'In engineering'].map((h, i) => w[i] ? `<dt>${h}</dt><dd>${i === 2 ? String(w[i]).split(/｜|\s+\|\s+/).map(p => '<span class="wl">' + p.replace(/^([^:：<]{1,14})([:：])/, '<b>$1$2</b>') + '</span>').join('') : w[i]}</dd>` : '').join('') : ''; }
     /* 先猜再看：g = { q, o: [选项…], a: 正确选项下标, why }（软核 gS 覆盖其中几项）。错误选项写成这一步"常见误解"里的说法。
        没猜之前：动画暂停、3D 读数隐藏、正文收起；猜完再放。 */
     { const g = guessOf(st); if (g && !guessing()) { const pk = guessed[gKey()]; $('cGuess').innerHTML = `<p class="gq"><b>Your guess:</b>${g.o[pk]} ${pk === g.a ? '<span class="ok">✓ Correct</span>' : '<span class="no">✗ Correct answer:' + g.o[g.a] + '</span>'}</p><p class="gw">${g.why}</p>`; }
@@ -157,7 +157,7 @@
     ctx.showLabels(labelsFor(st));
     if (!fp) ctx.goCam(st.cam);
     render(); $('card').scrollTop = 0; store.set('pos' + CH + level, idx);
-    $('cSpeed').textContent = W.timeScale > 1.01 && !st.play ? `Fast-forward${W.timeScale}×` : '';
+    $('cSpeed').textContent = W.timeScale > 1.01 && !st.play ? `Fast-forward ${W.timeScale}×` : '';
     syncLangLinks();
   }
   $('bPrev').onclick = () => go(idx - 1);

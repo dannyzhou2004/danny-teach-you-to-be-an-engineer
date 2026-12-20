@@ -426,34 +426,51 @@
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   /* 同一个写法可能在不同章节指不同的东西（比如"漂移"）：每章重新挑——先挑限定了本章的条目，再挑不限章节的（后写的优先） */
   const allKey = new Map(); G.forEach((e, i) => { e.id = i; e.k.forEach(k => { if (!allKey.has(k)) allKey.set(k, []); allKey.get(k).push(e); }); });
-  let byKey = new Map(), re = null, chNow = 1;
+  let byKey = new Map(), bySym = new Map(), re = null, reSym = null, chNow = 1;
+  /* Symbols (units, single letters, keys with subscripts) must match exactly in case; ordinary words match case-insensitively. */
+  const isSymKey = k => /_/.test(k) || k.replace(/[^A-Za-z0-9]/g, '').length <= 3 || !/[A-Za-z]/.test(k);
   function build(ch) {
-    chNow = ch; byKey = new Map();
-    /* i18n: pick the best candidate per lower-cased key — chapter-specific first, then primary key (k[0]), then later entry */
-    const best = new Map();
+    chNow = ch; byKey = new Map(); bySym = new Map();
+    /* pick the best candidate per key — chapter-specific first, then primary key (k[0]), then later entry */
+    const bestW = new Map(), bestS = new Map();
     G.forEach(e => {
       const isCh = !!(e.ch && e.ch.includes(ch));
       if (e.ch && !isCh) return;
-      e.k.forEach((k, idx) => { const lk = k.toLowerCase(); const rank = (isCh ? 4000 : 0) - idx; const cur = best.get(lk); if (!cur || rank > cur.rank || (rank === cur.rank && e.id > cur.e.id)) best.set(lk, { e, rank }); });
+      e.k.forEach((k, idx) => {
+        const rank = (isCh ? 4000 : 0) - idx;
+        if (isSymKey(k)) { const cur = bestS.get(k); if (!cur || rank > cur.rank || (rank === cur.rank && e.id > cur.e.id)) bestS.set(k, { e, rank }); }
+        else { const lk = k.toLowerCase(); const cur = bestW.get(lk); if (!cur || rank > cur.rank || (rank === cur.rank && e.id > cur.e.id)) bestW.set(lk, { e, rank }); }
+      });
     });
-    best.forEach((v, k) => byKey.set(k, v.e));
-    const keys = [...byKey.keys()].sort((a, b) => b.length - a.length);
-    // 符号（字母、下标）要求前后不是字母数字下划线，避免把 I_C 里的 C 当成集电极
-    re = new RegExp(keys.map(k => /^[A-Za-z_]/.test(k) || /[A-Za-z_]$/.test(k) ? `(?<![A-Za-z0-9_°])${esc(k)}(?![A-Za-z0-9_])` : esc(k)).join('|'), 'gi');
+    bestW.forEach((v, k) => byKey.set(k, v.e)); bestS.forEach((v, k) => bySym.set(k, v.e));
+    const buildRe = (keys, ci) => { if (!keys.length) return null; return new RegExp(keys.sort((a, b) => b.length - a.length).map(k => /[A-Za-z_]/.test(k[0]) || /[A-Za-z_]$/.test(k) ? `(?<![\\p{L}\\p{N}_°])${esc(k)}(?![\\p{L}\\p{N}_])` : esc(k)).join('|'), ci ? 'giu' : 'gu'); };
+    re = buildRe([...byKey.keys()], true);
+    reSym = buildRe([...bySym.keys()], false);
+  }
+  /* all term matches in a string: word keys case-insensitively, symbol keys case-sensitively; overlapping matches resolved left-to-right, longest first */
+  function matchesOf(s) {
+    const raw = [];
+    if (re) { re.lastIndex = 0; let m; while ((m = re.exec(s))) { const e = byKey.get(m[0].toLowerCase()); if (e) raw.push({ i: m.index, l: m[0].length, e, text: m[0] }); } }
+    if (reSym) { reSym.lastIndex = 0; let m; while ((m = reSym.exec(s))) { const e = bySym.get(m[0]); if (e) raw.push({ i: m.index, l: m[0].length, e, text: m[0] }); } }
+    raw.sort((a, b) => a.i - b.i || b.l - a.l);
+    const out = []; let end = 0;
+    for (const m of raw) { if (m.i >= end) { out.push(m); end = m.i + m.l; } }
+    return out;
   }
   /* 把元素里的术语变成链接；used：本张卡片已经链接过的条目（每个条目只链第一次出现） */
   function linkify(el, used, skipId) {
-    if (!el || !re) return;
+    if (!el || (!re && !reSym)) return;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode.closest('.term, table, button, a') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
     const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const n of nodes) {
-      const s = n.nodeValue; re.lastIndex = 0; let m, last = 0, frag = null;
-      while ((m = re.exec(s))) {
-        const e = byKey.get(m[0].toLowerCase()); if (!e || used.has(e.id) || e.id === skipId) continue;
+      const s = n.nodeValue; const ms = matchesOf(s); if (!ms.length) continue;
+      let last = 0, frag = null;
+      for (const mm of ms) {
+        const e = mm.e; if (!e || used.has(e.id) || e.id === skipId) continue;
         used.add(e.id); frag = frag || document.createDocumentFragment();
-        frag.appendChild(document.createTextNode(s.slice(last, m.index)));
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'term'; b.dataset.g = e.id; b.textContent = m[0]; frag.appendChild(b);
-        last = m.index + m[0].length;
+        frag.appendChild(document.createTextNode(s.slice(last, mm.i)));
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'term'; b.dataset.g = e.id; b.textContent = mm.text; frag.appendChild(b);
+        last = mm.i + mm.l;
       }
       if (frag) { frag.appendChild(document.createTextNode(s.slice(last))); n.parentNode.replaceChild(frag, n); }
     }
@@ -480,6 +497,6 @@
   document.addEventListener('click', ev => { const t = ev.target.closest('.term'); if (t && !ev.target.closest('#gloss')) { ev.stopPropagation(); open(+t.dataset.g, t, false); return; } if (pop && pop.style.display === 'block' && !ev.target.closest('#gloss')) close(); });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') close(); });
   /* 一段文字里第一个认得出的术语（电路图上的字用） */
-  function idOf(s) { if (!re) return null; re.lastIndex = 0; const m = re.exec(s); return m ? byKey.get(m[0].toLowerCase()).id : null; }
+  function idOf(s) { const ms = matchesOf(String(s)); return ms.length ? ms[0].e.id : null; }
   window.Gloss = { build, linkify, open, close, idOf, entries: G };
 })();

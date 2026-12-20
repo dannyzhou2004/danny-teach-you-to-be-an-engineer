@@ -158,7 +158,7 @@
       const byId = {}; Lc.comps.forEach(cp => byId[cp.id] = cp);
       const lead = (a, b) => line([a, b], 6);
       // 电阻：矩形
-      ['RB', 'RC', 'RL'].forEach(id => { const cp = byId[id]; if (cp.cond && !cp.cond()) return; const a = Q(...cp.pa), b = Q(...cp.pb); lead(a, b); const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; c.fillStyle = P.bg; c.strokeStyle = P.ink; c.lineWidth = 6; c.fillRect(mx - 22, my - 60, 44, 120); c.strokeRect(mx - 22, my - 60, 44, 120); text(cp.label === '负载 R_L' ? 'R_L' : cp.label, mx + 40, my, { a: 'left', s: 34, w: 800 }); });
+      ['RB', 'RC', 'RL'].forEach(id => { const cp = byId[id]; if (cp.cond && !cp.cond()) return; const a = Q(...cp.pa), b = Q(...cp.pb); lead(a, b); const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; c.fillStyle = P.bg; c.strokeStyle = P.ink; c.lineWidth = 6; c.fillRect(mx - 22, my - 60, 44, 120); c.strokeRect(mx - 22, my - 60, 44, 120); text(cp.label === 'Last R_L' ? 'R_L' : cp.label, mx + 40, my, { a: 'left', s: 34, w: 800 }); });
       // 电容：两块板
       ['C1', 'C2'].forEach(id => { const cp = byId[id], a = Q(...cp.pa), b = Q(...cp.pb), mx = (a[0] + b[0]) / 2, my = a[1]; lead(a, [mx - 10, my]); lead([mx + 10, my], b); c.lineWidth = 8; c.strokeStyle = P.ink; [mx - 10, mx + 10].forEach(x => { c.beginPath(); c.moveTo(x, my - 40); c.lineTo(x, my + 40); c.stroke(); }); text(cp.label, mx, my - 70, { s: 34, w: 800 }); });
       // 电源 V_CC

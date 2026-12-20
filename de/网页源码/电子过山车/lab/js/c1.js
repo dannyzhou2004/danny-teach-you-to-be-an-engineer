@@ -6,17 +6,17 @@ App.def('ch1', function () {
 
   /* ---- diode ---- */
   const d = U.controls($('c1a'), 'd1', [
-    { k: 'I', label: '工作点 I_D', min: 0.1e-3, max: 20e-3, log: true, v: 5e-3, fmt: v => U.eng(v, 'A') },
-    { k: 'T', label: '温度', min: 0, max: 100, step: 1, v: 25, fmt: v => v + ' °C' }
+    { k: 'I', label: 'Arbeitsstrom I_D', min: 0.1e-3, max: 20e-3, log: true, v: 5e-3, fmt: v => U.eng(v, 'A') },
+    { k: 'T', label: 'Temperatur', min: 0, max: 100, step: 1, v: 25, fmt: v => v + ' °C' }
   ], () => dp.redraw());
   const dp = U.canvas($('p1a'), w => Math.max(260, Math.min(380, w * 0.45)), o => {
     const { ctx } = o, p = par(d.T), p25 = par(25);
     const Vd = p.UT * Math.log(d.I / p.IS + 1), rd = p.UT / d.I, V25 = p25.UT * Math.log(d.I / p25.IS + 1);
     U.stats($('r1a'), [
-      { v: (Vd * 1000).toFixed(0) + ' mV', l: '管压降 U_D' },
-      { v: U.eng(rd, 'Ω'), l: '小信号电阻 r_d = U_T/I_D' },
-      { v: (p.UT * 1000).toFixed(1) + ' mV', l: '热电压 U_T = kT/q' },
-      { v: ((Vd - V25) * 1000).toFixed(0) + ' mV', l: '相对 25 °C 的变化', cls: Math.abs(Vd - V25) > 0.03 ? 'hot' : '' }
+      { v: (Vd * 1000).toFixed(0) + ' mV', l: 'Durchlassspannung U_D' },
+      { v: U.eng(rd, 'Ω'), l: 'Kleinsignalwiderstand r_d = U_T/I_D' },
+      { v: (p.UT * 1000).toFixed(1) + ' mV', l: 'Temperaturspannung U_T = kT/q' },
+      { v: ((Vd - V25) * 1000).toFixed(0) + ' mV', l: 'Änderung gegenüber 25 °C', cls: Math.abs(Vd - V25) > 0.03 ? 'hot' : '' }
     ]);
     const box = { x: 46, y: 10, w: o.w - 58, h: o.h - 38 };
     const F = U.frame(ctx, box, { xr: [0, 0.9], yr: [0, 20], xlabel: 'u_D / V', ylabel: 'i_D / mA' });
@@ -28,9 +28,9 @@ App.def('ch1', function () {
     const sl = 1000 / rd; U.path(ctx, F, [[Vd - d.I * 1000 / sl, 0], [Vd + (20 - d.I * 1000) / sl, 20]], C.claret, 1.6, [10, 5]);
     U.dot(ctx, F, Vd, d.I * 1000, C.claret, 6);
     F.unclip();
-    U.text(ctx, '恒压降模型 0.7 V', F.X(0.7) - 6, F.Y(17), C.mut, 'right', 12);
+    U.text(ctx, 'Konstantspannungsmodell 0,7 V', F.X(0.7) - 6, F.Y(17), C.mut, 'right', 12);
     if (d.T !== 25) U.text(ctx, '25 °C', F.X(V25 - 0.005), F.Y(18), C.mut, 'right', 12);
-    o.cv.setAttribute('aria-label', `二极管伏安特性，I_D=${U.eng(d.I, 'A')} 时 U_D=${(Vd * 1000).toFixed(0)} mV`);
+    o.cv.setAttribute('aria-label', `Diodenkennlinie, bei I_D=${U.eng(d.I, 'A')} ist U_D=${(Vd * 1000).toFixed(0)} mV`);
   });
 
   /* ---- BJT region ---- */
@@ -44,16 +44,16 @@ App.def('ch1', function () {
     const { ctx } = o;
     const IB = Math.max(0, (VCC - 0.7) / b.Rb), Icsat = (VCC - 0.3) / b.Rc, bI = b.beta * IB;
     let IC, UCE, reg, cls;
-    if (IB <= 0) { IC = 0; UCE = VCC; reg = '截止区'; cls = 'mid'; }
-    else if (bI >= Icsat) { IC = Icsat; UCE = 0.3; reg = '饱和区'; cls = 'bad'; }
-    else { IC = bI; UCE = VCC - IC * b.Rc; reg = '放大区'; cls = ''; }
+    if (IB <= 0) { IC = 0; UCE = VCC; reg = 'Sperrbereich'; cls = 'mid'; }
+    else if (bI >= Icsat) { IC = Icsat; UCE = 0.3; reg = 'Sättigungsbereich'; cls = 'bad'; }
+    else { IC = bI; UCE = VCC - IC * b.Rc; reg = 'Verstärkerbereich'; cls = ''; }
     U.stats($('r1b'), [
       { v: U.eng(IB, 'A'), l: 'I_B = (V_CC − 0.7)/R_B' },
-      { v: U.eng(bI, 'A'), l: 'β·I_B（假设放大）' },
+      { v: U.eng(bI, 'A'), l: 'β·I_B (Verstärkung angenommen)' },
       { v: U.eng(Icsat, 'A'), l: 'I_C(sat) = (V_CC − 0.3)/R_C' },
-      { v: U.eng(IC, 'A'), l: '实际 I_C' },
+      { v: U.eng(IC, 'A'), l: 'Tatsächliches I_C' },
       { v: UCE.toFixed(2) + ' V', l: 'U_CE' },
-      { v: `<span class="badge ${cls}">${reg}</span>`, l: bI >= Icsat ? 'β·I_B > I_C(sat) → 饱和' : 'U_CE > 0.3 V → 放大' }
+      { v: `<span class="badge ${cls}">${reg}</span>`, l: bI >= Icsat ? 'β·I_B > I_C(sat) → Sättigung' : 'U_CE > 0,3 V → Verstärkung' }
     ]);
     const ymax = Math.max(Icsat, bI) * 1000 * 1.15 || 1;
     const box = { x: 46, y: 10, w: o.w - 58, h: o.h - 38 };
@@ -71,8 +71,8 @@ App.def('ch1', function () {
     U.path(ctx, F, [[VCC, 0], [0, VCC / b.Rc * 1000]], C.claret, 2);
     U.dot(ctx, F, UCE, IC * 1000, C.teal, 7);
     F.unclip();
-    U.text(ctx, '饱和区', F.X(0.3) + 4, box.y + 30, C.claret, 'left', 12, 600);
-    U.text(ctx, '负载线', F.X(VCC * 0.72), F.Y(VCC * 0.28 / b.Rc * 1000) - 12, C.claret, 'left', 12, 600);
+    U.text(ctx, 'Sättigungsbereich', F.X(0.3) + 4, box.y + 30, C.claret, 'left', 12, 600);
+    U.text(ctx, 'Lastgerade', F.X(VCC * 0.72), F.Y(VCC * 0.28 / b.Rc * 1000) - 12, C.claret, 'left', 12, 600);
     U.text(ctx, 'i_B = ' + U.eng(IB, 'A'), box.x + box.w - 6, F.Y(Math.min(bI * 1000, ymax * 0.95)) + 12, C.gold, 'right', 12, 600);
   });
 });

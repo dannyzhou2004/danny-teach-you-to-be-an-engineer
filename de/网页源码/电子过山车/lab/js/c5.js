@@ -2,10 +2,10 @@
 App.def('ch5', function () {
   const $ = id => document.getElementById(id), C = U.C;
   const s = U.controls($('c5a'), 'b5', [
-    { k: 'Am', label: '中频增益', min: 0, max: 80, step: 1, v: 40, fmt: v => v + ' dB' },
-    { k: 'fL', label: '下限 f_L', min: 1, max: 10e3, log: true, v: 20, fmt: v => U.eng(v, 'Hz') },
-    { k: 'fH', label: '上限 f_H', min: 1e3, max: 10e6, log: true, v: 200e3, fmt: v => U.eng(v, 'Hz') },
-    { k: 'fp', label: '探针频率', min: 0.1, max: 100e6, log: true, v: 2e6, fmt: v => U.eng(v, 'Hz') }
+    { k: 'Am', label: 'Mittelbandverstärkung', min: 0, max: 80, step: 1, v: 40, fmt: v => v + ' dB' },
+    { k: 'fL', label: 'Untere Grenzfrequenz f_L', min: 1, max: 10e3, log: true, v: 20, fmt: v => U.eng(v, 'Hz') },
+    { k: 'fH', label: 'Obere Grenzfrequenz f_H', min: 1e3, max: 10e6, log: true, v: 200e3, fmt: v => U.eng(v, 'Hz') },
+    { k: 'fp', label: 'Sondenfrequenz', min: 0.1, max: 100e6, log: true, v: 2e6, fmt: v => U.eng(v, 'Hz') }
   ], draw);
   const H = f => { const re1 = 1, im1 = -s.fL / f, re2 = 1, im2 = f / s.fH; const m = Math.pow(10, s.Am / 20) / (Math.hypot(re1, im1) * Math.hypot(re2, im2)); const ph = -180 - Math.atan2(im1, re1) * 180 / Math.PI - Math.atan2(im2, re2) * 180 / Math.PI; return { db: 20 * Math.log10(m), ph }; };
   const fr = [0.1, 1e8];
@@ -32,10 +32,10 @@ App.def('ch5', function () {
   function draw() {
     const h = H(s.fp);
     U.stats($('r5a'), [
-      { v: h.db.toFixed(1) + ' dB', l: '探针处 20lg|A_u|' },
-      { v: h.ph.toFixed(1) + '°', l: '探针处相位（中频 −180°）' },
-      { v: (h.db - s.Am).toFixed(1) + ' dB', l: '相对中频' },
-      { v: U.eng(s.fH - s.fL, 'Hz'), l: '通频带 f_H − f_L' }
+      { v: h.db.toFixed(1) + ' dB', l: '20lg|A_u| bei der Sonde' },
+      { v: h.ph.toFixed(1) + '°', l: 'Phase bei der Sonde (Mittelband −180°)' },
+      { v: (h.db - s.Am).toFixed(1) + ' dB', l: 'Relativ zum Mittelband' },
+      { v: U.eng(s.fH - s.fL, 'Hz'), l: 'Bandbreite f_H − f_L' }
     ]);
     mag.redraw(); pha.redraw();
   }
@@ -47,11 +47,11 @@ App.def('ch5', function () {
     const gm = 1e-3 / 0.026, rbe = 100 / gm, K = gm * m.RL, CM = (1 + K) * 2e-12, Ct = 20e-12 + CM, R = rbe * 700 / (rbe + 700), fH = 1 / (2 * Math.PI * R * Ct), A = rbe / (700 + rbe) * K;
     U.stats($('r5b'), [
       { v: K.toFixed(1), l: '|K| = g_m·R_L\'' },
-      { v: U.eng(CM, 'F'), l: '密勒电容 (1+|K|)·C_μ', cls: 'hot' },
-      { v: U.eng(Ct, 'F'), l: '输入总电容 C_π\'' },
-      { v: U.eng(fH, 'Hz'), l: '上限频率 f_H' },
+      { v: U.eng(CM, 'F'), l: 'Miller-Kapazität (1+|K|)·C_μ', cls: 'hot' },
+      { v: U.eng(Ct, 'F'), l: 'Gesamte Eingangskapazität C_π\'' },
+      { v: U.eng(fH, 'Hz'), l: 'Obere Grenzfrequenz f_H' },
       { v: A.toFixed(1), l: '|A_usm|' },
-      { v: U.eng(A * fH, 'Hz'), l: '增益带宽积' }
+      { v: U.eng(A * fH, 'Hz'), l: 'Gain-Bandwidth-Produkt (GBW)' }
     ]);
   }
   mill();

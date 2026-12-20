@@ -155,22 +155,29 @@
     }
     const out = []; let cur = ''; for (const ch of str) { cur += ch; if (cur.length >= n && /[，、；：。 ）)]/.test(ch)) { out.push(cur); cur = ''; } else if (cur.length >= n + 4) { out.push(cur); cur = ''; } } if (cur) out.push(cur); return out;
   };
+  const wrapBy = (s, max) => { const str = String(s); const out = []; let cur = ''; for (const w of str.split(/\s+/)) { if (!w) continue; if (!cur) { } else if ((cur + ' ' + w).length <= max) { cur += ' ' + w; continue; } else { out.push(cur); cur = ''; } if (w.length > max) { let rest = w; while (rest.length > max) { out.push(rest.slice(0, max)); rest = rest.slice(max); } cur = rest; } else cur = w; } if (cur) out.push(cur); return out.length ? out : ['']; };
   function svg(ch, soft) {
     const c = D[ch]; if (!c) return '';
+    const W = 220, gx = 46, gy = 40;
     const lines = c.f.map(fr => wrapT(soft && fr.s ? fr.s : fr.d, 14));
+    const titleLines = c.f.map(fr => wrapBy(fr.t, Math.max(8, Math.floor((W - 56) / 8.4))));
     const maxL = Math.max(...lines.map(l => l.length));
-    const n = c.f.length, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), W = 220, H = (soft ? 130 : 170) + Math.max(0, maxL - 4) * 20, gx = 46, gy = 40;
-    const w = cols * W + (cols - 1) * gx + 20, h = rows * H + (rows - 1) * gy + 60;
-    let g = `<text x="${w / 2}" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">${esc(c.t)}</text>`;
-    const pos = i => { const r = Math.floor(i / cols), cc = r % 2 ? cols - 1 - (i % cols) : i % cols; return [10 + cc * (W + gx), 50 + r * (H + gy)]; };   // 蛇形排列：第二行从右往左，箭头不交叉
+    const maxTL = Math.max(...titleLines.map(l => l.length));
+    const n = c.f.length, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), H = (soft ? 130 : 170) + Math.max(0, maxL - 4) * 20 + Math.max(0, maxTL - 1) * 19;
+    const w = cols * W + (cols - 1) * gx + 20;
+    const chLines = wrapBy(c.t, Math.max(12, Math.floor((w - 24) / 11.2)));
+    const topExtra = (chLines.length - 1) * 26;
+    const h = rows * H + (rows - 1) * gy + 60 + topExtra;
+    let g = chLines.map((ln, j) => `<text x="${w / 2}" y="${30 + j * 26}" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">${esc(ln)}</text>`).join('');
+    const pos = i => { const r = Math.floor(i / cols), cc = r % 2 ? cols - 1 - (i % cols) : i % cols; return [10 + cc * (W + gx), 50 + topExtra + r * (H + gy)]; };   // 蛇形排列：第二行从右往左，箭头不交叉
     c.f.forEach((fr, i) => {
       const [x, y] = pos(i);
       g += `<g transform="translate(${x},${y})"><rect width="${W}" height="${H}" rx="12" fill="var(--sumbg,#fffdf8)" stroke="currentColor" stroke-opacity=".25"/>`;
       g += `<circle cx="22" cy="22" r="13" fill="#1f5fe0"/><text x="22" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${i + 1}</text>`;
       g += `<g transform="translate(${W - 34},24)" fill="currentColor" color="currentColor">${ic(fr.k)}</g>`;
-      g += `<text x="42" y="28" font-size="15" font-weight="800" fill="currentColor">${esc(fr.t)}</text>`;
-      lines[i].forEach((ln, j) => { g += `<text x="14" y="${58 + j * 20}" font-size="13.5" fill="currentColor" fill-opacity=".85">${esc(ln)}</text>`; });
-      if (fr.f && !soft) g += `<rect x="10" y="${H - 38}" width="${W - 20}" height="28" rx="6" fill="#1f5fe0" fill-opacity=".09"/><text x="${W / 2}" y="${H - 19}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1f5fe0">${sup(fr.f)}</text>`;
+      titleLines[i].forEach((ln, j) => { g += `<text x="42" y="${28 + j * 18}" font-size="15" font-weight="800" fill="currentColor">${esc(ln)}</text>`; });
+      lines[i].forEach((ln, j) => { g += `<text x="14" y="${58 + (titleLines[i].length - 1) * 18 + j * 20}" font-size="13.5" fill="currentColor" fill-opacity=".85">${esc(ln)}</text>`; });
+      if (fr.f && !soft) { const fsz = fr.f.length > 30 ? 11 : fr.f.length > 24 ? 12 : 13.5; g += `<rect x="10" y="${H - 38}" width="${W - 20}" height="28" rx="6" fill="#1f5fe0" fill-opacity=".09"/><text x="${W / 2}" y="${H - 19}" text-anchor="middle" font-size="${fsz}" font-weight="700" fill="#1f5fe0">${sup(fr.f)}</text>`; }
       g += '</g>';
       if (i < n - 1) { const [x2, y2] = pos(i + 1); let a, b;
         if (y2 === y) { const dir = x2 > x ? 1 : -1; a = [dir > 0 ? x + W + 4 : x - 4, y + H / 2]; b = [dir > 0 ? x2 - 6 : x2 + W + 6, y2 + H / 2]; }

@@ -259,7 +259,7 @@
           const Xs = i => X0 + i / 300 * PW, Ys = v => Y0 - v / ymax * PH;
           c.lineWidth = 9; c.strokeStyle = '#c2410c'; c.beginPath(); sc.forEach((s, i) => i ? c.lineTo(Xs(i), Ys(s[2] * W.chart.betaDraw)) : c.moveTo(Xs(i), Ys(s[2] * W.chart.betaDraw))); c.stroke();
           c.strokeStyle = '#1f5fe0'; c.lineWidth = 5; c.setLineDash([22, 14]); c.beginPath(); sc.forEach((s, i) => i ? c.lineTo(Xs(i), Ys(s[1])) : c.moveTo(Xs(i), Ys(s[1]))); c.stroke(); c.setLineDash([]);
-          c.font = '800 32px sans-serif'; c.fillStyle = '#c2410c'; c.fillText(MOS ? 'g_m × Δu_GS + I_D0' : `β × i_B（β = ${W.chart.betaDraw.toFixed(0)}）`, X0 + 20, 100); c.fillStyle = '#1f5fe0'; c.fillText('i_C (dashed)', X0 + 470, 100);
+          c.font = '800 32px sans-serif'; c.fillStyle = '#c2410c'; c.fillText(MOS ? 'g_m × Δu_GS + I_D0' : `β × i_B (β = ${W.chart.betaDraw.toFixed(0)})`, X0 + 20, 100); c.fillStyle = '#1f5fe0'; c.fillText('i_C (dashed)', X0 + 470, 100);
           c.fillStyle = mut; c.font = '700 30px sans-serif'; c.fillText('time →', X0 + PW - 120, Y0 + 56);
         }
       }

@@ -18,9 +18,9 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 
 </div>
 
-![Game Analog Electronics, Kapitel 8: integrierte Operationsverstärker, Schritt für Schritt in 3D](docs/images/hero-main-3d.jpg)
+![Analog-Elektronik zum Spielen, Kapitel 8: integrierte Operationsverstärker, Schritt für Schritt in 3D](docs/images/hero-main-3d.jpg)
 
-> **Übersetzungen:** Diese README, die Startseite, beide interaktiven Tutorials (Game Analog Electronics – 19 Kapitel; LE-EA – 11 Kapitel + Labor) sowie die 20 Skriptkapitel und 11 Lösungskapitel gibt es auf Englisch und Deutsch. Die chinesischen Originale bleiben im Repository-Stamm. Die Links unten zeigen auf die deutsche Ausgabe; die chinesischen Originale sind über die Sprachauswahl verlinkt.
+> **Übersetzungen:** Diese README, die Startseite, beide interaktiven Tutorials (Analog-Elektronik zum Spielen – 19 Kapitel; LE-EA – 11 Kapitel + Labor) sowie die 20 Skriptkapitel und 11 Lösungskapitel gibt es auf Englisch und Deutsch. Die chinesischen Originale bleiben im Repository-Stamm. Die Links unten zeigen auf die deutsche Ausgabe; die chinesischen Originale sind über die Sprachauswahl verlinkt.
 
 ## Was ist das?
 
@@ -30,9 +30,9 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 
 | Webseite | Thema | Inhalt | Öffnen |
 |:--|:--|:--|:--:|
-| **Game Analog Electronics** | Analogelektronik | 19 Kapitel Schritt für Schritt in 3D: Inneres des Bauelements → Verstärker → Rückkopplung → Operationsverstärker → Netzteil → MOS-Sourceschaltung → OPV in der Praxis → Fehlersuche und Messung → Signalaufbereitung und ADC. Jedes Kapitel hat interaktive Bilder; über „Labor“ in der Kopfzeile öffnest du den Messplatz für die Emitterschaltung | [Öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
+| **Analog-Elektronik zum Spielen** | Analogelektronik | 19 Kapitel Schritt für Schritt in 3D: Inneres des Bauelements → Verstärker → Rückkopplung → Operationsverstärker → Netzteil → MOS-Sourceschaltung → OPV in der Praxis → Fehlersuche und Messung → Signalaufbereitung und ADC. Jedes Kapitel hat interaktive Bilder; über „Labor“ in der Kopfzeile öffnest du den Messplatz für die Emitterschaltung | [Öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
 | **Einführung in Leistungselektronik und Elektrische Antriebe (LE-EA)** | Leistungselektronik + Antriebstechnik | 11 Kapitel (0–10) + ein Vierquadranten-Prüfstand für den H-Brücken-Gleichstromantrieb + Zusatzmodule (PFC, komplette Umrichter, Ansteuerung und Schutz, Geber, U/f- und FOC-Regelung, Betriebsarten laut Typenschild, …) | [Öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
-| **Analog-Elektronik-Labor (klassische Version)** | Analogelektronik · interaktive Diagramme | Ein grafischer Wiederholungskurs nach Tong Shibai, *Grundlagen der analogen Elektroniktechnik* (童诗白《模拟电子技术基础》): Messplatz für die Emitterschaltung, Oszilloskop, Lastgerade und Arbeitspunkt sowie 10 Kapitel mit interaktiven Diagrammen. Die neue Version steckt im „Labor“ von Game Analog Electronics | [Klassiker öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%A8%A1%E7%94%B5%E5%9B%BE%E8%A7%A3%E5%AE%9E%E9%AA%8C%E5%AE%A4/index.html) |
+| **Analog-Elektronik-Labor (klassische Version)** | Analogelektronik · interaktive Diagramme | Ein grafischer Wiederholungskurs nach Tong Shibai, *Grundlagen der analogen Elektroniktechnik* (童诗白《模拟电子技术基础》): Messplatz für die Emitterschaltung, Oszilloskop, Lastgerade und Arbeitspunkt sowie 10 Kapitel mit interaktiven Diagrammen. Die neue Version steckt im „Labor“ von Analog-Elektronik zum Spielen | [Klassiker öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/lab/index.html) |
 
 > Sprachauswahl: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> – 中文: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/> · English: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/> · Deutsch: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/> ; für die lokale Vorschau siehe [Schnellstart](#schnellstart).
 
@@ -41,7 +41,7 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 - **Erst das Warum, dann das Wie** – jedes neue Konzept beginnt mit „Warum brauchen wir das / Was bringt es / Wo in der Technik?“ und holt die Idee in Alltag und Industrie zurück.
 - **Soft-Core und Hard-Core jederzeit umschalten** – Soft-Core arbeitet mit Vergleichen und ohne lange Herleitungen; Hard-Core gibt dir Formeln, Herleitungen und Beispiele und vergleicht, wie Lehrbücher verschiedener Länder schreiben.
 - **Erst raten, dann sehen** – an wichtigen Stellen rätst du zuerst (die Optionen sind die typischen Missverständnisse); sobald du antwortest, läuft die Animation von selbst weiter.
-- **19 Kapitel Schritt für Schritt in 3D** – Game Analog Electronics stellt die Platine mit „Spannung = Höhe“ aufrecht hin, mit Oszilloskop, kleinem Schaltplanfenster und ziehbarer Sandbox.
+- **19 Kapitel Schritt für Schritt in 3D** – Analog-Elektronik zum Spielen stellt die Platine mit „Spannung = Höhe“ aufrecht hin, mit Oszilloskop, kleinem Schaltplanfenster und ziehbarer Sandbox.
 - **11 Kapitel LE-EA + der H-Brücken-Prüfstand** – die Energiekette vom Netz bis zum Rad; zieh das Tastverhältnis und die Last und beobachte Vierquadrantenbetrieb und generatorisches Bremsen.
 - **Skript und Lösungen** – 20 Skriptkapitel zur Analogelektronik + 11 Lösungskapitel (Markdown; [Skript-Index](de/模电讲义/README.md), [Lösungs-Index](de/模电答案/README.md)).
 - **Offline-fähig und selbst hostbar** – three.js 0.160.0 und die Schriften Libre Franklin / Archivo liegen alle in `assets/`; ein einziges `docker compose up` bringt das Ganze auf deinem eigenen Server zum Laufen.
@@ -88,7 +88,7 @@ Mehr dazu (GitHub Pages, nginx-Konfiguration, bekannte Hinweise) in [PUBLISHING.
 .
 ├── index.html                      # Einstieg für GitHub Pages (Sprachauswahl: / → zh/ en/ de/)
 ├── 网页源码/
-│   ├── 电子过山车/                  # Game Analog Electronics, 19 Kapitel (3D Schritt für Schritt)
+│   ├── 电子过山车/                  # Analog-Elektronik zum Spielen, 19 Kapitel (3D Schritt für Schritt)
 │   │   └── lab/                    # eingebettetes Analog-Elektronik-Labor
 │   ├── 电力电子与电气传动入门/       # LE-EA: 11 Kapitel + H-Brücken-Prüfstand + Zusatzmodule
 │   └── 模电图解实验室/               # klassischer Labor-Eingang
@@ -98,7 +98,7 @@ Mehr dazu (GitHub Pages, nginx-Konfiguration, bekannte Hinweise) in [PUBLISHING.
 │   ├── vendor/three.min.js         # selbst gehostetes three.js 0.160.0 (MIT)
 │   └── fonts/                      # Libre Franklin / Archivo (OFL) + fonts.css
 ├── docs/images/                    # Screenshots für README / Startseite & Social Preview
-├── zh/ · en/ · de/                  # dreisprachige Startseiten (zh-Startseite liegt jetzt in zh/; EN/DE-Seitenkopien folgen)
+├── zh/ · en/ · de/                  # dreisprachige Startseiten (zh-Startseite in zh/; en/ und de/ enthalten die vollständigen lokalisierten Spiegel)
 ├── docs/i18n/glossary.md           # Glossar Chinesisch–Englisch–Deutsch
 ├── deploy/nginx.conf               # nginx-Konfiguration für einen privaten Server
 ├── Dockerfile · compose.yaml       # Selbst-Hosting mit einem Befehl

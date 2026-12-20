@@ -7,8 +7,8 @@ App.def('lab', function (root) {
   /* ---------- schematic ---------- */
   const res = (x, y, w, h, id) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>` + (id ? '' : '');
   $('labSch').innerHTML = `
-<svg viewBox="0 0 520 400" role="img" aria-label="固定偏置共射放大电路原理图，带实时电流动画">
-<title>共射放大电路</title>
+<svg viewBox="0 0 520 400" role="img" aria-label="Fixed-bias common-emitter amplifier schematic with real-time current animation">
+<title>Common-emitter amplifier</title>
 <g fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
   <path d="M190 40 H470"/>
   <path d="M200 40 V80 M200 150 V240 H244"/>
@@ -44,7 +44,7 @@ ${res(186, 80, 28, 70)}${res(286, 70, 28, 70)}${res(416, 226, 28, 70)}${res(84, 
   <text x="312" y="234" font-weight="600" id="lsBeta">β=100</text>
   <text x="192" y="206" text-anchor="end" font-size="13" id="lsUB">U_B</text>
   <text x="308" y="162" font-size="13" id="lsUC">U_C</text>
-  <text x="270" y="312" text-anchor="middle" font-size="14" font-weight="600" id="lsReg">放大区</text>
+  <text x="270" y="312" text-anchor="middle" font-size="14" font-weight="600" id="lsReg">Forward-active region</text>
   <text x="340" y="70" font-size="14" fill="var(--claret)" id="lsIc">i_C</text>
   <text x="192" y="176" text-anchor="end" font-size="13" fill="var(--gold)" id="lsIb">i_B</text>
 </g>
@@ -57,7 +57,7 @@ ${res(186, 80, 28, 70)}${res(286, 70, 28, 70)}${res(416, 226, 28, 70)}${res(84, 
     { k: 'Rc', label: 'R_c', min: 1e3, max: 10e3, log: true, v: 3e3, fmt: fo },
     { k: 'RL', label: 'R_L', min: 1e3, max: 100e3, log: true, v: 3e3, fmt: fo },
     { k: 'b', label: 'β', min: 50, max: 250, step: 1, v: 100, fmt: v => String(v) },
-    { k: 'Us', label: '信号 U_sm', min: 2e-3, max: 0.5, log: true, v: 0.02, fmt: v => U.eng(v, 'V') }
+    { k: 'Us', label: 'Signal U_sm', min: 2e-3, max: 0.5, log: true, v: 0.02, fmt: v => U.eng(v, 'V') }
   ], () => { setPreset(null); recalc(); });
   const presets = {
     normal: { Rb: 565e3, Rc: 3e3, RL: 3e3, b: 100, Us: 0.02 },
@@ -104,13 +104,13 @@ ${res(186, 80, 28, 70)}${res(286, 70, 28, 70)}${res(416, 226, 28, 70)}${res(84, 
     let state, cls;
     const staticSat = UCEQ < 0.5, staticCut = ICQ < 20e-6;
     const sClip = minUce < 0.3, cClip = minIc < 0.06 * ICQ;
-    if (staticSat) { state = 'Q 点已在饱和区'; cls = 'bad'; }
-    else if (staticCut) { state = 'Q 点已在截止区'; cls = 'bad'; }
-    else if (sClip && cClip) { state = '双向削波：输入过大'; cls = 'bad'; }
-    else if (sClip) { state = '饱和失真：输出底部削平'; cls = 'bad'; }
-    else if (cClip) { state = '截止失真：输出顶部削平'; cls = 'bad'; }
-    else if (thd > 0.05) { state = '非线性失真：输入特性弯曲'; cls = 'mid'; }
-    else { state = '线性放大'; cls = ''; }
+    if (staticSat) { state = 'Q-point already in saturation region'; cls = 'bad'; }
+    else if (staticCut) { state = 'Q-point already in cutoff region'; cls = 'bad'; }
+    else if (sClip && cClip) { state = 'Bidirectional clipping: input too large'; cls = 'bad'; }
+    else if (sClip) { state = 'Saturation distortion: bottom of output clipped'; cls = 'bad'; }
+    else if (cClip) { state = 'Cutoff distortion: top of output clipped'; cls = 'bad'; }
+    else if (thd > 0.05) { state = 'Nonlinear distortion: input characteristic curves'; cls = 'mid'; }
+    else { state = 'Linear amplification'; cls = ''; }
     S = { Rb, Rc, RL, b, Us, IB, UBQ, UCEQ, ICQ, ui, uo, ic, ib, uce, ube, il, RLp, rbe, Auth, Uomth, H1, I1, harm, thd, state, cls, sClip, cClip, staticSat, staticCut, fB, sat };
     report();
     scope.redraw(); outp.redraw(); inp.redraw();
@@ -123,23 +123,23 @@ ${res(186, 80, 28, 70)}${res(286, 70, 28, 70)}${res(416, 226, 28, 70)}${res(84, 
     $('lsBeta').textContent = 'β=' + s.b;
     $('lsUB').textContent = 'U_B=' + s.UBQ.toFixed(2) + ' V'; $('lsUC').textContent = 'U_C=' + s.UCEQ.toFixed(2) + ' V';
     U.stats($('labStats'), [
-      { v: U.eng(s.IB, 'A'), l: '静态 I_BQ' },
-      { v: U.eng(s.ICQ, 'A'), l: '静态 I_CQ' },
-      { v: s.UCEQ.toFixed(2) + ' V', l: '静态 U_CEQ', cls: s.UCEQ < 1 ? 'hot' : '' },
+      { v: U.eng(s.IB, 'A'), l: 'Quiescent I_BQ' },
+      { v: U.eng(s.ICQ, 'A'), l: 'Quiescent I_CQ' },
+      { v: s.UCEQ.toFixed(2) + ' V', l: 'Quiescent U_CEQ', cls: s.UCEQ < 1 ? 'hot' : '' },
       { v: U.eng(s.rbe, 'Ω'), l: 'r_be = r_bb\' + (1+β)U_T/I_EQ' },
-      { v: s.Auth.toFixed(1), l: '理论 A_u = −βR_L\'/r_be' },
-      { v: (-s.H1 / s.I1).toFixed(1), l: '仿真 A_u（基波）' },
-      { v: s.Uomth.toFixed(2) + ' V', l: '理论 U_om（不失真峰值）' },
-      { v: (s.thd * 100).toFixed(1) + '%', l: '总谐波失真 THD', cls: s.thd > 0.05 ? 'hot' : 'ok' }
+      { v: s.Auth.toFixed(1), l: 'Theoretical A_u = −βR_L\'/r_be' },
+      { v: (-s.H1 / s.I1).toFixed(1), l: 'Simulated A_u (fundamental)' },
+      { v: s.Uomth.toFixed(2) + ' V', l: 'Theoretical U_om (undistorted peak)' },
+      { v: (s.thd * 100).toFixed(1) + '%', l: 'Total harmonic distortion THD', cls: s.thd > 0.05 ? 'hot' : 'ok' }
     ]);
-    $('labSpec').innerHTML = s.harm.map((h, i) => `<div style="height:${Math.min(100, h / 0.3 * 100)}%;background:${h > 0.05 ? 'var(--claret)' : 'var(--teal)'}"><em>${(h * 100).toFixed(1)}%</em><span>${i + 2} 次</span></div>`).join('');
+    $('labSpec').innerHTML = s.harm.map((h, i) => `<div style="height:${Math.min(100, h / 0.3 * 100)}%;background:${h > 0.05 ? 'var(--claret)' : 'var(--teal)'}"><em>${(h * 100).toFixed(1)}%</em><span>Harmonic ${i + 2}</span></div>`).join('');
     const lim1 = s.UCEQ - 0.3, lim2 = s.ICQ * s.RLp;
     let t;
-    if (s.staticSat) t = `R_b 太小，静态基极电流 ${U.eng(s.IB, 'A')} 使 β·I_B 超过 R_c 能提供的最大电流 V_CC/R_c = ${U.eng(VCC / s.Rc, 'A')}，管子没有信号时就已饱和。增大 R_b。`;
-    else if (s.sClip || s.cClip) t = `能输出的不失真峰值由两个余量决定：往下（饱和方向）U_CEQ − U_CES ≈ ${lim1.toFixed(2)} V，往上（截止方向）I_CQ·R_L' ≈ ${lim2.toFixed(2)} V。` +
-      (lim1 < lim2 ? ' 饱和余量更小 → Q 点偏高，应增大 R_b。' : ' 截止余量更小 → Q 点偏低，应减小 R_b。') + ' 点"最佳 Q 点"让两者相等，再减小输入幅度。';
-    else if (s.thd > 0.05) t = '没有削顶，但发射结是指数特性：输入正半周 i_B 增加得比负半周减少得多，输出负半周（波形下半部）明显更大。这就是为什么实际电路要在发射极串一段不旁路的 R_e（局部负反馈）。';
-    else t = `工作点在放大区中部。理论增益 ${s.Auth.toFixed(1)} 与仿真基波增益 ${(-s.H1 / s.I1).toFixed(1)} 基本一致；仍有 ${(s.thd * 100).toFixed(1)}% 的失真来自发射结的指数特性。试试加大信号，看先碰到哪一边。`;
+    if (s.staticSat) t = `R_b is too small: the quiescent base current ${U.eng(s.IB, 'A')} makes β·I_B exceed the maximum current R_c can supply, V_CC/R_c = ${U.eng(VCC / s.Rc, 'A')}, so the transistor is already saturated with no signal applied. Increase R_b.`;
+    else if (s.sClip || s.cClip) t = `The undistorted peak the stage can deliver is set by two margins: downward (toward saturation) U_CEQ − U_CES ≈ ${lim1.toFixed(2)} V, and upward (toward cutoff) I_CQ·R_L' ≈ ${lim2.toFixed(2)} V.` +
+      (lim1 < lim2 ? ' The saturation margin is smaller → the Q-point is too high; increase R_b.' : ' The cutoff margin is smaller → the Q-point is too low; decrease R_b.') + ' Click "Best Q-Point" to make the two equal, then reduce the input amplitude.';
+    else if (s.thd > 0.05) t = 'There is no clipping, but the emitter junction is exponential: in the positive input half-cycle i_B increases more than it decreases in the negative half-cycle, so the negative output half-cycle (the bottom of the waveform) is noticeably larger. That is why a practical circuit puts an unbypassed R_e in the emitter (local negative feedback).';
+    else t = `The operating point sits near the middle of the forward-active region. The theoretical gain ${s.Auth.toFixed(1)} and the simulated fundamental gain ${(-s.H1 / s.I1).toFixed(1)} agree closely; the remaining ${(s.thd * 100).toFixed(1)}% distortion comes from the exponential emitter junction. Try increasing the signal and see which side hits first.`;
     $('labTake').textContent = t;
   }
 
@@ -166,8 +166,8 @@ ${res(186, 80, 28, 70)}${res(286, 70, 28, 70)}${res(416, 226, 28, 70)}${res(84, 
     ctx.restore();
     ctx.fillStyle = SC.y1; ctx.font = '600 12px ' + U.FONT; ctx.textBaseline = 'middle'; ctx.fillText('1▸', box.x + 2, y1);
     ctx.fillStyle = SC.y2; ctx.fillText('2▸', box.x + 2, y2);
-    ctx.fillStyle = 'rgba(255,122,156,.95)'; ctx.textAlign = 'right'; ctx.fillText('截止限', box.x + box.w - 4, y2 - (s.ICQ * s.RLp) / d2 * dv - 9); ctx.fillText('饱和限', box.x + box.w - 4, y2 + (s.UCEQ - 0.3) / d2 * dv + 9);
-    o.cv.setAttribute('aria-label', `示波器：输入幅度 ${U.eng(s.I1, 'V')}，输出基波幅度 ${U.eng(s.H1, 'V')}，状态 ${s.state}`);
+    ctx.fillStyle = 'rgba(255,122,156,.95)'; ctx.textAlign = 'right'; ctx.fillText('Cutoff limit', box.x + box.w - 4, y2 - (s.ICQ * s.RLp) / d2 * dv - 9); ctx.fillText('Saturation limit', box.x + box.w - 4, y2 + (s.UCEQ - 0.3) / d2 * dv + 9);
+    o.cv.setAttribute('aria-label', `Oscilloscope: input amplitude ${U.eng(s.I1, 'V')}, output fundamental amplitude ${U.eng(s.H1, 'V')}, state ${s.state}`);
   });
 
   /* ---------- output characteristics ---------- */
@@ -192,10 +192,10 @@ ${res(186, 80, 28, 70)}${res(286, 70, 28, 70)}${res(416, 226, 28, 70)}${res(84, 
     U.dot(ctx, F, s.UCEQ, s.ICQ * 1000, C.ink, 6);
     const kk = Math.floor(k) % N; U.dot(ctx, F, s.uce[kk], s.ic[kk] * 1000, C.claret, 7);
     F.unclip();
-    U.text(ctx, '饱和区', F.X(0.3) + 4, box.y + 34, C.claret, 'left', 12, 600);
-    U.text(ctx, '截止区', box.x + box.w * 0.5, F.Y(ymax * 0.025) - 8, C.mut, 'left', 11, 600);
+    U.text(ctx, 'Saturation region', F.X(0.3) + 4, box.y + 34, C.claret, 'left', 12, 600);
+    U.text(ctx, 'Cutoff region', box.x + box.w * 0.5, F.Y(ymax * 0.025) - 8, C.mut, 'left', 11, 600);
     U.text(ctx, 'Q', F.X(s.UCEQ) + 9, F.Y(s.ICQ * 1000) - 10, C.ink, 'left', 14, 800);
-    o.cv.setAttribute('aria-label', `输出特性曲线，Q 点 U_CEQ=${s.UCEQ.toFixed(2)} V，I_CQ=${U.eng(s.ICQ, 'A')}`);
+    o.cv.setAttribute('aria-label', `Output characteristic curves; Q-point U_CEQ=${s.UCEQ.toFixed(2)} V, I_CQ=${U.eng(s.ICQ, 'A')}`);
   });
 
   /* ---------- input characteristic ---------- */
@@ -220,7 +220,7 @@ ${res(186, 80, 28, 70)}${res(286, 70, 28, 70)}${res(416, 226, 28, 70)}${res(84, 
   function frameUpdate() {
     const s = S, kk = Math.floor(k) % N;
     let rg, col;
-    if (s.uce[kk] < 0.3) { rg = '饱和区'; col = 'var(--claret)'; } else if (s.ic[kk] < 0.06 * s.ICQ || s.ic[kk] < 2e-6) { rg = '截止区'; col = 'var(--mut)'; } else { rg = '放大区'; col = 'var(--teal)'; }
+    if (s.uce[kk] < 0.3) { rg = 'Saturation region'; col = 'var(--claret)'; } else if (s.ic[kk] < 0.06 * s.ICQ || s.ic[kk] < 2e-6) { rg = 'Cutoff region'; col = 'var(--mut)'; } else { rg = 'Forward-active region'; col = 'var(--teal)'; }
     tC.setAttribute('fill', col); tC.setAttribute('stroke', col); reg.textContent = rg; reg.setAttribute('fill', col);
     tIc.textContent = 'i_C = ' + U.eng(s.ic[kk], 'A'); tIb.textContent = 'i_B = ' + U.eng(s.ib[kk], 'A');
   }

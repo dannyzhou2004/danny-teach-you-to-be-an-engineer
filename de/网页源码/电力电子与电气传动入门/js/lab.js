@@ -194,7 +194,7 @@ App.def('lab', root => {
       { v: U.f(S.Vd, 0), l: 'Zwischenkreisspannung Ud / V', cls: S.Vd > 270 ? 'hot' : '' },
       { v: U.f(S.peak, 0), l: 'Spitzenstrom / A', cls: S.peak > 2 * IN + 1 ? 'hot' : '' }
     ]);
-    const qs = Math.abs(n) < 5 && Math.abs(M) < 0.5 ? ['Stillstand', 'mid'] : n >= 0 ? (M >= 0 ? ['Quadrat I · Vorwärts-Motor', ''] : ['Quadrat II · Vorwärts-Bremsen', 'bad']) : (M <= 0 ? ['Quadrat III · Rückwärts-Motor', ''] : ['Quadrat IV · Rückwärts-Bremsen', 'bad']);
+    const qs = Math.abs(n) < 5 && Math.abs(M) < 0.5 ? ['Stillstand', 'mid'] : n >= 0 ? (M >= 0 ? ['Quadrant I · Vorwärts-Motor', ''] : ['Quadrant II · Vorwärts-Bremsen', 'bad']) : (M <= 0 ? ['Quadrant III · Rückwärts-Motor', ''] : ['Quadrant IV · Rückwärts-Bremsen', 'bad']);
     let b = `<span class="badge ${qs[1]}">${qs[0]}</span>`;
     if (S.limiting) b += ' <span class="badge mid">Strombegrenzung aktiv</span>';
     if (S.chop) b += ' <span class="badge bad">Bremswiderstand aktiv</span>';
@@ -206,7 +206,7 @@ App.def('lab', root => {
     else if (S.chop) t = 'Steigt die Zwischenkreisspannung über 275 V, schaltet der Bremssteller ein und wandelt die vom Motor zurückgespeiste Energie im Bremswiderstand in Wärme um. Mit einem netzrückspeisefähigen Aktivgleichrichter könnte diese Energie ins Netz zurückfließen.';
     else if (!lim && S.peak > 2 * IN + 1) t = `Ohne Strombegrenzung die volle Spannung angelegt: Im Anlaufmoment ist die Gegenspannung null, der Strom wird nur vom Ankerwiderstand und der Induktivität begrenzt und erreicht einen Spitzenwert von ${S.peak.toFixed(0)} A – das ${(S.peak / IN).toFixed(0)}-Fache des Nennstroms. Ein realer Umrichter würde auf jeden Fall begrenzen.`;
     else if (qs[0].includes('IV')) t = 'Der Motor dreht rückwärts, aber das Drehmoment ist positiv: Er „hält“ die Last und lässt sie langsam ab, wie ein Generator. Mittlere Spannung ū und Strom i haben entgegengesetzte Vorzeichen, die Leistung ū·i ist negativ, Energie fließt in den Zwischenkreis zurück.';
-    else if (qs[0].includes('II')) t = 'Die mittlere Spannung liegt unter der induzierten Gegenspannung E, der Strom kehrt sich um, der Motor wird zum Generator, das Drehmoment wirkt der Drehzahl entgegen, der Motor wird langsamer. Kinetische Energie wird zu elektrischer und fließt in den Zwischenkreis zurück.';
+    else if (qs[0].includes('II') && !qs[0].includes('III')) t = 'Die mittlere Spannung liegt unter der induzierten Gegenspannung E, der Strom kehrt sich um, der Motor wird zum Generator, das Drehmoment wirkt der Drehzahl entgegen, der Motor wird langsamer. Kinetische Energie wird zu elektrischer und fließt in den Zwischenkreis zurück.';
     else if (S.limiting) t = 'Die Strombegrenzung hält den Strom bei ±30 A, deshalb ist das Drehmoment konstant und die Drehzahl steigt oder fällt linear. Die Beschleunigungszeit beträgt ≈ J·Δω / (M − M_L); ziehe J einmal größer.';
     else t = 'Im stationären Zustand schneiden sich Motorkennlinie (rot) und Lastkennlinie (schwarz) im Arbeitspunkt. Bei Tastgrad D = 0.5 ist die mittlere Spannung null, für D &gt; 0.5 positiv, für D &lt; 0.5 negativ: Mit einem einzigen D deckt die H-Brücke alle vier Quadranten ab.';
     tk.innerHTML = t;

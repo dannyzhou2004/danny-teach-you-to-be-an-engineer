@@ -5,7 +5,7 @@ App.def('ch8', function () {
   const s = U.controls($('c8a'), 'w8', [
     { k: 'A', label: 'A = 1 + R_f/R_1', min: 2.8, max: 4, step: 0.01, v: 3.1, fmt: v => v.toFixed(2) },
   ], () => p.redraw());
-  const lab = document.createElement('label'); lab.className = 'chk'; lab.innerHTML = '<input type="checkbox" id="w8d" checked> 二极管稳幅（幅度大时等效 R_f 变小，A 降到 2.6）';
+  const lab = document.createElement('label'); lab.className = 'chk'; lab.innerHTML = '<input type="checkbox" id="w8d" checked> Diode amplitude stabilization (at large amplitudes the effective R_f decreases, A drops to 2.6)';
   $('c8a').after(lab); $('w8d').addEventListener('change', e => { dio = e.target.checked; p.redraw(); });
   const R = 10e3, Cc = 10e-9, f0 = 1 / (2 * Math.PI * R * Cc), Tend = 0.03;
   const p = U.canvas($('p8a'), 260, o => {
@@ -27,23 +27,23 @@ App.def('ch8', function () {
     U.text(ctx, U.eng(d, 'V') + '/div', box.x + 6, box.y + 12, SC.txt, 'left', 12);
     const tail = out.slice(-Math.floor(out.length / 10)), amp = Math.max(...tail.map(Math.abs));
     let st, cls;
-    if (A < 3 - 1e-9) { st = '|AF| < 1：不能起振'; cls = 'mid'; }
-    else if (amp < 0.5) { st = '正在起振（还很小）'; cls = 'mid'; }
-    else if (amp > 12.9) { st = '削顶：被电源轨限幅'; cls = 'bad'; }
-    else { st = '稳定振荡'; cls = ''; }
+    if (A < 3 - 1e-9) { st = '|AF| < 1: cannot start'; cls = 'mid'; }
+    else if (amp < 0.5) { st = 'Starting up (still small)'; cls = 'mid'; }
+    else if (amp > 12.9) { st = 'Clipping: limited by the supply rails'; cls = 'bad'; }
+    else { st = 'Stable oscillation'; cls = ''; }
     U.stats($('r8a'), [
-      { v: U.eng(f0, 'Hz'), l: 'f_0 = 1/(2πRC)，R = 10 kΩ，C = 10 nF' },
-      { v: (A / 3).toFixed(3), l: '小信号 |AF| = A/3' },
-      { v: ((A - 3) * Math.PI * f0).toFixed(0) + ' /s', l: '包络增长率 σ = (A−3)ω_0/2' },
-      { v: U.eng(amp, 'V'), l: '最后 3 ms 的幅度' },
-      { v: `<span class="badge ${cls}">${st}</span>`, l: dio ? '有稳幅' : '无稳幅' }
+      { v: U.eng(f0, 'Hz'), l: 'f_0 = 1/(2πRC), R = 10 kΩ, C = 10 nF' },
+      { v: (A / 3).toFixed(3), l: 'Small-signal |AF| = A/3' },
+      { v: ((A - 3) * Math.PI * f0).toFixed(0) + ' /s', l: 'Envelope growth rate σ = (A−3)ω_0/2' },
+      { v: U.eng(amp, 'V'), l: 'Amplitude over the last 3 ms' },
+      { v: `<span class="badge ${cls}">${st}</span>`, l: dio ? 'With stabilization' : 'Without stabilization' }
     ]);
   });
 
   /* ---- Schmitt ---- */
   const q = U.controls($('c8b'), 'h8', [
-    { k: 'H', label: '回差 ΔU_T', min: 0, max: 2, step: 0.01, v: 0, fmt: v => v.toFixed(2) + ' V' },
-    { k: 'n', label: '噪声峰值', min: 0, max: 0.6, step: 0.01, v: 0.25, fmt: v => v.toFixed(2) + ' V' }
+    { k: 'H', label: 'Hysteresis ΔU_T', min: 0, max: 2, step: 0.01, v: 0, fmt: v => v.toFixed(2) + ' V' },
+    { k: 'n', label: 'Noise peak', min: 0, max: 0.6, step: 0.01, v: 0.25, fmt: v => v.toFixed(2) + ' V' }
   ], () => { pa.redraw(); pb.redraw(); });
   const N = 1500;
   function sig() {
@@ -57,16 +57,16 @@ App.def('ch8', function () {
   const pa = U.canvas($('p8b'), 260, o => {
     const { ctx } = o, r = sig();
     const box = { x: 40, y: 10, w: o.w - 50, h: o.h - 36 };
-    const F = U.frame(ctx, box, { xr: [0, N], yr: [-7, 7], noxlab: true, yticks: [-6, -3, 0, 3, 6], xlabel: '一个周期' });
+    const F = U.frame(ctx, box, { xr: [0, N], yr: [-7, 7], noxlab: true, yticks: [-6, -3, 0, 3, 6], xlabel: 'One cycle' });
     F.clip();
     U.path(ctx, F, [[0, r.hi], [N, r.hi]], C.claret, 1.4, [6, 4]); U.path(ctx, F, [[0, r.lo], [N, r.lo]], C.claret, 1.4, [6, 4]);
     U.path(ctx, F, r.u.map((v, i) => [i, v]), C.gold, 1.4);
     U.path(ctx, F, r.y.map((v, i) => [i, v]), C.teal, 2.4);
     F.unclip();
     U.stats($('r8b'), [
-      { v: String(r.flips), l: '一个周期内的翻转次数（理想为 2）', cls: r.flips > 2 ? 'hot' : 'ok' },
-      { v: `+${r.hi.toFixed(2)} / ${r.lo.toFixed(2)} V`, l: '阈值 U_T+ / U_T−' },
-      { v: q.H > 2 * q.n ? '够' : '不够', l: '回差是否大于噪声峰峰值', cls: q.H > 2 * q.n ? 'ok' : 'hot' }
+      { v: String(r.flips), l: 'Switching count in one cycle (ideal: 2)', cls: r.flips > 2 ? 'hot' : 'ok' },
+      { v: `+${r.hi.toFixed(2)} / ${r.lo.toFixed(2)} V`, l: 'Thresholds U_T+ / U_T−' },
+      { v: q.H > 2 * q.n ? 'Yes' : 'No', l: 'Is hysteresis larger than peak-to-peak noise?', cls: q.H > 2 * q.n ? 'ok' : 'hot' }
     ]);
   });
   const pb = U.canvas($('p8c'), 260, o => {
@@ -75,7 +75,7 @@ App.def('ch8', function () {
     const F = U.frame(ctx, box, { xr: [-4, 4], yr: [-8, 8], xlabel: 'u_I / V', ylabel: 'u_O / V', yticks: [-6, 0, 6] });
     U.path(ctx, F, [[-4, 6], [hi, 6], [hi, -6], [4, -6]], C.teal, 2.6);
     U.path(ctx, F, [[4, -6], [lo, -6], [lo, 6], [-4, 6]], C.claret, 2.6, [8, 5]);
-    U.text(ctx, '青：u_I 增大时', box.x + box.w - 4, box.y + 14, C.teal, 'right', 12, 600);
-    U.text(ctx, '红虚：u_I 减小时', box.x + box.w - 4, box.y + 32, C.claret, 'right', 12, 600);
+    U.text(ctx, 'Cyan: u_I increasing', box.x + box.w - 4, box.y + 14, C.teal, 'right', 12, 600);
+    U.text(ctx, 'Red dashed: u_I decreasing', box.x + box.w - 4, box.y + 32, C.claret, 'right', 12, 600);
   });
 });

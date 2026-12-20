@@ -91,7 +91,7 @@
     $('cQ').textContent = st.q; $('cTitle').textContent = st.title;
     const S2 = k => level === 'easy' && st[k + 'S'] ? st[k + 'S'] : st[k];
     /* why / whyS = [为什么要引入, 有什么用, 工程里解决什么]：只写在新概念第一次出现的那一步 */
-    { const w = S2('why'); $('cWhy').innerHTML = w ? ['Warum brauchen wir das?', 'Was bringt es?', level === 'easy' ? 'Wo kommt es zum Einsatz?' : 'In der technischen Praxis'].map((h, i) => w[i] ? `<dt>${h}</dt><dd>${i === 2 ? String(w[i]).split('｜').map(p => '<span class="wl">' + p.replace(/^([^：<]{1,6})：/, '<b>$1：</b>') + '</span>').join('') : w[i]}</dd>` : '').join('') : ''; }
+    { const w = S2('why'); $('cWhy').innerHTML = w ? ['Warum brauchen wir das?', 'Was bringt es?', level === 'easy' ? 'Wo kommt es zum Einsatz?' : 'In der technischen Praxis'].map((h, i) => w[i] ? `<dt>${h}</dt><dd>${i === 2 ? String(w[i]).split(/｜|\s+\|\s+/).map(p => '<span class="wl">' + p.replace(/^([^:：<]{1,14})([:：])/, '<b>$1$2</b>') + '</span>').join('') : w[i]}</dd>` : '').join('') : ''; }
     /* 先猜再看：g = { q, o: [选项…], a: 正确选项下标, why }（软核 gS 覆盖其中几项）。错误选项写成这一步"常见误解"里的说法。
        没猜之前：动画暂停、3D 读数隐藏、正文收起；猜完再放。 */
     { const g = guessOf(st); if (g && !guessing()) { const pk = guessed[gKey()]; $('cGuess').innerHTML = `<p class="gq"><b>Dein Tipp: </b>${g.o[pk]} ${pk === g.a ? '<span class="ok">✓ Richtig</span>' : '<span class="no">✗ Richtige Antwort: ' + g.o[g.a] + '</span>'}</p><p class="gw">${g.why}</p>`; }

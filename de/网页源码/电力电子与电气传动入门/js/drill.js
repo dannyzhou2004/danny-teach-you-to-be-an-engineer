@@ -10,10 +10,10 @@
     lab: {
       a: { stem: 'Zwischenkreis U_{d} = 240 V, Tastgrad der H-Brücke D = 0.85; Motor R_{A} = 1 Ω, kΦ = 1.4 V·s, stationärer Strom I = 10 A. Gesucht ist die Drehzahl.',
         steps: ['Mittlere Spannung ū = (2D − 1)·U_{d} = 0.7 × 240 = [[168|V]]', 'Induzierte Gegenspannung E = ū − R_{A}·I = 168 − 10 = [[158|V]]', 'ω = E / kΦ = [[112.9|rad/s]]', 'n = ω·60/(2π) = [[1078|r/min]]'],
-        sol: 'Drehmoment M = kΦ·I = 14 N·m. Drehzahl und Drehmoment sind positiv: Quadrat I (Vorwärtsbetrieb als Motor).' },
+        sol: 'Drehmoment M = kΦ·I = 14 N·m. Drehzahl und Drehmoment sind positiv: Quadrant I (Vorwärtsbetrieb als Motor).' },
       b: { stem: 'U_{d} = 240 V, D = 0.7; der Motor dreht bisher mit n = 1000 r/min vorwärts (kΦ = 1.4 V·s, R_{A} = 1 Ω). Die H-Brücke senkt den Tastgrad plötzlich auf 0.7. Gesucht sind Strom und Drehmoment in diesem Augenblick sowie das Quadrat.',
         steps: ['ū = (2D − 1)·U_{d} = 0.4 × 240 = 96 V; E = 1.4 × 104.7 = 146.6 V', 'I = (ū − E)/R_{A} = [[-50.6|A]]', 'M = kΦ·I = [[-70.8|N·m]]'],
-        sol: 'Positive Drehzahl, negatives Drehmoment: Quadrat II (Bremsen bei Vorwärtsdrehung). Der Motor wird zum Generator und speist Energie in den Zwischenkreis zurück. Die 50 A sind so groß, weil R_{A} nur 1 Ω beträgt; ein realer Umrichter würde den Strom begrenzen. Genau deshalb steigt die Zwischenkreisspannung an und braucht man einen Bremswiderstand.' },
+        sol: 'Positive Drehzahl, negatives Drehmoment: Quadrant II (Bremsen bei Vorwärtsdrehung). Der Motor wird zum Generator und speist Energie in den Zwischenkreis zurück. Die 50 A sind so groß, weil R_{A} nur 1 Ω beträgt; ein realer Umrichter würde den Strom begrenzen. Genau deshalb steigt die Zwischenkreisspannung an und braucht man einen Bremswiderstand.' },
       s: { stem: 'Der Wasserturm hat einen Druck von 240. Das Ventil lässt das Wasser 85 % der Zeit nach rechts und 15 % nach links strömen. Wie groß ist der mittlere Druck nach rechts? Nimm nun an, das Wasserrad „drücke“ mit 146 dagegen; vergleiche.',
         steps: ['Nettodruck = (Anteil rechts − Anteil links) × 240 = (0.85 − 0.15) × 240 = [[168|]]'], sol: 'Sinkt der Anteil nach rechts auf 70 %, ergibt sich der Nettodruck (0.7 − 0.3) × 240 = 96. Der Gegendruck des Wasserrads beträgt 146 und ist größer als 96: Das Wasser wird zurück in den Turm gedrückt, das Wasserrad bremst (Bremsbetrieb).' }
     },

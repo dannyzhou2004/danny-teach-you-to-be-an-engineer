@@ -3,19 +3,19 @@ App.def('ch7', function () {
   const $ = id => document.getElementById(id), C = U.C, SC = U.SC;
   const V = { A: 1, k: 3, D: 1, tau: 1e-3, f: 1000 };
   const sl = {
-    A: { k: 'A', label: '输入幅度', min: 0.01, max: 5, log: true, fmt: v => U.eng(v, 'V') },
+    A: { k: 'A', label: 'Input amplitude', min: 0.01, max: 5, log: true, fmt: v => U.eng(v, 'V') },
     k: { k: 'k', label: 'R_f / R_1', min: 0.1, max: 20, log: true, fmt: v => v.toFixed(2) },
-    D: { k: 'D', label: '第二输入（直流）', min: -5, max: 5, step: 0.05, fmt: v => v.toFixed(2) + ' V' },
+    D: { k: 'D', label: 'Second input (DC)', min: -5, max: 5, step: 0.05, fmt: v => v.toFixed(2) + ' V' },
     tau: { k: 'tau', label: 'RC', min: 10e-6, max: 10e-3, log: true, fmt: v => U.eng(v, 's') },
-    f: { k: 'f', label: '频率', min: 100, max: 10e3, log: true, fmt: v => U.eng(v, 'Hz') }
+    f: { k: 'f', label: 'Frequency', min: 100, max: 10e3, log: true, fmt: v => U.eng(v, 'Hz') }
   };
   const circ = {
-    inv: { n: '反相比例', use: ['A', 'k'], wave: 'sin', out: (x, t, i) => -V.k * x, eq: () => `u_O = −(R_f/R_1)·u_I = −${V.k.toFixed(2)}·u_I` },
-    non: { n: '同相比例', use: ['A', 'k'], wave: 'sin', out: x => (1 + V.k) * x, eq: () => `u_O = (1 + R_f/R_1)·u_I = ${(1 + V.k).toFixed(2)}·u_I` },
-    sum: { n: '反相加法', use: ['A', 'k', 'D'], wave: 'sin', out: x => -V.k * (x + V.D), eq: () => `u_O = −(R_f/R)·(u_I1 + u_I2)，u_I2 = ${V.D.toFixed(2)} V` },
-    dif: { n: '减法', use: ['A', 'k', 'D'], wave: 'sin', out: x => V.k * (x - V.D), eq: () => `u_O = (R_f/R_1)·(u_I2 − u_I1)，u_I1 = ${V.D.toFixed(2)} V` },
-    int: { n: '积分', use: ['A', 'tau', 'f'], wave: 'sq', eq: () => `u_O = −(1/RC)∫u_I dt，三角波峰峰值 = A/(2·RC·f) = ${U.eng(V.A / (2 * V.tau * V.f), 'V')}` },
-    der: { n: '微分', use: ['A', 'tau', 'f'], wave: 'tri', eq: () => `u_O = −RC·du_I/dt，方波幅度 = 4·A·RC·f = ${U.eng(4 * V.A * V.tau * V.f, 'V')}` }
+    inv: { n: 'Inverting scaling', use: ['A', 'k'], wave: 'sin', out: (x, t, i) => -V.k * x, eq: () => `u_O = −(R_f/R_1)·u_I = −${V.k.toFixed(2)}·u_I` },
+    non: { n: 'Non-inverting scaling', use: ['A', 'k'], wave: 'sin', out: x => (1 + V.k) * x, eq: () => `u_O = (1 + R_f/R_1)·u_I = ${(1 + V.k).toFixed(2)}·u_I` },
+    sum: { n: 'Inverting summing amplifier', use: ['A', 'k', 'D'], wave: 'sin', out: x => -V.k * (x + V.D), eq: () => `u_O = −(R_f/R)·(u_I1 + u_I2), u_I2 = ${V.D.toFixed(2)} V` },
+    dif: { n: 'Subtractor (difference amplifier)', use: ['A', 'k', 'D'], wave: 'sin', out: x => V.k * (x - V.D), eq: () => `u_O = (R_f/R_1)·(u_I2 − u_I1), u_I1 = ${V.D.toFixed(2)} V` },
+    int: { n: 'Integrator', use: ['A', 'tau', 'f'], wave: 'sq', eq: () => `u_O = −(1/RC)∫u_I dt, triangular-wave peak-to-peak = A/(2·RC·f) = ${U.eng(V.A / (2 * V.tau * V.f), 'V')}` },
+    der: { n: 'Differentiator', use: ['A', 'tau', 'f'], wave: 'tri', eq: () => `u_O = −RC·du_I/dt, square-wave amplitude = 4·A·RC·f = ${U.eng(4 * V.A * V.tau * V.f, 'V')}` }
   };
   let cur = 'inv';
   U.chips($('k7'), Object.keys(circ).map(k => ({ k, label: circ[k].n })), k => { cur = k; build(); }, 'inv');
@@ -46,14 +46,14 @@ App.def('ch7', function () {
     const a1 = Math.max(...r.xin.map(Math.abs)), a2 = Math.max(1e-6, ...r.yo.map(Math.abs));
     const d1 = U.divStep(a1, 1.6), d2 = U.divStep(a2, 2.4), dv = box.h / 8;
     const y1 = box.y + 2 * dv, y2 = box.y + 5.3 * dv;
-    $('s7a').textContent = 'CH1 输入 ' + U.eng(d1, 'V') + '/div'; $('s7b').textContent = 'CH2 输出 ' + U.eng(d2, 'V') + '/div'; $('s7c').textContent = U.eng(r.T / 10, 's') + '/div';
+    $('s7a').textContent = 'CH1 Input ' + U.eng(d1, 'V') + '/div'; $('s7b').textContent = 'CH2 Output ' + U.eng(d2, 'V') + '/div'; $('s7c').textContent = U.eng(r.T / 10, 's') + '/div';
     ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
     const tr = (a, y0, d, c) => { ctx.strokeStyle = c; ctx.lineWidth = 2.2; ctx.beginPath(); a.forEach((v, i) => { const x = box.x + box.w * i / (N - 1), y = y0 - v / d * dv; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); };
     tr(r.xin, y1, d1, SC.y1); tr(r.yo, y2, d2, SC.y2);
     ctx.restore();
     ctx.fillStyle = SC.y1; ctx.font = '600 12px ' + U.FONT; ctx.textBaseline = 'middle'; ctx.fillText('1▸', box.x + 2, y1); ctx.fillStyle = SC.y2; ctx.fillText('2▸', box.x + 2, y2);
     const clip = r.yo.some(v => Math.abs(v) >= 10.999);
-    U.stats($('r7a'), [{ v: circ[cur].eq(), l: '输出表达式（虚短 + 虚断）' }, { v: clip ? '<span class="badge bad">输出饱和 ±11 V</span>' : '<span class="badge">线性区</span>', l: '运放状态' }]);
+    U.stats($('r7a'), [{ v: circ[cur].eq(), l: 'Output expression (virtual short + virtual open)' }, { v: clip ? '<span class="badge bad">Output saturated at ±11 V</span>' : '<span class="badge">Linear region</span>', l: 'Op-amp state' }]);
   });
   function draw() { scope.redraw(); }
   build();
@@ -61,13 +61,13 @@ App.def('ch7', function () {
   /* ---- Sallen-Key ---- */
   let hp = false;
   const ps = { bes: 3 - 1 / 0.577, but: 3 - 1 / 0.7071, q1: 2, q2: 2.5, q5: 2.8 };
-  const kset = U.chips($('k7b'), [{ k: 'bes', label: '贝塞尔 Q=0.577' }, { k: 'but', label: '巴特沃斯 Q=0.707' }, { k: 'q1', label: 'Q = 1' }, { k: 'q2', label: 'Q = 2' }, { k: 'q5', label: 'Q = 5' }, { k: 'hp', label: '低通 / 高通切换' }], k => {
+  const kset = U.chips($('k7b'), [{ k: 'bes', label: 'Bessel Q=0.577' }, { k: 'but', label: 'Butterworth Q=0.707' }, { k: 'q1', label: 'Q = 1' }, { k: 'q2', label: 'Q = 2' }, { k: 'q5', label: 'Q = 5' }, { k: 'hp', label: 'Low-pass / high-pass toggle' }], k => {
     if (k === 'hp') { hp = !hp; kset(null); } else { f.set({ A: +ps[k].toFixed(3) }, true); }
     fp.redraw();
   }, 'but');
   const f = U.controls($('c7b'), 'sk', [
     { k: 'A', label: 'A_up = 1 + R_f/R_1', min: 1, max: 3.2, step: 0.001, v: +(3 - 1 / 0.7071).toFixed(3), fmt: v => v.toFixed(3) },
-    { k: 'R', label: 'R（C = 10 nF）', min: 1e3, max: 100e3, log: true, v: 10e3, fmt: v => U.eng(v, 'Ω') }
+    { k: 'R', label: 'R (C = 10 nF)', min: 1e3, max: 100e3, log: true, v: 10e3, fmt: v => U.eng(v, 'Ω') }
   ], () => { kset(null); fp.redraw(); });
   const fp = U.canvas($('p7b'), 300, o => {
     const { ctx } = o, f0 = 1 / (2 * Math.PI * f.R * 10e-9), Q = 1 / (3 - f.A);
@@ -83,16 +83,16 @@ App.def('ch7', function () {
     U.path(ctx, F, [[f0, -60], [f0, 30]], C.mut, 1, [6, 4]);
     if (!osc) line(Q, f.A, C.claret, 2.8);
     F.unclip();
-    if (osc) U.text(ctx, 'A_up ≥ 3：极点进入右半平面，电路振荡', box.x + box.w / 2, box.y + box.h / 2, C.claret, 'center', 16, 800);
-    U.text(ctx, '虚线：一阶 RC；浅色：巴特沃斯（A_up=1 参考）', box.x + 8, box.y + box.h - 12, C.mut, 'left', 12);
+    if (osc) U.text(ctx, 'A_up ≥ 3: the poles enter the right half-plane and the circuit oscillates', box.x + box.w / 2, box.y + box.h / 2, C.claret, 'center', 16, 800);
+    U.text(ctx, 'Dashed: first-order RC; pale: Butterworth (A_up=1 reference)', box.x + 8, box.y + box.h - 12, C.mut, 'left', 12);
     let pk = 0, pf = f0; if (!osc) for (let e = -2; e <= 2; e += 0.002) { const fr = f0 * Math.pow(10, e), v = H(fr, Q, f.A); if (v > pk) { pk = v; pf = fr; } }
     U.stats($('r7b'), [
       { v: U.eng(f0, 'Hz'), l: 'f_0 = 1/(2πRC)' },
       { v: osc ? '∞' : Q.toFixed(3), l: 'Q = 1/(3 − A_up)', cls: Q > 1 || osc ? 'hot' : '' },
-      { v: (20 * Math.log10(f.A)).toFixed(1) + ' dB', l: '通带增益 A_up' },
-      { v: osc ? '—' : (20 * Math.log10(Q * f.A)).toFixed(1) + ' dB', l: 'f_0 处增益 = Q·A_up' },
-      { v: osc ? '—' : (20 * Math.log10(pk / f.A)).toFixed(1) + ' dB', l: '峰值高出通带' },
-      { v: hp ? '高通' : '低通', l: '类型（−40 dB/十倍频）' }
+      { v: (20 * Math.log10(f.A)).toFixed(1) + ' dB', l: 'Passband gain A_up' },
+      { v: osc ? '—' : (20 * Math.log10(Q * f.A)).toFixed(1) + ' dB', l: 'Gain at f_0 = Q·A_up' },
+      { v: osc ? '—' : (20 * Math.log10(pk / f.A)).toFixed(1) + ' dB', l: 'Peak above passband' },
+      { v: hp ? 'High-pass' : 'Low-pass', l: 'Type (−40 dB/decade)' }
     ]);
   });
 });

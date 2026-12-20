@@ -101,10 +101,10 @@ App.def('ch3', root => {
       <text x="180" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="${back ? 'var(--red)' : 'var(--blue)'}">${back ? 'Energie: Motor → Zwischenkreis' : 'Energie: Zwischenkreis → Motor'}</text></svg>`;
   }
   const Q = {
-    I: { s: '+', d: 0.8, t: 'Quadrat I: ū &gt; 0, i &gt; 0, Vorwärtsbetrieb als Motor.' },
-    II: { s: '-', d: 0.7, t: 'Quadrat II: ū &gt; 0, i &lt; 0, Bremsen bei Vorwärtsdrehung (Rückspeisung).' },
-    III: { s: '-', d: 0.2, t: 'Quadrat III: ū &lt; 0, i &lt; 0, Rückwärtsbetrieb als Motor.' },
-    IV: { s: '+', d: 0.3, t: 'Quadrat IV: ū &lt; 0, i &gt; 0, Bremsen bei Rückwärtsdrehung (z. B. Last absenken).' }
+    I: { s: '+', d: 0.8, t: 'Quadrant I: ū &gt; 0, i &gt; 0, Vorwärtsbetrieb als Motor.' },
+    II: { s: '-', d: 0.7, t: 'Quadrant II: ū &gt; 0, i &lt; 0, Bremsen bei Vorwärtsdrehung (Rückspeisung).' },
+    III: { s: '-', d: 0.2, t: 'Quadrant III: ū &lt; 0, i &lt; 0, Rückwärtsbetrieb als Motor.' },
+    IV: { s: '+', d: 0.3, t: 'Quadrant IV: ū &lt; 0, i &gt; 0, Bremsen bei Rückwärtsdrehung (z. B. Last absenken).' }
   };
   function quad(q) {
     const c = Q[q], sg = c.s === '+' ? 'p' : 'n';
@@ -113,9 +113,9 @@ App.def('ch3', root => {
     document.getElementById('cap3c1').innerHTML = `Zustand +U<sub>d</sub> (T1, T4 erhalten Einschaltsignal), Zeitanteil D = ${c.d}`;
     document.getElementById('cap3c2').innerHTML = `Zustand −U<sub>d</sub> (T2, T3 erhalten Einschaltsignal), Zeitanteil 1 − D = ${(1 - c.d).toFixed(1)}`;
     const ub = (2 * c.d - 1);
-    document.getElementById('t3c').innerHTML = `${c.t}Hier ist D = ${c.d}, die mittlere Spannung ū = (2D − 1)·U<sub>d</sub> = ${U.f(ub, 1)}·U<sub>d</sub>. Die Stromrichtung wird von der induzierten Gegenspannung des Motors und der Last bestimmt; der Schalter gibt nur +U<sub>d</sub> oder −U<sub>d</sub> vor: Bei ein und demselben Schaltzustand fließt ein positiver Strom über den Transistor, ein negativer Strom über die antiparallel liegende Diode. In einer Periode haben die Energierichtungen beider Zustände entgegengesetztes Vorzeichen; die Richtung der Wirkleistung bestimmt das Vorzeichen von ū·i.`;
+    document.getElementById('t3c').innerHTML = `${c.t}Hier ist D = ${c.d}, die mittlere Spannung ū = (2D − 1)·U<sub>d</sub> = ${U.f(ub, 1)}·U<sub>d</sub>. Die Stromrichtung wird von der induzierten Gegenspannung des Motors und der Last bestimmt; der Schalter gibt nur +U<sub>d</sub> oder −U<sub>d</sub> vor: Bei ein und demselben Schaltzustand fließt ein positiver Strom über den Transistor, ein negativer Strom über die antiparallel liegende Diode. In einer Periode haben die Energierichtungen beider Zustände entgegengesetztes Vorzeichen; das Vorzeichen von ū·i bestimmt die Richtung der Wirkleistung.`;
   }
-  U.chips(document.getElementById('k3c'), ['I', 'II', 'III', 'IV'].map(k => ({ k, label: 'Quadrat ' + k })), quad, 'I');
+  U.chips(document.getElementById('k3c'), ['I', 'II', 'III', 'IV'].map(k => ({ k, label: 'Quadrant ' + k })), quad, 'I');
   quad('I');
 
   U.quiz(document.getElementById('q3'), [

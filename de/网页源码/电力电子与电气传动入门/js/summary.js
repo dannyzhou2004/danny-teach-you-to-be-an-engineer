@@ -5,10 +5,10 @@ var Summary = (function () {
   /* 每格：[标题, 硬核一句话, 软核一句话, 公式（硬核）] */
   const S = {
     lab: [
-      ['Quadrat I: Motor', 'Drehzahl und Drehmoment sind positiv: Die Quelle treibt den Motor an.', 'Das Wasser treibt das Wasserrad vorwärts.', 'ū > E'],
-      ['Quadrat II: Bremsen bei Vorwärtsdrehung', 'Positive Drehzahl, negatives Drehmoment: Der Motor erzeugt Strom, die Energie fließt in den Zwischenkreis zurück.', 'Das Wasserrad dreht vorwärts, drückt das Wasser aber zurück in den Turm.', 'ū < E, I < 0'],
-      ['Quadrat III: Rückwärtsdrehung', 'Der Tastgrad ist kleiner als 0.5, die mittlere Spannung negativ.', 'Das Wasser strömt von der anderen Seite, das Rad dreht rückwärts.', 'ū = (2D − 1)·U_{d} < 0'],
-      ['Quadrat IV: Last absenken', 'Negative Drehzahl, positives Drehmoment: Der Motor hält die Last und speist zugleich Energie zurück.', 'Die Last zieht das Rad rückwärts, das Rad hält sie und drückt dabei das Wasser in den Turm zurück.', 'n < 0, M > 0']
+      ['Quadrant I: Motor', 'Drehzahl und Drehmoment sind positiv: Die Quelle treibt den Motor an.', 'Das Wasser treibt das Wasserrad vorwärts.', 'ū > E'],
+      ['Quadrant II: Bremsen bei Vorwärtsdrehung', 'Positive Drehzahl, negatives Drehmoment: Der Motor erzeugt Strom, die Energie fließt in den Zwischenkreis zurück.', 'Das Wasserrad dreht vorwärts, drückt das Wasser aber zurück in den Turm.', 'ū < E, I < 0'],
+      ['Quadrant III: Rückwärtsdrehung', 'Der Tastgrad ist kleiner als 0.5, die mittlere Spannung negativ.', 'Das Wasser strömt von der anderen Seite, das Rad dreht rückwärts.', 'ū = (2D − 1)·U_{d} < 0'],
+      ['Quadrant IV: Last absenken', 'Negative Drehzahl, positives Drehmoment: Der Motor hält die Last und speist zugleich Energie zurück.', 'Die Last zieht das Rad rückwärts, das Rad hält sie und drückt dabei das Wasser in den Turm zurück.', 'n < 0, M > 0']
     ],
     ch0: [
       ['Induktivität: Der Strom kann nicht springen', 'Je schneller sich der Strom ändert, desto größer die Spannung an der Induktivität.', 'Ein langes Rohr hat Trägheit: Das Wasser kann nicht von jetzt auf gleich stehen bleiben.', 'u_{L} = L·di/dt'],

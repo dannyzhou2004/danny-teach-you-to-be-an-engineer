@@ -2,8 +2,8 @@
 App.def('ch6', function () {
   const $ = id => document.getElementById(id), C = U.C;
   let comp = false;
-  const s = U.controls($('c6a'), 'f6', [{ k: 'G', label: '闭环增益 1/F', min: 1, max: 10000, log: true, v: 3000, fmt: v => v.toFixed(v < 10 ? 1 : 0) }], draw);
-  const w = document.createElement('label'); w.className = 'chk'; w.innerHTML = '<input type="checkbox" id="f6c"> 主极点补偿：把 f_1 从 100 kHz 压到 10 Hz';
+  const s = U.controls($('c6a'), 'f6', [{ k: 'G', label: 'Closed-loop gain 1/F', min: 1, max: 10000, log: true, v: 3000, fmt: v => v.toFixed(v < 10 ? 1 : 0) }], draw);
+  const w = document.createElement('label'); w.className = 'chk'; w.innerHTML = '<input type="checkbox" id="f6c"> Dominant-pole compensation: push f_1 from 100 kHz down to 10 Hz';
   $('c6a').after(w); $('f6c').addEventListener('change', e => { comp = e.target.checked; draw(); });
   const A0 = 1e4, f2 = 1e5, f3 = 1e5;
   const f1 = () => comp ? 10 : 1e5;
@@ -52,15 +52,15 @@ App.def('ch6', function () {
     F.clip(); U.path(ctx, F, [[0, 1], [tEnd * 1e6, 1]], C.mut, 1.2, [6, 4]); U.path(ctx, F, pts, C.teal, 2.2); F.unclip();
     const ys = pts.map(p => p[1]); const ov = (Math.max(...ys) - 1) * 100;
     const stable = r.pm > 0.5;
-    let st, cls; if (!stable) { st = '自激振荡'; cls = 'bad'; } else if (r.pm < 45) { st = '稳定但裕度不足'; cls = 'mid'; } else { st = '稳定'; cls = ''; }
+    let st, cls; if (!stable) { st = 'Self-oscillation'; cls = 'bad'; } else if (r.pm < 45) { st = 'Stable but margin insufficient'; cls = 'mid'; } else { st = 'Stable'; cls = ''; }
     U.stats($('r6a'), [
-      { v: r.fc ? U.eng(r.fc, 'Hz') : '—', l: '环路增益 = 1 的频率 f_c' },
-      { v: U.eng(r.f180, 'Hz'), l: '附加相移 −180° 的频率' },
-      { v: r.pm.toFixed(1) + '°', l: '相位裕度（≥ 45° 为好）', cls: r.pm < 45 ? 'hot' : 'ok' },
-      { v: (r.gm > 0 ? '−' : '+') + Math.abs(r.gm).toFixed(1) + ' dB', l: '增益裕度（≤ −10 dB 为好）' },
-      { v: stable ? Math.max(0, ov).toFixed(0) + '%' : '—', l: '阶跃过冲' },
-      { v: (A0 / (1 + A0 * r.F)).toFixed(0), l: '实际闭环增益 A_0/(1+A_0F)' },
-      { v: `<span class="badge ${cls}">${st}</span>`, l: comp ? '已补偿' : '未补偿' }
+      { v: r.fc ? U.eng(r.fc, 'Hz') : '—', l: 'Frequency where loop gain = 1, f_c' },
+      { v: U.eng(r.f180, 'Hz'), l: 'Frequency with −180° additional phase shift' },
+      { v: r.pm.toFixed(1) + '°', l: 'Phase margin (≥ 45° is good)', cls: r.pm < 45 ? 'hot' : 'ok' },
+      { v: (r.gm > 0 ? '−' : '+') + Math.abs(r.gm).toFixed(1) + ' dB', l: 'Gain margin (≤ −10 dB is good)' },
+      { v: stable ? Math.max(0, ov).toFixed(0) + '%' : '—', l: 'Step overshoot' },
+      { v: (A0 / (1 + A0 * r.F)).toFixed(0), l: 'Actual closed-loop gain A_0/(1+A_0F)' },
+      { v: `<span class="badge ${cls}">${st}</span>`, l: comp ? 'Compensated' : 'Uncompensated' }
     ]);
   });
   function draw() { bode.redraw(); step.redraw(); }
