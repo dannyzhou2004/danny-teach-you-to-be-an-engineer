@@ -121,6 +121,19 @@ h1 em{font-style:normal;color:var(--blue)}
 .shots figcaption{padding:11px 16px 13px;font-size:14.5px;font-weight:700;color:#2c2621;line-height:1.45}
 .shots figcaption small{display:block;font-weight:400;color:var(--mut);font-size:12.5px;margin-top:3px}
 
+
+  /* ---------- promo film ---------- */
+  .film{margin-top:clamp(30px,5vw,52px);padding:clamp(20px,3vw,32px);background:var(--card);border:1.5px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+  .film-kicker{display:inline-flex;align-items:center;gap:10px;margin:0;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+  .film-kicker::before{content:"";width:26px;height:2px;background:var(--red);border-radius:2px}
+  .film h2{margin:.35em 0 .25em;font-size:clamp(28px,4vw,42px);line-height:1.12;font-weight:800;letter-spacing:-.02em}
+  .film h2 em{font-style:normal;color:var(--blue)}
+  .film-sub{margin:0 0 18px;color:#453f39;font-size:clamp(15.5px,1.8vw,18px);line-height:1.6;max-width:48em}
+  .film-video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;background:#1d1b19;border:1.5px solid var(--line);box-shadow:0 16px 38px rgba(80,58,24,.18)}
+  .film-links{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14.5px;font-weight:600}
+  .film-links a{color:var(--blue);text-decoration:none;border-bottom:1.5px solid color-mix(in srgb,var(--blue) 30%,#fff 70%)}
+  .film-links a:hover{border-color:var(--blue)}
+
 footer{margin-top:44px;color:var(--mut);font-size:13.5px;line-height:1.8}
 footer p{margin:0}
 footer a{color:var(--mut)}
@@ -146,7 +159,19 @@ footer a{color:var(--mut)}
     <p class="lede">两套交互式教程，加一间旧实验室：从一颗 PN 结出发，一路走到放大电路、电力电子和电机驱动。<b>每一步都能亲手拖一拖、点一点。</b></p>
   </header>
 
-  <section class="cards" aria-label="教程入口">
+    <section class="film" id="film" aria-labelledby="film-title">
+    <p class="film-kicker">宣传片 · 约 80 秒</p>
+    <h2 id="film-title">把电路<em>立起来</em>看。</h2>
+    <p class="film-sub">从一个问题开始：灯泡会吃掉电流吗？先猜，再看，然后自己拖一拖。</p>
+    <video class="film-video" controls preload="metadata" playsinline width="1280" height="720" poster="../docs/promo/poster-zh.jpg">
+      <source src="../docs/promo/promo-zh.mp4" type="video/mp4">
+      <track kind="captions" src="../docs/promo/promo-zh.vtt" srclang="zh" label="中文">
+      您的浏览器不支持 HTML5 视频。<a href="../docs/promo/promo-zh.mp4">下载视频</a>。
+    </video>
+    <p class="film-links"><a href="../docs/promo/transcript-zh.md">文字稿</a><a href="../en/#film">English film</a><a href="../de/#film">Deutscher Film</a><a href="../docs/promo/README.md">制作说明</a></p>
+  </section>
+
+<section class="cards" aria-label="教程入口">
 
     <article class="card main" id="main">
       <div class="tags"><span>模拟电子</span><span>19 章 · 3D 分步</span></div>

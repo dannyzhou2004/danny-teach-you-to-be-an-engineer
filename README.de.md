@@ -14,11 +14,19 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 [![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
-**[🌐 Live ansehen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/)** · [📖 Skript](de/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Schnellstart](#schnellstart) · [🐳 Selbst hosten](#privater-server--docker) · [📜 Lizenz](#lizenz-und-copyright)
+**[🌐 Live ansehen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/)** · [🎬 Promofilm](#promofilm) · [📖 Skript](de/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Schnellstart](#schnellstart) · [🐳 Selbst hosten](#privater-server--docker) · [📜 Lizenz](#lizenz-und-copyright)
 
 </div>
 
 ![Analog-Elektronik zum Spielen, Kapitel 8: integrierte Operationsverstärker, Schritt für Schritt in 3D](docs/images/de/hero-main-3d.jpg)
+
+## Promofilm
+
+[![Den Promofilm „Schaltungen räumlich verstehen“ ansehen (Deutsch, mit Untertiteln)](docs/promo/poster-de.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film)
+
+80 Sekunden, am Anfang steht eine Frage: **Verbraucht eine Lampe eigentlich Strom?** Erst raten, dann sehen – und danach selbst ziehen. Elf Einstellungen, vom PN-Übergang bis zum generatorischen Bremsen am H-Brücken-Prüfstand.
+
+[▶ Online ansehen (Deutsch · mit Untertiteln)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film) · [中文版](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film) · [English film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film) · [Transkript](docs/promo/transcript-de.md) · [Produktionsnotizen](docs/promo/README.md)
 
 > **Übersetzungen:** Diese README, die Startseite, beide interaktiven Tutorials (Analog-Elektronik zum Spielen – 19 Kapitel; LE-EA – 11 Kapitel + Labor) sowie die 20 Skriptkapitel und 11 Lösungskapitel gibt es auf Englisch und Deutsch. Die chinesischen Originale bleiben im Repository-Stamm. Die Links unten zeigen auf die deutsche Ausgabe; die chinesischen Originale sind über die Sprachauswahl verlinkt.
 
@@ -98,6 +106,7 @@ Mehr dazu (GitHub Pages, nginx-Konfiguration, bekannte Hinweise) in [PUBLISHING.
 │   ├── vendor/three.min.js         # selbst gehostetes three.js 0.160.0 (MIT)
 │   └── fonts/                      # Libre Franklin / Archivo (OFL) + fonts.css
 ├── docs/images/                    # Screenshots für README / Startseite (zh, en/, de/) & Social Preview
+├── docs/promo/                     # dreisprachiger Promofilm (mp4), Poster, WebVTT-Untertitel, Transkripte und Skript
 ├── zh/ · en/ · de/                  # dreisprachige Startseiten (zh-Startseite in zh/; en/ und de/ enthalten die vollständigen lokalisierten Spiegel)
 ├── docs/i18n/glossary.md           # Glossar Chinesisch–Englisch–Deutsch
 ├── deploy/nginx.conf               # nginx-Konfiguration für einen privaten Server

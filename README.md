@@ -14,11 +14,19 @@
 [![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
-**[🌐 在线体验](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/)** · [📖 讲义目录](模电讲义/README.md) · [💡 功能亮点](#功能亮点) · [🚀 本地运行](#快速开始) · [🐳 私有部署](#私有服务器--docker) · [📜 许可](#许可与版权)
+**[🌐 在线体验](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/)** · [🎬 宣传片](#宣传片) · [📖 讲义目录](模电讲义/README.md) · [💡 功能亮点](#功能亮点) · [🚀 本地运行](#快速开始) · [🐳 私有部署](#私有服务器--docker) · [📜 许可](#许可与版权)
 
 </div>
 
 ![《游戏模电》第 8 章 · 集成运放 · 3D 分步讲解](docs/images/hero-main-3d.jpg)
+
+## 宣传片
+
+[![观看《把电路立起来看》宣传片（中文，含字幕）](docs/promo/poster-zh.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film)
+
+80 秒，从一个问题开始：**灯泡会吃掉电流吗？** 先猜，再看，然后亲手拖一拖。11 个镜头，从 PN 结一路走到 H 桥回馈制动。
+
+[▶ 在线观看（中文 · 含字幕）](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film) · [English film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film) · [Deutscher Film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film) · [文字稿](docs/promo/transcript-zh.md) · [制作说明](docs/promo/README.md)
 
 ## 这是什么
 
@@ -96,6 +104,7 @@ docker compose up -d --build
 │   ├── vendor/three.min.js         # 自托管 three.js 0.160.0（MIT）
 │   └── fonts/                      # Libre Franklin / Archivo（OFL）+ fonts.css
 ├── docs/images/                    # README / 首页截图（中/英/德）& 三语社交预览
+├── docs/promo/                     # 三语宣传片（mp4）、海报、WebVTT 字幕轨、文字稿与脚本
 ├── docs/i18n/                      # 中-英-德术语表与翻译进度（P0 试点）
 ├── zh/ · en/ · de/                  # 三语 landing；中文 landing 在 zh/；en/·de/ 下为两门课与讲义/答案的完整本地化镜像
 ├── deploy/nginx.conf               # 私有服务器 nginx 配置

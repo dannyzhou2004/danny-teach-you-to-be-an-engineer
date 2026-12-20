@@ -14,11 +14,19 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 [![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
-**[🌐 Live demo](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/)** · [📖 Lecture notes](en/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Quick start](#quick-start) · [🐳 Self-hosting](#private-server--docker) · [📜 License](#license-and-copyright)
+**[🌐 Live demo](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/)** · [🎬 Promo film](#promo-film) · [📖 Lecture notes](en/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Quick start](#quick-start) · [🐳 Self-hosting](#private-server--docker) · [📜 License](#license-and-copyright)
 
 </div>
 
 ![Game Analog Electronics, chapter 8: integrated op-amps, step-by-step 3D walkthrough](docs/images/en/hero-main-3d.jpg)
+
+## Promo film
+
+[![Watch the promo film "See the Circuit Standing Up" (English, captioned)](docs/promo/poster-en.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film)
+
+80 seconds, starting with one question: **Does a bulb use up current?** Guess first, then watch — and then drag things yourself. Eleven shots, from a PN junction all the way to regenerative braking in the H-bridge bench.
+
+[▶ Watch online (English · captioned)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film) · [中文版](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film) · [Deutscher Film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film) · [Transcript](docs/promo/transcript-en.md) · [Production notes](docs/promo/README.md)
 
 > **Translations:** this README, the landing page, both interactive tutorials (Game Analog Electronics — 19 chapters; LE-EA — 11 chapters + lab) and the lecture notes (20) and answer sheets (11) are available in English and German. The Chinese originals remain at the repository root. Links below point to the English editions; the Chinese originals are linked from the language chooser.
 
@@ -98,6 +106,7 @@ More (GitHub Pages publishing, nginx config, known issues) in [PUBLISHING.md](PU
 │   ├── vendor/three.min.js         # self-hosted three.js 0.160.0 (MIT)
 │   └── fonts/                      # Libre Franklin / Archivo (OFL) + fonts.css
 ├── docs/images/                    # screenshots for README / landing (zh, en/, de/) & social preview
+├── docs/promo/                     # trilingual promo film (mp4), posters, WebVTT tracks, transcripts and script
 ├── zh/ · en/ · de/                  # three-language landings (zh landing in zh/; en/ and de/ hold the full localized mirrors)
 ├── docs/i18n/glossary.md           # Chinese–English–German terminology glossary
 ├── deploy/nginx.conf               # nginx config for a private server
