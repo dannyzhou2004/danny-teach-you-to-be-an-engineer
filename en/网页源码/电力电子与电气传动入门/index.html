@@ -422,7 +422,7 @@ svg text{font-family:var(--F)}
       <li>At steady state M = M<sub>L</sub>: I<sub>A</sub> = 15 / 1.4 ≈ 10.7 A (positive, torque still in the “lifting” direction).</li>
       <li>ω = (ū − R<sub>A</sub>I<sub>A</sub>)/kΦ = (−48 − 10.7)/1.4 ≈ −41.9 rad/s, i.e. n ≈ −400 r/min: lowering, Quadrant IV.</li>
       <li>ū·I<sub>A</sub> = −48 × 10.7 ≈ −514 W: the DC link receives about 0.5 kW. The load's potential energy is M·ω ≈ 629 W; the difference of 115 W is the armature copper loss R<sub>A</sub>I<sub>A</sub>².</li>
-    </ol><p>Click “Lower the load” on the lab bench to check: the DC-link voltage rises and the braking resistor works intermittently. (In the simulation the DC-link voltage is slightly above 240 V, so the readings differ slightly.)</p></details>
+    </ol><p>Click “Lowering a weight” on the lab bench to check: the DC-link voltage rises and the braking resistor works intermittently. (In the simulation the DC-link voltage is slightly above 240 V, so the readings differ slightly.)</p></details>
   </div>
   <p class="cap">Machine parameters (example): U<sub>N</sub> = 220 V, I<sub>N</sub> = 15 A, R<sub>A</sub> = 1 Ω, L<sub>A</sub> = 10 mH, kΦ = 1.4 V·s, J = 0.05 kg·m², rated speed about 1400 r/min.</p>
 </div>
@@ -1015,7 +1015,7 @@ svg text{font-family:var(--F)}
       <li>Current-loop equivalent time constant T<sub>ers</sub> ≈ 2T<sub>σ</sub> = 4 ms.</li>
       <li>Speed loop: T<sub>n,n</sub> = 4 × 4 ms = 16 ms; K<sub>p,n</sub> = 0.05/(2 × 1.4 × 0.004) ≈ 4.46 A/(rad/s).</li>
       <li>In the Chinese notation (h = 4): τ<sub>n</sub> = h·T<sub>Σn</sub> = 16 ms, the same result.</li>
-    </ol><p>These are the parameters used by the “Setting according to BO / SO” preset in the diagram above.</p></details>
+    </ol><p>These are the parameters used by the “Tuned for BO / SO” preset in the diagram above.</p></details>
   </div>
   <div class="mis">
     <div><b>Misconception: the larger K<sub>p</sub>, the better.</b> Too large a K<sub>p</sub> leaves too little phase margin, making the response oscillatory and amplifying measurement noise; once the current limit is hit, integrator windup also occurs.</div>

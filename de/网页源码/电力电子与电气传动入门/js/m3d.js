@@ -67,7 +67,7 @@ var M3D = (function () {
     const s = p.def.steps[p.step], m = mode();
     p.ui.t.innerHTML = (p.step + 1) + ' / ' + p.def.steps.length + ' · ' + s.t;
     /* 文中"放慢了 N 倍"随倍速换算；不是 1× 时再加一句说明 */
-    const sp = App.speed, slow = h => sp === 1 || !h ? h : h.replace(/(\d+)-mal (langsamer|schneller)/g, (x, n, w) => Math.round(n / sp) + '-mal ' + w);
+    const sp = App.speed, slow = h => sp === 1 || !h ? h : h.replace(/(\d+)-mal (langsamer|schneller|verlangsamt)/g, (x, n, w) => Math.round(n / sp) + '-mal ' + w);
     p.ui.body.innerHTML = slow((m === 'soft' ? s.soft : s.hard) || s.hard) + (sp === 1 ? '' : `<p class="m3d-spd">⏱ Jetzt ${sp}× Tempo: Die Animation läuft ${sp < 1 ? Math.round(1 / sp) + '-mal langsamer als oben beschrieben' : sp + '-mal schneller als oben beschrieben'}.</p>`);
     const mi = m === 'soft' ? (s.misS || s.mis) : s.mis; p.ui.mis.innerHTML = mi ? '<b>Häufige Missverständnisse:</b>' + mi : '';
     const q = m === 'soft' ? (s.qs || s.q) : s.q, k = m === 'soft' ? (s.ks || s.k) : s.k, nt = m === 'soft' ? s.noteS : s.note, y = m === 'soft' ? (s.ys || s.y) : s.y;

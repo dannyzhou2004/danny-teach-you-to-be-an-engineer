@@ -404,7 +404,7 @@ svg text{font-family:var(--F)}
       <li>Klicke auf „Last absenken“. Welche Vorzeichen haben Drehzahl und Drehmoment? Wohin fließt die Energie?<details><summary>Was du siehst</summary>Die Drehzahl ist negativ (die Last geht nach unten), das Drehmoment positiv (es hält die Last noch): IV. Quadrant. Die Zwischenkreisleistung ist negativ, die potenzielle Energie der Last gelangt über die Maschine zurück in den Zwischenkreis.</details></li>
       <li>Klicke auf „Ohne Bremswiderstand“. Warum steigt die Zwischenkreisspannung immer weiter?<details><summary>Was du siehst</summary>Die Dioden-Gleichrichterversorgung kann nur Energie abgeben, nicht aufnehmen. Die zurückgespeiste Energie lädt nur den Zwischenkreiskondensator, die Spannung steigt, und oberhalb von 330 V löst der Schutz aus, die Maschine läuft frei aus.</details></li>
       <li>Ziehe die Schaltfrequenz von 4 kHz auf 1 kHz und beobachte das Oszilloskop.<details><summary>Was du siehst</summary>Die Stromwelligkeit wird etwa viermal so groß: ΔI = 2D(1 − D)·U<sub>d</sub>/(L·f<sub>s</sub>), umgekehrt proportional zur Frequenz. Mittelstrom und Drehzahl bleiben fast unverändert.</details></li>
-      <li>Ziehe das Trägheitsmoment J auf das Maximum und klicke dann auf „Strombegrenztes Anfahren“.<details><summary>Was du siehst</summary>Der Strom wird wieder bei 30 A festgehalten, aber die Drehzahl steigt langsamer: Beschleunigung = Drehmoment / J. Das ist die anschauliche Bedeutung der Anfahrzeit t = J·Δω/(M − M<sub>L</sub>).</details></li>
+      <li>Ziehe das Trägheitsmoment J auf das Maximum und klicke dann auf „Anlauf mit Strombegrenzung“.<details><summary>Was du siehst</summary>Der Strom wird wieder bei 30 A festgehalten, aber die Drehzahl steigt langsamer: Beschleunigung = Drehmoment / J. Das ist die anschauliche Bedeutung der Anfahrzeit t = J·Δω/(M − M<sub>L</sub>).</details></li>
     </ol>
   </div>
   <div class="derive hard"><h3>Alle Formeln dieses Experimentierfelds</h3>
@@ -422,7 +422,7 @@ svg text{font-family:var(--F)}
       <li>Stationär gilt M = M<sub>L</sub>: I<sub>A</sub> = 15 / 1,4 ≈ 10,7 A (positiv, das Drehmoment wirkt weiter in Richtung „Heben“).</li>
       <li>ω = (ū − R<sub>A</sub>I<sub>A</sub>)/kΦ = (−48 − 10,7)/1,4 ≈ −41,9 rad/s, also n ≈ −400 r/min: Die Last wird abgesenkt, IV. Quadrant.</li>
       <li>ū·I<sub>A</sub> = −48 × 10,7 ≈ −514 W: Der Zwischenkreis nimmt etwa 0,5 kW auf. Die potenzielle Energie der Last beträgt M·ω ≈ 629 W; die Differenz von 115 W sind die Kupferverluste im Anker R<sub>A</sub>I<sub>A</sub>².</li>
-    </ol><p>Prüfe es im Experimentierfeld mit „Last ablassen“: Die Zwischenkreisspannung steigt, der Bremswiderstand arbeitet intermittierend. (In der Simulation liegt die Zwischenkreisspannung etwas über 240 V, daher weichen die abgelesenen Werte leicht ab.)</p></details>
+    </ol><p>Prüfe es im Experimentierfeld mit „Last absenken“: Die Zwischenkreisspannung steigt, der Bremswiderstand arbeitet intermittierend. (In der Simulation liegt die Zwischenkreisspannung etwas über 240 V, daher weichen die abgelesenen Werte leicht ab.)</p></details>
   </div>
   <p class="cap">Maschinenparameter (Beispiel): U<sub>N</sub> = 220 V, I<sub>N</sub> = 15 A, R<sub>A</sub> = 1 Ω, L<sub>A</sub> = 10 mH, kΦ = 1,4 V·s, J = 0,05 kg·m², Nenndrehzahl etwa 1400 r/min.</p>
 </div>

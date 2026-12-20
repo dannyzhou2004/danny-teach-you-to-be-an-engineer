@@ -428,7 +428,7 @@
   const allKey = new Map(); G.forEach((e, i) => { e.id = i; e.k.forEach(k => { if (!allKey.has(k)) allKey.set(k, []); allKey.get(k).push(e); }); });
   let byKey = new Map(), bySym = new Map(), re = null, reSym = null, chNow = 1;
   /* Symbols (units, single letters, keys with subscripts) must match exactly in case; ordinary words match case-insensitively. */
-  const isSymKey = k => /_/.test(k) || k.replace(/[^A-Za-z0-9]/g, '').length <= 3 || !/[A-Za-z]/.test(k);
+  const isSymKey = k => /_/.test(k) || !/[A-Za-z]/.test(k) || (k.replace(/[^A-Za-z0-9]/g, '').length <= 3 && /[A-Z]/.test(k));
   function build(ch) {
     chNow = ch; byKey = new Map(); bySym = new Map();
     /* pick the best candidate per key — chapter-specific first, then primary key (k[0]), then later entry */
