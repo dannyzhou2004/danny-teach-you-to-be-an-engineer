@@ -14,13 +14,13 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 [![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
-**[🌐 Live demo](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/)** · [📖 Lecture notes](模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Quick start](#quick-start) · [🐳 Self-hosting](#private-server--docker) · [📜 License](#license-and-copyright)
+**[🌐 Live demo](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/)** · [📖 Lecture notes](en/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Quick start](#quick-start) · [🐳 Self-hosting](#private-server--docker) · [📜 License](#license-and-copyright)
 
 </div>
 
 ![Game Analog Electronics, chapter 8: integrated op-amps, step-by-step 3D walkthrough](docs/images/hero-main-3d.jpg)
 
-> **Translation in progress (P0/P1):** this README, the landing page, all 19 chapters of Game Analog Electronics and the LE-EA course (11 chapters + lab) are available in English and German. The lecture notes and answers are still being translated — links below lead to the original Chinese versions where no translation exists yet.
+> **Translations:** this README, the landing page, both interactive tutorials (Game Analog Electronics — 19 chapters; LE-EA — 11 chapters + lab) and the lecture notes (20) and answer sheets (11) are available in English and German. The Chinese originals remain at the repository root. Links below point to the English editions; the Chinese originals are linked from the language chooser.
 
 ## What is this?
 
@@ -43,7 +43,7 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 - **Guess first, then watch** — at key moments you first guess (the options are the classic misconceptions); once you pick an answer, the animation continues by itself.
 - **19 chapters of step-by-step 3D** — Game Analog Electronics stands the circuit board up with "voltage = height", with an oscilloscope, a small schematic window and a draggable sandbox.
 - **11 chapters of LE-EA + the H-bridge bench** — the energy chain from grid to wheel; drag the duty cycle and the load to watch four-quadrant operation and regenerative braking.
-- **Lecture notes and answers** — 20 analog-electronics lecture notes + 11 answer sheets (Markdown; [notes index](模电讲义/README.md), [answers index](模电答案/README.md)).
+- **Lecture notes and answers** — 20 analog-electronics lecture notes + 11 answer sheets (Markdown; [notes index](en/模电讲义/README.md), [answers index](en/模电答案/README.md)).
 - **Offline-ready and self-hostable** — three.js 0.160.0 and the Libre Franklin / Archivo fonts all live in `assets/`; a single `docker compose up` gets it running on your own server.
 
 ## More screenshots
@@ -107,7 +107,7 @@ More (GitHub Pages publishing, nginx config, known issues) in [PUBLISHING.md](PU
 └── README.md · README.en.md · README.de.md · PUBLISHING.md
 ```
 
-Index pages: [网页源码/README.md](网页源码/README.md) · [模电讲义/README.md](模电讲义/README.md) · [模电答案/README.md](模电答案/README.md) · [assets/README.md](assets/README.md) · [docs/README.md](docs/README.md)
+Index pages: [网页源码/README.md](网页源码/README.md) · [模电讲义/README.md](en/模电讲义/README.md) · [模电答案/README.md](en/模电答案/README.md) · [assets/README.md](assets/README.md) · [docs/README.md](docs/README.md)
 
 ## References and originality statement
 

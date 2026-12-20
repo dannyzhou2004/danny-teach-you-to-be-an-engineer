@@ -14,13 +14,13 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 [![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
-**[🌐 Live ansehen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/)** · [📖 Skript](模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Schnellstart](#schnellstart) · [🐳 Selbst hosten](#privater-server--docker) · [📜 Lizenz](#lizenz-und-copyright)
+**[🌐 Live ansehen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/)** · [📖 Skript](de/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Schnellstart](#schnellstart) · [🐳 Selbst hosten](#privater-server--docker) · [📜 Lizenz](#lizenz-und-copyright)
 
 </div>
 
 ![Game Analog Electronics, Kapitel 8: integrierte Operationsverstärker, Schritt für Schritt in 3D](docs/images/hero-main-3d.jpg)
 
-> **Übersetzung läuft (P0/P1):** Diese README, die Startseite, alle 19 Kapitel von Game Analog Electronics sowie der LE-EA-Kurs (11 Kapitel + Labor) gibt es auf Englisch und Deutsch. Skript und Lösungen werden noch übersetzt – wo es noch keine Übersetzung gibt, führen die Links unten zu den chinesischen Originalen.
+> **Übersetzungen:** Diese README, die Startseite, beide interaktiven Tutorials (Game Analog Electronics – 19 Kapitel; LE-EA – 11 Kapitel + Labor) sowie die 20 Skriptkapitel und 11 Lösungskapitel gibt es auf Englisch und Deutsch. Die chinesischen Originale bleiben im Repository-Stamm. Die Links unten zeigen auf die deutsche Ausgabe; die chinesischen Originale sind über die Sprachauswahl verlinkt.
 
 ## Was ist das?
 
@@ -43,7 +43,7 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 - **Erst raten, dann sehen** – an wichtigen Stellen rätst du zuerst (die Optionen sind die typischen Missverständnisse); sobald du antwortest, läuft die Animation von selbst weiter.
 - **19 Kapitel Schritt für Schritt in 3D** – Game Analog Electronics stellt die Platine mit „Spannung = Höhe“ aufrecht hin, mit Oszilloskop, kleinem Schaltplanfenster und ziehbarer Sandbox.
 - **11 Kapitel LE-EA + der H-Brücken-Prüfstand** – die Energiekette vom Netz bis zum Rad; zieh das Tastverhältnis und die Last und beobachte Vierquadrantenbetrieb und generatorisches Bremsen.
-- **Skript und Lösungen** – 20 Skriptkapitel zur Analogelektronik + 11 Lösungskapitel (Markdown; [Skript-Index](模电讲义/README.md), [Lösungs-Index](模电答案/README.md)).
+- **Skript und Lösungen** – 20 Skriptkapitel zur Analogelektronik + 11 Lösungskapitel (Markdown; [Skript-Index](de/模电讲义/README.md), [Lösungs-Index](de/模电答案/README.md)).
 - **Offline-fähig und selbst hostbar** – three.js 0.160.0 und die Schriften Libre Franklin / Archivo liegen alle in `assets/`; ein einziges `docker compose up` bringt das Ganze auf deinem eigenen Server zum Laufen.
 
 ## Weitere Screenshots
@@ -107,7 +107,7 @@ Mehr dazu (GitHub Pages, nginx-Konfiguration, bekannte Hinweise) in [PUBLISHING.
 └── README.md · README.en.md · README.de.md · PUBLISHING.md
 ```
 
-Indexseiten: [网页源码/README.md](网页源码/README.md) · [模电讲义/README.md](模电讲义/README.md) · [模电答案/README.md](模电答案/README.md) · [assets/README.md](assets/README.md) · [docs/README.md](docs/README.md)
+Indexseiten: [网页源码/README.md](网页源码/README.md) · [模电讲义/README.md](de/模电讲义/README.md) · [模电答案/README.md](de/模电答案/README.md) · [assets/README.md](assets/README.md) · [docs/README.md](docs/README.md)
 
 ## Quellen und Originalitätserklärung
 
