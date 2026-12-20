@@ -10,8 +10,8 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 
 [![Deploy static site to GitHub Pages](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml/badge.svg)](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-1f5fe0?style=flat-square)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/)
-[![license: MIT](https://img.shields.io/badge/license-MIT-1f5fe0?style=flat-square)](LICENSE)
-[![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
+[![code license: Danny Source-Available 1.0](https://img.shields.io/badge/code%20license-Danny%20Source--Available%201.0-1f5fe0?style=flat-square)](LICENSE)
+[![content license: Danny Educational Content 1.0](https://img.shields.io/badge/content%20license-Danny%20Educational%201.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
 **[🌐 Live ansehen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/)** · [🎬 Promofilm](#promofilm) · [📖 Skript](de/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Schnellstart](#schnellstart) · [🐳 Selbst hosten](#privater-server--docker) · [📜 Lizenz](#lizenz-und-copyright)
@@ -24,7 +24,7 @@ Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang
 
 [![Den Promofilm „Schaltungen räumlich verstehen“ ansehen (Deutsch, mit Untertiteln)](docs/promo/poster-de.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film)
 
-80 Sekunden, am Anfang steht eine Frage: **Verbraucht eine Lampe eigentlich Strom?** Erst raten, dann sehen – und danach selbst ziehen. Elf Einstellungen, vom PN-Übergang bis zum generatorischen Bremsen am H-Brücken-Prüfstand.
+Rund 91 Sekunden, beginnend mit einer echten Ingenieursfrage: **Wohin fließt die Energie, wenn ein Motor bremst?** Erst raten, dann ausprobieren: Der Strom wird negativ, Energie fließt in den Zwischenkreis zurück – und der Überschuss wird im Bremswiderstand zu Wärme. Elf Einstellungen, vom H-Brücken-Prüfstand bis zu 3D-Schaltungen, Soft-Core und Hard-Core und drei Sprachen.
 
 [▶ Online ansehen (Deutsch · mit Untertiteln)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film) · [中文版](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film) · [English film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film) · [Transkript](docs/promo/transcript-de.md) · [Produktionsnotizen](docs/promo/README.md)
 
@@ -129,9 +129,16 @@ Die Skripte, Diagramme und interaktiven Seiten in diesem Repository sind eigenst
 
 Copyright (c) 2026 dannyzhou2004. Das Urheberrecht liegt beim Inhaber des Repositories.
 
-- **Code** (HTML, CSS und JavaScript unter `网页源码/`, die `index.html` im Wurzelverzeichnis, `assets/` und die Deployment-Konfiguration): [MIT](LICENSE).
-- **Lehrinhalt** (Skripte unter `模电讲义/` und `模电答案/`, die auf den Seiten gezeigten Erklärtexte und Diagramme sowie Dokumente wie README und PUBLISHING): [CC BY-NC-SA 4.0](LICENSE-CONTENT).
-- **Drittkomponenten** (three.js, Schriften Libre Franklin / Archivo): siehe [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Seit **2026-12-20** verwendet das Projekt zwei eigene Source-Available-Lizenzen (keine Open-Source-Lizenzen):
+
+- **Code** (HTML, CSS und JavaScript unter `网页源码/`, die `index.html` im Wurzelverzeichnis und die drei Sprach-Landings, Build-/Deployment-Konfiguration und eigene Skripte): [Danny Source-Available License 1.0](LICENSE).
+- **Lehrinhalt, Dokumentation und Promofilm** (Skripte unter `模电讲义/` und `模电答案/`, Erklärtexte, Diagramme und Aufgaben auf den Seiten, `docs/promo/` sowie eigene Dokumente wie README und PUBLISHING): [Danny Educational Content License 1.0](LICENSE-CONTENT).
+
+Was beide Lizenzen erlauben: **persönliches, nicht kommerzielles Lernen, nicht kommerziellen Unterricht und akademische Nutzung; kostenlose Weitergabe unveränderter Kopien (mit Namensnennung und Links zum Projekt und zur Lizenz); Änderungen nur als Beiträge in dieses Repository; kommerzielle Nutzung und das Veröffentlichen geänderter Fassungen brauchen die vorherige schriftliche Erlaubnis des Autors.** Issues und Pull Requests sind willkommen; Merges und Releases liegen beim Autor. Siehe [LICENSE-FAQ.md](LICENSE-FAQ.md).
+
+- **Drittkomponenten** (three.js, Schriften Libre Franklin / Archivo): weiterhin unter ihren eigenen Lizenzen (MIT / SIL OFL 1.1); siehe [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- **Frühere Versionen**: frühere Releases standen unter MIT und CC BY-NC-SA 4.0; diese Grants werden nicht zurückgenommen. Alte Texte sind in [`licenses/legacy/`](licenses/legacy/) archiviert; siehe [LICENSE-HISTORY.md](LICENSE-HISTORY.md).
+- Dieses Repository ist öffentlich auf GitHub; Anzeigen und Forks innerhalb der Plattform unterliegen GitHubs Terms of Service.
 
 Dieses Tutorial wurde von Danny geschrieben und geprüft; beim Schreiben wurde KI als Hilfsmittel eingesetzt.
 

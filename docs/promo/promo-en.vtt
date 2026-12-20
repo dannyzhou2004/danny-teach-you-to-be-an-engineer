@@ -1,104 +1,106 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:01.567
-Does a bulb use up current?
+00:00:00.000 --> 00:00:02.436
+Where does the energy go
+when a motor brakes?
 
 2
-00:00:01.937 --> 00:00:04.735
-Are you just getting started
-with circuit diagrams?
+00:00:02.606 --> 00:00:06.652
+If you’re new to electrical engineering,
+start by asking why.
 
 3
-00:00:05.105 --> 00:00:07.932
-Start by asking why
-each component is there.
+00:00:06.822 --> 00:00:09.683
+How can the same motor
+drive a wheel and brake it?
 
 4
-00:00:08.302 --> 00:00:10.733
-Would you expect less current
-after the bulb?
+00:00:09.853 --> 00:00:13.072
+When we brake, do you think
+the current will reverse?
 
 5
-00:00:12.103 --> 00:00:15.793
-One click shows the same current
-throughout this series circuit.
+00:00:14.442 --> 00:00:18.467
+The speed is still positive,
+but the current has gone negative.
 
 6
-00:00:16.163 --> 00:00:19.497
-The bulb turns electrical energy
-into light and heat.
+00:00:18.637 --> 00:00:23.535
+The motor acts as a generator,
+feeding energy back into the DC link.
 
 7
-00:00:19.867 --> 00:00:22.960
-What does voltage look like
-on a 3D circuit board?
+00:00:23.705 --> 00:00:27.199
+Arrows show current flow,
+but how do you show voltage?
 
 8
-00:00:23.330 --> 00:00:27.559
-On this board, the higher the voltage,
-the higher the wire sits.
+00:00:27.369 --> 00:00:31.704
+On this 3D board, the higher the voltage,
+the higher the wire.
 
 9
-00:00:27.929 --> 00:00:31.257
-Soft-core mode compares a transistor
-to a valve.
+00:00:31.874 --> 00:00:36.213
+In soft-core mode,
+the two transistors become water valves.
 
 10
-00:00:31.627 --> 00:00:35.236
-Switch to hard-core to see
-how the formula is derived.
+00:00:36.383 --> 00:00:40.851
+Hard-core mode shows the math
+behind those nearly identical currents.
 
 11
-00:00:35.606 --> 00:00:38.670
-Now let’s follow the energy
-that drives this motor.
+00:00:41.021 --> 00:00:45.206
+Back at the bench, lowering the duty cycle
+slows the motor down.
 
 12
-00:00:39.040 --> 00:00:43.042
-Adjust the duty cycle and load
-to see the operating point move.
+00:00:45.376 --> 00:00:49.627
+Now drag the load torque slider
+and watch the operating point move.
 
 13
-00:00:43.412 --> 00:00:45.499
-Where does the energy go
-when you brake?
+00:00:50.997 --> 00:00:55.757
+If the DC link voltage gets too high,
+the braking chopper switches on.
 
 14
-00:00:46.869 --> 00:00:51.844
-The motor becomes a generator,
-feeding energy back into the DC bus.
+00:00:55.927 --> 00:01:00.256
+The braking resistor turns
+the excess electrical energy into heat.
 
 15
-00:00:52.214 --> 00:00:56.382
-You can switch between Chinese,
-English and German anytime.
+00:01:00.426 --> 00:01:04.647
+Both courses are available
+in Chinese, English and German.
 
 16
-00:00:56.752 --> 00:00:59.368
-You’ll stay in the same chapter
-when you switch.
+00:01:04.817 --> 00:01:08.016
+Switch languages and you’ll stay
+in the same chapter.
 
 17
-00:00:59.738 --> 00:01:02.693
-All the scripts and fonts
-come with the project.
+00:01:08.186 --> 00:01:12.819
+Scripts and fonts are included,
+so there’s no external CDN.
 
 18
-00:01:03.063 --> 00:01:06.816
-Run it locally to work offline,
-or host it yourself.
+00:01:12.989 --> 00:01:17.707
+Run the tutorials locally to study offline,
+or host them yourself.
 
 19
-00:01:07.186 --> 00:01:12.003
-The project uses separate licenses
-for code and teaching materials.
+00:01:17.877 --> 00:01:22.307
+One license covers the code and another
+covers the lessons and this film.
 
 20
-00:01:12.373 --> 00:01:15.211
-What happens to our bulb
-if we reverse the battery?
+00:01:23.677 --> 00:01:27.102
+What if we brake this motor
+without a braking resistor?
 
 21
-00:01:15.581 --> 00:01:17.969
-Try the circuit for yourself right now.
+00:01:27.272 --> 00:01:30.323
+Try this motor yourself
+on the virtual bench.

@@ -1,101 +1,106 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:02.537
-Verbraucht eine Lampe eigentlich Strom?
+00:00:00.000 --> 00:00:03.210
+Wohin fließt die Energie,
+wenn der Motor bremst?
 
 2
-00:00:02.907 --> 00:00:05.525
-Sind dir diese Schaltzeichen noch fremd?
+00:00:03.380 --> 00:00:07.615
+Zum Einstieg in die Elektrotechnik
+fragen wir zuerst nach dem Warum.
 
 3
-00:00:05.895 --> 00:00:09.645
-Frag zuerst, warum du dieses Bauteil
-überhaupt brauchst.
+00:00:07.785 --> 00:00:11.946
+Warum kann derselbe Motor
+ein Rad antreiben und auch abbremsen?
 
 4
-00:00:10.015 --> 00:00:13.593
-Fließt hinter der Lampe etwa weniger Strom als davor?
+00:00:12.116 --> 00:00:15.593
+Was meinst du, kehrt sich der Strom
+beim Bremsen um?
 
 5
-00:00:14.963 --> 00:00:18.864
-Mit einem Klick siehst du,
-dass überall derselbe Strom fließt.
+00:00:16.963 --> 00:00:21.089
+Die Drehzahl ist noch positiv,
+aber der Strom ist schon negativ.
 
 6
-00:00:19.234 --> 00:00:22.759
-Die Lampe wandelt elektrische Energie
-in Licht und Wärme um.
-
-7
-00:00:23.129 --> 00:00:26.817
-Wie sieht die Spannung
-auf einer Platine in 3D aus?
-
-8
-00:00:27.187 --> 00:00:30.343
-Je höher die Spannung,
-desto höher liegt die Leitung.
-
-9
-00:00:30.713 --> 00:00:34.038
-Im Soft-Core-Modus ist der Transistor
-wie ein Ventil.
-
-10
-00:00:34.408 --> 00:00:37.886
-Hard-Core zeigt dir Schritt für Schritt,
-wie die Formel entsteht.
-
-11
-00:00:38.256 --> 00:00:41.322
-Jetzt folgen wir dem Energiefluss
-bis zum Motor.
-
-12
-00:00:41.692 --> 00:00:46.644
-Verändere Tastverhältnis und Last
-und beobachte, wie der Arbeitspunkt wandert.
-
-13
-00:00:47.014 --> 00:00:49.811
-Wohin fließt die Energie,
-wenn du bremst?
-
-14
-00:00:51.181 --> 00:00:55.332
+00:00:21.259 --> 00:00:25.410
 Als Generator speist der Motor
 Energie in den Zwischenkreis zurück.
 
+7
+00:00:25.580 --> 00:00:29.676
+Pfeile zeigen die Stromrichtung,
+aber wie stellt man Spannung dar?
+
+8
+00:00:29.846 --> 00:00:34.128
+Je höher die Spannung, desto höher
+liegt die Leitung im 3D-Modell.
+
+9
+00:00:34.298 --> 00:00:38.693
+Im Soft-Core-Modus werden aus
+den beiden Transistoren zwei Wasserventile.
+
+10
+00:00:38.863 --> 00:00:43.125
+Im Hard-Core-Modus zeigen die Formeln,
+warum die Ströme fast gleich sind.
+
+11
+00:00:43.295 --> 00:00:46.898
+Senken wir den Tastgrad,
+dreht sich der Motor langsamer.
+
+12
+00:00:47.068 --> 00:00:50.517
+Ändern wir jetzt das Lastmoment,
+wandert der Arbeitspunkt.
+
+13
+00:00:51.887 --> 00:00:56.336
+Steigt die Zwischenkreisspannung zu stark,
+schaltet sich der Bremschopper ein.
+
+14
+00:00:56.506 --> 00:01:00.359
+Der Bremswiderstand wandelt
+die überschüssige Energie in Wärme um.
+
 15
-00:00:55.702 --> 00:00:58.995
-Du kannst zwischen Chinesisch, Englisch
-und Deutsch wechseln.
+00:01:00.529 --> 00:01:03.934
+Beide Kurse gibt es
+auf Chinesisch, Englisch und Deutsch.
 
 16
-00:00:59.365 --> 00:01:01.868
-Dabei bleibst du immer im selben Kapitel.
+00:01:04.104 --> 00:01:07.001
+Beim Sprachwechsel bleibst du
+im selben Kapitel.
 
 17
-00:01:02.238 --> 00:01:04.800
-Alle Skripte und Schriften
-sind schon dabei.
+00:01:07.171 --> 00:01:11.241
+Skripte und Schriften sind dabei,
+ganz ohne externes CDN.
 
 18
-00:01:05.170 --> 00:01:08.791
-Du kannst lokal offline lernen
-oder den Kurs selbst hosten.
+00:01:11.411 --> 00:01:14.982
+Du kannst die Kurse lokal offline nutzen
+oder selbst hosten.
 
 19
-00:01:09.161 --> 00:01:12.857
-Für Code und Lehrmaterial
-gelten unterschiedliche Lizenzen.
+00:01:15.152 --> 00:01:19.829
+Für den Code gilt eine Lizenz,
+für Lehrmaterial und Film eine zweite.
 
 20
-00:01:13.227 --> 00:01:17.013
-Was passiert mit der Lampe,
-wenn du die Batterie umpolst?
+00:01:21.199 --> 00:01:25.565
+Was passiert, wenn wir diesen Motor
+ohne Bremswiderstand abbremsen?
 
 21
-00:01:17.383 --> 00:01:19.733
-Probier die Schaltung jetzt selbst aus.
+00:01:25.735 --> 00:01:29.161
+Probier diesen Motor selbst
+am virtuellen Prüfstand aus.

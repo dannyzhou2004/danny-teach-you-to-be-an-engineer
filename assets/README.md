@@ -11,3 +11,4 @@
 
 - 中文字符不使用网络字体，回退到系统字体（PingFang SC、Microsoft YaHei、Noto Sans CJK SC 等）。
 - 第三方声明汇总见仓库根目录 [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md)。
+- 本目录内的文件均为第三方组件，仍按各自许可（MIT / SIL OFL 1.1）；项目原创代码与内容适用根目录的 `LICENSE` / `LICENSE-CONTENT`（自 2026-12-20 起为两份 Source-Available 许可，见 `LICENSE-HISTORY.md`）。

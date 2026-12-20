@@ -10,8 +10,8 @@
 
 [![Deploy static site to GitHub Pages](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml/badge.svg)](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-1f5fe0?style=flat-square)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/)
-[![license: MIT](https://img.shields.io/badge/license-MIT-1f5fe0?style=flat-square)](LICENSE)
-[![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
+[![code license: Danny Source-Available 1.0](https://img.shields.io/badge/code%20license-Danny%20Source--Available%201.0-1f5fe0?style=flat-square)](LICENSE)
+[![content license: Danny Educational Content 1.0](https://img.shields.io/badge/content%20license-Danny%20Educational%201.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
 **[🌐 在线体验](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/)** · [🎬 宣传片](#宣传片) · [📖 讲义目录](模电讲义/README.md) · [💡 功能亮点](#功能亮点) · [🚀 本地运行](#快速开始) · [🐳 私有部署](#私有服务器--docker) · [📜 许可](#许可与版权)
@@ -24,7 +24,7 @@
 
 [![观看《把电路立起来看》宣传片（中文，含字幕）](docs/promo/poster-zh.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film)
 
-80 秒，从一个问题开始：**灯泡会吃掉电流吗？** 先猜，再看，然后亲手拖一拖。11 个镜头，从 PN 结一路走到 H 桥回馈制动。
+约 91 秒，从一个真实的工程问题开始：**电机刹车时，能量去哪了？** 先猜，再动手：电流变负，电能回到直流母线——多余的，就在制动电阻上变成热。11 个镜头，从 H 桥实验台一路看到 3D 电路、软核/硬核与三语切换。
 
 [▶ 在线观看（中文 · 含字幕）](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film) · [English film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film) · [Deutscher Film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film) · [文字稿](docs/promo/transcript-zh.md) · [制作说明](docs/promo/README.md)
 
@@ -127,9 +127,16 @@ docker compose up -d --build
 
 Copyright (c) 2026 dannyzhou2004。版权归仓库所有者所有。
 
-- **代码**（`网页源码/` 下的 HTML、CSS、JavaScript，根目录 `index.html`，`assets/`，以及部署配置）：[MIT](LICENSE)。
-- **教学内容**（`模电讲义/`、`模电答案/`，站内讲解文字、图示，以及 README、PUBLISHING 等文档）：[CC BY-NC-SA 4.0](LICENSE-CONTENT)。
-- **第三方组件**（three.js、Libre Franklin / Archivo 字体）：许可见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+自 **2026-12-20** 起，本项目采用两份自有的源码可见许可（不是开源许可）：
+
+- **代码**（`网页源码/` 下的 HTML、CSS、JavaScript，根目录 `index.html` 与三语 landing，构建、部署配置与原创脚本）：[Danny Source-Available License 1.0](LICENSE)。
+- **教学内容、文档与宣传片**（`模电讲义/`、`模电答案/`，站内讲解文字、图示、题目，`docs/promo/`，以及 README、PUBLISHING 等原创文档）：[Danny Educational Content License 1.0](LICENSE-CONTENT)。
+
+两份许可的共同边界：**个人非商业学习、非商业课堂教学与学术使用；未修改的完整副本可免费原样转发（须署名、附项目与许可链接）；修改版只能提交回本仓库；商业使用与对外发布修改版须取得作者书面许可。** 欢迎开 Issue、提 PR；合并与发布由作者负责。详见 [LICENSE-FAQ.md](LICENSE-FAQ.md)。
+
+- **第三方组件**（three.js、Libre Franklin / Archivo 字体）：仍按原许可（MIT / SIL OFL 1.1），见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+- **旧版本**：此前发布的版本曾使用 MIT 与 CC BY-NC-SA 4.0；已作出的旧授权不撤回，原文存档在 [`licenses/legacy/`](licenses/legacy/)，变更记录见 [LICENSE-HISTORY.md](LICENSE-HISTORY.md)。
+- 本仓库公开托管在 GitHub；公开仓库的站内查看与 fork 受 GitHub 服务条款约束。
 
 本教程由作者 Danny 原创编写与审校；编写过程中使用 AI 工具作为辅助。
 

@@ -10,8 +10,8 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 
 [![Deploy static site to GitHub Pages](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml/badge.svg)](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-1f5fe0?style=flat-square)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/)
-[![license: MIT](https://img.shields.io/badge/license-MIT-1f5fe0?style=flat-square)](LICENSE)
-[![content: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-b3263f?style=flat-square)](LICENSE-CONTENT)
+[![code license: Danny Source-Available 1.0](https://img.shields.io/badge/code%20license-Danny%20Source--Available%201.0-1f5fe0?style=flat-square)](LICENSE)
+[![content license: Danny Educational Content 1.0](https://img.shields.io/badge/content%20license-Danny%20Educational%201.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
 **[🌐 Live demo](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/)** · [🎬 Promo film](#promo-film) · [📖 Lecture notes](en/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Quick start](#quick-start) · [🐳 Self-hosting](#private-server--docker) · [📜 License](#license-and-copyright)
@@ -24,7 +24,7 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 
 [![Watch the promo film "See the Circuit Standing Up" (English, captioned)](docs/promo/poster-en.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film)
 
-80 seconds, starting with one question: **Does a bulb use up current?** Guess first, then watch — and then drag things yourself. Eleven shots, from a PN junction all the way to regenerative braking in the H-bridge bench.
+About 91 seconds, starting with a real engineering question: **Where does the energy go when a motor brakes?** Guess first, then test: the current goes negative, energy returns to the DC link — and the excess becomes heat in the braking resistor. Eleven shots, from the H-bridge bench to 3D circuits, soft-core and hard-core explanations, and three languages.
 
 [▶ Watch online (English · captioned)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film) · [中文版](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film) · [Deutscher Film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film) · [Transcript](docs/promo/transcript-en.md) · [Production notes](docs/promo/README.md)
 
@@ -129,9 +129,16 @@ The lecture notes, diagrams and interactive pages in this repository are origina
 
 Copyright (c) 2026 dannyzhou2004. The copyright is held by the repository owner.
 
-- **Code** (the HTML, CSS and JavaScript under `网页源码/`, the root `index.html`, `assets/`, and the deployment configuration): [MIT](LICENSE).
-- **Instructional content** (lecture notes in `模电讲义/` and `模电答案/`, the tutorial text and diagrams shown on the sites, and documents such as README and PUBLISHING): [CC BY-NC-SA 4.0](LICENSE-CONTENT).
-- **Third-party components** (three.js, Libre Franklin / Archivo fonts): see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Since **2026-12-20**, the Project uses two project-specific source-available licenses (not open-source licenses):
+
+- **Code** (HTML, CSS and JavaScript under `网页源码/`, the root `index.html` and the three landing pages, build/deployment configuration and original scripts): [Danny Source-Available License 1.0](LICENSE).
+- **Instructional content, documentation and the promo film** (lecture notes in `模电讲义/` and `模电答案/`, tutorial text, diagrams and quizzes shown on the sites, `docs/promo/`, and original documents such as README and PUBLISHING): [Danny Educational Content License 1.0](LICENSE-CONTENT).
+
+What both licenses allow: **personal non-commercial study, non-commercial classroom teaching and academic use; free redistribution of unmodified copies (with credit and a link to the Project and the license); modified versions only as contributions back to this repository; commercial use and publishing modified versions require the author's prior written permission.** Issues and pull requests are welcome; merging and releases are handled by the author. See [LICENSE-FAQ.md](LICENSE-FAQ.md).
+
+- **Third-party components** (three.js, Libre Franklin / Archivo fonts): still under their own terms (MIT / SIL OFL 1.1); see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- **Earlier versions**: prior releases used MIT and CC BY-NC-SA 4.0; those grants are not withdrawn. Old texts are archived in [`licenses/legacy/`](licenses/legacy/); see [LICENSE-HISTORY.md](LICENSE-HISTORY.md).
+- This is a public repository on GitHub; in-platform viewing and forking are subject to GitHub's Terms of Service.
 
 This tutorial was written and reviewed by Danny; AI tools were used as an aid during writing.
 

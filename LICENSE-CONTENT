@@ -1,474 +1,174 @@
-Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
-
-Copyright (c) 2026 dannyzhou2004. All rights reserved except as expressly
-licensed below.
-
-Scope (教学内容许可范围)
-------------------------
-This license applies to the instructional content of this repository:
-the lecture notes under 模电讲义/ and 模电答案/ (including the English and
-German translations under en/ and de/), the tutorial text and diagrams
-displayed by the sites (including the explanatory text embedded in the
-HTML / JavaScript source, in Chinese, English and German), and the
-README / PUBLISHING documents.
-The source code is licensed separately under the MIT License; see LICENSE.
-
-本许可适用于本仓库的教学内容：模电讲义/ 与 模电答案/ 下的讲义和答案（包括 en/、de/ 下的英文与德文译文）、
-站点展示的讲解文字与图示（包括嵌入在 HTML / JavaScript 源码中的讲解文案，中文、英文、德文），
-以及 README、PUBLISHING 等文档。源代码另行适用 MIT 许可，见 LICENSE。
-
-You are free to share (copy and redistribute the material in any medium or
-format) and adapt (remix, transform, and build upon the material) under the
-following terms: Attribution (credit the author, link to the license, and
-indicate if changes were made), NonCommercial (you may not use the material
-for commercial purposes), and ShareAlike (if you remix, transform, or build
-upon the material, you must distribute your contributions under the same
-license as the original). No additional restrictions may be applied.
-
-你可以自由地共享和改编本教学内容，但须署名、不得用于商业目的、并以相同方式共享；
-不得施加额外限制。
-
-To view a copy of this license, visit
-https://creativecommons.org/licenses/by-nc-sa/4.0/
-or see the legal code below. The legal code below is the official English
-text of the license, retrieved from https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt
-on 2026-12-19.
-
-Attribution-NonCommercial-ShareAlike 4.0 International
-
-=======================================================================
-
-Creative Commons Corporation ("Creative Commons") is not a law firm and
-does not provide legal services or legal advice. Distribution of
-Creative Commons public licenses does not create a lawyer-client or
-other relationship. Creative Commons makes its licenses and related
-information available on an "as-is" basis. Creative Commons gives no
-warranties regarding its licenses, any material licensed under their
-terms and conditions, or any related information. Creative Commons
-disclaims all liability for damages resulting from their use to the
-fullest extent possible.
-
-Using Creative Commons Public Licenses
-
-Creative Commons public licenses provide a standard set of terms and
-conditions that creators and other rights holders may use to share
-original works of authorship and other material subject to copyright
-and certain other rights specified in the public license below. The
-following considerations are for informational purposes only, are not
-exhaustive, and do not form part of our licenses.
-
-     Considerations for licensors: Our public licenses are
-     intended for use by those authorized to give the public
-     permission to use material in ways otherwise restricted by
-     copyright and certain other rights. Our licenses are
-     irrevocable. Licensors should read and understand the terms
-     and conditions of the license they choose before applying it.
-     Licensors should also secure all rights necessary before
-     applying our licenses so that the public can reuse the
-     material as expected. Licensors should clearly mark any
-     material not subject to the license. This includes other CC-
-     licensed material, or material used under an exception or
-     limitation to copyright. More considerations for licensors:
-    wiki.creativecommons.org/Considerations_for_licensors
-
-     Considerations for the public: By using one of our public
-     licenses, a licensor grants the public permission to use the
-     licensed material under specified terms and conditions. If
-     the licensor's permission is not necessary for any reason--for
-     example, because of any applicable exception or limitation to
-     copyright--then that use is not regulated by the license. Our
-     licenses grant only permissions under copyright and certain
-     other rights that a licensor has authority to grant. Use of
-     the licensed material may still be restricted for other
-     reasons, including because others have copyright or other
-     rights in the material. A licensor may make special requests,
-     such as asking that all changes be marked or described.
-     Although not required by our licenses, you are encouraged to
-     respect those requests where reasonable. More considerations
-     for the public:
-    wiki.creativecommons.org/Considerations_for_licensees
-
-=======================================================================
-
-Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
-Public License
-
-By exercising the Licensed Rights (defined below), You accept and agree
-to be bound by the terms and conditions of this Creative Commons
-Attribution-NonCommercial-ShareAlike 4.0 International Public License
-("Public License"). To the extent this Public License may be
-interpreted as a contract, You are granted the Licensed Rights in
-consideration of Your acceptance of these terms and conditions, and the
-Licensor grants You such rights in consideration of benefits the
-Licensor receives from making the Licensed Material available under
-these terms and conditions.
-
-
-Section 1 -- Definitions.
-
-  a. Adapted Material means material subject to Copyright and Similar
-     Rights that is derived from or based upon the Licensed Material
-     and in which the Licensed Material is translated, altered,
-     arranged, transformed, or otherwise modified in a manner requiring
-     permission under the Copyright and Similar Rights held by the
-     Licensor. For purposes of this Public License, where the Licensed
-     Material is a musical work, performance, or sound recording,
-     Adapted Material is always produced where the Licensed Material is
-     synched in timed relation with a moving image.
-
-  b. Adapter's License means the license You apply to Your Copyright
-     and Similar Rights in Your contributions to Adapted Material in
-     accordance with the terms and conditions of this Public License.
-
-  c. BY-NC-SA Compatible License means a license listed at
-     creativecommons.org/compatiblelicenses, approved by Creative
-     Commons as essentially the equivalent of this Public License.
-
-  d. Copyright and Similar Rights means copyright and/or similar rights
-     closely related to copyright including, without limitation,
-     performance, broadcast, sound recording, and Sui Generis Database
-     Rights, without regard to how the rights are labeled or
-     categorized. For purposes of this Public License, the rights
-     specified in Section 2(b)(1)-(2) are not Copyright and Similar
-     Rights.
-
-  e. Effective Technological Measures means those measures that, in the
-     absence of proper authority, may not be circumvented under laws
-     fulfilling obligations under Article 11 of the WIPO Copyright
-     Treaty adopted on December 20, 1996, and/or similar international
-     agreements.
-
-  f. Exceptions and Limitations means fair use, fair dealing, and/or
-     any other exception or limitation to Copyright and Similar Rights
-     that applies to Your use of the Licensed Material.
-
-  g. License Elements means the license attributes listed in the name
-     of a Creative Commons Public License. The License Elements of this
-     Public License are Attribution, NonCommercial, and ShareAlike.
-
-  h. Licensed Material means the artistic or literary work, database,
-     or other material to which the Licensor applied this Public
-     License.
-
-  i. Licensed Rights means the rights granted to You subject to the
-     terms and conditions of this Public License, which are limited to
-     all Copyright and Similar Rights that apply to Your use of the
-     Licensed Material and that the Licensor has authority to license.
-
-  j. Licensor means the individual(s) or entity(ies) granting rights
-     under this Public License.
-
-  k. NonCommercial means not primarily intended for or directed towards
-     commercial advantage or monetary compensation. For purposes of
-     this Public License, the exchange of the Licensed Material for
-     other material subject to Copyright and Similar Rights by digital
-     file-sharing or similar means is NonCommercial provided there is
-     no payment of monetary compensation in connection with the
-     exchange.
-
-  l. Share means to provide material to the public by any means or
-     process that requires permission under the Licensed Rights, such
-     as reproduction, public display, public performance, distribution,
-     dissemination, communication, or importation, and to make material
-     available to the public including in ways that members of the
-     public may access the material from a place and at a time
-     individually chosen by them.
-
-  m. Sui Generis Database Rights means rights other than copyright
-     resulting from Directive 96/9/EC of the European Parliament and of
-     the Council of 11 March 1996 on the legal protection of databases,
-     as amended and/or succeeded, as well as other essentially
-     equivalent rights anywhere in the world.
-
-  n. You means the individual or entity exercising the Licensed Rights
-     under this Public License. Your has a corresponding meaning.
-
-
-Section 2 -- Scope.
-
-  a. License grant.
-
-       1. Subject to the terms and conditions of this Public License,
-          the Licensor hereby grants You a worldwide, royalty-free,
-          non-sublicensable, non-exclusive, irrevocable license to
-          exercise the Licensed Rights in the Licensed Material to:
-
-            a. reproduce and Share the Licensed Material, in whole or
-               in part, for NonCommercial purposes only; and
-
-            b. produce, reproduce, and Share Adapted Material for
-               NonCommercial purposes only.
-
-       2. Exceptions and Limitations. For the avoidance of doubt, where
-          Exceptions and Limitations apply to Your use, this Public
-          License does not apply, and You do not need to comply with
-          its terms and conditions.
-
-       3. Term. The term of this Public License is specified in Section
-          6(a).
-
-       4. Media and formats; technical modifications allowed. The
-          Licensor authorizes You to exercise the Licensed Rights in
-          all media and formats whether now known or hereafter created,
-          and to make technical modifications necessary to do so. The
-          Licensor waives and/or agrees not to assert any right or
-          authority to forbid You from making technical modifications
-          necessary to exercise the Licensed Rights, including
-          technical modifications necessary to circumvent Effective
-          Technological Measures. For purposes of this Public License,
-          simply making modifications authorized by this Section 2(a)
-          (4) never produces Adapted Material.
-
-       5. Downstream recipients.
-
-            a. Offer from the Licensor -- Licensed Material. Every
-               recipient of the Licensed Material automatically
-               receives an offer from the Licensor to exercise the
-               Licensed Rights under the terms and conditions of this
-               Public License.
-
-            b. Additional offer from the Licensor -- Adapted Material.
-               Every recipient of Adapted Material from You
-               automatically receives an offer from the Licensor to
-               exercise the Licensed Rights in the Adapted Material
-               under the conditions of the Adapter's License You apply.
-
-            c. No downstream restrictions. You may not offer or impose
-               any additional or different terms or conditions on, or
-               apply any Effective Technological Measures to, the
-               Licensed Material if doing so restricts exercise of the
-               Licensed Rights by any recipient of the Licensed
-               Material.
-
-       6. No endorsement. Nothing in this Public License constitutes or
-          may be construed as permission to assert or imply that You
-          are, or that Your use of the Licensed Material is, connected
-          with, or sponsored, endorsed, or granted official status by,
-          the Licensor or others designated to receive attribution as
-          provided in Section 3(a)(1)(A)(i).
-
-  b. Other rights.
-
-       1. Moral rights, such as the right of integrity, are not
-          licensed under this Public License, nor are publicity,
-          privacy, and/or other similar personality rights; however, to
-          the extent possible, the Licensor waives and/or agrees not to
-          assert any such rights held by the Licensor to the limited
-          extent necessary to allow You to exercise the Licensed
-          Rights, but not otherwise.
-
-       2. Patent and trademark rights are not licensed under this
-          Public License.
-
-       3. To the extent possible, the Licensor waives any right to
-          collect royalties from You for the exercise of the Licensed
-          Rights, whether directly or through a collecting society
-          under any voluntary or waivable statutory or compulsory
-          licensing scheme. In all other cases the Licensor expressly
-          reserves any right to collect such royalties, including when
-          the Licensed Material is used other than for NonCommercial
-          purposes.
-
-
-Section 3 -- License Conditions.
-
-Your exercise of the Licensed Rights is expressly made subject to the
-following conditions.
-
-  a. Attribution.
-
-       1. If You Share the Licensed Material (including in modified
-          form), You must:
-
-            a. retain the following if it is supplied by the Licensor
-               with the Licensed Material:
-
-                 i. identification of the creator(s) of the Licensed
-                    Material and any others designated to receive
-                    attribution, in any reasonable manner requested by
-                    the Licensor (including by pseudonym if
-                    designated);
-
-                ii. a copyright notice;
-
-               iii. a notice that refers to this Public License;
-
-                iv. a notice that refers to the disclaimer of
-                    warranties;
-
-                 v. a URI or hyperlink to the Licensed Material to the
-                    extent reasonably practicable;
-
-            b. indicate if You modified the Licensed Material and
-               retain an indication of any previous modifications; and
-
-            c. indicate the Licensed Material is licensed under this
-               Public License, and include the text of, or the URI or
-               hyperlink to, this Public License.
-
-       2. You may satisfy the conditions in Section 3(a)(1) in any
-          reasonable manner based on the medium, means, and context in
-          which You Share the Licensed Material. For example, it may be
-          reasonable to satisfy the conditions by providing a URI or
-          hyperlink to a resource that includes the required
-          information.
-       3. If requested by the Licensor, You must remove any of the
-          information required by Section 3(a)(1)(A) to the extent
-          reasonably practicable.
-
-  b. ShareAlike.
-
-     In addition to the conditions in Section 3(a), if You Share
-     Adapted Material You produce, the following conditions also apply.
-
-       1. The Adapter's License You apply must be a Creative Commons
-          license with the same License Elements, this version or
-          later, or a BY-NC-SA Compatible License.
-
-       2. You must include the text of, or the URI or hyperlink to, the
-          Adapter's License You apply. You may satisfy this condition
-          in any reasonable manner based on the medium, means, and
-          context in which You Share Adapted Material.
-
-       3. You may not offer or impose any additional or different terms
-          or conditions on, or apply any Effective Technological
-          Measures to, Adapted Material that restrict exercise of the
-          rights granted under the Adapter's License You apply.
-
-
-Section 4 -- Sui Generis Database Rights.
-
-Where the Licensed Rights include Sui Generis Database Rights that
-apply to Your use of the Licensed Material:
-
-  a. for the avoidance of doubt, Section 2(a)(1) grants You the right
-     to extract, reuse, reproduce, and Share all or a substantial
-     portion of the contents of the database for NonCommercial purposes
-     only;
-
-  b. if You include all or a substantial portion of the database
-     contents in a database in which You have Sui Generis Database
-     Rights, then the database in which You have Sui Generis Database
-     Rights (but not its individual contents) is Adapted Material,
-     including for purposes of Section 3(b); and
-
-  c. You must comply with the conditions in Section 3(a) if You Share
-     all or a substantial portion of the contents of the database.
-
-For the avoidance of doubt, this Section 4 supplements and does not
-replace Your obligations under this Public License where the Licensed
-Rights include other Copyright and Similar Rights.
-
-
-Section 5 -- Disclaimer of Warranties and Limitation of Liability.
-
-  a. UNLESS OTHERWISE SEPARATELY UNDERTAKEN BY THE LICENSOR, TO THE
-     EXTENT POSSIBLE, THE LICENSOR OFFERS THE LICENSED MATERIAL AS-IS
-     AND AS-AVAILABLE, AND MAKES NO REPRESENTATIONS OR WARRANTIES OF
-     ANY KIND CONCERNING THE LICENSED MATERIAL, WHETHER EXPRESS,
-     IMPLIED, STATUTORY, OR OTHER. THIS INCLUDES, WITHOUT LIMITATION,
-     WARRANTIES OF TITLE, MERCHANTABILITY, FITNESS FOR A PARTICULAR
-     PURPOSE, NON-INFRINGEMENT, ABSENCE OF LATENT OR OTHER DEFECTS,
-     ACCURACY, OR THE PRESENCE OR ABSENCE OF ERRORS, WHETHER OR NOT
-     KNOWN OR DISCOVERABLE. WHERE DISCLAIMERS OF WARRANTIES ARE NOT
-     ALLOWED IN FULL OR IN PART, THIS DISCLAIMER MAY NOT APPLY TO YOU.
-
-  b. TO THE EXTENT POSSIBLE, IN NO EVENT WILL THE LICENSOR BE LIABLE
-     TO YOU ON ANY LEGAL THEORY (INCLUDING, WITHOUT LIMITATION,
-     NEGLIGENCE) OR OTHERWISE FOR ANY DIRECT, SPECIAL, INDIRECT,
-     INCIDENTAL, CONSEQUENTIAL, PUNITIVE, EXEMPLARY, OR OTHER LOSSES,
-     COSTS, EXPENSES, OR DAMAGES ARISING OUT OF THIS PUBLIC LICENSE OR
-     USE OF THE LICENSED MATERIAL, EVEN IF THE LICENSOR HAS BEEN
-     ADVISED OF THE POSSIBILITY OF SUCH LOSSES, COSTS, EXPENSES, OR
-     DAMAGES. WHERE A LIMITATION OF LIABILITY IS NOT ALLOWED IN FULL OR
-     IN PART, THIS LIMITATION MAY NOT APPLY TO YOU.
-
-  c. The disclaimer of warranties and limitation of liability provided
-     above shall be interpreted in a manner that, to the extent
-     possible, most closely approximates an absolute disclaimer and
-     waiver of all liability.
-
-
-Section 6 -- Term and Termination.
-
-  a. This Public License applies for the term of the Copyright and
-     Similar Rights licensed here. However, if You fail to comply with
-     this Public License, then Your rights under this Public License
-     terminate automatically.
-
-  b. Where Your right to use the Licensed Material has terminated under
-     Section 6(a), it reinstates:
-
-       1. automatically as of the date the violation is cured, provided
-          it is cured within 30 days of Your discovery of the
-          violation; or
-
-       2. upon express reinstatement by the Licensor.
-
-     For the avoidance of doubt, this Section 6(b) does not affect any
-     right the Licensor may have to seek remedies for Your violations
-     of this Public License.
-
-  c. For the avoidance of doubt, the Licensor may also offer the
-     Licensed Material under separate terms or conditions or stop
-     distributing the Licensed Material at any time; however, doing so
-     will not terminate this Public License.
-
-  d. Sections 1, 5, 6, 7, and 8 survive termination of this Public
-     License.
-
-
-Section 7 -- Other Terms and Conditions.
-
-  a. The Licensor shall not be bound by any additional or different
-     terms or conditions communicated by You unless expressly agreed.
-
-  b. Any arrangements, understandings, or agreements regarding the
-     Licensed Material not stated herein are separate from and
-     independent of the terms and conditions of this Public License.
-
-
-Section 8 -- Interpretation.
-
-  a. For the avoidance of doubt, this Public License does not, and
-     shall not be interpreted to, reduce, limit, restrict, or impose
-     conditions on any use of the Licensed Material that could lawfully
-     be made without permission under this Public License.
-
-  b. To the extent possible, if any provision of this Public License is
-     deemed unenforceable, it shall be automatically reformed to the
-     minimum extent necessary to make it enforceable. If the provision
-     cannot be reformed, it shall be severed from this Public License
-     without affecting the enforceability of the remaining terms and
-     conditions.
-
-  c. No term or condition of this Public License will be waived and no
-     failure to comply consented to unless expressly agreed to by the
-     Licensor.
-
-  d. Nothing in this Public License constitutes or may be interpreted
-     as a limitation upon, or waiver of, any privileges and immunities
-     that apply to the Licensor or You, including from the legal
-     processes of any jurisdiction or authority.
-
-=======================================================================
-
-Creative Commons is not a party to its public
-licenses. Notwithstanding, Creative Commons may elect to apply one of
-its public licenses to material it publishes and in those instances
-will be considered the “Licensor.” The text of the Creative Commons
-public licenses is dedicated to the public domain under the CC0 Public
-Domain Dedication. Except for the limited purpose of indicating that
-material is shared under a Creative Commons public license or as
-otherwise permitted by the Creative Commons policies published at
-creativecommons.org/policies, Creative Commons does not authorize the
-use of the trademark "Creative Commons" or any other trademark or logo
-of Creative Commons without its prior written consent including,
-without limitation, in connection with any unauthorized modifications
-to any of its public licenses or any other arrangements,
-understandings, or agreements concerning use of licensed material. For
-the avoidance of doubt, this paragraph does not form part of the
-public licenses.
-
-Creative Commons may be contacted at creativecommons.org.
+# Danny Educational Content License 1.0
+# Danny 教学内容许可 1.0
 
+Copyright (c) 2026 dannyzhou2004. All rights reserved.
+版权所有 (c) 2026 dannyzhou2004。保留所有权利。
+
+This license governs the original instructional, explanatory and promotional content of **Danny teach you to be an engineer**. It is **not an open-source or Creative Commons license**. It allows non-commercial learning, teaching and verbatim sharing, and collaboration in the Project repository, while reserving to the Licensor the exclusive right to distribute modified versions and to grant commercial permissions. If You need rights not expressly granted here, obtain the Licensor's prior written permission first.
+
+本许可适用于 **Danny teach you to be an engineer** 的原创教学内容、讲解材料与宣传内容。它**不是开源许可，也不是 Creative Commons 许可**。它允许非商业的学习、教学与原样转发，以及在本项目仓库内协作；修改版的对外分发权及商业授权由许可人保留。如你需要本许可未明确授予的权利，请先取得许可人的书面许可。
+
+This license does not apply to the source code (see `LICENSE`) or to third-party components (see Section 5).
+
+本许可不适用于源代码（见 `LICENSE`）或第三方组件（见第 5 条）。
+
+## 1. Definitions / 定义
+
+1.1 **“Project”** means the repository *danny-teach-you-to-be-an-engineer* owned by dannyzhou2004 at <https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer>, together with the official website and official channels published from it.
+
+**“项目”** 指 dannyzhou2004 拥有的仓库 *danny-teach-you-to-be-an-engineer*（<https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer>）以及由其发布的官方网站与官方渠道。
+
+1.2 **“Licensor”** means dannyzhou2004, the copyright owner of the Licensed Content. **“You”** means the individual or legal entity exercising rights under this license.
+
+**“许可人”** 指 dannyzhou2004，即许可内容的著作权人。**“你”** 指依本许可行使权利的自然人或法人。
+
+1.3 **“Licensed Content”** means the original instructional, explanatory, reference and promotional content authored by the Licensor and contained in the Project, including: the lecture notes under `模电讲义/` and the answer sheets under `模电答案/` (including the English and German translations under `en/` and `de/`); the tutorial text, captions, formulas, exercise questions and explanations embedded in the HTML or JavaScript of the interactive tutorials (in Chinese, English and German); the original diagrams, drawings, illustrations, images, audio and video, posters, captions and transcripts in the Project (including `docs/images/`, `docs/promo/` and `docs/i18n/`); and the original documentation such as README files and PUBLISHING.md — but excluding Licensed Code, Third-Party Components, and third-party content.
+
+**“许可内容”** 指项目中由许可人原创编写或制作的教学、讲解、参考资料与宣传内容，包括：`模电讲义/` 下的讲义与 `模电答案/` 下的答案（包括 `en/`、`de/` 下的英文与德文译本）；交互教程 HTML 或 JavaScript 中嵌入的讲解文字、字幕、公式、习题与解析（中文、英文、德文）；项目中的原创图示、插图、图片、音频、视频、海报、字幕与文字稿（包括 `docs/images/`、`docs/promo/` 与 `docs/i18n/`）；以及 README、PUBLISHING.md 等原创文档——但不包括许可代码、第三方组件及第三方内容。
+
+1.4 **“Third-Party Components and Content”** means third-party material included in the Project under its own terms, including three.js (MIT, `assets/vendor/`), the Libre Franklin and Archivo fonts (SIL OFL 1.1, `assets/fonts/`) and any third-party texts or marks referenced or quoted in the Project. Those materials remain governed by their own terms.
+
+**“第三方组件与内容”** 指项目中按各自条款包含的第三方材料，包括 three.js（MIT，`assets/vendor/`）、Libre Franklin 与 Archivo 字体（SIL OFL 1.1，`assets/fonts/`）以及项目中提及或引用的第三方文本或标识。这些材料仍按各自条款处理。
+
+1.5 **“Unmodified Copy”** means a copy of the Licensed Content, in whole or in part, that is not modified, adapted, translated, abridged, remixed or combined with other material, and that retains this license, the copyright notice and all other notices.
+
+**“未修改副本”** 指对许可内容（全部或部分）未作修改、改编、翻译、删节、混编或与其他材料组合的副本，并保留本许可、版权声明和所有其他声明。
+
+1.6 **“Modified Version”** means any modification, adaptation, translation, abridgement, remix, derivative work or combination of the Licensed Content with other material, other than a Private Study Modification or a Contribution.
+
+**“修改版”** 指对许可内容的任何修改、改编、翻译、删节、混编、演绎或与其他材料的组合，但「私人学习修改」与「贡献」除外。
+
+1.7 **“Private Study Modification”** means a modification made and kept by You solely for Your own personal, non-commercial learning, or for non-commercial classroom teaching or academic research, and not published, distributed, performed publicly, deployed or made available to any third party (other than as a Contribution submitted to the Project).
+
+**“私人学习修改”** 指你仅为个人非商业学习、非商业课堂教学或学术研究而制作并保留的修改，且未向任何第三方发布、分发、公开表演、部署或提供（作为向本项目提交的贡献除外）。
+
+1.8 **“Contribution”** means any correction, translation, text, image, audio, video, documentation or other material You intentionally submit to the Project (for example through a pull request or issue) for inclusion in the Project.
+
+**“贡献”** 指你有意向本项目提交（例如通过 PR 或 Issue）以纳入项目的任何更正、翻译、文字、图片、音频、视频、文档或其他材料。
+
+## 2. Permitted uses / 许可的使用
+
+Subject to this license, the Licensor grants You a non-exclusive, non-transferable, worldwide, royalty-free permission to:
+
+在遵守本许可的前提下，许可人授予你一项非独占、不可转让、全球范围、免许可费的权利：
+
+2.1 view and read the Licensed Content on GitHub and on the official website and official channels;
+
+在 GitHub、官方网站及官方渠道上查看、阅读许可内容；
+
+2.2 download, print and use the Licensed Content for Your own personal non-commercial learning, for **non-commercial classroom teaching**, for non-commercial academic research and citation, and for evaluating whether to contribute or to request further permission. Non-commercial classroom use includes displaying the official website in class, linking to it, and printing or distributing Unmodified Copies to students free of charge;
+
+为个人非商业学习、**非商业课堂教学**、非商业学术研究与引用，以及为决定是否贡献或申请进一步许可，下载、打印和使用许可内容。非商业课堂使用包括在课堂上展示官方网站、提供链接，以及向学生免费打印或分发未修改副本；
+
+2.3 make Private Study Modifications and prepare and submit Contributions to the Project. This includes private, unpublished translations made for your own study, and translations or corrections submitted back to the Project as Contributions;
+
+进行私人学习修改，以及准备并向本项目提交贡献。这包括为你自己学习而作的未公开翻译，以及作为贡献提交回本项目的翻译或更正；
+
+2.4 **redistribute Unmodified Copies free of charge and for non-commercial purposes only**, provided that You: (a) credit “Danny teach you to be an engineer” and the Licensor as the author; (b) include a link to the Project and to this license; (c) keep this license, the copyright notice and all other notices intact; (d) do not sell, rent, charge for access to, or bundle the copies into any paid or ad-monetised product or service (including paid courses); and (e) do not impose additional legal or technical restrictions on recipients that conflict with this license. Free non-commercial mirrors and free handouts of Unmodified Copies to students or colleagues are permitted under these conditions and must be clearly presented as unmodified copies;
+
+**仅限免费、非商业目的原样转发未修改副本**，但须满足：(a) 署名 “Danny teach you to be an engineer” 及许可人为作者；(b) 附上本项目及本许可的链接；(c) 完整保留本许可、版权声明和所有其他声明；(d) 不得出售、出租、对访问收费，或将其放入任何付费或广告变现的产品或服务中（包括付费课程）；(e) 不得对接收者施加与本许可冲突的额外法律或技术限制。在此条件下，允许非商业的免费镜像以及向学生或同事免费分发未修改副本，但必须清楚标明其为未修改副本；
+
+2.5 quote brief passages of the Licensed Content with clear attribution for commentary, criticism, classroom discussion, academic citation or personal study. Linking to the official website is always welcome and requires no permission.
+
+为评论、批评、课堂讨论、学术引用或个人学习之目的，可附带清晰署名地少量引用许可内容。链接到官方网站始终无需许可，我们非常欢迎。
+
+## 3. Conditions and restrictions / 条件与限制
+
+Except as expressly permitted by this license, and without the Licensor's prior written permission, You may not:
+
+除本许可明确允许的情形外，未经许可人事先书面许可，你不得：
+
+3.1 publish, distribute, perform publicly, deploy, host, make available, sublicense, sell, rent or otherwise transfer any Modified Version to any third party outside the Project — including publishing it on a fork, website, video platform, app, course platform, book, newsletter, package or other repository. **The only place for a Modified Version is a Contribution submitted back to this Project**; only the Licensor may merge it and publish it as part of the official Project. This applies in particular to translations, adapted editions, excerpts reorganised into another course, and dubbed or edited versions of the promo film;
+
+向项目之外的任何第三方发布、分发、公开表演、部署、托管、提供、再许可、出售、出租或以其他方式转让任何修改版——包括发布到 fork、网站、视频平台、应用、课程平台、书籍、Newsletter、软件包或其他仓库。**修改版唯一可以提交的地方，是作为贡献提交回本项目**；只有许可人可以将合并后的修改作为官方项目的一部分对外发布。本条尤其适用于翻译、改编版、重新编排为其他课程的节选，以及宣传片的配音版或剪辑版；
+
+3.2 publish or distribute any translation, adaptation or modified version of the promo film or its script, captions or music outside the Project without the Licensor's prior written permission. You may share Unmodified Copies of the film under Section 2.4;
+
+未经许可人事先书面许可，不得在项目之外发布或分发宣传片及其脚本、字幕或音乐的翻译、改编或修改版。你可以依第 2.4 条分享宣传片的未修改副本；
+
+3.3 use the Licensed Content or any part of it for commercial purposes, including paid courses, paid products or services, paid newsletters or memberships, textbooks or commercial publications, client work or consulting deliverables, corporate training, or ad-monetised or subscription-based offerings;
+
+将许可内容或其任何部分用于商业目的，包括付费课程、付费产品或服务、付费 Newsletter 或会员、教材或商业出版、客户交付或咨询、企业培训、广告变现或订阅制产品；
+
+3.4 remove, hide, alter or obscure any copyright, license or attribution notice; misrepresent the authorship or origin of the Licensed Content; or use the Licensor's name, “Danny teach you to be an engineer”, or its logos in a way that suggests endorsement, partnership or official status without written permission;
+
+删除、隐藏、更改或遮盖任何版权、许可或署名声明；虚假陈述许可内容的作者或来源；或未经书面许可，以暗示认可、合作或官方身份的方式使用许可人姓名、“Danny teach you to be an engineer” 或相关标识；
+
+3.5 grant any sublicense, assign or transfer the rights granted to You, or claim ownership of the Licensed Content; attempt to restrict any recipient's exercise of rights granted under this license;
+
+授予任何再许可、转让或移转你被授予的权利，或主张对许可内容的所有权；试图限制任何接收者行使本许可授予的权利；
+
+3.6 Nothing in this license grants trademark rights. This license does not limit rights You may have under mandatory law, such as statutory quotation, criticism, news reporting or fair-use rights.
+
+本许可不授予任何商标权。本许可不限制你依强制性法律（例如法定引用、批评、新闻报道或合理使用）享有的权利。
+
+## 4. Contributions / 贡献
+
+4.1 By submitting a Contribution to the Project, You retain copyright in Your Contribution and grant the Licensor a worldwide, non-exclusive, perpetual, irrevocable, royalty-free, transferable and sublicensable license to use, reproduce, modify, adapt, translate, merge, publish, distribute and otherwise exploit Your Contribution, in whole or in part, as part of the Project or any later version of it, under this license or any other license the Licensor may choose for the Project.
+
+当你向本项目提交贡献时，你保留对该贡献的著作权，同时授予许可人一项全球范围、非独占、永久、不可撤销、免许可费、可转让且可再许可的权利，使其可为项目或其后续版本之目的，以本许可或许可人为项目选择的其他许可，使用、复制、修改、改编、翻译、合并、发布、分发并以其他方式利用你的贡献（全部或部分）。
+
+4.2 You represent that You are the author of the Contribution or otherwise have all rights necessary to grant this license, and that, to Your knowledge, the Contribution does not infringe third-party rights.
+
+你声明你是该贡献的作者，或已取得授予本许可所需的一切权利，并且据你所知该贡献不侵犯第三方权利。
+
+4.3 No Contribution is accepted unless merged by the Licensor. The Licensor is not obliged to review, merge, attribute, pay for or keep any Contribution. If You do not agree to this Section 4, do not submit content as a Contribution; You may instead open a factual issue describing a problem or a correction request.
+
+贡献须经许可人合并方可被接受。许可人无义务审查、合并、署名、支付报酬或保留任何贡献。如你不同意本条，请不要以贡献形式提交内容；你可以改为提交仅描述问题或修改请求的事实性 Issue。
+
+4.4 You retain the right to use Your own Contribution separately, provided that such use does not breach this license or the Project's rights in the Project as a whole.
+
+你保留单独使用自己贡献的权利，但不得违反本许可或项目对项目整体的权利。
+
+## 5. Third-party components and other content / 第三方组件与其他内容
+
+5.1 Third-Party Components and Content are excluded from this license and remain under their own terms (three.js: MIT; fonts: SIL OFL 1.1; see `THIRD-PARTY-NOTICES.md`).
+
+第三方组件与内容不属于本许可范围，仍按各自条款授权（three.js：MIT；字体：SIL OFL 1.1；见 `THIRD-PARTY-NOTICES.md`）。
+
+5.2 Source code is licensed separately under `LICENSE`. Where a file contains both code and instructional text, the code is governed by `LICENSE` and the instructional text by this license.
+
+源代码另行按 `LICENSE` 授权。如一个文件同时包含代码与讲解文字，代码适用 `LICENSE`，讲解文字适用本许可。
+
+## 6. Term and termination / 期限与终止
+
+6.1 This license is effective from the moment You exercise any right granted under it and continues for as long as You comply with its terms.
+
+本许可自你行使任何被授予的权利时生效，并在你遵守其条款期间持续有效。
+
+6.2 This license and the permissions granted under it terminate automatically if You materially breach any of its terms. Upon termination You must stop all use and distribution of the Licensed Content and delete copies in Your control. If the breach is capable of cure and You cure it within 14 days after receiving written notice from the Licensor, the license may be reinstated in writing by the Licensor.
+
+如你实质性违反本许可的任何条款，本许可及依其授予的许可自动终止。终止后，你必须停止对许可内容的一切使用和分发，并删除你控制下的副本。如该违约可以补救，且你在收到许可人书面通知后 14 日内完成补救，许可人可以书面恢复本许可。
+
+6.3 Unmodified Copies lawfully received by third parties before termination may continue to be used and redistributed by those recipients under this license, provided they remain compliant. Sections 3, 4, 5, 7 and 8 survive termination.
+
+在终止前第三方合法收到的未修改副本，可由该等接收者在遵守本许可的前提下继续使用和转发。第 3、4、5、7、8 条在终止后继续有效。
+
+## 7. Disclaimer of warranty and limitation of liability / 免责与责任限制
+
+THE LICENSED CONTENT IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, AND NON-INFRINGEMENT. THE LICENSED CONTENT IS EDUCATIONAL MATERIAL AND DOES NOT CONSTITUTE PROFESSIONAL ENGINEERING, SAFETY, LEGAL OR MEDICAL ADVICE; DO NOT USE IT AS THE SOLE BASIS FOR REAL-WORLD ELECTRICAL WORK. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSOR SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF DATA, PROFITS OR GOODWILL, ARISING OUT OF OR RELATING TO THIS LICENSE OR THE LICENSED CONTENT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. NOTHING IN THIS LICENSE LIMITS LIABILITY THAT CANNOT BE LIMITED UNDER APPLICABLE LAW.
+
+许可内容按“现状”提供，不附带任何明示或默示的保证，包括但不限于对适销性、特定用途适用性、准确性及不侵权的保证。许可内容属于教学材料，不构成专业的工程、安全、法律或医疗建议；请勿将其作为实际电气作业的唯一依据。在适用法律允许的最大范围内，许可人不对因本许可或许可内容产生的任何间接、附带、特殊、后果性或惩罚性损害，或任何数据、利润、商誉损失承担责任，即使已被告知该等损害的可能性。本许可不限制依适用法律不可限制的责任。
+
+## 8. General / 一般条款
+
+8.1 This license is the entire permission granted by the Licensor for the Licensed Content and supersedes any prior permission for the same content, without prejudice to rights already granted for earlier copies (see `LICENSE-HISTORY.md`). No waiver, modification or additional permission is effective unless in writing signed by the Licensor.
+
+本许可是许可人就许可内容授予的全部许可，并取代此前就同一内容作出的任何许可，但不影响已经就较早副本授予的权利（见 `LICENSE-HISTORY.md`）。任何放弃、修改或额外许可，非经许可人书面签署不生效。
+
+8.2 If any provision is held invalid or unenforceable, it shall be limited or severed to the minimum extent necessary, and the remaining provisions remain in full effect. Your rights under this license are personal and may not be assigned or transferred without the Licensor's prior written consent; the Licensor may assign this license. No partnership, agency or joint venture is created.
+
+如任何条款被认定无效或不可执行，应在必要的最小范围内限制或分割该条款，其余条款继续完全有效。你依本许可享有的权利具有人身属性，未经许可人事先书面同意不得转让；许可人可以转让本许可。本许可不构成合伙、代理或合资关系。
+
+8.3 This license is version 1.0, dated 2026-12-20. The Licensor may publish later versions of this license; a copy is governed by the version accompanying it. The Chinese and English texts are both provided; in case of conflict, the Chinese text prevails.
+
+本许可为 1.0 版，日期为 2026-12-20。许可人可发布本许可的后续版本；每份副本适用随附的版本。本许可提供中英文两种文本；如有冲突，以中文文本为准。
+
+8.4 For permission requests or questions, contact the Licensor through GitHub (@dannyzhou2004) or open an issue on the Project repository. Linking to the official website or repository is always welcome and requires no permission.
+
+许可申请或疑问，请通过 GitHub（@dannyzhou2004）联系许可人，或在项目仓库中提交 Issue。链接到官方网站或仓库始终无需许可，我们非常欢迎。
+
+---
+
+Earlier versions of the instructional content were released under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0); see `LICENSE-HISTORY.md` and `licenses/legacy/CC-BY-NC-SA-4.0.txt`. Those earlier grants are not withdrawn.
+此前的教学内容版本曾以 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International（CC BY-NC-SA 4.0）发布；见 `LICENSE-HISTORY.md` 和 `licenses/legacy/CC-BY-NC-SA-4.0.txt`。这些已作出的授权不被撤回。

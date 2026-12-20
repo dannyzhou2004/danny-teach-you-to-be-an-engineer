@@ -6,7 +6,7 @@
 > 当前状态（2026-12-19 已上线）：公开仓库 <https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer>（public，默认分支 `main`），
 > GitHub Pages 由 Actions 自动发布：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> 。
 > 已确认并生效：仓库名 `danny-teach-you-to-be-an-engineer`、**public**、GitHub Pages 开放访问与下载（public 仓库默认支持 Code → Download ZIP）；
-> 许可证为**代码 MIT + 教学内容 CC BY-NC-SA 4.0**，版权归仓库所有者；内部过程文档不进入公开仓库。
+> 许可证（自 2026-12-20 起）为**代码 Danny Source-Available License 1.0 + 教学内容/宣传片 Danny Educational Content License 1.0**（非商业学习与教学、免费原样转发、仓库内协作；修改版对外分发与商业使用须作者书面许可），版权归仓库所有者；内部过程文档不进入公开仓库。
 > 下文“首次发布”步骤保留作为记录 / 重建参考；日常更新只需 `git push`（推送到 `main` 会自动重新发布 Pages）。
 
 ## 一、GitHub Pages 发布
@@ -131,7 +131,7 @@ python -m http.server 8000
 | `README.en.md`、`README.de.md` | 英文 / 德文 README（根 README 顶部有语言切换） |
 | `docs/i18n/` | 中-英-德术语对照表 `glossary.md` 与多语言进度说明 |
 | `deploy/nginx.conf`、`Dockerfile`、`compose.yaml`、`.dockerignore` | 私有服务器 Docker 部署 |
-| `LICENSE`、`LICENSE-CONTENT`、`THIRD-PARTY-NOTICES.md` | 代码 MIT；教学内容 CC BY-NC-SA 4.0；第三方声明 |
+| `LICENSE`、`LICENSE-CONTENT`、`LICENSE-FAQ.md`、`LICENSE-HISTORY.md`、`licenses/`、`THIRD-PARTY-NOTICES.md` | 代码 Danny Source-Available License 1.0；教学内容/宣传片 Danny Educational Content License 1.0；旧许可存档与第三方声明 |
 | `.github/workflows/pages.yml` | 推送到 `main` 后自动发布 GitHub Pages |
 | `PUBLISHING.md`、`README.md` | 发布说明、项目说明与参考资料 |
 
@@ -142,8 +142,8 @@ python -m http.server 8000
 - **供应链自托管**：`three@0.160.0` 已下载到 `assets/vendor/three.min.js`（MIT 原文在旁：`assets/vendor/THREE-LICENSE.txt`）；
   字体子集与 OFL 文本在 `assets/fonts/`。页面运行时只请求本站资源，适合私有服务器/离线部署。
 - **内部过程文档**：大纲、打磨清单、测试脚本等不在仓库里，Git 历史也不包含；请勿把原始 zip 或 `_review/` 提交到公开仓库。
-- **许可**：代码 MIT；讲义、答案与讲解文字 CC BY-NC-SA 4.0（署名、非商业性使用、相同方式共享）。商业使用教学内容需另行取得许可；
-  版权归 `dannyzhou2004` 所有，详见 [LICENSE](LICENSE)、[LICENSE-CONTENT](LICENSE-CONTENT)。
+- **许可**（自 2026-12-20 起）：原创代码适用 **Danny Source-Available License 1.0**；讲义、答案、讲解文字与宣传片适用 **Danny Educational Content License 1.0**。两份许可均允许非商业学习、非商业课堂教学与学术使用、未修改副本的免费原样转发（须署名并附链接），以及在本仓库内提交 PR/Issue 协作；修改版只能提交回本仓库，商业使用与对外发布修改版须取得作者书面许可。
+  2026-12-20 之前发布的版本仍按 MIT（代码）与 CC BY-NC-SA 4.0（内容）处理，旧授权不撤回、原文存档于 `licenses/legacy/`。第三方 three.js（MIT）与字体（SIL OFL 1.1）不变。版权归 `dannyzhou2004` 所有，详见 [LICENSE](LICENSE)、[LICENSE-CONTENT](LICENSE-CONTENT)、[LICENSE-FAQ.md](LICENSE-FAQ.md)、[LICENSE-HISTORY.md](LICENSE-HISTORY.md)。
 - **教材与原创性**：README 的“参考资料与原创声明”已写明只参考公开教材/课程的体系、术语与章节顺序，不是照抄；图形由代码绘制，
   仓库里没有教材图片或扫描件。各章末尾的“教材对照”是参考阅读索引。
 - **重复代码**：`网页源码/电子过山车/lab/` 与 `网页源码/模电图解实验室/` 的 15 个文件仍逐字节相同（其中 `COASTER` 的路径表达式按
