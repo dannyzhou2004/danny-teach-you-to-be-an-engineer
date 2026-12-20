@@ -1,6 +1,6 @@
 # docs
 
-仓库展示用到的截图与社交预览图（不含运行期依赖）；三语宣传片、海报、字幕轨、文字稿与脚本见 [promo/](promo/README.md)。
+仓库展示用到的截图与社交预览图（不含运行期依赖）；三语宣传片、海报、字幕轨、文字稿与脚本见 [promo/](promo/README.md)；新增课程接口说明见 [courses/](courses/README.md)。
 
 | 文件 | 用途 |
 |---|---|
@@ -13,6 +13,7 @@
 | `images/landing.jpg` | 中文 landing（`zh/index.html`）全页预览（备用，2026-12-20 重抓） |
 | `images/en/landing.jpg`、`images/de/landing.jpg` | EN / DE landing 全页预览（备用） |
 | `images/social-preview.png` | GitHub 社交预览图（1280×640；2026-12-20 更新为三语选择页；仓库 Settings → Social preview 手动上传） |
+| `courses/README.md` | 新增课程接口说明：`course-catalog.json`、渲染脚本 `assets/js/course-catalog.js`、校验器 `tools/check-course-catalog.mjs` 与新增课程步骤 |
 | `i18n/glossary.md` | 中-英-德术语对照表（用词基准） |
 | `i18n/README.md` | 多语言结构与进度说明 |
 

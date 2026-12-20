@@ -123,10 +123,14 @@ python -m http.server 8000
 | `网页源码/电力电子与电气传动入门/` | LE-EA 源码（11 章 + 实验台 + 补充模块）；`softfix/` 是软核文字补丁 |
 | `网页源码/模电图解实验室/` | 旧版实验室入口（与 `电子过山车/lab/` 内容相同） |
 | `模电讲义/`、`模电答案/` | 20 篇讲义、11 篇答案（Markdown） |
+| `course-catalog.json` | 新课程注册表（schemaVersion 1，初始 `courses: []`）；新增课程只在这里追加 entry |
+| `assets/js/course-catalog.js` | 读取 `course-catalog.json`，把 live 新课程卡片追加到三语 landing 的 `#more-courses` 容器（无构建、无依赖） |
+| `tools/check-course-catalog.mjs` | 新课程目录校验器（Node，无依赖）：schema、字段、链接目标；发版前运行 `node tools/check-course-catalog.mjs` |
+| `docs/courses/README.md` | 新增课程接口说明、字段表与示例 entry |
 | `assets/vendor/` | `three.min.js`（0.160.0）+ `THREE-LICENSE.txt`（MIT） |
 | `assets/fonts/` | Libre Franklin、Archivo 的 woff2 子集 + `fonts.css` + OFL 许可文本 |
 | `docs/images/` | README/landing 截图：中文 5 张（`hero-main-3d.jpg`、`main-pn.jpg`、`le-ea-lab.jpg`、`le-ea-home.jpg`、`lab.jpg`），`en/`、`de/` 各 5 张本地化同名截图，`landing.jpg`（中文 landing 全页）；`social-preview.png` 为三语选择页社交预览（1280×640，2026-12-20 更新） |
-| `docs/promo/` | 三语宣传片：`promo-zh.mp4` / `promo-en.mp4` / `promo-de.mp4`（各约 80 s，1080p30，H.264/AAC），`poster-*.jpg`，`promo-*.vtt`，`transcript-*.md`，制作说明 `README.md` 与脚本 `script.md`；landing 的 `#film` 区块用原生 `<video controls>` 播放，README 用海报图链接过去 |
+| `docs/promo/` | 三语宣传片：`promo-zh.mp4` / `promo-en.mp4` / `promo-de.mp4`（各约 91 s，1080p30，H.264/AAC），`poster-*.jpg`，`promo-*.vtt`，`transcript-*.md`，制作说明 `README.md` 与脚本 `script.md`；landing 的 `#film` 区块用原生 `<video controls>` 播放，README 用海报图链接过去 |
 | `en/`、`de/` | 英文 / 德文 landing + `网页源码/电子过山车/` 同构副本（P1 已完成全部 19 章；全部 397 条术语已译；不再显示“翻译中”提示）。`lab/` 副本已完成 EN/DE 翻译 |
 | `README.en.md`、`README.de.md` | 英文 / 德文 README（根 README 顶部有语言切换） |
 | `docs/i18n/` | 中-英-德术语对照表 `glossary.md` 与多语言进度说明 |
