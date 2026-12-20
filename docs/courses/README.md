@@ -92,7 +92,7 @@
    node tools/check-course-catalog.mjs
    ```
 
-   校验 schema、id 唯一性、`status`/`tone`/`order` 取值、每语言必填字段，以及 live 课程的每个 `links.<lang>` 是否指向仓库内真实存在的 HTML 文件。也可以传另一个 JSON 路径（相对仓库根）做预检：`node tools/check-course-catalog.mjs _review/draft-catalog.json`。
+   校验 schema、id 唯一性、`status`/`tone`/`order` 取值、每语言必填字段，以及 live 课程的每个 `links.<lang>` 是否指向仓库内真实存在的 HTML 文件。也可以传另一个 JSON 路径（相对仓库根；放在仓库根的临时文件、不提交）做预检，例如 `node tools/check-course-catalog.mjs draft-catalog.json`。
 
 4. **本地预览**：
 

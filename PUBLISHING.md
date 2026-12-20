@@ -78,12 +78,12 @@ docker build -t danny-ee-tutorial .
 docker run -d --name danny-ee-tutorial -p 8080:80 --restart unless-stopped danny-ee-tutorial
 ```
 
-`.dockerignore` 已排除 `.git`、`.github`、`_review`、`Dockerfile`、`compose.yaml` 等，镜像里只有站点文件与文档。
+`.dockerignore` 已排除 `.git`、`.github`、本地内部目录、`Dockerfile`、`compose.yaml` 等，镜像里只有站点文件与文档。
 改代码后重新 `docker compose up -d --build` 即可更新；静态资源的缓存策略是 30 天，文件名没带 hash 时刷新页面即可。
 
 ### 方式 2：已有 nginx / 任意静态服务器
 
-把仓库目录（不含 `_review/`、`.git/`）作为站点根目录；可参考 `deploy/nginx.conf` 里的 `server` 块（把 `root` 改成实际路径）。
+把仓库目录（不含本地内部目录与 `.git/`）作为站点根目录；可参考 `deploy/nginx.conf` 里的 `server` 块（把 `root` 改成实际路径）。
 也可以在服务器上直接：
 
 ```bash
@@ -92,7 +92,7 @@ python3 -m http.server 8000 --bind 0.0.0.0
 
 然后访问 `http://<服务器地址>:8000/`。
 
-> 注意：不要把 `.git/` 或 `_review/` 暴露到网站根目录（`_review/` 里有本地留档和私密文档）。
+> 注意：不要把 `.git/` 或任何本地内部目录暴露到网站根目录（内部留档与私密文档不属于公开仓库）。
 > 用 Docker 时 `.dockerignore` 已处理；手动拷贝时请排除它们。
 
 ## 三、本地预览
@@ -141,11 +141,11 @@ python -m http.server 8000
 
 ## 五、已处理事项与注意事项
 
-- **隐私处理**：原有的私有 artifact 链接（讲义 67 处、README 3 处、旧版实验室页面两处副本各 3 处）已全部改为站内相对链接；
+- **隐私处理**：原有的私有 artifact 链接已全部改为站内相对链接；
   仓库里不再包含 artifact ID 或任何私有链接。旧版实验室页面的“打开《游戏模电》”改为按当前路径自动跳到本地《游戏模电》。
 - **供应链自托管**：`three@0.160.0` 已下载到 `assets/vendor/three.min.js`（MIT 原文在旁：`assets/vendor/THREE-LICENSE.txt`）；
   字体子集与 OFL 文本在 `assets/fonts/`。页面运行时只请求本站资源，适合私有服务器/离线部署。
-- **内部过程文档**：大纲、打磨清单、测试脚本等不在仓库里，Git 历史也不包含；请勿把原始 zip 或 `_review/` 提交到公开仓库。
+- **内部过程文档**：大纲、打磨清单、测试脚本等不在仓库里，Git 历史也不包含；请勿把原始 zip 或本地内部工作目录提交到公开仓库。
 - **许可**（自 2026-12-20 起）：原创代码适用 **Danny Source-Available License 1.0**；讲义、答案、讲解文字与宣传片适用 **Danny Educational Content License 1.0**。两份许可均允许非商业学习、非商业课堂教学与学术使用、未修改副本的免费原样转发（须署名并附链接），以及在本仓库内提交 PR/Issue 协作；修改版只能提交回本仓库，商业使用与对外发布修改版须取得作者书面许可。
   2026-12-20 之前发布的版本仍按 MIT（代码）与 CC BY-NC-SA 4.0（内容）处理，旧授权不撤回、原文存档于 `licenses/legacy/`。第三方 three.js（MIT）与字体（SIL OFL 1.1）不变。版权归 `dannyzhou2004` 所有，详见 [LICENSE](LICENSE)、[LICENSE-CONTENT](LICENSE-CONTENT)、[LICENSE-FAQ.md](LICENSE-FAQ.md)、[LICENSE-HISTORY.md](LICENSE-HISTORY.md)。
 - **教材与原创性**：README 的“参考资料与原创声明”已写明只参考公开教材/课程的体系、术语与章节顺序，不是照抄；图形由代码绘制，
