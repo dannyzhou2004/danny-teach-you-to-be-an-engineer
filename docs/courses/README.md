@@ -10,6 +10,14 @@
 
 页面加载时 `assets/js/course-catalog.js` 读取 `course-catalog.json`，把 `status: "live"` 的课程作为新卡片（复用现有 `.card` / `.tags` / `.grow` / `.go` 样式）追加到该容器。**目录为空时容器保持隐藏，现有页面零变化。**
 
+## 当前占位卡片（2026-12-20，设计预览）
+
+三语 landing 现在在原有「游戏模电 / LE-EA」两张卡片下面、旧实验室卡片上面，各放了两张静态灰色占位卡：
+
+- `#wip-circuits`：**电路**（en: Circuit Analysis，de: Schaltungen）；`#wip-digital`：**数电**（en: Digital Electronics，de: Digitale Elektronik）。
+- 视觉：`.card.wip` 灰色卡片 + 灰色顶条/标签/禁用按钮 `.go.wip-go`；右上角斜条用黄黑警示条纹写 `正在施工` / `UNDER CONSTRUCTION` / `IM BAU`；右侧是渣土车施工标志 `assets/img/wip-truck.svg`（黄色菱形牌 + 倾倒的渣土车 + 锥桶 + 斜纹围栏），三语共用。
+- 这两张是**静态 HTML 占位**（不是 `course-catalog.json` 的条目，也不可点击）；将来课程上线时：删除相应 `.card.wip` 占位块（以及该页 `<style>` 里的 `.card.wip` / `.wip-ribbon` 规则，如果已没有别的占位卡），把课程作为 `status: "live"` 的 entry 加入 `course-catalog.json`，按本文步骤校验即可。`assets/img/wip-truck.svg` 可在新课程需要施工标志时继续复用。
+
 ## 现在能自动做什么
 
 - 在三语 landing 的原有卡片之后追加任意数量的新课程卡片（按 `order` 升序）。

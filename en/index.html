@@ -91,6 +91,28 @@ h1 em{font-style:normal;color:var(--blue)}
 .card.old .go{background:transparent;color:var(--gold);border:1.5px solid color-mix(in srgb, var(--gold) 45%, #fff 55%);padding:9px 18px}
 .card.old .go:hover{background:var(--gold);color:#fff}
 
+
+/* ---------- upcoming courses: grey construction placeholder cards ---------- */
+.card.wip{--c:#8a8780;background:linear-gradient(180deg,#f1efea,#e9e7e1);border:1.5px solid #cbc7bd;box-shadow:0 10px 24px rgba(62,55,42,.09);padding:20px 22px 18px;min-height:198px}
+.card.wip::before{background:repeating-linear-gradient(135deg,#9a968d 0 8px,#d7d3c9 8px 16px)}
+.card.wip:hover{transform:none;box-shadow:0 10px 24px rgba(62,55,42,.09)}
+.card.wip .tags{margin:2px 0 10px;gap:6px}
+.card.wip .tags span{background:#e1ded7;border-color:#c8c4ba;color:#58544d;font-size:11.5px;padding:2px 10px}
+.card.wip h2{font-size:clamp(24px,2.7vw,30px);margin:0 0 4px;color:#37342f}
+.card.wip .desc{color:#5f5a52;font-size:14.5px;line-height:1.55;margin:0 0 14px;max-width:28em}
+.card.wip .wip-body{display:flex;align-items:center;gap:12px;flex:1}
+.card.wip .wip-copy{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.card.wip .wip-art{flex:0 0 auto;width:112px;height:108px;display:block;margin:14px 0 0 2px;opacity:.97}
+.card.wip .go.wip-go{background:#c9c5bc;color:#4d4942;cursor:not-allowed;box-shadow:none;padding:8px 16px;font-size:13.5px;pointer-events:none}
+.card.wip .go.wip-go .arrow{font-size:15px;opacity:.7}
+.wip-ribbon{position:absolute;top:18px;right:-62px;width:214px;transform:rotate(34deg);background:repeating-linear-gradient(135deg,#f3c73b 0 9px,#302d27 9px 18px);padding:3px 0;text-align:center;z-index:3;box-shadow:0 3px 9px rgba(0,0,0,.22);pointer-events:none}
+.wip-ribbon span{display:block;background:#f3c73b;color:#292722;font-weight:900;font-size:13px;line-height:1.45;letter-spacing:.16em;padding:1px 0 1px 2px;white-space:nowrap}
+html[lang="de"] .wip-ribbon{right:-76px;width:236px}
+html[lang="en"] .wip-ribbon{top:26px;right:-46px;width:248px}
+html[lang="en"] .wip-ribbon span{font-size:10px;letter-spacing:.04em}
+html[lang="de"] .wip-ribbon span{font-size:12px;letter-spacing:.14em}
+@media (max-width:760px){.card.wip{min-height:0}.card.wip .wip-art{width:92px;height:88px}.wip-ribbon{right:-70px;width:200px}.wip-ribbon span{font-size:11.5px}}
+
 /* ---------- docs ---------- */
 .docs{
   margin-top:clamp(30px,5vw,50px);padding:clamp(22px,3vw,32px);
@@ -196,6 +218,32 @@ footer a{color:var(--mut)}
         <li>Rotatable 3D step-by-step explanations; soft-core uses water-and-bike analogies, hard-core gives derivations and examples</li>
       </ul>
       <a class="go" href="网页源码/电力电子与电气传动入门/index.html"><span>Open LE-EA</span><span class="arrow" aria-hidden="true">→</span></a>
+    </article>
+
+    <article class="card wip" id="wip-circuits" aria-label="Circuit Analysis · under construction">
+      <div class="wip-ribbon" aria-hidden="true"><span>UNDER CONSTRUCTION</span></div>
+      <div class="wip-body">
+        <div class="wip-copy">
+          <div class="tags"><span>Circuit analysis</span><span>Coming soon</span></div>
+          <h2>Circuit Analysis</h2>
+          <p class="desc">From Kirchhoff's laws and network theorems to sinusoidal steady state and three-phase circuits.</p>
+          <span class="go wip-go" aria-disabled="true"><span>Coming soon</span><span class="arrow" aria-hidden="true">→</span></span>
+        </div>
+        <img class="wip-art" src="../assets/img/wip-truck.svg" width="112" height="108" alt="" aria-hidden="true">
+      </div>
+    </article>
+
+    <article class="card wip" id="wip-digital" aria-label="Digital Electronics · under construction">
+      <div class="wip-ribbon" aria-hidden="true"><span>UNDER CONSTRUCTION</span></div>
+      <div class="wip-body">
+        <div class="wip-copy">
+          <div class="tags"><span>Digital electronics</span><span>Coming soon</span></div>
+          <h2>Digital Electronics</h2>
+          <p class="desc">From logic gates and Boolean algebra to combinational logic, flip-flops and sequential circuits.</p>
+          <span class="go wip-go" aria-disabled="true"><span>Coming soon</span><span class="arrow" aria-hidden="true">→</span></span>
+        </div>
+        <img class="wip-art" src="../assets/img/wip-truck.svg" width="112" height="108" alt="" aria-hidden="true">
+      </div>
     </article>
 
     <article class="card old wide" id="lab">
