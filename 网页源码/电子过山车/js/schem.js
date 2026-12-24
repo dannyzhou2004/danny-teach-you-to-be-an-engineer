@@ -5,12 +5,12 @@
   let cv = null, box = null, big = false;
   function ensure() {
     if (box) return;
-    box = document.createElement('div'); box.id = 'schem'; box.innerHTML = '<div class="sh"><b>电路图</b><span class="shint">每一步新加的零件会闪一下 · 点击放大</span><button type="button" class="fullbtn" aria-pressed="false">显示完全体</button><button type="button" class="minbtn" aria-label="收起电路图" title="收起 / 展开电路图">−</button></div>';
+    box = document.createElement('div'); box.id = 'schem'; box.innerHTML = $t('<div class="sh"><b>电路图</b><span class="shint">每一步新加的零件会闪一下 · 点击放大</span><button type="button" class="fullbtn" aria-pressed="false">显示完全体</button><button type="button" class="minbtn" aria-label="收起电路图" title="收起 / 展开电路图">−</button></div>');
     try { if (JSON.parse(localStorage.getItem('coaster2.schemMin')) === true) box.classList.add('min'); } catch (e) { }
-    { const mb = box.querySelector('.minbtn'), ms = () => { const m = box.classList.contains('min'); mb.textContent = m ? '+' : '−'; mb.setAttribute('aria-label', m ? '展开电路图' : '收起电路图'); }; ms();
+    { const mb = box.querySelector('.minbtn'), ms = () => { const m = box.classList.contains('min'); mb.textContent = m ? '+' : '−'; mb.setAttribute('aria-label', m ? $t('展开电路图') : $t('收起电路图')); }; ms();
       mb.addEventListener('click', e => { e.stopPropagation(); box.classList.toggle('min'); big = false; box.classList.remove('big'); try { localStorage.setItem('coaster2.schemMin', JSON.stringify(box.classList.contains('min'))); } catch (er) { } ms(); }); }
     try { S.full = JSON.parse(localStorage.getItem('coaster2.schemFull')) === true; } catch (e) { }
-    const fb = box.querySelector('.fullbtn'), sync = () => { fb.setAttribute('aria-pressed', String(!!S.full)); fb.textContent = S.full ? '只看这一步' : '显示完全体'; box.querySelector('.shint').textContent = S.full ? '灰色 = 这一章后面会长出来的零件' : '每一步新加的零件会闪一下 · 点击放大'; };
+    const fb = box.querySelector('.fullbtn'), sync = () => { fb.setAttribute('aria-pressed', String(!!S.full)); fb.textContent = S.full ? $t('只看这一步') : $t('显示完全体'); box.querySelector('.shint').textContent = S.full ? $t('灰色 = 这一章后面会长出来的零件') : $t('每一步新加的零件会闪一下 · 点击放大'); };
     fb.addEventListener('click', e => { e.stopPropagation(); S.full = !S.full; try { localStorage.setItem('coaster2.schemFull', JSON.stringify(S.full)); } catch (er) { } sync(); }); sync();
     cv = document.createElement('canvas'); cv.width = 1900; cv.height = 900; box.appendChild(cv); document.body.appendChild(box);
     box.addEventListener('click', e => { if (e.target.closest('.term') || box.classList.contains('min')) return; big = !big; box.classList.toggle('big', big); });
@@ -76,7 +76,7 @@
       } else if (k.kind === 'S') {
         glow(k.id, x, y, 100); line([a, b]); c.fillStyle = C.bg; c.strokeStyle = C.ink; c.lineWidth = 7; c.beginPath(); c.arc(x, y, 52, 0, 7); c.fill(); c.stroke();
         c.beginPath(); for (let i = 0; i <= 30; i++) { const xx = x - 30 + i * 2, yy = y - 16 * Math.sin(i / 30 * Math.PI * 2); i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke();
-        text(sym, x + 70, y - 10, { a: 'left' }); text(k.sub ? (typeof k.sub === 'function' ? k.sub() : k.sub) : '信号', x + 70, y + 36, { a: 'left', s: 32, c: C.mut, w: 600 });
+        text(sym, x + 70, y - 10, { a: 'left' }); text(k.sub ? (typeof k.sub === 'function' ? k.sub() : k.sub) : $t('信号'), x + 70, y + 36, { a: 'left', s: 32, c: C.mut, w: 600 });
       } else if (k.kind === 'M') {   // 增强型 NMOS：栅极一条竖线（和沟道隔开 = 绝缘），沟道三段（虚线 = 要加栅压才有），源极处箭头指向沟道（N 沟道）
         const o = Q(...k.pos), pc = Q(...k.pc), pb = Q(...k.pb), pe = Q(...k.pe), m = pb[0] > pc[0] ? -1 : 1, xr = pc[0], cx = xr - 66 * m, gx = cx - 24 * m, dy = 46;
         glow(k.id, (cx + xr) / 2, o[1], 110); c.strokeStyle = C.ink; c.lineCap = 'butt';
@@ -100,8 +100,8 @@
     (L.schemText || []).forEach(st => { if (on(st)) text(st.t, ...Q(...st.at), { c: st.c || C.ink }); });
     };
     /* 完全体：先把整章最后的电路画成淡灰色，再把这一步的电路正常画在上面 */
-    { const fb = box.querySelector('.fullbtn'), want = L.variants ? (S.full ? '只看这一种' : '并列对照') : (S.full ? '只看这一步' : '显示完全体'); fb.style.display = L.full || L.variants ? '' : 'none'; if (fb.textContent !== want) fb.textContent = want;
-      const hn = box.querySelector('.shint'), ht = !S.full ? '每一步新加的零件会闪一下 · 点击放大' : L.variants ? '下面一排：这一章的几种接法，框出来的是现在这种' : '灰色 = 这一章后面会长出来的零件'; if (hn.textContent !== ht) hn.textContent = ht; }
+    { const fb = box.querySelector('.fullbtn'), want = L.variants ? (S.full ? $t('只看这一种') : $t('并列对照')) : (S.full ? $t('只看这一步') : $t('显示完全体')); fb.style.display = L.full || L.variants ? '' : 'none'; if (fb.textContent !== want) fb.textContent = want;
+      const hn = box.querySelector('.shint'), ht = !S.full ? $t('每一步新加的零件会闪一下 · 点击放大') : L.variants ? $t('下面一排：这一章的几种接法，框出来的是现在这种') : $t('灰色 = 这一章后面会长出来的零件'); if (hn.textContent !== ht) hn.textContent = ht; }
     /* 并列对照（第 6、11、13 章这种几种电路并列的章节）：上面画当前电路（缩小一点），下面一排缩略图，当前这种加框 */
     const vmode = S.full && L.variants;
     if (vmode) { c.save(); c.translate(1900 * 0.14, 0); c.scale(0.72, 0.72); }

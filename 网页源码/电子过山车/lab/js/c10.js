@@ -1,13 +1,13 @@
 /* 第 10 章：整流、滤波、稳压 */
 App.def('ch10', function () {
   const $ = id => document.getElementById(id), C = U.C;
-  const regs = { r7805: { n: '7805（5 V，压差 2 V）', U: 5, d: 2 }, r7812: { n: '7812（12 V，压差 2 V）', U: 12, d: 2 }, ldo: { n: 'LDO 3.3 V（压差 0.3 V）', U: 3.3, d: 0.3 }, none: { n: '不稳压', U: null, d: 0 } };
+  const regs = { r7805: { n: $t('7805（5 V，压差 2 V）'), U: 5, d: 2 }, r7812: { n: $t('7812（12 V，压差 2 V）'), U: 12, d: 2 }, ldo: { n: $t('LDO 3.3 V（压差 0.3 V）'), U: 3.3, d: 0.3 }, none: { n: $t('不稳压'), U: null, d: 0 } };
   let reg = regs.r7805;
   U.chips($('k10'), Object.keys(regs).map(k => ({ k, label: regs[k].n })), k => { reg = regs[k]; p.redraw(); }, 'r7805');
   const s = U.controls($('c10a'), 'v10', [
-    { k: 'U2', label: '副边 U_2（有效值）', min: 5, max: 24, step: 0.5, v: 9, fmt: v => v.toFixed(1) + ' V' },
-    { k: 'C', label: '滤波电容', min: 100e-6, max: 10e-3, log: true, v: 1000e-6, fmt: v => U.eng(v, 'F') },
-    { k: 'I', label: '负载电流', min: 10e-3, max: 2, log: true, v: 0.5, fmt: v => U.eng(v, 'A') }
+    { k: 'U2', label: $t('副边 U_2（有效值）'), min: 5, max: 24, step: 0.5, v: 9, fmt: v => v.toFixed(1) + ' V' },
+    { k: 'C', label: $t('滤波电容'), min: 100e-6, max: 10e-3, log: true, v: 1000e-6, fmt: v => U.eng(v, 'F') },
+    { k: 'I', label: $t('负载电流'), min: 10e-3, max: 2, log: true, v: 0.5, fmt: v => U.eng(v, 'A') }
   ], () => p.redraw());
   const p = U.canvas($('p10a'), 330, o => {
     const { ctx } = o, f = 50, Vd = 1.6, dt = 20e-6, Tsh = 0.06;
@@ -27,19 +27,19 @@ App.def('ch10', function () {
     U.path(ctx, F, t.map((x, i) => [x, vcs[i]]), C.teal, 2.6);
     if (reg.U != null) { U.path(ctx, F, [[0, reg.U + reg.d], [Tsh * 1000, reg.U + reg.d]], C.gold, 1.4, [8, 5]); U.path(ctx, F, t.map((x, i) => [x, vo[i]]), C.claret, 2.8); }
     F.unclip();
-    U.text(ctx, '虚线：桥式整流输出（无电容）', box.x + box.w - 8, box.y + 12, C.mut, 'right', 12);
-    U.text(ctx, '青：电容电压', box.x + box.w - 8, box.y + 30, C.teal, 'right', 12, 600);
-    if (reg.U != null) { U.text(ctx, '红：稳压输出；黄虚线：输出 + 压差', box.x + box.w - 8, box.y + 48, C.claret, 'right', 12, 600); }
+    U.text(ctx, $t('虚线：桥式整流输出（无电容）'), box.x + box.w - 8, box.y + 12, C.mut, 'right', 12);
+    U.text(ctx, $t('青：电容电压'), box.x + box.w - 8, box.y + 30, C.teal, 'right', 12, 600);
+    if (reg.U != null) { U.text(ctx, $t('红：稳压输出；黄虚线：输出 + 压差'), box.x + box.w - 8, box.y + 48, C.claret, 'right', 12, 600); }
     const ok = reg.U == null || vmin >= reg.U + reg.d - 1e-6;
     const Pd = reg.U == null ? 0 : (avg - Math.min(reg.U, avg)) * s.I;
     U.stats($('r10a'), [
-      { v: pk.toFixed(1) + ' V', l: '峰值 √2·U_2' },
-      { v: avg.toFixed(2) + ' V', l: '滤波后平均值（≈1.2U_2 带载）' },
-      { v: (vmax - vmin).toFixed(2) + ' V', l: '纹波峰峰值（估算 I/2fC = ' + (s.I / (2 * f * s.C)).toFixed(2) + ' V）', cls: (vmax - vmin) > 0.2 * avg ? 'hot' : '' },
-      { v: vmin.toFixed(2) + ' V', l: '纹波谷底' },
-      reg.U == null ? { v: '—', l: '稳压器功耗' } : { v: U.eng(Pd, 'W'), l: '稳压器功耗 (U_I − U_O)·I', cls: Pd > 1 ? 'hot' : '' },
-      reg.U == null ? { v: '—', l: '效率' } : { v: (reg.U / avg * 100).toFixed(0) + '%', l: '线性稳压效率 U_O/U_I' },
-      { v: `<span class="badge ${ok ? '' : 'bad'}">${ok ? '输出稳定' : '谷底跌破压差，输出出现缺口'}</span>`, l: reg.n }
+      { v: pk.toFixed(1) + ' V', l: $t('峰值 √2·U_2') },
+      { v: avg.toFixed(2) + ' V', l: $t('滤波后平均值（≈1.2U_2 带载）') },
+      { v: (vmax - vmin).toFixed(2) + ' V', l: $t`纹波峰峰值（估算 I/2fC = ${(s.I / (2 * f * s.C)).toFixed(2)} V）`, cls: (vmax - vmin) > 0.2 * avg ? 'hot' : '' },
+      { v: vmin.toFixed(2) + ' V', l: $t('纹波谷底') },
+      reg.U == null ? { v: '—', l: $t('稳压器功耗') } : { v: U.eng(Pd, 'W'), l: $t('稳压器功耗 (U_I − U_O)·I'), cls: Pd > 1 ? 'hot' : '' },
+      reg.U == null ? { v: '—', l: $t('效率') } : { v: (reg.U / avg * 100).toFixed(0) + '%', l: $t('线性稳压效率 U_O/U_I') },
+      { v: `<span class="badge ${ok ? '' : 'bad'}">${ok ? $t('输出稳定') : $t('谷底跌破压差，输出出现缺口')}</span>`, l: reg.n }
     ]);
   });
 });

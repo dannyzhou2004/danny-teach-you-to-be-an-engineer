@@ -16,13 +16,13 @@
     const X = f => X0 + (Math.log10(f) - L0) / (L1 - L0) * PW, ym = o.ymax || (db ? Math.ceil(V(Math.max(...series.map(s => Math.max(...s.d.map(p => p.m))))) / 20) * 20 + 10 : Math.max(...series[0].d.map(p => p.m)) * 1.18) || 1, y0 = db ? (o.ymin != null ? o.ymin : -20) : 0;
     const Y = m => Y0 - Math.max(-0.02, Math.min(1.05, (V(m) - y0) / (ym - y0))) * (PH - 10);
     c.font = '800 34px sans-serif'; c.fillStyle = g.ink; c.textAlign = 'left';
-    c.fillText(o.title || (soft ? '晃动放大了多少倍 —— 随晃动快慢（频率）的变化' : '幅频特性：|A_u| 随频率 f 的变化'), X0, 34);
+    c.fillText(o.title || (soft ? $t('晃动放大了多少倍 —— 随晃动快慢（频率）的变化') : $t('幅频特性：|A_u| 随频率 f 的变化')), X0, 34);
     c.font = '600 22px sans-serif'; c.fillStyle = mut; c.strokeStyle = 'rgba(120,110,100,.25)'; c.lineWidth = 2;
     for (let L = Math.ceil(L0); L <= L1; L++) { const x = X(Math.pow(10, L)); c.beginPath(); c.moveTo(x, 44); c.lineTo(x, Y0); c.stroke(); c.textAlign = 'center'; c.fillText(fmtF(Math.pow(10, L)), x, Y0 + 26); }
-    c.textAlign = 'left'; c.fillText(soft ? '晃动快慢（频率），每格快 10 倍 →' : 'f（对数刻度：每格 ×10）→', X0 + PW - 360, Y0 + 54);
-    if (db) { for (let v = Math.ceil(y0 / 20) * 20; v < ym; v += 20) { const m = Math.pow(10, v / 20); c.fillText(v + ' dB', X0 - 100, Y(m) + 8); c.beginPath(); c.moveTo(X0, Y(m)); c.lineTo(X0 + PW, Y(m)); c.stroke(); c.fillText('×' + (m >= 1e3 ? (m >= 1e4 ? m / 1e4 + ' 万' : m) : +m.toPrecision(2)), X0 + 8, Y(m) - 6); } }
+    c.textAlign = 'left'; c.fillText(soft ? $t('晃动快慢（频率），每格快 10 倍 →') : $t('f（对数刻度：每格 ×10）→'), X0 + PW - 360, Y0 + 54);
+    if (db) { for (let v = Math.ceil(y0 / 20) * 20; v < ym; v += 20) { const m = Math.pow(10, v / 20); c.fillText(v + ' dB', X0 - 100, Y(m) + 8); c.beginPath(); c.moveTo(X0, Y(m)); c.lineTo(X0 + PW, Y(m)); c.stroke(); c.fillText(`×${m >= 1e3 ? (m >= 1e4 ? $t`${m / 1e4} 万` : m) : +m.toPrecision(2)}`, X0 + 8, Y(m) - 6); } }
     else { const step = [0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(s => ym / s <= 6) || 1000; for (let i = 1; i * step < ym; i++) { const v = i * step; c.fillText(String(+v.toFixed(2)), X0 - 70, Y(v) + 8); c.beginPath(); c.moveTo(X0, Y(v)); c.lineTo(X0 + PW, Y(v)); c.stroke(); } }
-    c.fillText(o.ylab || (soft ? '倍数' : db ? '20lg|A|' : '|A_u|'), 14, 64);
+    c.fillText(o.ylab || (soft ? $t('倍数') : db ? '20lg|A|' : '|A_u|'), 14, 64);
     const show = o.show == null ? 1 : o.show;
     series.forEach((s, k) => {
       const n = Math.max(2, Math.round(s.d.length * show));
@@ -34,10 +34,10 @@
     if (o.cut && show >= 0.999) {
       cu = cuts(series[o.cutIdx || 0].d); c.strokeStyle = '#c2410c'; c.lineWidth = 3; c.setLineDash([10, 8]);
       c.beginPath(); c.moveTo(X0, Y(cu.lv)); c.lineTo(X0 + PW, Y(cu.lv)); c.stroke();
-      c.font = '700 22px sans-serif'; c.fillStyle = '#c2410c'; c.fillText(soft ? '最大的 0.7 倍' : '0.707·|A_um|（−3 dB）', X0 + 10, Y(cu.lv) - 10);
-      [['fL', cu.fL, soft ? '下限' : 'f_L'], ['fH', cu.fH, soft ? '上限' : 'f_H']].forEach(([k, f, t]) => { if (!f) return; c.beginPath(); c.moveTo(X(f), Y(cu.lv)); c.lineTo(X(f), Y0); c.stroke(); c.fillText(t + ' ≈ ' + fmtF(f), X(f) + (k === 'fL' ? 8 : -200), Y0 - 16); });
+      c.font = '700 22px sans-serif'; c.fillStyle = '#c2410c'; c.fillText(soft ? $t('最大的 0.7 倍') : $t('0.707·|A_um|（−3 dB）'), X0 + 10, Y(cu.lv) - 10);
+      [['fL', cu.fL, soft ? $t('下限') : 'f_L'], ['fH', cu.fH, soft ? $t('上限') : 'f_H']].forEach(([k, f, t]) => { if (!f) return; c.beginPath(); c.moveTo(X(f), Y(cu.lv)); c.lineTo(X(f), Y0); c.stroke(); c.fillText(t + ' ≈ ' + fmtF(f), X(f) + (k === 'fL' ? 8 : -200), Y0 - 16); });
       c.setLineDash([]);
-      if (cu.fL && cu.fH) { c.fillStyle = 'rgba(31,95,224,.07)'; c.fillRect(X(cu.fL), 44, X(cu.fH) - X(cu.fL), Y0 - 44); c.fillStyle = '#1f5fe0'; c.textAlign = 'center'; c.fillText(soft ? '放得一样大的范围' : '通频带 BW', (X(cu.fL) + X(cu.fH)) / 2, 74); c.textAlign = 'left'; }
+      if (cu.fL && cu.fH) { c.fillStyle = 'rgba(31,95,224,.07)'; c.fillRect(X(cu.fL), 44, X(cu.fH) - X(cu.fL), Y0 - 44); c.fillStyle = '#1f5fe0'; c.textAlign = 'center'; c.fillText(soft ? $t('放得一样大的范围') : $t('通频带 BW'), (X(cu.fL) + X(cu.fH)) / 2, 74); c.textAlign = 'left'; }
     }
     if (o.mark) {
       const s0 = series[0].d, f = o.mark, i = s0.findIndex(p => p.f >= f), p = s0[Math.max(0, i)], m = o.markM != null ? o.markM : (p ? p.m : 0);

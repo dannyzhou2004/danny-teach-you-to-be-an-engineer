@@ -1,31 +1,32 @@
-# Schaltungen räumlich verstehen · 宣传片文字稿（Deutsch）
+# Das Auto, das nicht anspringt · Promofilm-Transkript (Deutsch)
 
-- 影片时长：90.8 秒
-- 视频文件：[promo-de.mp4](promo-de.mp4) · 字幕轨：[promo-de.vtt](promo-de.vtt)
-- 说明：画面内已烧录同语言字幕；本页是同步文字稿。旁白为合成语音；背景音乐为本项目原创合成的器乐（无歌词）。
+- Dauer：105.44 s
+- Untertitelspur：[promo-de.vtt](promo-de.vtt)
+- Die Sprecherstimme ist synthetisch; Musik und Geräusche sind eigens für dieses Projekt synthetisierte Aufnahmen (kein Gesang, keine Fremdaufnahmen). Untertitel sind eingebrannt und zusätzlich als WebVTT verfügbar.
 
-| 时间 | 旁白（与画面字幕一致） |
+| Zeit | Erzählung (wie die eingebrannten Untertitel) |
 |:--|:--|
-| 00:00–00:03 | Wohin fließt die Energie, ／ wenn der Motor bremst? |
-| 00:03–00:07 | Zum Einstieg in die Elektrotechnik ／ fragen wir zuerst nach dem Warum. |
-| 00:07–00:11 | Warum kann derselbe Motor ／ ein Rad antreiben und auch abbremsen? |
-| 00:12–00:15 | Was meinst du, kehrt sich der Strom ／ beim Bremsen um? |
-| 00:16–00:20 | Die Drehzahl ist noch positiv, ／ aber der Strom ist schon negativ. |
-| 00:21–00:25 | Als Generator speist der Motor ／ Energie in den Zwischenkreis zurück. |
-| 00:25–00:29 | Pfeile zeigen die Stromrichtung, ／ aber wie stellt man Spannung dar? |
-| 00:29–00:33 | Je höher die Spannung, desto höher ／ liegt die Leitung im 3D-Modell. |
-| 00:34–00:38 | Im Soft-Core-Modus werden aus ／ den beiden Transistoren zwei Wasserventile. |
-| 00:38–00:42 | Im Hard-Core-Modus zeigen die Formeln, ／ warum die Ströme fast gleich sind. |
-| 00:43–00:46 | Senken wir den Tastgrad, ／ dreht sich der Motor langsamer. |
-| 00:47–00:50 | Ändern wir jetzt das Lastmoment, ／ wandert der Arbeitspunkt. |
-| 00:51–00:56 | Steigt die Zwischenkreisspannung zu stark, ／ schaltet sich der Bremschopper ein. |
-| 00:56–01:00 | Der Bremswiderstand wandelt ／ die überschüssige Energie in Wärme um. |
-| 01:00–01:03 | Beide Kurse gibt es ／ auf Chinesisch, Englisch und Deutsch. |
-| 01:04–01:06 | Beim Sprachwechsel bleibst du ／ im selben Kapitel. |
-| 01:07–01:11 | Skripte und Schriften sind dabei, ／ ganz ohne externes CDN. |
-| 01:11–01:14 | Du kannst die Kurse lokal offline nutzen ／ oder selbst hosten. |
-| 01:15–01:19 | Für den Code gilt eine Lizenz, ／ für Lehrmaterial und Film eine zweite. |
-| 01:21–01:25 | Was passiert, wenn wir diesen Motor ／ ohne Bremswiderstand abbremsen? |
-| 01:25–01:28 | Probier diesen Motor selbst ／ am virtuellen Prüfstand aus. |
-
-**结尾行动号召：** Probier den Motor selbst aus — <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/>
+| 00:00–00:04 | Die Batterie hat noch zwölf Volt.<br>Warum springt das Auto nicht an? |
+| 00:05–00:08 | Rate mal: Ist die Batterie leer<br>oder der Anlasser kaputt? |
+| 00:09–00:12 | Das Multimeter zeigt<br>tatsächlich zwölf Volt an. |
+| 00:13–00:15 | Doch beim Starten bricht die Spannung<br>auf sechs Volt ein. |
+| 00:16–00:19 | Der Innenwiderstand ist gestiegen und<br>schluckt die halbe Spannung. |
+| 00:20–00:25 | Neu: Einführung in elektrische Netzwerke.<br>Hier rechnet der Schaltplan mit. |
+| 00:26–00:30 | Ändere einen Wert, und Anzeige<br>und Kurve ziehen sofort mit. |
+| 00:30–00:33 | Und warum braucht der Anlasser<br>so viel Strom? |
+| 00:33–00:36 | Am Prüfstand starten wir einen Motor<br>ohne Strombegrenzung. |
+| 00:37–00:40 | Im ersten Moment fließt<br>das Achtfache des Nennstroms. |
+| 00:41–00:45 | Jetzt die Türen: Ist eine nicht richtig zu,<br>muss die Lampe leuchten. |
+| 00:45–00:49 | Das baust du selbst, in der neuen<br>Einführung in die Digitaltechnik. |
+| 00:49–00:53 | Von einem NAND-Gatter aus geht es<br>Level für Level bis zum Addierer. |
+| 00:53–00:57 | Nun zum Relais: Beim Abschalten<br>können tausend Volt auftreten. |
+| 00:57–01:01 | Mit einer Diode parallel zur Spule<br>bleiben es unter dreizehn Volt. |
+| 01:02–01:05 | Aber warum lässt eine Diode den Strom<br>nur in eine Richtung durch? |
+| 01:06–01:09 | „Analog-Elektronik zum Spielen“<br>nimmt dich mit hinein. |
+| 01:10–01:13 | Ein Auto, vier Kurse,<br>und alles hängt zusammen. |
+| 01:14–01:18 | Neu dabei? Starte mit Soft-Core<br>und denk an Wasserrohre. |
+| 01:18–01:23 | Lieber genau? Hard-Core zeigt dir<br>Formeln und Herleitungen. |
+| 01:23–01:27 | Und jetzt üben: Ist das Vorzeichen falsch,<br>erfährst du es sofort. |
+| 01:29–01:31 | Beim Sprachwechsel bleibst du<br>im selben Kapitel. |
+| 01:32–01:36 | Zum Knobeln: Ab welchem Innenwiderstand<br>fällt das Kombiinstrument aus? |
+| 01:37–01:42 | Probier es selbst aus: Kapitel drei,<br>„Einführung in elektrische Netzwerke“. |

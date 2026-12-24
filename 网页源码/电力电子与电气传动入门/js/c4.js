@@ -8,7 +8,7 @@ App.def('ch4', root => {
   /* ---- (a) SPWM ---- */
   const sa = U.controls(document.getElementById('c4a'), 'c4a', [
     { k: 'm', label: '调制比 m', min: 0, max: 1.4, step: 0.01, v: 0.8, fmt: v => v.toFixed(2) },
-    { k: 'mf', label: '载波比 m<sub>f</sub>', min: 0, max: 6, step: 1, v: 1, fmt: v => MF[v] + '（' + MF[v] * 50 + ' Hz）' }
+    { k: 'mf', label: '载波比 m<sub>f</sub>', min: 0, max: 6, step: 1, v: 1, fmt: v => $t`${MF[v]}（${MF[v] * 50} Hz）` }
   ], () => { calc(); pa.redraw(); ps.redraw(); });
   const N = 7200;
   let res;
@@ -44,14 +44,14 @@ App.def('ch4', root => {
     const ctx = o.ctx, H = (o.h - 26) / 3, pc = PC();
     const strip = (j, yr, yl, yt) => U.frame(ctx, { x: 48, y: 6 + j * H, w: o.w - 60, h: H - 14 }, { xr: [0, 20], yr, axes0: true, noxlab: j < 2, ylabel: yl, yticks: yt, xticks: [0, 5, 10, 15, 20] });
     const pts = (arr, sc, step) => { const p = []; for (let n = 0; n < N; n += step || 2) p.push([n / N * 20, arr[n] * (sc || 1)]); return p; };
-    let F = strip(0, [-1.5, 1.5], '载波与调制波', [-1, 0, 1]);
+    let F = strip(0, [-1.5, 1.5], $t('载波与调制波'), [-1, 0, 1]);
     F.clip(); U.path(ctx, F, pts(res.car, 1, 2), C.line, 1.2);
     const m = sa.m; for (let k = 0; k < 3; k++) { const p = []; for (let t = 0; t <= 20; t += 0.05) p.push([t, m * Math.sin(2 * Math.PI * t / 20 - k * 2 * Math.PI / 3)]); U.path(ctx, F, p, pc[k], 2.2); }
     F.unclip();
-    F = strip(1, [-400, 400], 'u_a0 / V'.replace('_a0', 'a0'), [-280, 0, 280]);
+    F = strip(1, [-400, 400], 'u_a0 / V', [-280, 0, 280]);
     const step = []; for (let n = 0; n < N; n++) { const t = n / N * 20; if (n && res.ua[n] !== res.ua[n - 1]) step.push([t, res.ua[n - 1]]); step.push([t, res.ua[n]]); }
     F.clip(); U.path(ctx, F, step, C.gold, 1.4); U.path(ctx, F, (() => { const p = []; for (let t = 0; t <= 20; t += 0.1) p.push([t, Math.min(1, Math.max(-1, m * Math.sin(2 * Math.PI * t / 20))) * Ud / 2]); return p; })(), C.ink, 1.6, [5, 4]); F.unclip();
-    F = strip(2, [-700, 700], 'u_ab / V, i_a ×20'.replace('_ab', 'ab').replace('_a', 'a'), [-560, 0, 560]);
+    F = strip(2, [-700, 700], 'u_ab / V, i_a ×20', [-560, 0, 560]);
     const stp = []; for (let n = 0; n < N; n++) { const t = n / N * 20; if (n && res.uab[n] !== res.uab[n - 1]) stp.push([t, res.uab[n - 1]]); stp.push([t, res.uab[n]]); }
     F.clip(); ctx.save(); ctx.globalAlpha = .45; U.path(ctx, F, stp, C.blue, 1); ctx.restore();
     const f1 = []; for (let t = 0; t <= 20; t += 0.1) f1.push([t, res.f1.a * Math.cos(2 * Math.PI * t / 20 + res.f1.p)]); U.path(ctx, F, f1, C.ink, 2, [6, 4]);
@@ -96,14 +96,14 @@ App.def('ch4', root => {
     arrow(cx, cy, p1[0], p1[1], C.gold, 3); arrow(p1[0], p1[1], p12[0], p12[1], C.gold, 3);
     const pr = P(mag, ang); arrow(cx, cy, pr[0], pr[1], C.red, 3.5);
     U.text(ctx, 'u*', pr[0] + 10, pr[1] - 8, C.red, 'left', 14, 800);
-    document.getElementById('b4b').innerHTML = [['t₁ · V' + (k + 1), t1, 'var(--gold)'], ['t₂ · V' + ((k + 1) % 6 + 1), t2, 'var(--gold)'], ['t₀ · 零矢量', t0, 'var(--mut)']].map(r => `<div style="display:grid;grid-template-columns:7em minmax(0,1fr) 4em;gap:8px;align-items:center;margin:6px 0"><span>${r[0]}</span><div style="background:var(--panel);height:22px"><div style="width:${(r[1] * 100).toFixed(1)}%;height:100%;background:${r[2]}"></div></div><b style="text-align:right">${(r[1] * 100).toFixed(0)}%</b></div>`).join('');
+    document.getElementById('b4b').innerHTML = [['t₁ · V' + (k + 1), t1, 'var(--gold)'], ['t₂ · V' + ((k + 1) % 6 + 1), t2, 'var(--gold)'], [$t('t₀ · 零矢量'), t0, 'var(--mut)']].map(r => `<div style="display:grid;grid-template-columns:7em minmax(0,1fr) 4em;gap:8px;align-items:center;margin:6px 0"><span>${r[0]}</span><div style="background:var(--panel);height:22px"><div style="width:${(r[1] * 100).toFixed(1)}%;height:100%;background:${r[2]}"></div></div><b style="text-align:right">${(r[1] * 100).toFixed(0)}%</b></div>`).join('');
     U.stats(document.getElementById('r4b'), [
-      { v: '第 ' + (k + 1) + ' 扇区', l: '参考矢量所在' },
+      { v: $t`第 ${k + 1} 扇区`, l: '参考矢量所在' },
       { v: (t * 180 / Math.PI).toFixed(0) + '°', l: '扇区内角度 θ' },
       { v: (mag * Math.sqrt(3) / Math.SQRT2).toFixed(0) + ' V', l: '对应线电压基波有效值' },
       { v: over ? '过调制' : '线性区', l: t0 < 0.001 ? '零矢量已用完' : '状态', cls: over ? 'hot' : 'ok' }
     ]);
-    document.getElementById('t4b').innerHTML = over ? '参考矢量伸出了内切圆：在六边形的边附近，t₁ + t₂ 已经超过一个开关周期，零矢量用完了，输出跟不上参考，开始过调制。' : `把扇区两条边上的金色分矢量首尾相接，就是参考矢量。零矢量占 ${(t0 * 100).toFixed(0)}% 的时间，它负责"填满"周期。|u*| 越大，零矢量越少。`;
+    document.getElementById('t4b').innerHTML = over ? $t('参考矢量伸出了内切圆：在六边形的边附近，t₁ + t₂ 已经超过一个开关周期，零矢量用完了，输出跟不上参考，开始过调制。') : $t`把扇区两条边上的金色分矢量首尾相接，就是参考矢量。零矢量占 ${(t0 * 100).toFixed(0)}% 的时间，它负责"填满"周期。|u*| 越大，零矢量越少。`;
   });
   App.anim('ch4', dt => { if (sb.sp > 0 && !App.reduced) { th += dt * sb.sp * 2; pb.redraw(); } });
 
@@ -117,7 +117,7 @@ App.def('ch4', root => {
     const ctx = o.ctx, box = { x: 50, y: 14, w: o.w - 62, h: o.h - 40 };
     const dU = scd.td * scd.fs * Ud, A = scd.m * Ud / 2, phi = Math.PI / 6;
     const ym = U.nice(Math.max(A, 30) * 1.3);
-    const F = U.frame(ctx, box, { xr: [0, 360], yr: [-ym, ym], axes0: true, xticks: [0, 90, 180, 270, 360], xlabel: 'ωt / °', ylabel: 'ū_a0 / V'.replace('_a0', 'a0') });
+    const F = U.frame(ctx, box, { xr: [0, 360], yr: [-ym, ym], axes0: true, xticks: [0, 90, 180, 270, 360], xlabel: 'ωt / °', ylabel: 'ū_a0 / V' });
     const id = [], ac = [], cur = [];
     for (let t = 0; t <= 360; t += 0.5) { const r = t * Math.PI / 180, i = Math.sin(r - phi); id.push([t, A * Math.sin(r)]); ac.push([t, A * Math.sin(r) - Math.sign(i) * dU]); cur.push([t, i * ym * 0.6]); }
     F.clip(); U.path(ctx, F, cur, C.mut, 1.4, [3, 4]); U.path(ctx, F, id, C.ink, 2, [6, 4]); U.path(ctx, F, ac, C.red, 2.6); F.unclip();

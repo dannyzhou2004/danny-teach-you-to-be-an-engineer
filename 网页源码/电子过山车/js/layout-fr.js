@@ -63,7 +63,7 @@
       { id: 'RB1', sym: 'R_b1', sside: -1, kind: 'R', na: 'vcc', pa: [-3, -3.1], nb: 'b', pb: [-3, -0.9], label: 'R_b1', soft: '细管 R_b1', lp: [-3, -2], lnode: 'b', ldx: -0.4, lcls: 'left' },
       { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'b', pa: [-3, 0.9], nb: 'gnd', pb: [-3, 3.1], label: 'R_b2', soft: '泄水细管 R_b2', lp: [-3, 2], lnode: 'b', ldx: -0.4, lcls: 'left' },
       { id: 'RC', sym: 'R_C', kind: 'R', na: 'vcc', pa: [2, -3.1], nb: 'c', pb: [2, -1.5], label: 'R_C', soft: '细管 R_C', lp: [2, -2.3], lnode: 'c', ldx: -0.4, lcls: 'left' },
-      { id: 'Q', kind: 'Q', nc: 'c', pc: [2, -0.75], nb: 'b', pb: [0.75, 0], ne: 'e', pe: [2, 0.75], pos: [1.5, 0], label: '三极管', soft: '阀门（三极管）', lnode: 'b', ldx: 0.6, ldz: 0.6 },
+      { id: 'Q', kind: 'Q', nc: 'c', pc: [2, -0.75], nb: 'b', pb: [0.75, 0], ne: 'e', pe: [2, 0.75], pos: [1.5, 0], label: $t('三极管', 'layout-fr'), soft: $t('阀门（三极管）', 'layout-fr'), lnode: 'b', ldx: 0.6, ldz: 0.6 },
       { id: 'RE', sym: 'R_e', sside: -1, kind: 'R', na: 'e', pa: [2, 1.0], nb: 'gnd', pb: [2, 3.1], label: 'R_e', soft: '出口细管 R_e', lp: [2, 2], lnode: 'e', ldx: -0.4, lcls: 'left' },
       { id: 'CE', sym: 'C_e', kind: 'C', na: 'e', pa: [3.4, 1.8], nb: 'gnd', pb: [3.4, 2.6], label: 'C_e（旁路电容）', soft: '旁路橡皮膜 C_e', lp: [3.4, 2.2], lnode: 'e', ldx: 0.5, memb: n => n.by.CE.i * 60 },
       { id: 'CMU', sym: 'C_μ', sside: -1, kind: 'C', na: 'b', pa: [0.3, -0.3], nb: 'c', pb: [0.3, -0.85], label: 'C_μ（集电结电容）', soft: '小橡皮膜 C_μ', lp: [0.3, -0.6], lnode: 'c', ldx: -0.5, lcls: 'left', cond: J, small: true, memb: n => n.by.CMU.i * 2e4 },

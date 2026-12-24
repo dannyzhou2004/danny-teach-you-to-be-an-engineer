@@ -66,7 +66,7 @@
       note: '真实器件里中间的 P 区（衬底）通常和源极连在一起，这里没画这根线；源区和漏区画得一模一样，真实器件也基本对称。',
       labels: ['E', 'B', 'C', 'jE', 'jC', 'bAxE', 'bump', 'vcc', 'amC', 'amE', 'rail'], cam: cams.all,
       enter() { setup({ UGS: 0, UDS: 0, warm: 2, view: { gate: false } }); },
-      tick(t) { sim.UCE = 3 * seg(t, 1, 4); W.info = `U_DS = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_D = <b>${fI(sim.real().IC)}</b>`; }
+      tick(t) { sim.UCE = 3 * seg(t, 1, 4); W.info = $t`U_DS = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_D = <b>${fI(sim.real().IC)}</b>`; }
     });
     S.push({
       sec: 'A 沟道', title: '贴一层玻璃，再放一块金属板：栅极',
@@ -92,7 +92,7 @@
       note: '真实沟道只有几纳米厚，画面里电子只是"偏向"栅极一侧。快进 2 倍。',
       labels: ['E', 'B', 'C', 'gate', 'chan', 'amB', 'vbb', 'bAxE', 'bump'], cam: cams.all,
       enter() { setup({ UGS: 0, UDS: 0, warm: 2, speed: 2 }); },
-      tick(t) { sim.UBE = 2.5 * seg(t, 1, 7); W.info = `U_GS = <b>${sim.UBE.toFixed(2)} V</b> · 沟道里的电子 <b>${chanN()}</b> 个 · I_G = <b>0</b>`; }
+      tick(t) { sim.UBE = 2.5 * seg(t, 1, 7); W.info = $t`U_GS = <b>${sim.UBE.toFixed(2)} V</b> · 沟道里的电子 <b>${chanN()}</b> 个 · I_G = <b>0</b>`; }
     });
     S.push({
       sec: 'A 沟道', title: '阈值电压：栅压不够，沟道不出现', g: { q: '栅压从 0 慢慢往上加，漏极电流会怎样？', o: ['一开始几乎为 0，过了某个门槛才明显出现', '从 0 开始就和栅压成正比地涨', '栅压一加就立刻全开'], a: 0, why: '栅压先要把 P 区里的空穴推开、把那道坡压平，才轮到电子聚成一层；这道门槛就是阈值电压 U_th。低于它，沟道没长出来，几乎没电流。' },
@@ -108,7 +108,7 @@
       tick(t) {
         const k = Math.min(4, Math.floor(t / 8)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.n = chanN(); r.I = sim.real().IC;
-        W.info = '<table class="stair"><tr><th>U_GS</th><th>画面：沟道电子</th><th>真实 I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${x.n}</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
+        W.info = $t`<table class="stair"><tr><th>U_GS</th><th>画面：沟道电子</th><th>真实 I_D</th></tr>${this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${x.n}</td><td>${fI(x.I)}</td></tr>`).join('')}</table>`;
       }
     });
 
@@ -137,7 +137,7 @@
       note: '画面里恒流区 I_D 完全不变；真实漏端的"瀑布"会往上游吃掉一点沟道，I_D 随 U_DS 略增（沟道长度调制，公式里的 λ）。注意：很多教材和英文资料把恒流区叫"饱和区"，和三极管的饱和区意思正好相反。',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UGS: 2, UDS: 0.3, warm: 2, hero: true }); },
-      tick(t) { sim.UCE = 0.3 + 2.7 * seg(t, 1, 9); const I = sim.real().IC, pin = sim.UCE >= sim.Vov(); W.info = `U_DS = <b>${sim.UCE.toFixed(2)} V</b>（U_GS − U_th = ${sim.Vov().toFixed(2)} V）· I_D = <b>${fI(I)}</b> · <b>${pin ? '已预夹断：恒流区' : '还没预夹断：可变电阻区'}</b>`; }
+      tick(t) { sim.UCE = 0.3 + 2.7 * seg(t, 1, 9); const I = sim.real().IC, pin = sim.UCE >= sim.Vov(); W.info = $t`U_DS = <b>${sim.UCE.toFixed(2)} V</b>（U_GS − U_th = ${sim.Vov().toFixed(2)} V）· I_D = <b>${fI(I)}</b> · <b>${pin ? $t('已预夹断：恒流区') : $t('还没预夹断：可变电阻区')}</b>`; }
     });
     S.push({
       sec: 'B 加 U_DS', title: 'U_GS 管恒流的大小：平方律',
@@ -153,7 +153,7 @@
       tick(t) {
         const k = Math.min(2, Math.floor(t / 10)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.I = sim.real().IC; r.ov = sim.UBE - sim.Vth();
-        W.info = '<table class="stair"><tr><th>U_GS</th><th>U_GS − U_th</th><th>(U_GS − U_th)²</th><th>真实 I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${x.ov.toFixed(2)} V</td><td>${(x.ov * x.ov).toFixed(2)}</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
+        W.info = $t`<table class="stair"><tr><th>U_GS</th><th>U_GS − U_th</th><th>(U_GS − U_th)²</th><th>真实 I_D</th></tr>${this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${x.ov.toFixed(2)} V</td><td>${(x.ov * x.ov).toFixed(2)}</td><td>${fI(x.I)}</td></tr>`).join('')}</table>`;
       }
     });
     S.push({
@@ -165,7 +165,7 @@
       note: '演示管 U_th ≈ 1 V，K ≈ 1 mA/V²；灯泡按固定电阻 2 kΩ 计算。',
       labels: LB.concat(LC, ['lampL']), cam: cams.all,
       enter() { setup({ UGS: 2, UDS: 3, warm: 2, hero: true, view: { full: true } }); Object.assign(W.circ, { VBB: 2, RB: 0, VCC: 6, RC: 2e3, sw: true }); W.solve(); },
-      tick() { W.solve(); const I = sim.real().IC, st = sim.Vov() <= 0.02 ? '夹断区（灯灭）' : sim.UCE >= sim.Vov() ? '恒流区（I_D 由 U_GS 决定）' : '可变电阻区（像闭合的开关）'; W.info = `U_GS = <b>${sim.UBE.toFixed(2)} V</b> · U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(I)}</b> · I_G = <b>0</b><br>状态：<b>${st}</b>`; },
+      tick() { W.solve(); const I = sim.real().IC, st = sim.Vov() <= 0.02 ? $t('夹断区（灯灭）') : sim.UCE >= sim.Vov() ? $t('恒流区（I_D 由 U_GS 决定）') : $t('可变电阻区（像闭合的开关）'); W.info = $t`U_GS = <b>${sim.UBE.toFixed(2)} V</b> · U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(I)}</b> · I_G = <b>0</b><br>状态：<b>${st}</b>`; },
       knobs: [
         { type: 'chips', label: '开关 S', opts: [['on', '闭合'], ['off', '断开']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
         { k: 'VBB', label: 'V_GG', min: 0, max: 4, step: 0.05, get: () => W.circ.VBB, set: v => W.circ.VBB = v, fmt: v => v.toFixed(2) + ' V' },

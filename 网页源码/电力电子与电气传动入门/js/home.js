@@ -28,13 +28,13 @@ App.def('home', root => {
   }
 
   const B = [
-    { t: '电网', s: '3~ 400 V 50 Hz', go: 'ch0', ic: 'grid' },
-    { t: '整流器', s: 'B6 二极管桥', go: 'ch2', ic: 'rect' },
-    { t: '直流母线', s: '约 540 V', go: 'lab', ic: 'cap' },
-    { t: '逆变器', s: 'IGBT · PWM', go: 'ch4', ic: 'inv' },
-    { t: '电机', s: '异步电机 11 kW', go: 'ch9', ic: 'mot' },
-    { t: '齿轮', s: 'i = 3', go: 'ch5', ic: 'gear' },
-    { t: '负载', s: '', go: 'ch5', ic: 'load' }
+    { t: $t('电网'), s: '3~ 400 V 50 Hz', go: 'ch0', ic: 'grid' },
+    { t: $t('整流器'), s: $t('B6 二极管桥'), go: 'ch2', ic: 'rect' },
+    { t: $t('直流母线'), s: $t('约 540 V'), go: 'lab', ic: 'cap' },
+    { t: $t('逆变器'), s: 'IGBT · PWM', go: 'ch4', ic: 'inv' },
+    { t: $t('电机'), s: $t('异步电机 11 kW'), go: 'ch9', ic: 'mot' },
+    { t: $t('齿轮'), s: 'i = 3', go: 'ch5', ic: 'gear' },
+    { t: $t('负载'), s: '', go: 'ch5', ic: 'load' }
   ];
   const kW = v => (v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 1 : 2) + ' kW' : Math.round(v) + ' W');
   const host = document.getElementById('hChain');
@@ -73,17 +73,17 @@ App.def('home', root => {
         drops += `<path d="M${x + bw / 2 - t / 2} ${cy + 46} V${H - 46} M${x + bw / 2 + t / 2} ${cy + 46} V${H - 46}" stroke="none"/><rect x="${x + bw / 2 - t / 2}" y="${cy + 46}" width="${t}" height="${H - 46 - cy - 46}" fill="var(--red)"/>`;
         drops += `<text x="${x + bw / 2}" y="${H - 28}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--red)">−${kW(L)}</text>`;
       }
-      blocks += `<g class="blk" tabindex="0" role="link" data-go="${b.go}" aria-label="${b.t}：进入相关章节"><rect x="${x}" y="${cy - 46}" width="${bw}" height="92" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>${icon(b.ic, x + bw / 2, cy - 4)}</g>`;
+      blocks += $t`<g class="blk" tabindex="0" role="link" data-go="${b.go}" aria-label="${b.t}：进入相关章节"><rect x="${x}" y="${cy - 46}" width="${bw}" height="92" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>${icon(b.ic, x + bw / 2, cy - 4)}</g>`;
       blocks += `<text x="${x + bw / 2}" y="${cy - 62}" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">${b.t}</text>`;
-      blocks += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mut)">${i === 6 ? (type === 'fan' ? '风机' : '传送带') : b.s}</text>`;
+      blocks += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mut)">${i === 6 ? (type === 'fan' ? $t('风机') : $t('传送带')) : b.s}</text>`;
     });
-    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="从电网到负载的能量链，蓝色带宽代表功率，红色代表损耗">${band}${drops}${blocks}<text x="${W - 2}" y="${H - 46 - 4}" text-anchor="end" font-size="12" fill="var(--mut)">红色损耗条按 6 倍放大</text></svg>`;
+    host.innerHTML = $t`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="从电网到负载的能量链，蓝色带宽代表功率，红色代表损耗">${band}${drops}${blocks}<text x="${W - 2}" y="${H - 46 - 4}" text-anchor="end" font-size="12" fill="var(--mut)">红色损耗条按 6 倍放大</text></svg>`;
     host.querySelectorAll('.blk').forEach(g => {
       const go = () => location.hash = g.dataset.go;
       g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     });
     const eta = r.Pg > 1 ? r.Pl / r.Pg : 0;
-    const names = ['', '整流器', '直流母线', '逆变器', '电机', '齿轮'];
+    const names = ['', $t('整流器'), $t('直流母线'), $t('逆变器'), $t('电机'), $t('齿轮')];
     let mi = 1; r.loss.forEach((l, i) => { if (l > r.loss[mi]) mi = i; });
     U.stats(document.getElementById('hStats'), [
       { v: kW(r.Pg), l: '从电网取用' },
@@ -104,7 +104,5 @@ App.def('home', root => {
   });
 
   document.getElementById('hRoute').innerHTML =
-    `<a href="#lab"><span class="n">★</span><b>主打实验台</b><i>H 桥直流电机四象限驱动：PWM、制动、能量回馈</i></a>` +
-    More.ch.map(c => `<a href="#${c.id}" class="${c.ok ? '' : 'soon'}"><span class="n">${c.n}</span><b>${c.t}</b><i>${c.s}</i>${c.ok ? '' : '<br><em>制作中</em>'}</a>`).join('') +
-    `<a href="#terms"><span class="n">A</span><b>术语表</b><i>中、德、英三语对照与符号说明</i></a>`;
+    $t`<a href="#lab"><span class="n">★</span><b>主打实验台</b><i>H 桥直流电机四象限驱动：PWM、制动、能量回馈</i></a>${Course.ch.filter(c => c.n != null).map(c => `<a href="#${c.id}"><span class="n">${c.n}</span><b>${Course.T(c.t)}</b><i>${Course.T(c.s)}</i></a>`).join('')}<a href="#terms"><span class="n">A</span><b>术语表</b><i>中、德、英三语对照与符号说明</i></a>`;
 });

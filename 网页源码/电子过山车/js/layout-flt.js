@@ -74,7 +74,7 @@
     grounds: [[0, 3.2]],
     schemText: [{ t: 'u_O', at: [2.6, -0.95], c: '#c2410c' }],
     probes: [{ node: 'src', pt: [-7.6, -0.5], label: 'u_I', soft: '活塞水位', dz: -0.35 }],
-    inLabel: () => 'u_I（信号 + 干扰）', outLabel: () => 'u_O',
+    inLabel: () => $t('u_I（信号 + 干扰）'), outLabel: () => 'u_O',
     probe(net, W) { return [W.t, net.v('src'), net.v(CircuitLayouts.flt.outNode())]; },
     loadLine(c, g, net, W) { if (!P.bode) return; Bode.draw(c, g, P.bode, Object.assign({ f0: 10, f1: 1e5, ymax: 1.25, mark: null }, P.bopt || {})); }
   };

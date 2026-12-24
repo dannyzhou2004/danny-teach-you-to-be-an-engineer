@@ -6,7 +6,7 @@
 
 **把电路立起来看。** 电气工程师入门 · 可视化交互教程
 
-两套交互式教程 + 一间旧实验室：从一颗 PN 结出发，走到放大电路、电力电子和电机驱动 —— 每一步都能亲手拖一拖、点一点。
+四套交互式教程 + 一间旧实验室：从欧姆定律和一颗 PN 结出发，走到放大电路、数字系统、电力电子和电机驱动 —— 每一步都能亲手拖一拖、点一点。
 
 [![Deploy static site to GitHub Pages](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml/badge.svg)](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-1f5fe0?style=flat-square)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/)
@@ -22,15 +22,15 @@
 
 ## 宣传片
 
-[![观看《把电路立起来看》宣传片（中文，含字幕）](docs/promo/poster-zh.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film)
+[![观看《一辆打不着的车》宣传片（中文，含字幕）](docs/promo/poster-zh.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film)
 
-约 91 秒，从一个真实的工程问题开始：**电机刹车时，能量去哪了？** 先猜，再动手：电流变负，电能回到直流母线——多余的，就在制动电阻上变成热。11 个镜头，从 H 桥实验台一路看到 3D 电路、软核/硬核与三语切换。
+约 99 秒，从一个冬天早上开始：**电瓶还有 12 V，车却打不着。** 万用表读数没有错，是内阻在带载时吃掉了电压；顺着电瓶、起动机、车门灯和继电器，走进四门能动手的课。13 个镜头，从《电路入门》第 3 章一路看到 H 桥实验台、搭门闯关、二极管内部，再回到电瓶图留一题。
 
 [▶ 在线观看（中文 · 含字幕）](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film) · [English film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film) · [Deutscher Film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film) · [文字稿](docs/promo/transcript-zh.md) · [制作说明](docs/promo/README.md)
 
 ## 这是什么
 
-**Danny teach you to be an engineer** 是一个纯静态的电气工程入门交互教程库。两套主教程 + 一间旧实验室全部跑在浏览器里：**软核**用比喻讲直觉，**硬核**给推导和例题，3D 场景与图表由代码实时计算。所有脚本与字体都在仓库里，不请求外部 CDN，断网也能运行。
+**Danny teach you to be an engineer** 是一个纯静态的电气工程入门交互教程库。四套主教程 + 一间旧实验室全部跑在浏览器里：**软核**用比喻讲直觉，**硬核**给推导和例题，3D 场景与图表由代码实时计算。所有脚本与字体都在仓库里，不请求外部 CDN，断网也能运行。
 
 ## 在线体验
 
@@ -38,17 +38,22 @@
 |:--|:--|:--|:--:|
 | **游戏模电** | 模拟电子 | 19 章 3D 分步讲解：器件内部 → 放大 → 反馈 → 运放 → 电源 → MOS 共源 → 运放实际使用 → 调试与测量 → 信号调理链与 ADC。每章配交互图，顶栏「实验室」里是共射实验台 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
 | **电力电子与电气传动入门（LE-EA）** | 电力电子 + 电气传动 | 11 章（0–10）+ H 桥直流电机四象限驱动实验台 + 补充模块（PFC、变频器整机、驱动保护、编码器、V/f 与 FOC、铭牌工作制等） | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
-| **模电图解实验室（旧版）** | 模拟电子 · 交互图 | 参考童诗白《模拟电子技术基础》的图解复习站：共射放大电路实验台、示波器、负载线与 Q 点，以及 10 章交互图。新版已并入《游戏模电》的「实验室」 | [打开旧版](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%A8%A1%E7%94%B5%E5%9B%BE%E8%A7%A3%E5%AE%9E%E9%AA%8C%E5%AE%A4/index.html) |
+| **电路入门** | 电路分析 | 14 章分步讲解：参考方向与欧姆定律 → KCL / KVL → 等效与定理 → 暂态 → 相量与交流功率 → 谐振 → 三相 → 互感与变压器 → 非正弦 → 拉普拉斯，外加电路实验台 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E8%B7%AF%E5%85%A5%E9%97%A8/index.html) |
+| **数电入门** | 数字电子技术 | 14 章分步讲解：数制与编码 → 逻辑门 → 化简 → CMOS / TTL → 组合逻辑 → 触发器 → 计数器 → 状态机 → 555 → 存储器 → HDL / FPGA → ADC / DAC → 时序设计 → 从门到 CPU，外加数字实验台 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%95%B0%E7%94%B5%E5%85%A5%E9%97%A8/index.html) |
+| **模电图解实验室（旧版）** | 模拟电子 · 交互图 | 参考童诗白《模拟电子技术基础》的图解复习站：共射放大电路实验台、示波器、负载线与 Q 点，以及 10 章交互图。新版已并入《游戏模电》的「实验室」 | [打开旧版](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/lab/index.html) |
 
 > 语言选择页：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> ；中文入口：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/> · 英文：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/> · 德文：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/> ；本地预览见[快速开始](#快速开始)。
 
 ## 功能亮点
 
-- **先问“为什么”再讲**：每个新概念先回答「为什么要它 / 有什么用 / 工程里」，并把原理放回日常与工业现场。
+- **讲完就告诉你用处**：每张卡片先给题目和讲解，最后回答「为什么要它 / 有什么用 / 工程里」，把原理放回日常与工业现场。
 - **软核 / 硬核随时切换**：软核用比喻、不写长推导；硬核给公式、推导与例题，还能对照国内外教材写法。
 - **先猜再看**：关键处先猜一猜（选项就是常见误解），选完答案，动画自动继续。
 - **19 章 3D 分步讲解**：《游戏模电》把电路板按「电压 = 高度」立起来，配示波器、电路图小窗与可拖拽沙盒。
 - **11 章 LE-EA + H 桥实验台**：从电网到车轮的能量链，拖动占空比与负载，观察四象限驱动与回馈制动。
+- **14 章电路 + 14 章数电**：电路图和逻辑图都会真的求解，改一个元件值或拨一个输入，结果马上跟着变。
+- **每章分级习题**：基础、提高、综合三级，多数能换一组数字再做；解答一步一步展开，图也跟着变。《游戏模电》的题在单独的[习题册](网页源码/电子过山车/drill/index.html)里。
+- **一份代码，三种语言**：课程页面只有一份，中文、英文、德文都是语言包，切换语言时停在原来的章节和步骤。
 - **配套讲义与答案**：模电讲义 20 篇 + 分章答案 11 篇（Markdown，[讲义目录](模电讲义/README.md)、[答案目录](模电答案/README.md)）。
 - **可离线、可自托管**：three.js 0.160.0 与 Libre Franklin / Archivo 字体全部在 `assets/`；一条 `docker compose up` 即可在私有服务器上运行。
 
@@ -95,18 +100,23 @@ docker compose up -d --build
 ├── index.html                      # GitHub Pages 总入口（三语选择页：/ → zh/ en/ de/）
 ├── 网页源码/
 │   ├── 电子过山车/                  # 《游戏模电》19 章（3D 分步讲解）
+│   │   ├── drill/                  # 《游戏模电》习题册
 │   │   └── lab/                    # 内嵌的模电图解实验室
+│   ├── 电路入门/                    # 14 章 + 电路实验台
+│   ├── 数电入门/                    # 14 章 + 数字实验台
 │   ├── 电力电子与电气传动入门/       # LE-EA：11 章 + H 桥实验台 + 补充模块
-│   └── 模电图解实验室/               # 旧版实验室入口
+│   └── 模电图解实验室/               # 旧地址，自动跳到上面的 lab/
 ├── 模电讲义/                        # 20 篇讲义（Markdown）+ 目录 README
 ├── 模电答案/                        # 11 篇答案（Markdown）+ 目录 README
+├── course-catalog.json             # 首页新课程卡片的登记表
 ├── assets/
+│   ├── kit/                        # 课程公共框架：版式、电路求解、画图、习题、语言包
 │   ├── vendor/three.min.js         # 自托管 three.js 0.160.0（MIT）
 │   └── fonts/                      # Libre Franklin / Archivo（OFL）+ fonts.css
 ├── docs/images/                    # README / 首页截图（中/英/德）& 三语社交预览
 ├── docs/promo/                     # 三语宣传片（mp4）、海报、WebVTT 字幕轨、文字稿与脚本
-├── docs/i18n/                      # 中-英-德术语表与翻译进度（P0 试点）
-├── zh/ · en/ · de/                  # 三语 landing；中文 landing 在 zh/；en/·de/ 下为两门课与讲义/答案的完整本地化镜像
+├── docs/i18n/                      # 中-英-德术语表与语言包说明
+├── zh/ · en/ · de/                  # 三语首页；en/·de/ 下还有讲义与答案的译文（课程旧地址会自动跳转）
 ├── deploy/nginx.conf               # 私有服务器 nginx 配置
 ├── Dockerfile · compose.yaml       # 私有服务器一键启动
 ├── .github/workflows/pages.yml     # push main 自动发布 GitHub Pages

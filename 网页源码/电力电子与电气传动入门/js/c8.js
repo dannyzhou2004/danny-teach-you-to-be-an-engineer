@@ -29,7 +29,7 @@ App.def('ch8', root => {
     for (let k = 0; k < 3; k++) {
       const a = k * 120 * d2r; ctx.save(); ctx.strokeStyle = pc[k]; ctx.globalAlpha = .45; ctx.lineWidth = 1; ctx.setLineDash([4, 5]);
       ctx.beginPath(); ctx.moveTo(cx - (R - 12) * Math.cos(a), cy + (R - 12) * Math.sin(a)); ctx.lineTo(cx + (R - 12) * Math.cos(a), cy - (R - 12) * Math.sin(a)); ctx.stroke(); ctx.restore();
-      U.text(ctx, 'L' + (k + 1) + ' 轴', cx + (R - 26) * Math.cos(a) + (k ? 0 : -12), cy - (R - 26) * Math.sin(a) - 10, pc[k], 'center', 12, 700);
+      U.text(ctx, $t`L${k + 1} 轴`, cx + (R - 26) * Math.cos(a) + (k ? 0 : -12), cy - (R - 26) * Math.sin(a) - 10, pc[k], 'center', 12, 700);
     }
     const tr = []; for (let t = 0; t <= 2 * Math.PI + 0.01; t += 0.04) { const r = res(t); tr.push([cx + r[0] * s, cy - r[1] * s]); }
     ctx.save(); ctx.strokeStyle = C.red; ctx.globalAlpha = .3; ctx.lineWidth = 3; ctx.beginPath(); tr.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.restore();

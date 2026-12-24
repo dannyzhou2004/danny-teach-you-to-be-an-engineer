@@ -3,16 +3,17 @@
    以及 set(key)（把电路弄坏并重算）和 read()（返回读数 HTML）。
    学生先看读数和 3D，再选坏掉的零件；猜错时告诉他"如果真是它坏了会看到什么"，两次猜错后给提示，也可以直接看答案。 */
 window.FaultStep = function (o) {
+  I18N.deep(o.faults);
   const keys = Object.keys(o.faults);
   let cur = null, guess = null, tries = 0, shown = false;
   const pick = () => { const ks = keys.filter(k => k !== cur); return ks[Math.floor(Math.random() * ks.length)]; };
   const F = k => o.faults[k];
-  const short = k => F(k).name.replace(/（.*）/, '');
+  const short = k => F(k).name.replace(/\s*[（(].*[）)]/, '');
   function feedback() {
-    if (shown) return `<b>答案：${F(cur).name}。</b>${F(cur).why}`;
+    if (shown) return $t`<b>答案：${F(cur).name}。</b>${F(cur).why}`;
     if (!guess) return '';
-    if (guess === cur) return `<b>对了！</b>坏的是 ${F(cur).name}。${F(cur).why}`;
-    return `<b>不是 ${short(guess)}。</b>如果真是它坏了，会看到：${F(guess).look}` + (tries >= 2 ? `<br><b>提示：</b>${F(cur).hint || F(cur).look}` : '');
+    if (guess === cur) return $t`<b>对了！</b>坏的是 ${F(cur).name}。${F(cur).why}`;
+    return $t`<b>不是 ${short(guess)}。</b>如果真是它坏了，会看到：${F(guess).look}${tries >= 2 ? $t`<br><b>提示：</b>${F(cur).hint || F(cur).look}` : ''}`;
   }
   const st = Object.assign({ fault: true }, o.card, {
     enter() { cur = pick(); guess = null; tries = 0; shown = false; o.set(cur); },

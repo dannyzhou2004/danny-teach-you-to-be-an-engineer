@@ -273,3 +273,138 @@
 | FOC | field-oriented control | feldorientierte Regelung (FOC) |
 
 > 注：本表第 3 部分的英/德术语沿用站内 `网页源码/电力电子与电气传动入门/js/gloss.js` 现有的双语术语列；第 1、2 部分是 P0 试点新增。翻译中如需新增术语，请先补到本表再使用。
+
+---
+
+## 4. 电路入门（第 1–7 章，以该课 `js/setup.js` 的德/英名称为准）
+
+| 中文 | English | Deutsch |
+|---|---|---|
+| 参考方向 | reference direction | Zählrichtung / Zählpfeil |
+| 关联参考方向 | passive sign convention | Verbraucherzählpfeilsystem（VZS） |
+| 非关联参考方向 | active sign convention | Erzeugerzählpfeilsystem（EZS） |
+| 参考点（参考地） | reference node | Bezugspunkt |
+| 电位 | potential | Potenzial |
+| 电导 | conductance | Leitwert |
+| 节点 / 支路 | node / branch | Knoten / Zweig |
+| 网孔 / 回路 | mesh / loop | Masche / Masche, Schleife |
+| 基尔霍夫电流定律（KCL） | Kirchhoff's current law (KCL) | Knotenregel |
+| 基尔霍夫电压定律（KVL） | Kirchhoff's voltage law (KVL) | Maschenregel |
+| 漏电保护器（RCD） | residual-current device | Fehlerstrom-Schutzschalter（FI-Schalter） |
+| 理想电压源 / 理想电流源 | ideal voltage / current source | ideale Spannungsquelle / Stromquelle |
+| 内阻 | internal resistance | Innenwiderstand |
+| 开路电压 / 短路电流 | open-circuit voltage / short-circuit current | Leerlaufspannung / Kurzschlussstrom |
+| 等效电阻 | equivalent resistance | Ersatzwiderstand |
+| 等效变换 | equivalent transformation | Ersatzschaltung |
+| 分压器 / 分流 | voltage divider / current divider | Spannungsteiler / Stromteiler |
+| 星形–三角形变换 | wye-delta transformation | Stern-Dreieck-Umwandlung |
+| 电桥 | bridge circuit | Brückenschaltung |
+| 支路电流法 | branch-current method | Zweigstromverfahren |
+| 节点电压法 | nodal method | Knotenpotenzialverfahren |
+| 网孔电流法 | mesh-current method | Maschenstromverfahren |
+| 回路分析 | loop analysis | Schleifenstromverfahren |
+| 超节点 / 超网孔 | supernode / supermesh | Superknoten / Supermasche |
+| 自电导 / 互电导 | self conductance / mutual conductance | Eigenleitwert / Koppelleitwert |
+| 受控源 | dependent (controlled) source | gesteuerte Quelle |
+| 叠加定理 | superposition theorem | Überlagerungssatz |
+| 戴维南定理 | Thévenin's theorem | Satz von Thévenin（Ersatzspannungsquelle） |
+| 诺顿定理 | Norton's theorem | Satz von Norton（Ersatzstromquelle） |
+| 最大功率传输 | maximum power transfer | Leistungsanpassung |
+| 暂态 / 稳态 | transient / steady state | Ausgleichsvorgang / stationärer Zustand |
+| 换路定则 | switching rule (continuity condition) | Stetigkeitsbedingung |
+| 三要素法 | three-element method | Drei-Größen-Methode |
+| 零输入响应 / 零状态响应 | zero-input / zero-state response | freie Antwort / Antwort aus der Ruhe |
+| 阻尼 / 衰减系数 / 阻尼比 | damping / damping coefficient / damping ratio | Dämpfung / Abklingkonstante / Dämpfungsgrad |
+| 欠阻尼 / 临界阻尼 / 过阻尼 | underdamped / critically damped / overdamped | Schwingfall / aperiodischer Grenzfall / Kriechfall |
+| 特征根 | characteristic root | charakteristische Wurzel |
+| 固有角频率 | natural angular frequency | Kennkreisfrequenz |
+
+---
+
+## 5. 电路入门（第 8–14 章，以该课 `js/setup.js` 的德/英名称为准）
+
+| 中文 | English | Deutsch |
+|---|---|---|
+| 相量 | phasor | Zeiger |
+| 初相 | initial phase | Nullphasenwinkel |
+| 超前 / 滞后 | lead / lag | voreilen / nacheilen |
+| 阻抗 / 导纳 | impedance / admittance | Impedanz / Admittanz |
+| 电抗 | reactance | Blindwiderstand |
+| 感抗 / 容抗 | inductive / capacitive reactance | induktiver / kapazitiver Blindwiderstand |
+| 瞬时功率 | instantaneous power | Augenblicksleistung |
+| 有功功率 / 无功功率 | active power / reactive power | Wirkleistung / Blindleistung |
+| 视在功率 / 复功率 | apparent power / complex power | Scheinleistung / komplexe Leistung |
+| 功率因数 | power factor | Leistungsfaktor |
+| 无功补偿 | reactive power compensation | Blindleistungskompensation |
+| 谐振（串联 / 并联） | (series / parallel) resonance | (Reihen- / Parallel-)Resonanz |
+| 品质因数 | quality factor (Q factor) | Güte |
+| 通频带 | bandwidth / passband | Bandbreite / Durchlassbereich |
+| 相电流 / 线电流 | phase current / line current | Strangstrom / Außenleiterstrom |
+| 中线 | neutral conductor | Neutralleiter |
+| 两表法 | two-wattmeter method | Zwei-Wattmeter-Methode（Aron-Schaltung） |
+| 互感 / 耦合系数 | mutual inductance / coupling coefficient | Gegeninduktivität / Kopplungsfaktor |
+| 同名端 | dotted terminals (dot convention) | gleichsinnige Wicklungsenden（Punktkonvention） |
+| 反射阻抗 | reflected impedance | transformierte Impedanz |
+| 理想变压器 / 匝比 | ideal transformer / turns ratio | idealer Übertrager / Übersetzungsverhältnis |
+| 漏感 | leakage inductance | Streuinduktivität |
+| 傅里叶级数 / 基波 | Fourier series / fundamental | Fourier-Reihe / Grundschwingung |
+| 拉普拉斯变换 | Laplace transform | Laplace-Transformation |
+| 复频率 | complex frequency | komplexe Frequenz |
+| 运算阻抗 / 运算电路 | s-domain impedance / s-domain circuit | Bildimpedanz / Bildschaltung |
+| 传递函数 | transfer function | Übertragungsfunktion |
+| 极点 / 零点 | pole / zero | Polstelle / Nullstelle |
+| 二端口 | two-port network | Zweitor（Vierpol） |
+
+---
+
+## 6. 数电入门（第 1–6 章，以该课 `js/setup.js` 的德/英名称为准）
+
+| 中文 | English | Deutsch |
+|---|---|---|
+| 与 / 或 / 非门 | AND / OR / NOT gate | UND- / ODER- / NICHT-Glied |
+| 与非 / 或非门 | NAND / NOR gate | NAND- / NOR-Glied |
+| 异或 / 同或门 | XOR / XNOR gate | XOR-Glied（Antivalenz） / XNOR-Glied（Äquivalenz） |
+| 门（泛指） | gate | Gatter |
+| 原码 / 补码 | sign-magnitude / two's complement | Vorzeichen-Betrag / Zweierkomplement |
+| 格雷码 | Gray code | Gray-Code |
+| 噪声容限 | noise margin | Störabstand |
+| 扇出 | fan-out | Fan-out |
+| 开漏 / 三态 | open drain / three-state | Open-Drain / Tri-State |
+| 卡诺图 | Karnaugh map | KV-Diagramm |
+| 与或式 / 或与式 | sum of products / product of sums | disjunktive / konjunktive Normalform（DNF / KNF） |
+| 组合逻辑 / 时序逻辑 | combinational / sequential logic | Schaltnetz / Schaltwerk |
+| 译码器 / 优先编码器 | decoder / priority encoder | Decoder / Prioritätsencoder |
+| 数据选择器 | multiplexer (MUX) | Multiplexer |
+| 全加器 / 超前进位 | full adder / carry lookahead | Volladdierer / Carry-Look-Ahead |
+| 竞争冒险 | hazard (glitch) | Hazard |
+| 锁存器 / 触发器 | latch / flip-flop | Latch / Flipflop |
+| 建立时间 / 保持时间 | setup time / hold time | Setup-Zeit / Hold-Zeit |
+| 亚稳态 | metastability | Metastabilität |
+| 触点抖动 / 消抖 | contact bounce / debouncing | Prellen / Entprellen |
+
+---
+
+## 7. 数电入门（第 7–14 章，以该课 `js/setup.js` 与各章 `Gloss.add` 的德/英名称为准）
+
+| 中文 | English | Deutsch |
+|---|---|---|
+| 移位寄存器 | shift register | Schieberegister |
+| 异步 / 同步计数器 | ripple / synchronous counter | asynchroner / synchroner Zähler |
+| 扭环形计数器 | Johnson counter | Johnson-Zähler |
+| 状态图 / 状态表 | state diagram / state table | Zustandsgraph / Zustandsfolgetabelle |
+| 自启动 | self-starting | Selbststart |
+| 单稳态触发器 / 多谐振荡器 | monostable / astable multivibrator | monostabile / astabile Kippstufe |
+| 回差 | hysteresis | Hysterese |
+| 字线 / 位线 | word line / bit line | Wortleitung / Bitleitung |
+| 片选 | chip select | Chip-Select |
+| 查找表 | lookup table (LUT) | Look-up-Tabelle (LUT) |
+| 阻塞 / 非阻塞赋值 | blocking / non-blocking assignment | blockierende / nicht-blockierende Zuweisung |
+| 逐次逼近型 | successive approximation | sukzessive Approximation (Wägeverfahren) |
+| 并行比较型 | flash ADC | Parallelumsetzer (Flash-ADC) |
+| 双积分型 | dual slope | Dual-Slope |
+| 混叠 | aliasing | Aliasing |
+| 关键路径 | critical path | kritischer Pfad |
+| 时钟偏斜 | clock skew | Taktversatz |
+| 两级同步器 | two-stage synchronizer | 2-stufiger Synchronisierer |
+| 数据通路 / 控制器 | datapath / control unit | Datenpfad (Operationswerk) / Steuerwerk |
+| 程序计数器 / 指令寄存器 / 累加器 | program counter / instruction register / accumulator | Befehlszähler / Befehlsregister / Akkumulator |

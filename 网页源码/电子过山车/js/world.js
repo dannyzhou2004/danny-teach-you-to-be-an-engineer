@@ -123,14 +123,14 @@
     function drawAmm(I) {
       const s = fmtI(I); if (s === ammLast) return; ammLast = s;
       const g = ammG, w = 512, h = 340; g.fillStyle = '#f4efe3'; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#222'; g.font = '800 34px sans-serif'; g.textAlign = 'left'; g.fillText('电流表', 22, 46); g.textAlign = 'right'; g.font = '700 28px sans-serif'; g.fillText('A', w - 22, 46);
+      g.fillStyle = '#222'; g.font = '800 34px sans-serif'; g.textAlign = 'left'; g.fillText($t('电流表'), 22, 46); g.textAlign = 'right'; g.font = '700 28px sans-serif'; g.fillText('A', w - 22, 46);
       const cx = w / 2, cy = 300, r = 200, a0 = Math.PI * 1.15, a1 = Math.PI * 1.85;
       g.strokeStyle = '#333'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke();
       const labs = ['1p', '1n', '1µ', '1m', '1']; labs.forEach((t, k) => { const a = a0 + (a1 - a0) * k / 4; g.beginPath(); g.moveTo(cx + Math.cos(a) * (r - 14), cy + Math.sin(a) * (r - 14)); g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.stroke(); g.font = '600 22px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#444'; g.fillText(t, cx + Math.cos(a) * (r - 38), cy + Math.sin(a) * (r - 38) + 8); });
       const lv = Math.abs(I) < 1e-12 ? 0 : Math.min(1, Math.max(0, (Math.log10(Math.abs(I)) + 12) / 12));
       const a = a0 + (a1 - a0) * lv; g.strokeStyle = I < 0 ? '#1e3a8a' : '#c0262d'; g.lineWidth = 6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (r - 20), cy + Math.sin(a) * (r - 20)); g.stroke();
       g.fillStyle = '#16200f'; g.fillRect(cx - 150, 190, 300, 70); g.fillStyle = '#bfe3a8'; g.font = '800 46px "Courier New",monospace'; g.textAlign = 'center'; g.fillText(s, cx, 242);
-      g.fillStyle = '#555'; g.font = '600 20px sans-serif'; g.fillText('对数刻度', cx, h - 8);
+      g.fillStyle = '#555'; g.font = '600 20px sans-serif'; g.fillText($t('对数刻度'), cx, h - 8);
       ammTex.needsUpdate = true;
     }
     W.fmtI = fmtI;
@@ -151,7 +151,7 @@
     const frameM = new THREE.MeshStandardMaterial({ color: 0x3b3330, roughness: 0.6 });
     [[0, YB0 + BH, BW + 0.3, 0.16], [0, YB0, BW + 0.3, 0.16], [-BW / 2, YB0 + BH / 2, 0.16, BH], [BW / 2, YB0 + BH / 2, 0.16, BH]].forEach(([x, y, w, h]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.18), frameM); m.position.set(x, y, ZB - 0.05); board.add(m); });
     const legs = [-BW / 2 + 0.8, BW / 2 - 0.8].map(x => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, YB0, 0.16), frameM); m.position.set(x, YB0 / 2, ZB - 0.05); board.add(m); return m; });
-    const boardTitle = ctx.textSprite('能量展板：把同一块晶体里的电子按能量排队（这是图，不是电路）', { color: '#3b3330', h: 0.5 }); boardTitle.position.set(0, YB0 + BH + 0.55, ZB); board.add(boardTitle);
+    const boardTitle = ctx.textSprite($t('能量展板：把同一块晶体里的电子按能量排队（这是图，不是电路）'), { color: '#3b3330', h: 0.5 }); boardTitle.position.set(0, YB0 + BH + 0.55, ZB); board.add(boardTitle);
     const EMIN = -EG - 0.9;
     const Yb = E => YB0 + 0.6 + SB * (E - EMIN);
     /* 能量轴 */
@@ -203,17 +203,17 @@
 
     /* =============== 标签 =============== */
     const Lb = (id, t, cls) => ctx.label(id, t, cls);
-    Lb('crys', '实物：一块硅晶体（俯视的一层原子）', 'axis'); Lb('atom', '硅原子', 'dim'); Lb('outer', '外层 4 个电子', 'hero'); Lb('bond', '共价键：两个原子共用一对电子', 'warn');
-    Lb('hero', '小蓝（自由电子）', 'hero'); Lb('hole', '空穴：键上缺了一个电子', 'holel');
-    Lb('pAtom', '磷 P：5 个外层电子', 'term2'); Lb('bAtom', '硼 B：3 个外层电子', 'term3');
-    Lb('nReg', 'N 区', 'zone'); Lb('pReg', 'P 区', 'zone');
-    Lb('board', '能量展板（抽象出来的图）', 'axis'); Lb('bAxE', '↑ 电子能量', 'axis'); Lb('bAxX', '位置 x：和前面的晶体一一对齐 →', 'dim');
-    Lb('cb', '自由电子的能量范围（导带）', 'big'); Lb('vb', '被键拴住的电子（价带：坐满的座位）', 'big'); Lb('eg', '禁带 E_g：挣脱需要的最小能量', 'dim');
-    Lb('bhole', '空穴 = 下层的空座', 'holel');
-    Lb('field', '电场 E：从 ⊕ 指向 ⊖（N → P）', 'warn'); Lb('dep', '耗尽层：只剩固定离子', 'warn');
-    Lb('phi', '电位 φ(x)：沿着晶体测出来的电压', 'phi'); Lb('phiHi', '高', 'phi'); Lb('phiLo', '低', 'phi');
-    Lb('batt', '', 'dim'); Lb('lampL', '', ''); Lb('amm', '', 'dim'); Lb('cur', '', 'curl'); Lb('curE', '', 'curE'); Lb('curH', '', 'curH'); Lb('wireE', '导线里的电子：逆着电流方向走', 'dim');
-    Lb('cnt', '', 'cnt'); Lb('cP', '', 'term'); Lb('cN', '', 'term'); Lb('minor', '少子', 'holel');
+    Lb('crys', $t('实物：一块硅晶体（俯视的一层原子）'), 'axis'); Lb('atom', $t('硅原子'), 'dim'); Lb('outer', $t('外层 4 个电子'), 'hero'); Lb('bond', $t('共价键：两个原子共用一对电子'), 'warn');
+    Lb('hero', $t('小蓝（自由电子）'), 'hero'); Lb('hole', $t('空穴：键上缺了一个电子'), 'holel');
+    Lb('pAtom', $t('磷 P：5 个外层电子'), 'term2'); Lb('bAtom', $t('硼 B：3 个外层电子'), 'term3');
+    Lb('nReg', $t('N 区'), 'zone'); Lb('pReg', $t('P 区'), 'zone');
+    Lb('board', $t('能量展板（抽象出来的图）'), 'axis'); Lb('bAxE', $t('↑ 电子能量'), 'axis'); Lb('bAxX', $t('位置 x：和前面的晶体一一对齐 →'), 'dim');
+    Lb('cb', $t('自由电子的能量范围（导带）'), 'big'); Lb('vb', $t('被键拴住的电子（价带：坐满的座位）'), 'big'); Lb('eg', $t('禁带 E_g：挣脱需要的最小能量'), 'dim');
+    Lb('bhole', $t('空穴 = 下层的空座'), 'holel');
+    Lb('field', $t('电场 E：从 ⊕ 指向 ⊖（N → P）'), 'warn'); Lb('dep', $t('耗尽层：只剩固定离子'), 'warn');
+    Lb('phi', $t('电位 φ(x)：沿着晶体测出来的电压'), 'phi'); Lb('phiHi', $t('高'), 'phi'); Lb('phiLo', $t('低'), 'phi');
+    Lb('batt', '', 'dim'); Lb('lampL', '', ''); Lb('amm', '', 'dim'); Lb('cur', '', 'curl'); Lb('curE', '', 'curE'); Lb('curH', '', 'curH'); Lb('wireE', $t('导线里的电子：逆着电流方向走'), 'dim');
+    Lb('cnt', '', 'cnt'); Lb('cP', '', 'term'); Lb('cN', '', 'term'); Lb('minor', $t('少子'), 'holel');
 
     /* =============== 皮肤 =============== */
     W.applySkin = function () {
@@ -227,7 +227,7 @@
       boardM.color.set(doc ? 0x101626 : 0xfffdf8); boardM.opacity = doc ? 0.85 : 0.85;
       frameM.color.set(doc ? 0x56627c : 0x3b3330);
       metalM.color.set(s.metal);
-      boardTitle.setText('能量展板：把同一块晶体里的电子按能量排队（这是图，不是电路）', doc ? '#dbe6ff' : '#3b3330');
+      boardTitle.setText($t('能量展板：把同一块晶体里的电子按能量排队（这是图，不是电路）'), doc ? '#dbe6ff' : '#3b3330');
       [bAx, bAxX].forEach(a => a.setColor(doc ? 0xdbe6ff : 0x3b3330));
     };
 
@@ -352,15 +352,15 @@
       amm.visible = hasW && V.ammeterOn; ammWire.visible = hasW && !V.ammeterOn;
       const volt = V.lamp ? W.Vsrc : sim.mode === 'slab' ? sim.Vs : sim.V, plusLeft = volt >= 0;
       lamp.visible = V.lamp && hasB; lamp.setGlow(V.lamp ? sim.realI() * W.Rlamp / 2.3 : 0);
-      ctx.label('lampL', `灯泡（${W.Rlamp} Ω）`).pos.set(-0.1, 1.45, ZW); ctx.label('lampL').hide = !lamp.visible;
+      ctx.label('lampL', $t`灯泡（${W.Rlamp} Ω）`).pos.set(-0.1, 1.45, ZW); ctx.label('lampL').hide = !lamp.visible;
       bCap.position.x = plusLeft ? -0.7 : 0.7; bTip.position.x = plusLeft ? -1.07 : 1.07;
       plusS.visible = minusS.visible = hasB; plusS.position.set(plusLeft ? -4.0 : -2.0, 1.15, ZW); minusS.position.set(plusLeft ? -2.0 : -4.0, 1.15, ZW);
       wireMs[0].color.set(hasB ? (plusLeft ? 0xd92d20 : 0x1e3a8a) : 0x777777); wireMs[2].color.set(hasB ? (plusLeft ? 0x1e3a8a : 0xd92d20) : 0x777777); wireMs[1].color.set(0x777777);
-      ctx.label('batt', hasB ? `电池 ${Math.abs(volt).toFixed(2)} V（+ 接${plusLeft ? '左' : '右'}端${joined ? (plusLeft ? '，P 区' : '，N 区') : ''}）` : '导线直接连通，没有电池').pos.set(-3.0, 0.1, ZW + 0.7); ctx.label('batt').el.classList.add('below'); ctx.label('batt').hide = !hasW;
+      ctx.label('batt', hasB ? $t`电池 ${Math.abs(volt).toFixed(2)} V（+ 接${plusLeft ? $t('左') : $t('右')}端${joined ? (plusLeft ? $t('，P 区') : $t('，N 区')) : ''}）` : $t('导线直接连通，没有电池')).pos.set(-3.0, 0.1, ZW + 0.7); ctx.label('batt').el.classList.add('below'); ctx.label('batt').hide = !hasW;
       const I = sim.realI();
       if (amm.visible) drawAmm(I);
-      ctx.label('amm', sim.mode === 'slab' ? '样品：1 cm 长、1 mm² 截面' : '真实硅二极管的电流').pos.set(2.7, 0.0, ZW + 0.5); ctx.label('amm').el.classList.add('below'); ctx.label('amm').hide = !amm.visible;
-      const tP = ctx.label('cP', joined ? (hasB ? (plusLeft ? 'P 端接 +' : 'P 端接 −') : 'P 端') : (hasB ? (plusLeft ? '左端接 +' : '左端接 −') : '')), tN = ctx.label('cN', joined ? (hasB ? (plusLeft ? 'N 端接 −' : 'N 端接 +') : 'N 端') : (hasB ? (plusLeft ? '右端接 −' : '右端接 +') : ''));
+      ctx.label('amm', sim.mode === 'slab' ? $t('样品：1 cm 长、1 mm² 截面') : $t('真实硅二极管的电流')).pos.set(2.7, 0.0, ZW + 0.5); ctx.label('amm').el.classList.add('below'); ctx.label('amm').hide = !amm.visible;
+      const tP = ctx.label('cP', joined ? (hasB ? (plusLeft ? $t('P 端接 +') : $t('P 端接 −')) : $t('P 端')) : (hasB ? (plusLeft ? $t('左端接 +') : $t('左端接 −')) : '')), tN = ctx.label('cN', joined ? (hasB ? (plusLeft ? $t('N 端接 −') : $t('N 端接 +')) : $t('N 端')) : (hasB ? (plusLeft ? $t('右端接 −') : $t('右端接 +')) : ''));
       tP.el.style.background = hasB ? (plusLeft ? '#d92d20' : '#1e3a8a') : '#777'; tN.el.style.background = hasB ? (plusLeft ? '#1e3a8a' : '#d92d20') : '#777';
       tP.pos.set(-L - 0.3, 0.45, -Z - 0.3); tN.pos.set(L + 0.3, 0.45, -Z - 0.3); tP.hide = !hasW || (!joined && !hasB); tN.hide = tP.hide;
       /* 电流方向：只在真有电流时出现，并与电流表同号 */
@@ -372,8 +372,8 @@
         arI.position.set(0, 1.35, 0.6); arI.scale.set(2.6 * dirI, 1, 0.8 + mag * 0.8); arI.material.opacity = 0.45 + 0.5 * mag;
         arE.position.set(0, 1.35, -0.9); arE.scale.set(-1.4 * dirI, 1, 0.7); arE.material.opacity = 0.6;
         arH.position.set(0, 1.35, 2.0); arH.scale.set(1.4 * dirI, 1, 0.7); arH.material.opacity = 0.6;
-        ctx.label('cur', `电流 I：${dirI > 0 ? '从左往右' : '从右往左'}${joined ? (dirI > 0 ? '（P → N）' : '（N → P，极小）') : ''}`).pos.set(0, 1.55, 0.6);
-        ctx.label('curE', dirI > 0 ? '← 电子往左走' : '电子往右走 →').pos.set(0, 1.55, -0.9); ctx.label('curH', dirI > 0 ? '空穴往右走 →' : '← 空穴往左走').pos.set(0, 1.55, 2.0);
+        ctx.label('cur', $t`电流 I：${dirI > 0 ? $t('从左往右') : $t('从右往左')}${joined ? (dirI > 0 ? $t('（P → N）') : $t('（N → P，极小）')) : ''}`).pos.set(0, 1.55, 0.6);
+        ctx.label('curE', dirI > 0 ? $t('← 电子往左走') : $t('电子往右走 →')).pos.set(0, 1.55, -0.9); ctx.label('curH', dirI > 0 ? $t('空穴往右走 →') : $t('← 空穴往左走')).pos.set(0, 1.55, 2.0);
       }
       ctx.label('cur').hide = !arI.visible; ctx.label('curE').hide = !arE.visible; ctx.label('curH').hide = !arH.visible;
       /* 导线里的箭头（电流方向）与电子 */
@@ -417,12 +417,12 @@
       }
       if (HH && sim.h.includes(HH) && board.visible) { seatPos(seatOf(HH.x, HH.z), p); ctx.label('bhole').pos.set(p.x, p.y - 0.2 + by, p.z); ctx.label('bhole').hide = false; ctx.label('bhole').el.classList.add('below'); } else ctx.label('bhole').hide = true;
       /* 区域标签 */
-      ctx.label('nReg', joined ? 'N 区（掺磷）' : 'N 型硅').pos.set(joined ? L * 0.55 : 0, 0.1, -Z - 0.5); ctx.label('pReg', joined ? 'P 区（掺硼）' : 'P 型硅').pos.set(joined ? -L * 0.55 : 0, 0.1, -Z - 0.5);
+      ctx.label('nReg', joined ? $t('N 区（掺磷）') : $t('N 型硅')).pos.set(joined ? L * 0.55 : 0, 0.1, -Z - 0.5); ctx.label('pReg', joined ? $t('P 区（掺硼）') : $t('P 型硅')).pos.set(joined ? -L * 0.55 : 0, 0.1, -Z - 0.5);
       ctx.label('nReg').hide = !joined && sim.dope !== 'n'; ctx.label('pReg').hide = !joined && sim.dope !== 'p';
       ctx.label('crys').pos.set(-L + 2.6, 0.3, Z + 0.9); ctx.label('crys').el.classList.add('below');
       ctx.label('atom').pos.set(center.x, 0.25, center.z); ctx.label('outer').pos.set(center.x + 0.5, 0.25, center.z + 0.5); ctx.label('bond').pos.set(center.x + 0.3, 0.3, center.z - 0.1);
       /* 计数器 */
-      if (V.counters && W.counters) { const s0 = W.counters, st = sim.stats; const fwd = st.eDiff + st.hDiff - s0.d, back = st.eDrift + st.hDrift - s0.r; ctx.label('cnt', `越过界面：→ 扩散 ${fwd} 次　← 漂移 ${back} 次`).pos.set(0, 1.0, Z + 0.4); ctx.label('cnt').hide = false; } else ctx.label('cnt').hide = true;
+      if (V.counters && W.counters) { const s0 = W.counters, st = sim.stats; const fwd = st.eDiff + st.hDiff - s0.d, back = st.eDrift + st.hDrift - s0.r; ctx.label('cnt', $t`越过界面：→ 扩散 ${fwd} 次　← 漂移 ${back} 次`).pos.set(0, 1.0, Z + 0.4); ctx.label('cnt').hide = false; } else ctx.label('cnt').hide = true;
       /* 飞行与特效 */
       W.fly = W.fly.filter(f => { f.t += dt; const k = Math.min(1, f.t / f.life), e = k * k * (3 - 2 * k); f.m.position.copy(f.a).lerp(f.b, e); f.m.position.y += Math.sin(k * Math.PI) * 1.2; if (k >= 1) { f.m.visible = false; f.done && f.done(); return false; } return true; });
       fxPool.forEach(f => { if (!f.visible) return; const u = f.userData; u.t += dt; const k = u.t / u.life; if (k >= 1) { f.visible = false; return; } f.scale.setScalar(u.size * (0.4 + k)); f.material.opacity = 1 - k; f.position.y += u.vy * dt; });

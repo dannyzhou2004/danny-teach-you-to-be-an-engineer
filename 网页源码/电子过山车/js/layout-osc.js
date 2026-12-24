@@ -96,8 +96,8 @@
       { node: 'p', pts: [[-2.6, -0.5], [-1, -0.5]], cur: () => 0, cond: tri }
     ],
     comps: [
-      { id: 'VI', sym: 'u_I', kind: 'S', na: 'gnd', pa: [-6, 2.4], nb: 'in', pb: [-6, 0.4], label: () => P.noise ? '输入 u_I（带干扰）' : '输入 u_I', soft: '活塞 u_I', lp: [-6, 1.4], lnode: 'in', ldx: -0.6, lcls: 'left', cond: inp },
-      { id: 'VR', sym: 'U_REF', sub: () => P.ref.toFixed(1) + ' V', kind: 'V', na: 'gnd', pa: [-3.5, 2.4], nb: 'n', pb: [-3.5, 1.0], label: () => '参考电压 U_REF = ' + P.ref.toFixed(1) + ' V', soft: '参考水位 U_REF', lp: [-3.5, 1.7], lnode: 'n', ldx: 0.5, cond: m('cmp') },
+      { id: 'VI', sym: 'u_I', kind: 'S', na: 'gnd', pa: [-6, 2.4], nb: 'in', pb: [-6, 0.4], label: () => P.noise ? $t('输入 u_I（带干扰）') : $t('输入 u_I'), soft: '活塞 u_I', lp: [-6, 1.4], lnode: 'in', ldx: -0.6, lcls: 'left', cond: inp },
+      { id: 'VR', sym: 'U_REF', sub: () => P.ref.toFixed(1) + ' V', kind: 'V', na: 'gnd', pa: [-3.5, 2.4], nb: 'n', pb: [-3.5, 1.0], label: () => $t`参考电压 U_REF = ${P.ref.toFixed(1)} V`, soft: '参考水位 U_REF', lp: [-3.5, 1.7], lnode: 'n', ldx: 0.5, cond: m('cmp') },
       { id: 'R2I', sym: 'R_2', kind: 'R', na: 'in', pa: [-4.2, -0.5], nb: 'p', pb: [-2.6, -0.5], label: 'R_2', soft: '细管 R_2', lp: [-3.4, -0.95], lnode: 'p', ldx: 0, cond: m('sch') },
       { id: 'R2T', sym: 'R_2', kind: 'R', na: 'ot', pa: [-4.2, -0.5], nb: 'p', pb: [-2.6, -0.5], label: 'R_2', soft: '细管 R_2', lp: [-3.4, -0.95], lnode: 'p', ldx: 0, cond: tri },
       { id: 'RI', sym: 'R', kind: 'R', na: 'out', pa: [2.9, -0.5], nb: 'ni', pb: [3.9, -0.5], label: 'R（积分）', soft: '细管 R', lp: [3.4, -0.05], lnode: 'ni', ldx: 0, cond: tri },
@@ -116,7 +116,7 @@
       { id: 'D1', sym: 'D_1', kind: 'D', na: 'j', pa: [0.8, 2.3], nb: 'n', pb: [-1.0, 2.3], label: 'D_1、D_2（反向并联，稳幅）', soft: '两个单向阀（稳幅）', lp: [-0.1, 2.55], lnode: 'n', ldx: 1.6, cond: () => P.mode === 'wien' && P.dio },
       { id: 'D2', sym: 'D_2', kind: 'D', na: 'n', pa: [-1.0, 2.8], nb: 'j', pb: [0.8, 2.8], label: '', soft: '', lp: [-0.1, 2.8], lnode: 'n', ldx: -0.7, lcls: 'left', cond: () => P.mode === 'wien' && P.dio },
       { id: 'R1', sym: 'R_1', sside: -1, kind: 'R', na: 'n', pa: [-1.8, 1.9], nb: 'gnd', pb: [-1.8, 3.0], label: 'R_1', soft: '细管 R_1', lp: [-1.8, 2.45], lnode: 'n', ldx: -0.5, lcls: 'left', cond: m('wien') },
-      { id: 'OA', kind: 'A', sym: '', np: 'p', pp: [-1, -0.5], nn: 'n', pn: [-1, 0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: () => P.mode === 'cmp' ? '运放（开环 = 比较器）' : '运放', soft: '超级阀门', lnode: 'out', ldx: 0.6, get ldz() { return P.mode === 'wien' ? -0.9 : 0.7; } },
+      { id: 'OA', kind: 'A', sym: '', np: 'p', pp: [-1, -0.5], nn: 'n', pn: [-1, 0.5], no: 'out', po: [1.2, 0], pos: [0, 0], label: () => P.mode === 'cmp' ? $t('运放（开环 = 比较器）') : $t('运放'), soft: '超级阀门', lnode: 'out', ldx: 0.6, get ldz() { return P.mode === 'wien' ? -0.9 : 0.7; } },
       { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [4.2, 0.6], nb: 'gnd', pb: [4.2, 2.4], label: '负载', soft: '负载细管', lp: [4.2, 1.5], lnode: 'out', ldx: 0.5, cond: () => !tri() }
     ],
     grounds: [[1, 3.2]],
@@ -126,13 +126,13 @@
       { node: 'n', pt: [-1.6, 0.5], label: 'u_N', soft: '− 口水位', dz: 0.35, cond: () => P.mode !== 'sch' },
       { node: 'out', pt: [3.5, 0], label: 'u_O', soft: '输出水位', dz: -0.4 }
     ],
-    inLabel: () => P.mode === 'tri' ? 'u_O2（三角波）' : P.mode === 'rel' ? 'u_C（电容电压）' : P.mode === 'wien' ? 'u_P（送回 + 端）' : 'u_I', outLabel: () => 'u_O',
-    thirdLabel: () => P.mode === 'cmp' ? 'U_REF' : P.mode === 'sch' ? '门限 ±U_T' : '',
+    inLabel: () => P.mode === 'tri' ? $t('u_O2（三角波）') : P.mode === 'rel' ? $t('u_C（电容电压）') : P.mode === 'wien' ? $t('u_P（送回 + 端）') : 'u_I', outLabel: () => 'u_O',
+    thirdLabel: () => P.mode === 'cmp' ? 'U_REF' : P.mode === 'sch' ? $t('门限 ±U_T') : '',
     probe(net, W) { const k = P.mode; return [W.t, k === 'tri' ? net.v('ot') : k === 'rel' ? net.v('n') : k === 'wien' ? net.v('p') : net.v('in'), net.v('out'), k === 'cmp' ? P.ref : k === 'sch' ? (net.v('out') > 0 ? -1 : 1) * 11 * P.R2 / P.RF : 0]; },
     /* 传输特性：横轴 u_I，纵轴 u_O，把最近的轨迹画出来（滞回比较器会画出一个"回线"） */
     loadLine(c, g, net, W) {
       const { X0, Y0, PW, PH, mut, soft } = g, X = u => X0 + (u + 3) / 6 * PW, Y = v => Y0 - (v + 12) / 24 * PH;
-      c.fillText(soft ? '入口水位—出口水位 的关系' : '电压传输特性：u_O 随 u_I 怎样变', X0, 34);
+      c.fillText(soft ? $t('入口水位—出口水位 的关系') : $t('电压传输特性：u_O 随 u_I 怎样变'), X0, 34);
       c.font = '600 24px sans-serif'; c.fillStyle = mut; [-3, -2, -1, 0, 1, 2, 3].forEach(u => c.fillText(u + ' V', X(u) - 18, Y0 + 28)); [-10, 0, 10].forEach(v => c.fillText(v + ' V', X0 - 70, Y(v) + 8));
       c.fillText('u_I →', X0 + PW - 90, Y0 + 54); c.fillText('u_O', 14, 64);
       c.strokeStyle = mut; c.setLineDash([8, 8]); c.lineWidth = 2; c.beginPath(); c.moveTo(X(0), 40); c.lineTo(X(0), Y0); c.moveTo(X0, Y(0)); c.lineTo(X0 + PW, Y(0)); c.stroke(); c.setLineDash([]);

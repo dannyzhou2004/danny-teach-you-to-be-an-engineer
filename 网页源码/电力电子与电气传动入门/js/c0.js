@@ -43,14 +43,14 @@ App.def('ch0', root => {
     U.path(ctx, F, out.map(p => [p[0], p[1] / uD - 0.0]), SC.y1, 2);
     U.path(ctx, F, out.map(p => [p[0], p[2] / iD]), SC.y2, 2.2);
     F.unclip();
-    if (!fw) U.text(ctx, '雪崩击穿，开关两端被钳在约 ' + Vav + ' V', box.x + 12, F.Y(Vav / uD) + 16, SC.y3, 'left', 13, 600);
+    if (!fw) U.text(ctx, $t`雪崩击穿，开关两端被钳在约 ${Vav} V`, box.x + 12, F.Y(Vav / uD) + 16, SC.y3, 'left', 13, 600);
     document.getElementById('s0a').textContent = `${uD} V/div · ${iD} A/div · ${U.eng(0.3 * T, 's')}/div`;
     const ia = out.reduce((s, p) => s + p[2], 0) / out.length;
     const imin = Math.min(...out.map(p => p[2]));
     U.stats(document.getElementById('r0a'), [
       { v: (sa.L / R * 1000).toFixed(1) + ' ms', l: '时间常数 τ = L/R' },
       { v: (1000 / sa.f).toFixed(sa.f > 100 ? 2 : 1) + ' ms', l: '开关周期 T' },
-      { v: ia.toFixed(2) + ' A', l: '平均电流（理想 D·V/R = ' + (sa.D * V / R).toFixed(1) + ' A）', cls: 'ok' },
+      { v: ia.toFixed(2) + ' A', l: $t`平均电流（理想 D·V/R = ${(sa.D * V / R).toFixed(1)} A）`, k: '平均电流', cls: 'ok' },
       { v: (imax - imin).toFixed(2) + ' A', l: '电流纹波 ΔI' },
       { v: umax.toFixed(0) + ' V', l: '开关最高电压', cls: umax > 100 ? 'hot' : '' }
     ]);
@@ -86,8 +86,8 @@ App.def('ch0', root => {
     U.path(ctx, F, pts, C.ink, 2.2);
     U.hline(ctx, F, avg, C.blue, [7, 5], 2.2); U.hline(ctx, F, rms, C.red, [2, 4], 2.5);
     F.unclip();
-    U.text(ctx, '平均值 ' + avg.toFixed(2) + ' V', box.x + box.w - 4, F.Y(avg) + (avg > rms - 1 ? 12 : -12), C.blue, 'right', 13, 700);
-    U.text(ctx, '有效值 ' + rms.toFixed(2) + ' V', box.x + box.w - 4, F.Y(rms) - 12, C.red, 'right', 13, 700);
+    U.text(ctx, $t`平均值 ${avg.toFixed(2)} V`, box.x + box.w - 4, F.Y(avg) + (avg > rms - 1 ? 12 : -12), C.blue, 'right', 13, 700);
+    U.text(ctx, $t`有效值 ${rms.toFixed(2)} V`, box.x + box.w - 4, F.Y(rms) - 12, C.red, 'right', 13, 700);
     U.stats(document.getElementById('r0b'), [
       { v: pk.toFixed(2) + ' V', l: '峰值' },
       { v: avg.toFixed(2) + ' V', l: '平均值（决定电机转矩）', cls: 'ok' },
@@ -145,7 +145,7 @@ App.def('ch0', root => {
   function rc() {
     const v = [0, 1, 2].map(j => Up * Math.sin(th + ph(j)));
     U.stats(document.getElementById('r0c'), [
-      { v: '230 V', l: '相电压有效值 U_ph'.replace('U_ph', 'Uph') },
+      { v: '230 V', l: '相电压有效值 U_ph' },
       { v: '325 V', l: '相电压峰值 √2·230' },
       { v: '400 V', l: '线电压有效值 √3·230', cls: 'hot' },
       { v: v.map(x => U.f(x, 0)).join(' / '), l: '此刻 u1 / u2 / u3（V）' },

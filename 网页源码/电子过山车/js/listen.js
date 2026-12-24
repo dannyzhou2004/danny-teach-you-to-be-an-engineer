@@ -4,7 +4,7 @@
    用自相关找出基本周期，截取整数个周期循环播放（不然循环接缝处会"咔咔"响）→ 去掉直流、归一化音量。 */
 (function () {
   let ac = null, gain = null, src = null, mode = 0, timer = null, W = null, btn = null;
-  const NAMES = ['听：关', '听：输出', '听：输入'];
+  const NAMES = [$t('听：关'), $t('听：输出'), $t('听：输入')];
   function build() {
     const S = W.scope; if (!S || S.length < 40) return null;
     const k = mode === 1 ? 2 : 1, tsc = W.tsc || 1e-3, t0 = S[0][0], T = (S[S.length - 1][0] - t0) * tsc;
@@ -45,7 +45,7 @@
     mount(w) {
       W = w; const snd = document.getElementById('bSnd'); if (!snd || btn) return;
       btn = document.createElement('button'); btn.className = 'btn'; btn.type = 'button'; btn.id = 'bListen';
-      btn.title = '把示波器上的波形按真实频率放出来听（要先让示波器出现）'; snd.after(btn); set(0);
+      btn.title = $t('把示波器上的波形按真实频率放出来听（要先让示波器出现）'); snd.after(btn); set(0);
       btn.addEventListener('click', () => set((mode + 1) % 3));
     },
     stop() { if (btn) set(0); },

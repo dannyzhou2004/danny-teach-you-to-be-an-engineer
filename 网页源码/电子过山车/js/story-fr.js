@@ -14,7 +14,7 @@
     function setF(f) { P.f = f; W.tsc = 1 / f; L.apply(net); W.restart(); W.scopeDirty = true; }
     function setup(o) { Object.assign(P, DEF, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); W.info = ''; W.timeScale = 1; bk = ''; L.apply(net); bode(); setF(P.f); }
     const xc = (C, f) => { const x = 1 / (2 * Math.PI * f * C); return x >= 1e6 ? (x / 1e6).toFixed(1) + ' MΩ' : x >= 1e3 ? (x / 1e3).toFixed(1) + ' kΩ' : x.toFixed(1) + ' Ω'; };
-    const gtxt = () => { const g = gainAt(P.f); return `f = <b>${F(P.f)}</b> · 放大倍数 |A_us| ≈ <b>${g.m.toFixed(1)}</b>`; };
+    const gtxt = () => { const g = gainAt(P.f); return $t`f = <b>${F(P.f)}</b> · 放大倍数 |A_us| ≈ <b>${g.m.toFixed(1)}</b>`; };
     const LBL = () => W.labelIds();
     const S = [];
 
@@ -33,7 +33,7 @@
       labels: LBL(), enter() { setup({ view: { scope: 1 } }); }, tick() { W.info = gtxt(); }
     });
     S.push({
-      sec: 'A 低频', title: '频率一低，放大倍数就掉：电容"挡"住了慢信号', g: { q: '信号从 1 kHz 降到 20 Hz，幅度不变。放大倍数会怎样？', o: ['变小', '不变：放大倍数只看 β 和电阻', '变大：慢信号更好放大'], a: 0, why: '耦合电容和旁路电容的容抗 X_C = 1/(2πfC) 随频率降低而变大：慢信号被电容“挡”掉一部分，放大倍数就掉了。' }, cam: cams.scope,
+      sec: 'A 低频', title: '频率一低，放大倍数就掉：电容"挡"住了慢信号', g: { q: '信号从 1 kHz 降到 20 Hz，幅度不变。放大倍数会怎样？', o: [$t('变小', 'story-fr'), '不变：放大倍数只看 β 和电阻', '变大：慢信号更好放大'], a: 0, why: '耦合电容和旁路电容的容抗 X_C = 1/(2πfC) 随频率降低而变大：慢信号被电容“挡”掉一部分，放大倍数就掉了。' }, cam: cams.scope,
       why: ['上一步：1 kHz 时放大约 54 倍，低频呢？', '容抗 X_C = 1/(2πfC) 说明电容对慢信号阻碍大，由此找出低频增益下降的原因。', '日常：音响低音不足，要检查耦合、旁路电容够不够大｜工业现场：示波器、数采卡输入放大的低频下限，由耦合电容决定'],
       whyS: ['上一步：每秒推 1000 次放大约 54 倍，推得慢呢？', '看清橡皮膜对慢晃动“传不过去”，就知道低音为什么变弱。', '日常里：音响低音不足，要检查耦合电容够不够大｜工厂里：示波器、数采卡输入端的低频下限由耦合电容决定'],
       note: '这里只讲了 C_e 的主要作用；其实 C_1、C_2、C_e 同时起作用，f_L 由它们一起决定，只是 C_e 起主导作用。',
@@ -46,7 +46,7 @@
       mis: '"电容通交流，所以对所有交流都一样"——不对。电容对交流的阻碍随频率变：越快越容易通过，越慢越难。',
       hard: '低频段每个电容和它"看到"的电阻组成一个高通：f = 1/(2πRC)。C_e 看到的电阻最小（发射极看进去约 1/g_m ≈ 16 Ω，加上 R_s、R_b 折算过来的一点），所以它决定 f_L ≈ 70 Hz；C_1 约 7 Hz，C_2 约 3 Hz。<br>怎么来的：频率降到电容的容抗 1/(2πfC) 等于它看到的电阻 R 时，信号就掉到 0.707，解出 f = 1/(2πRC)；R 越小，要电容的容抗也越小才“短路”得住，所以看到电阻最小的 C_e 最先失守。',
       labels: LBL(), enter() { setup({ P: { isNew: 'CE' }, view: { scope: 1 } }); this.k = 0; },
-      tick(t) { const plan = [[3, 200], [6, 50], [9, 20]]; while (this.k < plan.length && t > plan[this.k][0]) { setF(plan[this.k][1]); this.k++; } W.info = gtxt() + ` · C_e 的容抗 ≈ <b>${xc(P.CE, P.f)}</b>`; }
+      tick(t) { const plan = [[3, 200], [6, 50], [9, 20]]; while (this.k < plan.length && t > plan[this.k][0]) { setF(plan[this.k][1]); this.k++; } W.info = $t`${gtxt()} · C_e 的容抗 ≈ <b>${xc(P.CE, P.f)}</b>`; }
     });
     S.push({
       sec: 'B 整条曲线', title: '把每个频率都试一遍：频率特性曲线', cam: cams.scope,
@@ -73,7 +73,7 @@
       one: '结电容：PN 结天生就是小电容，高频时把信号旁路掉。', oneS: '阀门里两张小橡皮膜，晃得太快就从它们那里漏走。',
       next: 'C_μ 只有 5 pF，比 C_π 还小，是不是可以不管它？',
       note: '真实的结电容会随电压变（第 1 章耗尽层宽度会变），这里当成固定值。',
-      labels: LBL(), enter() { setup({ P: { showJ: true, isNew: 'CMU', f: 1e6 }, view: { scope: 1 } }); }, tick() { W.info = gtxt() + ` · C_π 的容抗 ≈ <b>${xc(P.CPI, P.f)}</b> · C_μ 的容抗 ≈ <b>${xc(P.CMU, P.f)}</b>`; }
+      labels: LBL(), enter() { setup({ P: { showJ: true, isNew: 'CMU', f: 1e6 }, view: { scope: 1 } }); }, tick() { W.info = $t`${gtxt()} · C_π 的容抗 ≈ <b>${xc(P.CPI, P.f)}</b> · C_μ 的容抗 ≈ <b>${xc(P.CMU, P.f)}</b>`; }
     });
     S.push({
       sec: 'C 高频', title: '密勒效应：最小的 C_μ 影响最大', cam: cams.scope,
@@ -88,8 +88,8 @@
       next: '把两头的拐点标出来，看看能用的频率范围。',
       mis: '"放大倍数越大越好"——放大倍数大，C_μ 被"放大"得也越多，高频端掉得越早。增益和带宽要互相让步。',
       hard: 'C_M = (1 + g_m R\'_L)·C_μ ≈ (1 + 100)×5 pF ≈ 505 pF；输入端总电容 ≈ C_π + C_M ≈ 540 pF，和 (R_s ∥ R_b ∥ r_be) ≈ 0.55 kΩ 组成低通：f_H ≈ 1/(2π·0.55 kΩ·540 pF) ≈ 530 kHz。<br>怎么来的：C_μ 两端的电压差是输入的 (1 + g_m R′_L) 倍，流过它的电流也是这么多倍，从输入端看就是一个这么多倍大的电容；它和 C_π 并联，再和输入端看到的电阻组成 RC 低通，用同样的 f = 1/(2πRC) 求出 f_H。',
-      labels: LBL(), enter() { setup({ P: { showJ: true, isNew: 'CMU', mark: false }, view: { scope: 1, scopeMode: 'load' } }); const k = P.CMU; P.CMU = 0; bk = ''; L.apply(net); P.bode2 = net.sweep(FS, 'out'); P.bode2Label = '假设 C_μ = 0'; P.CMU = k; bk = ''; bode(); W.scopeDirty = true; },
-      tick() { W.info = `有 C_μ：f_H ≈ <b>${F(P.cu.fH)}</b> · 没有 C_μ：f_H ≈ <b>${F(Bode.cuts(P.bode2).fH)}</b>`; }
+      labels: LBL(), enter() { setup({ P: { showJ: true, isNew: 'CMU', mark: false }, view: { scope: 1, scopeMode: 'load' } }); const k = P.CMU; P.CMU = 0; bk = ''; L.apply(net); P.bode2 = net.sweep(FS, 'out'); P.bode2Label = $t('假设 C_μ = 0'); P.CMU = k; bk = ''; bode(); W.scopeDirty = true; },
+      tick() { W.info = $t`有 C_μ：f_H ≈ <b>${F(P.cu.fH)}</b> · 没有 C_μ：f_H ≈ <b>${F(Bode.cuts(P.bode2).fH)}</b>`; }
     });
     S.push({
       sec: 'C 高频', title: '通频带：放大倍数基本不变的那一段', cam: cams.scope,
@@ -103,7 +103,7 @@
       one: '通频带 BW = f_H − f_L：放大倍数不低于中频 0.707 倍的频率范围。', oneS: '通频带：放得一样大的快慢范围。',
       next: '自己动手：改电容、改频率，看曲线怎么变。',
       hard: '低频段每降低 10 倍频率，放大倍数也降约 10 倍（−20 dB/十倍频）；高频段同理。f_L 由最"难旁路"的电容决定，f_H 由输入端的总电容（含密勒电容）决定。<br>怎么来的：远离截止频率时，起作用的那个电容的容抗和频率成反比，信号也跟着频率成比例地变，所以频率每变 10 倍，放大倍数也变 10 倍，换成分贝就是 20 dB。',
-      labels: LBL(), enter() { setup({ P: { showJ: true, cut: true, mark: false }, view: { scope: 1, scopeMode: 'load' } }); }, tick() { W.info = `中频 |A_usm| ≈ <b>${P.cu.mx.toFixed(1)}</b>（${(20 * Math.log10(P.cu.mx)).toFixed(1)} dB）· f_L ≈ <b>${F(P.cu.fL)}</b> · f_H ≈ <b>${F(P.cu.fH)}</b>`; }
+      labels: LBL(), enter() { setup({ P: { showJ: true, cut: true, mark: false }, view: { scope: 1, scopeMode: 'load' } }); }, tick() { W.info = $t`中频 |A_usm| ≈ <b>${P.cu.mx.toFixed(1)}</b>（${(20 * Math.log10(P.cu.mx)).toFixed(1)} dB）· f_L ≈ <b>${F(P.cu.fL)}</b> · f_H ≈ <b>${F(P.cu.fH)}</b>`; }
     });
     S.push({
       sec: 'C 高频', title: '自己玩：频率、电容、负载', cam: cams.scope, play: 'C',
@@ -114,7 +114,7 @@
       labels: LBL(), enter() { setup({ P: { showJ: true, cut: true }, view: { scope: 1 } }); this.f = P.f; },
       tick() { bode(); if (P.f !== this.f) { this.f = P.f; setF(P.f); } W.scopeDirty = true; W.info = gtxt() + ` · f_L ≈ <b>${P.cu.fL ? F(P.cu.fL) : '—'}</b> · f_H ≈ <b>${P.cu.fH ? F(P.cu.fH) : '—'}</b>`; },
       knobs: [
-        { type: 'chips', label: '面板', opts: [['wave', '示波器'], ['load', '频率特性']], cur: () => W.V.scopeMode, on: v => { W.V.scopeMode = v; W.scopeDirty = true; } },
+        { type: 'chips', label: $t('面板', 'story-fr'), opts: [['wave', '示波器'], ['load', '频率特性']], cur: () => W.V.scopeMode, on: v => { W.V.scopeMode = v; W.scopeDirty = true; } },
         { k: 'f', label: '频率', min: 0.7, max: 7.3, step: 0.05, get: () => Math.log10(P.f), set: v => P.f = Math.round(Math.pow(10, v) * 100) / 100, fmt: v => F(Math.pow(10, v)) },
         { k: 'CE', label: 'C_e', min: 0, max: 3, step: 0.1, get: () => Math.log10(P.CE * 1e6), set: v => P.CE = Math.pow(10, v) * 1e-6, fmt: v => Math.pow(10, v).toPrecision(2) + ' µF' },
         { k: 'CMU', label: 'C_μ', min: 0, max: 20, step: 0.5, get: () => P.CMU * 1e12, set: v => P.CMU = v * 1e-12, fmt: v => v.toFixed(1) + ' pF' },

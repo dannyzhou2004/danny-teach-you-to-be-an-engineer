@@ -1,47 +1,33 @@
 # Promo film · 项目宣传片
 
-三语宣传片《把电路立起来看》— 约 91 秒。开场问题：**「电机刹车时，能量去哪了？」** 从 LE-EA 的 H 桥四象限实验台出发，先猜、再点、看数据与真实波形；随后看到 3D「电压 = 高度」、软核/硬核、三语切换、离线与自托管，以及两份新许可。结尾回到那台电机：**「没有制动电阻，会怎样？」**
+三语宣传片《一辆打不着的车》（*The car that won’t start* / *Das Auto, das nicht anspringt*）— 中文 98.6 秒、English 102.1 秒、Deutsch 105.4 秒。开场问题：**「电瓶还有 12 V，车怎么就是打不着？」** 万用表读数 12.0 V 却没有带负载；内阻涨到 50 mΩ，起动瞬间电压掉到 6.0 V。故事顺着这辆车串起四门课：电瓶/内阻 →《电路入门》；起动机大电流 → LE-EA H 桥实验台；车门报警灯 →《数电入门》的搭门游戏；继电器 1000 V 尖峰 → 续流二极管 →《游戏模电》钻进二极管里。随后四门课汇合、软/硬核、分级习题、三语切换、留一题，结尾卡回到电瓶图：**「内阻多大时，仪表刚好掉电？」**
 
 ## 成片 / Files
 
 | 版本 | 时长 | 视频 | 字幕轨 | 文字稿 | 海报 |
 |:--|--:|:--|:--|:--|:--|
-| 中文 | 91.8 s | [promo-zh.mp4](promo-zh.mp4) | [promo-zh.vtt](promo-zh.vtt) | [transcript-zh.md](transcript-zh.md) | [poster-zh.jpg](poster-zh.jpg) |
-| English | 91.9 s | [promo-en.mp4](promo-en.mp4) | [promo-en.vtt](promo-en.vtt) | [transcript-en.md](transcript-en.md) | [poster-en.jpg](poster-en.jpg) |
-| Deutsch | 90.8 s | [promo-de.mp4](promo-de.mp4) | [promo-de.vtt](promo-de.vtt) | [transcript-de.md](transcript-de.md) | [poster-de.jpg](poster-de.jpg) |
+| 中文 | 98.6 s | [promo-zh.mp4](promo-zh.mp4) | [promo-zh.vtt](promo-zh.vtt) | [transcript-zh.md](transcript-zh.md) | [poster-zh.jpg](poster-zh.jpg) |
+| English | 102.1 s | [promo-en.mp4](promo-en.mp4) | [promo-en.vtt](promo-en.vtt) | [transcript-en.md](transcript-en.md) | [poster-en.jpg](poster-en.jpg) |
+| Deutsch | 105.4 s | [promo-de.mp4](promo-de.mp4) | [promo-de.vtt](promo-de.vtt) | [transcript-de.md](transcript-de.md) | [poster-de.jpg](poster-de.jpg) |
 
-- **规格**：MP4 · H.264 High · yuv420p · bt709 · 1920×1080 · 30 fps · AAC 48 kHz 立体声 · faststart · 每语约 48.5–50.5 MB · 综合响度约 −16 LUFS（真峰值 −1.5 dBFS）。
-- **无障碍**：旁白语言与画面字幕一致；字幕已烧录，同时提供 WebVTT 字轨和 Markdown 文字稿。网页内 `<video controls preload="metadata" playsinline>`，**不自动播放**，提供播放、暂停、静音/音量与全屏控制。
-- **播放位置**：中文 landing <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film>，English `…/en/#film`，Deutsch `…/de/#film`。README 里的海报图点击后跳转到对应 landing 的 `#film` 区块（GitHub 的 Markdown 不直接嵌入仓库内的 mp4）。
-- **脚本**：[script.md](script.md)。首版曾以「灯泡会吃掉电流吗？」开场；改用「电机刹车时，能量去哪了？」后重写为定稿：保持 11 镜、三语各 21 句与 cue→镜头映射，开场改为电机刹车问题，结尾回扣与唯一 CTA 也随之改为这台电机。成片按真实合成语音时长重排为约 91 秒（普通句间停顿 0.4 s；三处思考/阅读留白 1.6 s；尾卡留 1.8 s）。
-- **音乐与声音**：背景音乐和界面提示音为本项目用 `numpy` 原创合成的器乐/音效，无歌词、无第三方采样；旁白由 `edge-tts` 神经语音合成（zh-CN-Yunxi、en-US-Andrew、de-DE-Christoph）。
-- **画面**：全部来自项目当前界面的真实抓帧（1920×1080；LE-EA 首页/顶部、H 桥实验台额定电动 → D 0.78 → 拖动负载转矩 → 回馈制动减速 → n–M 平面；游戏模电第 8 章硬核/软核/公式；三语选择页），再以确定性时间线做推拉、聚焦、高亮、标注与光标演示。没有实拍、第三方镜头或无法实现的转场。回馈制动演示明确能量回到**直流母线**；制动电阻的保护机理以真实电路 + `U_d > 275 V` 条件标注呈现，未伪称某张截图中制动电阻已真实接通。**不使用**旧版第 1 章灯泡画面或灯泡例子。
-
-## 调研与创作取舍
-
-做宣传片前先查了公开资料，主要结论（来源见下）：
-
-- **前 30 秒必须兑现承诺**：YouTube 帮助把「前 30 秒后仍观看的比例」作为 intro 留存；YouTube 官方博客对 Shorts 创作者的访谈强调 hook 要在第一秒发生；Google Ads 的 ABCD 原则要求 Attention → Branding → Connection → Direction。
-- **Show, don't tell**：主体是真实产品在工作。每个镜头只讲一件事，旁白只补意义。因此成片直接进入 LE-EA 的真实 H 桥电机实验台，用一个具体的工程问题开场，再用先猜后点、真实读数与波形兑现答案。
-- **短，但信息要在前半段交付**：Wistia 的 State of Video 报告指出视频越长、engagement 通常越低；TechSmith 建议视频「需要多长就多长，但尽可能短，别让屏幕静止太久」。本项目硬下限是 60 秒，成片约 91 秒；前 30 秒已包含钩子、入门定位、预测—点击、回馈制动的真实状态、正/负电流与转矩标注，以及「能量回到直流母线」的答案。
-- **可访问性与控制权**：NN/g《Video Usability》建议提供字幕与文字稿，并给用户播放/暂停/静音控制；W3C WCAG 2.2 SC 1.2.2 要求预录同步媒体提供字幕。我们因此同时做烧录字幕、外挂 VTT 和文字稿，页面不自动播放。
-- **落地格式**：GitHub 文档《Attaching files》建议 H.264 以获得最大兼容性；GitHub Markdown 不支持用 `<video>` 或相对路径嵌入仓库里的 mp4。因此视频托管在 GitHub Pages 的 landing 上，README 用海报图链接过去。
-
-来源：
-
-- YouTube Help · Measure key moments for audience retention — <https://support.google.com/youtube/answer/9314415>
-- YouTube Blog · YouTube Shorts deep dive (hook within the first second) — <https://blog.youtube/creator-and-artist-stories/youtube-shorts-deep-dive/>
-- Google Ads Help · About the ABCDs of effective video ads — <https://support.google.com/google-ads/answer/14783551>
-- Wistia · State of Video Report / video marketing statistics — <https://wistia.com/learn/marketing/video-marketing-statistics>
-- TechSmith · How long should a video be — <https://www.techsmith.com/blog/ideal-training-video-length/>
-- Nielsen Norman Group · Video Usability — <https://www.nngroup.com/articles/video-usability/>
-- W3C WAI · Understanding SC 1.2.2 Captions (Prerecorded) — <https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html>
-- GitHub Docs · Attaching files — <https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files>
+- **规格**：MP4 · H.264 High · yuv420p · bt709 · 1920×1080 · 30 fps · AAC 48 kHz 立体声 · faststart · 每语约 46–51 MB · 综合响度约 −16 LUFS（真峰值 −1.5 dBFS）。
+- **无障碍**：旁白语言与画面字幕一致；字幕已烧录，同时提供 WebVTT 字轨与 Markdown 文字稿。网页内 `<video controls preload="metadata" playsinline>`，**不自动播放**，保留播放、暂停、静音/音量与全屏控制。
+- **播放位置**：中文 landing <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film>，English `…/en/#film`，Deutsch `…/de/#film`。README 的海报图点击后跳转到对应 landing 的 `#film` 区块。
+- **脚本**：[script.md](script.md)。中文首版逐句按实测语音重排；English / Deutsch 沿用同一 13 镜 / 24 句结构，台词按目标语言重写。三语旁白与字幕均由同一份 cue 表生成。
+- **音乐与声音**：背景音乐和界面提示音为本项目用 `numpy` 原创合成的器乐/音效，无歌词、无第三方采样；旁白由 `edge-tts` 合成语音（zh-CN-YunxiNeural、en-US-GuyNeural、de-DE-ChristophNeural）。
+- **画面**：13 个镜头全部基于当前版本的真实界面抓帧（1920×1080，zh/en/de 三套）与《游戏模电》第 1 章第 3/29 步的逐格实机画面，再用确定性时间线做推拉、聚焦、高亮、标注、光标与前后状态切换。没有实拍、第三方镜头或无法实现的转场。滑块、搭门接线等互动以真实前后状态、光标位置和结果呈现，不伪称逐帧录屏；没有展示或声称更新版打磨清单里尚未完成的内容。
+- **内容取舍**：旧版 v2 已经讲过许可、离线运行与自托管；v3 不再重复，改为用一辆车把四门课串成一条线。旧版文件在 git 历史中；本版不加入用户数、成绩、就业、奖项或未经核实的数据。
 
 ## 内容核对
 
-片中出现的事实都能在仓库里找到出处：19 章《游戏模电》、11 章 LE-EA（0–10）+ H 桥四象限实验台、20 篇讲义、11 篇答案、中/EN/DE 三语、无外部 CDN、`python -m http.server 8000` 本地运行、`docker compose up -d --build` 自托管、`assets/vendor/three.min.js`（0.160.0）、本地字体。开场的真实界面读数来自当前三语 `bench-rated`、`bench-d78`、`bench-adj`、`bench-regen`、`nm-adj` 截图（2026-12-20 抓取）；镜 7 的接通阈值 `275 V` 来自 `js/lab.js`（低于 265 V 关闭）；「没有制动电阻」是实验台真实预设 `nobrake`（点击会触发过压保护，成片只悬停、不点击、不提前揭晓）。没有使用用户数、Star 数、成绩提升、就业、奖项或任何未核实的数据。
+- 电瓶/内阻（《电路入门》第 3 章）：空载 12.0 V；内阻 50 mΩ → 启动电流 120 A、端电压 6.0 V、内部发热 720 W；内阻 5 mΩ → 218 A、10.9 V、238 W；20 mΩ 预览 → 8.6 V。页面文案说明“端电压掉到 8 V 以下”是示意门槛；片中不把 25 mΩ 当精确答案给出，只留问题。
+- 起动机电流（LE-EA H 桥实验台）：点「不限流直接起动」，峰值电流 124 A，额定 15 A，约 8 倍；实验台位于约 3 kW 直流电机示例上，片中明确标注“约 3 kW 直流电机”，不把它说成汽车起动机。
+- 车门报警（《数电入门》第 2 章）：三扇门，关好 = 1，Y = A·B·C（报警）；搭门闯关第 7 关车门报警用 2 个门过关，第 11 关全加器全部通关。
+- 继电器（《电路入门》第 6 章）：线圈 120 Ω、12 V；不接续流二极管峰值 1000 V，并上一只后 12.7 V。
+- 二极管（《游戏模电》第 1 章第 3/29 步）：从电路符号到硅晶格，P 区 / N 区 / PN 结；画面使用当前语言版本的真实第 3 步帧。
+- 分级习题（《电路入门》第 3 章「从掉压算内阻」）：空载 12 V、接 5 Ω 负载后 10 V → I = 2 A、Rᵢ = 1 Ω；填 −1 时提示「大小对了，正负号反了：检查参考方向。」；点击「换一组数字」后数字变为 1.5 V / 4 Ω / 1.2 V（页面实时生成）。
+- 三语切换：同一章节页 `?lang=zh|en|de` 切换后保持章节与滚动位置；片中对比同一滑块的三种语言界面。
 
 ## 许可
 
-宣传片（成片、海报、字幕、文字稿与脚本）作为项目教学内容的一部分，适用 **Danny Educational Content License 1.0**（`LICENSE-CONTENT`）；代码适用 **Danny Source-Available License 1.0**（`LICENSE`）。自 2026-12-20 起，本项目不再使用 MIT / CC BY-NC-SA 4.0。边界：个人非商业学习、非商业课堂教学与学术使用；未修改的完整副本可免费原样转发（须署名并附项目与许可链接）；修改版只能提交回本仓库；商业使用与对外发布修改版须取得作者书面许可；欢迎 Issue / PR，合并与发布由作者负责。旧版本的 MIT / CC 授权不撤回，存档见 `licenses/legacy/` 与 `LICENSE-HISTORY.md`；通俗说明见 `LICENSE-FAQ.md`；第三方 three.js（MIT）与字体（SIL OFL 1.1）不变。音乐与音效为本项目原创合成；配音为合成语音，不代表任何真人出镜或背书。
+宣传片（成片、海报、字幕、文字稿与脚本）作为项目教学内容的一部分，适用 **Danny Educational Content License 1.0**（`LICENSE-CONTENT`）；代码适用 **Danny Source-Available License 1.0**（`LICENSE`）。许可边界见 `LICENSE`、`LICENSE-CONTENT`、`LICENSE-FAQ.md`；旧版本授权存档见 `licenses/legacy/` 与 `LICENSE-HISTORY.md`；第三方 three.js（MIT）与字体（SIL OFL 1.1）不变。音乐与音效为本项目原创合成；配音为合成语音，不代表任何真人出镜或背书。

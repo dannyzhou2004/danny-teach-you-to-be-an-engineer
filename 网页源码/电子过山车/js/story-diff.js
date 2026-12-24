@@ -14,7 +14,7 @@
     function setup(o) { Object.assign(P, DEF, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); net.Tc = 27; W.restart(); key = ''; sync(true); W.info = ''; W.timeScale = 1; }
     function amp() { const S = W.recent(1.6); if (!S) return null; let a = 1e9, b = -1e9, c = 1e9, d = -1e9, cr = 0; S.forEach(s => { a = Math.min(a, s[1]); b = Math.max(b, s[1]); c = Math.min(c, s[2]); d = Math.max(d, s[2]); cr += s[1] * s[2]; }); const i = (b - a) / 2, o = (d - c) / 2; return { i, o, g: Math.sign(cr) * o / Math.max(1e-9, i) }; }
     const LBL = () => W.labelIds();
-    const uc = () => `U_C1 = <b>${fV(net.v('c1'))}</b>` + (P.mode !== 'one' ? ` · U_C2 = <b>${fV(net.v('c2'))}</b> · 两者之差 = <b>${fV(net.v('c1') - net.v('c2'))}</b>` : '');
+    const uc = () => `U_C1 = <b>${fV(net.v('c1'))}</b>${P.mode !== 'one' ? $t` · U_C2 = <b>${fV(net.v('c2'))}</b> · 两者之差 = <b>${fV(net.v('c1') - net.v('c2'))}</b>` : ''}`;
     const S = [];
 
     S.push({
@@ -29,7 +29,7 @@
       note: '"慢信号"用 150 Hz 的正弦代替；真实的慢信号（比如温度、心电）可能只有零点几赫兹。',
       one: '直接耦合：能放大直流和慢信号，集成电路里全用它。', oneS: '不要橡皮膜，慢变化也能传。',
       next: '直接耦合有个大毛病：输入一点没变，输出却自己跑了。',
-      labels: LBL(), enter() { setup({ P: { sig: 'slow', A: 0.01 }, view: { scope: 1 } }); }, tick() { const a = amp(); W.info = uc() + (a ? ` · 放大倍数 ≈ <b>${a.g.toFixed(0)}</b>` : ''); }
+      labels: LBL(), enter() { setup({ P: { sig: 'slow', A: 0.01 }, view: { scope: 1 } }); }, tick() { const a = amp(); W.info = uc() + (a ? $t` · 放大倍数 ≈ <b>${a.g.toFixed(0)}</b>` : ''); }
     });
     S.push({
       sec: 'A 零点漂移', title: '零点漂移：输入不变，输出自己跑了', cam: cams.board,
@@ -44,7 +44,7 @@
       next: '温度对每只管子的影响都一样。能不能利用这一点？',
       hard: '折合到输入端的漂移 = 输出漂移 / 总增益。多级直接耦合时总增益 A_u = A_u1·A_u2·…，第一级的漂移被放大得最多。<br>怎么来的：把输出漂移除以总增益，就等于“假装输入端有这么大的信号”；多级串联时，第一级的漂移要乘上后面所有级的增益，越往后的级乘得越少。',
       labels: LBL(), enter() { setup({}); },
-      tick(t) { net.Tc = 27 + 10 * seg(t, 1, 8); W.info = `温度 <b>${net.Tc.toFixed(1)} °C</b> · 输入信号 = 0 · ` + uc(); }
+      tick(t) { net.Tc = 27 + 10 * seg(t, 1, 8); W.info = $t`温度 <b>${net.Tc.toFixed(1)} °C</b> · 输入信号 = 0 · ${uc()}`; }
     });
 
     S.push({
@@ -59,7 +59,7 @@
       one: '两只一样的管子一起漂移，看两者之差，漂移就抵消了。', oneS: '两边一起降，高度差不变。',
       next: '能不能让每一边自己也不漂？',
       labels: LBL(), enter() { setup({ P: { mode: 'one' } }); this.done = false; },
-      tick(t) { if (t > 1.5 && !this.done) { this.done = true; P.mode = 'twin'; P.isNew = 'Q2'; sync(); } if (t > 3) net.Tc = 27 + 10 * seg(t, 3, 9); W.info = `温度 <b>${net.Tc.toFixed(1)} °C</b> · ` + uc(); }
+      tick(t) { if (t > 1.5 && !this.done) { this.done = true; P.mode = 'twin'; P.isNew = 'Q2'; sync(); } if (t > 3) net.Tc = 27 + 10 * seg(t, 3, 9); W.info = $t`温度 <b>${net.Tc.toFixed(1)} °C</b> · ${uc()}`; }
     });
     S.push({
       sec: 'B 两只一样的管子', title: '发射极连在一起，挂一条"长尾"：长尾式差分放大电路', cam: cams.board,
@@ -75,7 +75,7 @@
       next: '那它还能放大信号吗？',
       hard: 'I_EQ = (V_EE − U_BEQ)/(2R_e)（每管，R_e 中电流为 2I_EQ），U_CQ = V_CC − I_CQ·R_c。<br>怎么来的：基极在 0 V，发射极比它低一个 U_BEQ，R_e 两端的电压就是 V_EE − U_BEQ，除以 R_e 得尾巴总电流 2I_EQ，两管对称各分一半；集电极电压是 V_CC 减去 R_c 上的压降。',
       labels: LBL(), enter() { setup({ P: { mode: 'twin' } }); this.done = false; },
-      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, { mode: 'tail', off1: 0, off2: 0 }); P.isNew = 'RT'; sync(); } if (t > 4) net.Tc = 27 + 10 * seg(t, 4, 10); W.info = `温度 <b>${net.Tc.toFixed(1)} °C</b> · ` + uc() + (this.done ? ` · 尾巴电流 <b>${W.fmtI(net.by.RT.i)}</b>` : ''); }
+      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, { mode: 'tail', off1: 0, off2: 0 }); P.isNew = 'RT'; sync(); } if (t > 4) net.Tc = 27 + 10 * seg(t, 4, 10); W.info = $t`温度 <b>${net.Tc.toFixed(1)} °C</b> · ${uc()}${this.done ? $t` · 尾巴电流 <b>${W.fmtI(net.by.RT.i)}</b>` : ''}`; }
     });
 
     S.push({
@@ -91,10 +91,10 @@
       next: '如果两个输入一起往同一个方向动呢？',
       hard: '双端输出 A_d = −β·R_c/(R_b + r_be) ≈ −171；单端输出约一半。差模输入电阻 R_id = 2(R_b + r_be) ≈ 11.7 kΩ。<br>怎么来的：差模时尾巴对信号等于接地，每边就是一个带基极电阻 R_b 的共射，输入 ±u_Id/2，输出 ∓β·R_c·(u_Id/2)/(R_b + r_be)；两个输出相减，正好是 u_Id 乘 −β·R_c/(R_b + r_be)。两个输入端之间串着两边的 R_b + r_be，所以输入电阻是两倍。',
       labels: LBL(), enter() { setup({ P: { mode: 'tail', off1: 0, off2: 0, sig: 'dm', A: 0.01, scopeMode: 'diff', scopeIn: 'u_Id', scopeOut: 'u_Od' }, view: { scope: 1 } }); },
-      tick() { const a = amp(); W.info = `U_E = <b>${fV(net.v('e'))}</b>（几乎不动）· ` + (a ? `双端：u_Od / u_Id ≈ <b>${a.g.toFixed(0)}</b>` : '正在测量…'); }
+      tick() { const a = amp(); W.info = $t`U_E = <b>${fV(net.v('e'))}</b>（几乎不动）· ${a ? $t`双端：u_Od / u_Id ≈ <b>${a.g.toFixed(0)}</b>` : $t('正在测量…')}`; }
     });
     S.push({
-      sec: 'C 差模与共模', title: '共模信号：两边一起动，几乎不放大', g: { q: '两个输入一起升高同样的 10 mV。两个集电极之间的输出电压会怎样？', o: ['几乎不变', '放大成几百 mV', '变成 20 mV 后再放大'], a: 0, why: '两边一起动，两个集电极也一起动、动得一样多，取差就抵消了；尾巴 R_e 还把每一边的变化本身压得很小。温漂、工频干扰往往就是这种“两边一起来”的共模信号。' }, cam: cams.scope,
+      sec: 'C 差模与共模', title: '共模信号：两边一起动，几乎不放大', g: { q: '两个输入一起升高同样的 10 mV。两个集电极之间的输出电压会怎样？', o: [$t('几乎不变', 'story-diff'), '放大成几百 mV', '变成 20 mV 后再放大'], a: 0, why: '两边一起动，两个集电极也一起动、动得一样多，取差就抵消了；尾巴 R_e 还把每一边的变化本身压得很小。温漂、工频干扰往往就是这种“两边一起来”的共模信号。' }, cam: cams.scope,
       why: ['上一步：差模被大大放大；可干扰往往是两根线一起来的。', '共模信号两边一起动，被尾巴拦住几乎不放大：温漂、干扰就这样被抑制。', '日常：心电图机要从很强的 50 Hz 工频干扰里取出微弱的心电信号，靠的就是抑制共模｜工业现场：RS-485 差分总线、4–20 mA 长线上抑制共模干扰'],
       whyS: ['上一步：一推一拉能放大；要是两边一起推呢？', '两边一起推，被尾巴拦住，几乎不放大——干扰就这样被挡住。', '日常里：两根话筒线一起沾上的“嗡嗡”声，在接收端被抵消掉｜工厂里：长长的 4–20 mA 信号线、RS-485 总线上一起沾上的干扰，也被抵消'],
       note: '共模幅度取 1 V 是为了看得清；单端约 −0.5 倍是长尾 R_e 有限的结果，双端输出为 0 是因为两边完全对称。',
@@ -105,8 +105,8 @@
       one: '共模：两边一起动，被尾巴拦住，几乎不放大（单端约 −0.5，双端 0）。', oneS: '两边一起推：尾巴拦住，几乎不动。',
       next: '放大差模、抑制共模的本事有多强？能不能更强？',
       hard: '单端 A_c1 ≈ −β·R_c/[R_b + r_be + (1+β)·2R_e] ≈ −R_c/(2R_e) ≈ −0.49。共模抑制比 K_CMR = |A_d/A_c|，单端约 173（45 dB）。<br>怎么来的：共模时两管电流同向变化，R_e 里流的是两倍的变化电流，相当于每边发射极各接了一个 2R_e，于是就是第 5 章“R_e 不旁路”的那个式子；(1+β)·2R_e 远大于其余项，约成 −R_c/(2R_e)。K_CMR 就是差模增益和共模增益之比。',
-      labels: LBL(), enter() { setup({ P: { mode: 'tail', off1: 0, off2: 0, sig: 'cm', A: 1, scopeMode: 'cm', scopeOutGain: 1, scopeInGain: 1, scopeIn: 'u_Ic', scopeOut: 'u_O1 变化' }, view: { scope: 1 } }); },
-      tick() { const a = amp(); W.info = `U_E = <b>${fV(net.v('e'))}</b>（跟着输入走）· 两集电极之差 = <b>${fV(net.v('c1') - net.v('c2'))}</b>` + (a ? ` · 单端 A_c ≈ <b>${a.g.toFixed(2)}</b>` : ''); }
+      labels: LBL(), enter() { setup({ P: { mode: 'tail', off1: 0, off2: 0, sig: 'cm', A: 1, scopeMode: 'cm', scopeOutGain: 1, scopeInGain: 1, scopeIn: 'u_Ic', scopeOut: $t('u_O1 变化') }, view: { scope: 1 } }); },
+      tick() { const a = amp(); W.info = $t`U_E = <b>${fV(net.v('e'))}</b>（跟着输入走）· 两集电极之差 = <b>${fV(net.v('c1') - net.v('c2'))}</b>${a ? $t` · 单端 A_c ≈ <b>${a.g.toFixed(2)}</b>` : ''}`; }
     });
     S.push({
       sec: 'C 差模与共模', title: '把长尾换成恒流源：抑制共模强 100 倍', cam: cams.scope,
@@ -120,8 +120,8 @@
       one: '恒流源尾巴：共模几乎完全被挡住，K_CMR 提高约 100 倍。', oneS: '定量泵：总流量死死定住，共模推不动。',
       next: '自己动手：任意两个输入，看看它会怎样。',
       hard: '恒流源输出电阻 r_o 代替 R_e：A_c1 ≈ −R_c/(2r_o)。这里 r_o = 1 MΩ，A_c1 ≈ −0.005，K_CMR ≈ 17000（85 dB）。<br>怎么来的：把上一步式子里的 R_e 换成恒流源的输出电阻 r_o 即可；r_o 比 10 kΩ 大 100 倍，共模增益就小 100 倍，差模增益不变，K_CMR 跟着大 100 倍。',
-      labels: LBL(), enter() { setup({ P: { mode: 'tail', off1: 0, off2: 0, sig: 'cm', A: 1, scopeMode: 'cm', scopeOutGain: 1, scopeInGain: 1, scopeIn: 'u_Ic', scopeOut: 'u_O1 变化' }, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 3 && !this.done) { this.done = true; P.mode = 'cs'; P.isNew = 'IT'; P.scopeOutGain = 100; P.scopeOut = 'u_O1 变化'; sync(); } const a = amp(); W.info = (this.done ? '恒流源尾巴 · ' : '长尾 R_e · ') + (a ? `单端 A_c ≈ <b>${a.g.toFixed(a.g > -0.05 ? 4 : 2)}</b>` : '正在测量…'); }
+      labels: LBL(), enter() { setup({ P: { mode: 'tail', off1: 0, off2: 0, sig: 'cm', A: 1, scopeMode: 'cm', scopeOutGain: 1, scopeInGain: 1, scopeIn: 'u_Ic', scopeOut: $t('u_O1 变化') }, view: { scope: 1 } }); this.done = false; },
+      tick(t) { if (t > 3 && !this.done) { this.done = true; P.mode = 'cs'; P.isNew = 'IT'; P.scopeOutGain = 100; P.scopeOut = $t('u_O1 变化'); sync(); } const a = amp(); W.info = (this.done ? $t('恒流源尾巴 · ') : $t('长尾 R_e · ')) + (a ? $t`单端 A_c ≈ <b>${a.g.toFixed(a.g > -0.05 ? 4 : 2)}</b>` : $t('正在测量…')); }
     });
     S.push({
       sec: 'C 差模与共模', title: '自己玩：任意两个输入 = 差模 + 共模', cam: cams.scope, play: 'C',
@@ -129,12 +129,12 @@
       body: '任意两个输入都能拆成两部分：<b>差模 u_Id = u_I1 − u_I2</b>（想放大的有用信号）和<b>共模 u_Ic = (u_I1 + u_I2)/2</b>（想抑制的干扰）。拖动下面两个幅度，看输出：单边输出 ≈ A_d1·u_Id + A_c1·u_Ic。试试：① 两个一样大 → 几乎没输出；② 一个为 0（单端输入）→ 照样放大；③ 换成恒流源尾巴，再比较。',
       bodyS: '左右两个活塞的推动幅度可以分别拖（负值表示反着推）：<br>① 把两个幅度拖成一样（比如都是 10 mV）：两边一起推，输出几乎不晃。<br>② 把 u_I2 拖回 0，只推左边：照样大幅放大。任何一对推法都能拆成“差”和“一起”两部分，只有“差”被放大。<br>③ 把 u_I2 拖到 −10 mV（一推一拉），输出最大。<br>④ “尾巴”点成“恒流源”，重复①，看剩下的晃动小了多少；再拖温度，看两边水位一起跑、高度差不动。',
       one: '只放大差，不放大和。', next: '下一章：把差分对、放大级、输出级串起来——集成运放。',
-      labels: LBL(), enter() { setup({ P: { mode: 'tail', off1: 0, off2: 0, sig: 'mix', A: 0.01, A2: 0, scopeMode: 'one', scopeIn: 'u_I1', scopeOut: 'u_O1 变化' }, view: { scope: 1 } }); },
-      tick() { sync(); const ud = P.A - P.A2, uc2 = (P.A + P.A2) / 2; W.info = `u_Id = <b>${(ud * 1000).toFixed(1)} mV</b> · u_Ic = <b>${(uc2 * 1000).toFixed(1)} mV</b>（幅度）· ` + uc(); },
+      labels: LBL(), enter() { setup({ P: { mode: 'tail', off1: 0, off2: 0, sig: 'mix', A: 0.01, A2: 0, scopeMode: 'one', scopeIn: 'u_I1', scopeOut: $t('u_O1 变化') }, view: { scope: 1 } }); },
+      tick() { sync(); const ud = P.A - P.A2, uc2 = (P.A + P.A2) / 2; W.info = $t`u_Id = <b>${(ud * 1000).toFixed(1)} mV</b> · u_Ic = <b>${(uc2 * 1000).toFixed(1)} mV</b>（幅度）· ${uc()}`; },
       knobs: [
         { k: 'A', label: 'u_I1 幅度', min: -20, max: 20, step: 0.5, get: () => P.A * 1000, set: v => P.A = v / 1000, fmt: v => v.toFixed(1) + ' mV' },
         { k: 'A2', label: 'u_I2 幅度', min: -20, max: 20, step: 0.5, get: () => P.A2 * 1000, set: v => P.A2 = v / 1000, fmt: v => v.toFixed(1) + ' mV' },
-        { type: 'chips', label: '尾巴', opts: [['tail', '长尾 R_e'], ['cs', '恒流源']], cur: () => P.mode, on: v => { P.mode = v; } },
+        { type: 'chips', label: '尾巴', opts: [['tail', $t('长尾 R_e', 'story-diff')], ['cs', '恒流源']], cur: () => P.mode, on: v => { P.mode = v; } },
         { k: 'Tc', label: '温度', min: -20, max: 120, step: 1, get: () => net.Tc, set: v => net.Tc = v, fmt: v => v.toFixed(0) + ' °C' },
         { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });

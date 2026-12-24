@@ -7,7 +7,7 @@
     const fI = I => W.fmtI(I), fV = v => (v <= -0.005 ? '−' : '') + Math.abs(v).toFixed(2) + ' V';
     const fr = r => r >= 1e3 ? (r / 1e3).toFixed(1) + ' kΩ' : r.toFixed(0) + ' Ω';
     const cams = { board: { target: [-3.2, 2.6, 0.4], r: 25, th: 0, ph: 0.62 }, scope: { target: [-3.0, 5.2, -0.6], r: 30, th: 0, ph: 0.3 } };
-    const DEF = { mode: 'mirror', RREF: 11.3e3, RL: 4e3, RC: 6e3, off: 0.66, A: 0.001, sig: 'none', up: 0, un: 0, sweep: 0.3e-3, AOL: 1e5, isNew: null, outGain: 1, inLabel: 'u_i', outLabel: 'u_O 变化' };
+    const DEF = { mode: 'mirror', RREF: 11.3e3, RL: 4e3, RC: 6e3, off: 0.66, A: 0.001, sig: 'none', up: 0, un: 0, sweep: 0.3e-3, AOL: 1e5, isNew: null, outGain: 1, inLabel: 'u_i', outLabel: $t('u_O 变化') };
     /* 共射级：把输入偏置调到让输出停在 6 V（有源负载时这一步非常"娇气"，后面会说到） */
     function tune() { const s = P.sig; P.sig = 'none'; let lo = 0.55, hi = 0.8; for (let i = 0; i < 50; i++) { P.off = (lo + hi) / 2; L.apply(net); net.op(0); if (net.v('o') > 6) lo = P.off; else hi = P.off; } P.sig = s; }
     let key = '';
@@ -45,7 +45,7 @@
       one: '电阻负载的矛盾：交流想要大电阻，直流却压不起大电阻。', oneS: '细管越细晃得越大，可平时的水位也掉光了。',
       next: '有没有一种负载：直流上只压掉一点电压，对信号却像一个巨大的电阻？',
       labels: LBL(), enter() { setup({ P: { mode: 'cer', RC: 6e3, sig: 'sine', A: 0.001, outGain: 1 }, view: { scope: 1 } }); this.done = false; },
-      tick(t) { const a = amp(); if (t > 7 && !this.done) { this.done = true; } if (t > 7) { P.RC = 6e3 + 6e3 * seg(t, 7, 11); sync(); } W.info = `R_c = <b>${fr(P.RC)}</b> · U_O（静态）= <b>${fV(W.qo)}</b>` + (a && t < 7 ? ` · 放大倍数 ≈ <b>${a.g.toFixed(0)}</b>` : ''); }
+      tick(t) { const a = amp(); if (t > 7 && !this.done) { this.done = true; } if (t > 7) { P.RC = 6e3 + 6e3 * seg(t, 7, 11); sync(); } W.info = $t`R_c = <b>${fr(P.RC)}</b> · U_O（静态）= <b>${fV(W.qo)}</b>${a && t < 7 ? $t` · 放大倍数 ≈ <b>${a.g.toFixed(0)}</b>` : ''}`; }
     });
     S.push({
       sec: 'B 有源负载', title: '有源负载：用电流源当 R_c，放大倍数上千', cam: cams.scope,
@@ -60,7 +60,7 @@
       next: '把这些零件拼起来，会得到什么？',
       hard: '有源负载时 A_u ≈ −g_m(r_o1 ∥ r_o3) = −(I_C/U_T)·(V_A/2I_C) = −V_A/(2U_T) ≈ −1900（这里因为 R_b 等损失约 −1500）。<br>怎么来的：输入电压变化 u_i 让集电极电流变 g_m·u_i（g_m = I_C/U_T，U_T ≈ 26 mV）；这股电流流进 T1、T3 两个输出电阻的并联，变成输出电压。两个 r_o 都是 V_A/I_C，I_C 正好约掉，增益只剩 V_A/(2U_T)。',
       labels: LBL(), enter() { setup({ P: { mode: 'cer', RC: 6e3, sig: 'sine', A: 0.001 }, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 3 && !this.done) { this.done = true; P.mode = 'cea'; P.isNew = 'T3'; tune(); sync(); } const a = amp(); W.info = (this.done ? '有源负载 · ' : '电阻负载 R_c = 6 kΩ · ') + `U_O（静态）= <b>${fV(W.qo)}</b>` + (a ? ` · 放大倍数 ≈ <b>${a.g.toFixed(0)}</b>` : ' · 正在测量…'); }
+      tick(t) { if (t > 3 && !this.done) { this.done = true; P.mode = 'cea'; P.isNew = 'T3'; tune(); sync(); } const a = amp(); W.info = $t`${(this.done ? $t('有源负载 · ') : $t('电阻负载 R_c = 6 kΩ · '))}U_O（静态）= <b>${fV(W.qo)}</b>${a ? $t` · 放大倍数 ≈ <b>${a.g.toFixed(0)}</b>` : $t(' · 正在测量…')}`; }
     });
 
     S.push({
@@ -91,7 +91,7 @@
       next: '那怎么让它乖乖地按比例工作？先看一个最简单的接法。',
       hard: '理想运放：A_od → ∞，r_id → ∞，r_o → 0，K_CMR → ∞，带宽 → ∞。实际参数看数据手册：开环增益、失调电压、偏置电流、增益带宽积、转换速率……<br>怎么来的：把真实参数推到极限（增益、输入电阻无穷大，输出电阻为零），手算时就能大大简化；算完再用数据手册里的真实参数核对误差。线性区宽度 ≈ 最大输出电压 ÷ 开环增益 ≈ 11 V ÷ 10 万 ≈ 0.1 mV。',
       labels: LBL(), enter() { setup({ P: { mode: 'opamp', sig: 'sweep', sweep: 0.3e-3 }, view: { scope: 1, scopeMode: 'load' } }); },
-      tick() { W.scopeDirty = true; W.info = `u_P − u_N = <b>${((net.v('inp') - net.v('inn')) * 1e3).toFixed(3)} mV</b> · u_O = <b>${fV(net.v('out'))}</b>` + (Math.abs(net.v('out')) > 10 ? ' · <b>饱和</b>' : ' · 线性区'); }
+      tick() { W.scopeDirty = true; W.info = `u_P − u_N = <b>${((net.v('inp') - net.v('inn')) * 1e3).toFixed(3)} mV</b> · u_O = <b>${fV(net.v('out'))}</b>${Math.abs(net.v('out')) > 10 ? $t(' · <b>饱和</b>') : $t(' · 线性区')}`; }
     });
     S.push({
       sec: 'C 运放', title: '预告：把输出接回反相端——电压跟随器', cam: cams.scope,
@@ -106,7 +106,7 @@
       one: '输出接回反相端：负反馈让 u_N ≈ u_P（虚短），输出跟随输入。', oneS: '出口接回 − 口：出口水位被拴在 + 口水位上。',
       next: '自己动手，或者直接看回放。',
       labels: LBL(), enter() { setup({ P: { mode: 'opamp', sig: 'big', inLabel: 'u_P', outLabel: 'u_O' }, view: { scope: 1 } }); W.info = ''; this.done = false; },
-      tick(t) { if (t > 3 && !this.done) { this.done = true; P.mode = 'follow'; P.isNew = 'RF'; sync(); } W.info = (this.done ? '已接成跟随器 · ' : '开环（没有反馈）· ') + `u_P = <b>${fV(net.v('inp'))}</b> · u_O = <b>${fV(net.v('out'))}</b> · u_P − u_N = <b>${Math.abs((net.v('inp') - net.v('inn')) * 1e6) < 0.5 ? '0' : ((net.v('inp') - net.v('inn')) * 1e6).toFixed(0)} µV</b>`; }
+      tick(t) { if (t > 3 && !this.done) { this.done = true; P.mode = 'follow'; P.isNew = 'RF'; sync(); } W.info = `${(this.done ? $t('已接成跟随器 · ') : $t('开环（没有反馈）· '))}u_P = <b>${fV(net.v('inp'))}</b> · u_O = <b>${fV(net.v('out'))}</b> · u_P − u_N = <b>${Math.abs((net.v('inp') - net.v('inn')) * 1e6) < 0.5 ? '0' : ((net.v('inp') - net.v('inn')) * 1e6).toFixed(0)} µV</b>`; }
     });
     S.push({
       sec: 'C 运放', title: '自己玩：运放开环 / 跟随', cam: cams.scope, play: 'C',

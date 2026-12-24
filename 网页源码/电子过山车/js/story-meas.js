@@ -45,40 +45,40 @@
     }
     const LBL = () => W.labelIds();
     const dmmLine = () => {
-      if (!P.meter) return `不接任何仪器：被测点 = <b>${net.v('mid').toFixed(2)} V</b>（手算 10 × 1/(1 + 1) = 5.00 V）`;
+      if (!P.meter) return $t`不接任何仪器：被测点 = <b>${net.v('mid').toFixed(2)} V</b>（手算 10 × 1/(1 + 1) = 5.00 V）`;
       const ideal = 10 * P.Rd / (P.Rd + P.Rd), rd = net.v('mid'), nd = P.Rd >= 1e6 ? 2 : 3, a = dmmRead(1e6), b = dmmRead(1e5);
-      return `被测电路 ${fR(P.Rd)} / ${fR(P.Rd)}：理论 <b>${ideal.toFixed(2)} V</b> → 接上万用表（10 MΩ）读 <b>${rd.toFixed(nd)} V</b>，误差 <b>${((rd / ideal - 1) * 100).toFixed(1)}%</b><br>经验：被测点等效电阻 ${fR(P.Rd / 2)} ÷ 表的输入电阻 10 MΩ = ${(P.Rd / 2 / 10e6 * 100).toFixed(1)}%<br>对比：1 MΩ 档 ${a.toFixed(2)} V（${((a / 5 - 1) * 100).toFixed(1)}%）· 100 kΩ 档 ${b.toFixed(3)} V（${((b / 5 - 1) * 100).toFixed(1)}%）`;
+      return $t`被测电路 ${fR(P.Rd)} / ${fR(P.Rd)}：理论 <b>${ideal.toFixed(2)} V</b> → 接上万用表（10 MΩ）读 <b>${rd.toFixed(nd)} V</b>，误差 <b>${((rd / ideal - 1) * 100).toFixed(1)}%</b><br>经验：被测点等效电阻 ${fR(P.Rd / 2)} ÷ 表的输入电阻 10 MΩ = ${(P.Rd / 2 / 10e6 * 100).toFixed(1)}%<br>对比：1 MΩ 档 ${a.toFixed(2)} V（${((a / 5 - 1) * 100).toFixed(1)}%）· 100 kΩ 档 ${b.toFixed(3)} V（${((b / 5 - 1) * 100).toFixed(1)}%）`;
     };
     const prLine = () => {
       const m = prOf(P.pk, P.Rs), o = prOf(P.pk === 'x1' ? 'x10' : 'x1', P.Rs), nm = k => k === 'x1' ? '×1' : '×10';
-      return `现在：<b>${nm(P.pk)}</b> 探头，R_s = ${fR(P.Rs)} · τ = R_s·C = <b>${fT(m.tau)}</b> · 上升时间 2.2τ = <b>${fT(m.trHand)}</b>（页面量到 ${fT(m.tr)}，计入了探头自己的电阻，略小）<br>截止频率 ${fF(m.fc)} · 1 MHz 基波通过 <b>${m.ratio.toFixed(2)}</b> · 方波幅度只剩 <b>${(m.pp * 100).toFixed(0)}%</b> · 直流误差 ${(m.dcErr * 100).toFixed(1)}%<br>对比：${nm(P.pk === 'x1' ? 'x10' : 'x1')} 上升时间 ${fT(o.trHand)}（页面 ${fT(o.tr)}），基波通过 ${o.ratio.toFixed(2)}，幅度剩 ${(o.pp * 100).toFixed(0)}% · 画面 1 秒 = 电路里 1 µs`;
+      return $t`现在：<b>${nm(P.pk)}</b> 探头，R_s = ${fR(P.Rs)} · τ = R_s·C = <b>${fT(m.tau)}</b> · 上升时间 2.2τ = <b>${fT(m.trHand)}</b>（页面量到 ${fT(m.tr)}，计入了探头自己的电阻，略小）<br>截止频率 ${fF(m.fc)} · 1 MHz 基波通过 <b>${m.ratio.toFixed(2)}</b> · 方波幅度只剩 <b>${(m.pp * 100).toFixed(0)}%</b> · 直流误差 ${(m.dcErr * 100).toFixed(1)}%<br>对比：${nm(P.pk === 'x1' ? 'x10' : 'x1')} 上升时间 ${fT(o.trHand)}（页面 ${fT(o.tr)}），基波通过 ${o.ratio.toFixed(2)}，幅度剩 ${(o.pp * 100).toFixed(0)}% · 画面 1 秒 = 电路里 1 µs`;
     };
     const cmpLine = () => {
       const m = cmpOf(P.C1), a = cmpOf(12e-12), b = cmpOf(15e-12), c = cmpOf(18e-12);
-      return `C_1 = <b>${+(P.C1 * 1e12).toFixed(1)} pF</b>：边沿刚跳上去是应有值的 <b>${(m.first * 100).toFixed(0)}%</b>，时间常数 ${(m.tau * 1e6).toFixed(0)} µs<br>对比：12 pF → ${(a.first * 100).toFixed(0)}% · 15 pF → ${(b.first * 100).toFixed(0)}% · 18 pF → ${(c.first * 100).toFixed(0)}% · 补偿对时探头入端电容 C_1 与 C_2 串联 = ${(b.series * 1e12).toFixed(1)} pF<br>手算：C_1 = R_2C_2/R_1 = 1 M × 135 p/9 M = 15 pF · 画面 1 秒 = 电路里 0.5 ms`;
+      return $t`C_1 = <b>${+(P.C1 * 1e12).toFixed(1)} pF</b>：边沿刚跳上去是应有值的 <b>${(m.first * 100).toFixed(0)}%</b>，时间常数 ${(m.tau * 1e6).toFixed(0)} µs<br>对比：12 pF → ${(a.first * 100).toFixed(0)}% · 15 pF → ${(b.first * 100).toFixed(0)}% · 18 pF → ${(c.first * 100).toFixed(0)}% · 补偿对时探头入端电容 C_1 与 C_2 串联 = ${(b.series * 1e12).toFixed(1)} pF<br>手算：C_1 = R_2C_2/R_1 = 1 M × 135 p/9 M = 15 pF · 画面 1 秒 = 电路里 0.5 ms`;
     };
     const gcLine = () => {
       const m = gcOf(GL[P.gl]), a = gcOf(GL.long), b = gcOf(GL.short);
-      return `现在：<b>${P.gl === 'long' ? '长接地夹 100 nH' : '弹簧接地针 10 nH'}</b> → 谐振 <b>${(m.f0 / 1e6).toFixed(0)} MHz</b>，Z₀ = ${m.z0.toFixed(1)} Ω，阻尼比 <b>${m.zeta.toFixed(2)}</b>，阶跃过冲 <b>${Math.max(0, m.os).toFixed(0)}%</b><br>对比：100 nH → ${(a.f0 / 1e6).toFixed(0)} MHz、ζ = ${a.zeta.toFixed(2)}、过冲 ${Math.max(0, a.os).toFixed(0)}% · 10 nH → ${(b.f0 / 1e6).toFixed(0)} MHz、ζ = ${b.zeta.toFixed(2)}、过冲 ${Math.max(0, b.os).toFixed(0)}% · 画面 1 秒 = 电路里 10 ns`;
+      return $t`现在：<b>${P.gl === 'long' ? $t('长接地夹 100 nH') : $t('弹簧接地针 10 nH')}</b> → 谐振 <b>${(m.f0 / 1e6).toFixed(0)} MHz</b>，Z₀ = ${m.z0.toFixed(1)} Ω，阻尼比 <b>${m.zeta.toFixed(2)}</b>，阶跃过冲 <b>${Math.max(0, m.os).toFixed(0)}%</b><br>对比：100 nH → ${(a.f0 / 1e6).toFixed(0)} MHz、ζ = ${a.zeta.toFixed(2)}、过冲 ${Math.max(0, a.os).toFixed(0)}% · 10 nH → ${(b.f0 / 1e6).toFixed(0)} MHz、ζ = ${b.zeta.toFixed(2)}、过冲 ${Math.max(0, b.os).toFixed(0)}% · 画面 1 秒 = 电路里 10 ns`;
     };
     const bwLine = () => {
       const m = bwOf(P.bwHz);
-      return `现在：带宽 <b>${P.bwHz / 1e6} MHz</b> → 示波器自身 t_r = 0.35/BW = <b>${(m.trScope * 1e9).toFixed(1)} ns</b>，显示 <b>${(m.tr * 1e9).toFixed(1)} ns</b>（手算 √(5² + ${(m.trScope * 1e9).toFixed(1)}²) = ${(m.rss * 1e9).toFixed(1)} ns），比真实 5 ns 偏大 <b>${((m.tr / 5e-9 - 1) * 100).toFixed(0)}%</b><br>5 ns 边沿的最高频率成分 ≈ 0.35/5 ns = <b>${(m.fmax / 1e6).toFixed(0)} MHz</b> → 带宽应 ≥ 3~5 倍 = ${(3 * m.fmax / 1e6).toFixed(0)}~${(5 * m.fmax / 1e6).toFixed(0)} MHz · 画面 1 秒 = 电路里 10 ns`;
+      return $t`现在：带宽 <b>${P.bwHz / 1e6} MHz</b> → 示波器自身 t_r = 0.35/BW = <b>${(m.trScope * 1e9).toFixed(1)} ns</b>，显示 <b>${(m.tr * 1e9).toFixed(1)} ns</b>（手算 √(5² + ${(m.trScope * 1e9).toFixed(1)}²) = ${(m.rss * 1e9).toFixed(1)} ns），比真实 5 ns 偏大 <b>${((m.tr / 5e-9 - 1) * 100).toFixed(0)}%</b><br>5 ns 边沿的最高频率成分 ≈ 0.35/5 ns = <b>${(m.fmax / 1e6).toFixed(0)} MHz</b> → 带宽应 ≥ 3~5 倍 = ${(3 * m.fmax / 1e6).toFixed(0)}~${(5 * m.fmax / 1e6).toFixed(0)} MHz · 画面 1 秒 = 电路里 10 ns`;
     };
     const cplLine = () => {
       const pp = MC.CPL.Vr * 2, r = { dc1: pp / 1, dc10: MC.CPL.Vdc / 0.01, ac10: pp / 0.01 };
-      return `现在：<b>${P.cpm === 'ac10' ? 'AC 耦合，10 mV/格' : P.cpm === 'dc10' ? 'DC 耦合，10 mV/格' : 'DC 耦合，1 V/格'}</b><br>对比：DC 1 V/格：50 mV = <b>${r.dc1.toFixed(2)} 格</b> · DC 10 mV/格：5 V 直流 = <b>${r.dc10.toFixed(0)} 格</b>（屏幕外）· AC 10 mV/格：50 mV = <b>${r.ac10.toFixed(1)} 格</b> · 画面 1 秒 = 电路里 10 µs`;
+      return $t`现在：<b>${P.cpm === 'ac10' ? $t('AC 耦合，10 mV/格') : P.cpm === 'dc10' ? $t('DC 耦合，10 mV/格') : $t('DC 耦合，1 V/格')}</b><br>对比：DC 1 V/格：50 mV = <b>${r.dc1.toFixed(2)} 格</b> · DC 10 mV/格：5 V 直流 = <b>${r.dc10.toFixed(0)} 格</b>（屏幕外）· AC 10 mV/格：50 mV = <b>${r.ac10.toFixed(1)} 格</b> · 画面 1 秒 = 电路里 10 µs`;
     };
     const trgLine = () => {
       const st = L.tran.st, sp = MC.trgSpread(st.hist), trig = Math.abs(P.tlevel) < MC.TRG.A * 0.999;
-      return `触发电平 <b>${P.tlevel.toFixed(1)} V</b>，${P.trise ? '上升沿' : '下降沿'}（信号幅度 ${MC.TRG.A.toFixed(1)} V）→ ${trig ? '<b>能触发</b>' : '<b>触发不了</b>（电平超出信号）'}<br>最近 ${st.hist.length} 次扫描的起点相位散布 <b>${sp.toFixed(0)}°</b> → 画面 ${st.hist.length < 2 ? '正在叠加…' : sp < 1 ? '<b>稳住了</b>' : '<b>乱滚</b>'} · 画面 1 秒 = 电路里 100 µs`;
+      return $t`触发电平 <b>${P.tlevel.toFixed(1)} V</b>，${P.trise ? $t('上升沿') : $t('下降沿')}（信号幅度 ${MC.TRG.A.toFixed(1)} V）→ ${trig ? $t('<b>能触发</b>') : $t('<b>触发不了</b>（电平超出信号）')}<br>最近 ${st.hist.length} 次扫描的起点相位散布 <b>${sp.toFixed(0)}°</b> → 画面 ${st.hist.length < 2 ? $t('正在叠加…') : sp < 1 ? $t('<b>稳住了</b>') : $t('<b>乱滚</b>')} · 画面 1 秒 = 电路里 100 µs`;
     };
     const ampLine = () => {
       const v = k => net.v(k), by = net.by, st = W.stat || { gain: 0 }, vcc = v('vcc'), ub = v('b'), ue = v('e'), uc = v('c'), ic = by.Q.ic;
-      const okS = Math.abs(ub - 2.28) < 0.1 && Math.abs(ue - 1.58) < 0.1 && Math.abs(uc - 7.32) < 0.3, okP = vcc > 11.8, okG = Math.abs(st.gain) > 100, tag = ok => ok ? '' : '　<b>← 不对</b>';
-      return `① 电源：V_CC = <b>${vcc.toFixed(2)} V</b>（正常 12 V）${tag(okP)}<br>② 静态工作点：U_B = <b>${ub.toFixed(2)} V</b>（2.28）· U_E = <b>${ue.toFixed(2)} V</b>（1.58）· U_C = <b>${uc.toFixed(2)} V</b>（7.32）· I_C = <b>${(ic * 1e3).toFixed(2)} mA</b>（1.56）${tag(okS)}<br>③ 信号：10 mV、1 kHz 输入，增益 <b>${st.gain.toFixed(1)}</b>（正常约 −159）${tag(okG)}`;
+      const okS = Math.abs(ub - 2.28) < 0.1 && Math.abs(ue - 1.58) < 0.1 && Math.abs(uc - 7.32) < 0.3, okP = vcc > 11.8, okG = Math.abs(st.gain) > 100, tag = ok => ok ? '' : $t('　<b>← 不对</b>');
+      return $t`① 电源：V_CC = <b>${vcc.toFixed(2)} V</b>（正常 12 V）${tag(okP)}<br>② 静态工作点：U_B = <b>${ub.toFixed(2)} V</b>（2.28）· U_E = <b>${ue.toFixed(2)} V</b>（1.58）· U_C = <b>${uc.toFixed(2)} V</b>（7.32）· I_C = <b>${(ic * 1e3).toFixed(2)} mA</b>（1.56）${tag(okS)}<br>③ 信号：10 mV、1 kHz 输入，增益 <b>${st.gain.toFixed(1)}</b>（正常约 −159）${tag(okG)}`;
     };
-    const ampOpt = [['ok', '正常'], ['vcc', '没有电源'], ['rb1', 'R_b1 开路'], ['ce', 'C_e 开路']];
+    const ampOpt = [['ok', $t('正常')], ['vcc', $t('没有电源')], ['rb1', $t('R_b1 开路')], ['ce', $t('C_e 开路')]];
     const ampSet = v => { P.VCC = v === 'vcc' ? 0 : 12; P.rb1open = v === 'rb1'; P.ceOpen = v === 'ce'; P.isNew = v === 'vcc' ? 'VCC' : v === 'rb1' ? 'RB1' : v === 'ce' ? 'CE' : 'Q'; sync(); };
     const ampCur = () => P.VCC === 0 ? 'vcc' : P.rb1open ? 'rb1' : P.ceOpen ? 'ce' : 'ok';
     const S = [];
@@ -237,7 +237,7 @@
       hard: '触发起点相位：上升沿 φ = arcsin(L/A)，下降沿 φ = π − arcsin(L/A)（|L| < A）；|L| ≥ A 时没有交点，起点相位随机。<br>怎么来的：触发条件是“信号 = 电平，且方向对”；正弦波每个周期恰好有一个上升沿交点，所以起点相位固定，叠加的每条曲线重合。',
       knobs: [
         { type: 'chips', label: '触发电平', opts: [[0, '0 V（在信号中间）'], [0.5, '0.5 V'], [1.5, '1.5 V（超出幅度）']], cur: () => P.tlevel, on: v => { P.tlevel = +v; sync(); } },
-        { type: 'chips', label: '触发沿', opts: [['up', '上升沿'], ['dn', '下降沿']], cur: () => P.trise ? 'up' : 'dn', on: v => { P.trise = v === 'up'; sync(); } }],
+        { type: 'chips', label: '触发沿', opts: [['up', $t('上升沿', 'story-meas')], ['dn', $t('下降沿', 'story-meas')]], cur: () => P.trise ? 'up' : 'dn', on: v => { P.trise = v === 'up'; sync(); } }],
       labels: LBL(), enter() { setup({ P: { mode: 'trg', tlevel: 1.5, trise: true, isNew: 'VKS' }, view: LOAD }); },
       tick() { sync(); W.info = trgLine(); }
     });
@@ -331,7 +331,7 @@
       q: '亲手试试：换探头、换信号源内阻，看波形被拖慢多少。',
       body: '可以换探头（×1 / ×10）、换信号源内阻 R_s。试试：<br>① R_s = 10 kΩ，×1 换成 ×10：上升时间约 2.6 µs → 0.33 µs，方波从小波纹变回方波；<br>② R_s 换成 1 kΩ：×1 的上升时间降到约 0.26 µs，×10 降到约 33 ns。信号源内阻越小，探头电容的影响越小：<b>高频测量要尽量在低阻点量</b>；<br>③ R_s 换成 100 kΩ，×1：上升时间约 26 µs，直流误差也有 9.1%。',
       bodyS: '可以换探头（×1 / ×10）、换信号源的出口细管 R_s。试试：<br>① R_s = 10 kΩ，×1 换成 ×10：灌满小水盆的时间约 2.6 µs → 0.33 µs，方波从小波纹变回方波。<br>② R_s 换成 1 kΩ：×1 约 0.26 µs，×10 约 33 ns。出口细管越粗，探头的小水盆影响越小：高频测量要尽量在“细管粗”（低阻）的点量。<br>③ R_s 换成 100 kΩ，×1：约 26 µs，连平时的水位也被拉低约 9.1%。',
-      one: '探头电容的影响 = R_s × C_p：信号源内阻越大、探头电容越大，边沿被拖得越慢。', oneS: '出口细管越细、小水盆越大，边沿被拖得越慢。', next: '回放整章。',
+      one: '探头电容的影响 = R_s × C_p：信号源内阻越大、探头电容越大，边沿被拖得越慢。', oneS: '出口细管越细、小水盆越大，边沿被拖得越慢。', next: $t('回放整章。', 'story-meas'),
       labels: LBL(), enter() { setup({ P: { mode: 'pr', pk: 'x1', Rs: 10e3, isNew: 'CPP' }, view: LOAD }); },
       tick() { sync(); W.info = prLine(); },
       knobs: [

@@ -36,7 +36,7 @@
       note: '比喻不准的地方：真实的“高台”是 P 型硅，上面有很多坑，这里没画。',
       labels: ['bE', 'bB', 'bC', 'bBump', 'bJ2'], cam: cams.slide,
       enter() { mset({ UGS: 0, UDS: 0, warm: 2 }, { jacks: true }); },
-      tick(t) { sim.UCE = 3 * seg(t, 1, 4); W.info = `千斤顶 U_DS = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_D = <b>${fI(sim.real().IC)}</b>`; }
+      tick(t) { sim.UCE = 3 * seg(t, 1, 4); W.info = $t`千斤顶 U_DS = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_D = <b>${fI(sim.real().IC)}</b>`; }
     });
     S.push({
       sec: '1 高台和电磁铁', title: '通电：电磁铁把高台吸下去，弹珠流进来铺成一条河', phys: [3, 4],
@@ -48,7 +48,7 @@
       note: '比喻不准的地方：真实里栅极靠电场把电子吸到氧化层下面，“高台下沉”是把电子能量画成了高度。',
       labels: BL, cam: cams.slide,
       enter() { mset({ UGS: 0, UDS: 0, warm: 2, speed: 2 }, {}); },
-      tick(t) { sim.UBE = 2.5 * seg(t, 1, 7); W.info = `电磁铁 U_GS = <b>${sim.UBE.toFixed(2)} V</b> · 河里的弹珠 <b>${chanN()}</b> 颗 · 栅极电流 <b>0</b>`; }
+      tick(t) { sim.UBE = 2.5 * seg(t, 1, 7); W.info = $t`电磁铁 U_GS = <b>${sim.UBE.toFixed(2)} V</b> · 河里的弹珠 <b>${chanN()}</b> 颗 · 栅极电流 <b>0</b>`; }
     });
     S.push({
       sec: '1 高台和电磁铁', title: '吸力不够，高台不下沉（阈值电压）', phys: [5],
@@ -63,7 +63,7 @@
       tick(t) {
         const k = Math.min(4, Math.floor(t / 8)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.n = chanN(); r.I = sim.real().IC;
-        W.info = '<table class="stair"><tr><th>电磁铁 U_GS</th><th>画面：河里的弹珠</th><th>真实 I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${x.n}</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
+        W.info = $t`<table class="stair"><tr><th>电磁铁 U_GS</th><th>画面：河里的弹珠</th><th>真实 I_D</th></tr>${this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${x.n}</td><td>${fI(x.I)}</td></tr>`).join('')}</table>`;
       }
     });
     S.push({
@@ -88,7 +88,7 @@
       note: '比喻不准的地方：很多教材把这个区叫“饱和区”，和三极管的饱和区意思正好相反。',
       labels: BL.concat(['bBelt']), cam: cams.wide,
       enter() { mset({ UGS: 2, UDS: 0.3, warm: 2, hero: true }, { belt: true, gate: true }); },
-      tick(t) { sim.UCE = 0.3 + 2.7 * seg(t, 1, 9); const pin = sim.UCE >= sim.Vov(); W.info = `U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · <b>${pin ? '河尾成了瀑布：恒流区' : '还是一条斜河：可变电阻区'}</b>`; }
+      tick(t) { sim.UCE = 0.3 + 2.7 * seg(t, 1, 9); const pin = sim.UCE >= sim.Vov(); W.info = `U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · <b>${pin ? $t('河尾成了瀑布：恒流区') : $t('还是一条斜河：可变电阻区')}</b>`; }
     });
     S.push({
       sec: '2 河与瀑布', title: '电磁铁越强，河越深，流量越大', phys: [8],
@@ -103,7 +103,7 @@
       tick(t) {
         const k = Math.min(2, Math.floor(t / 10)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.I = sim.real().IC;
-        W.info = '<table class="stair"><tr><th>电磁铁 U_GS</th><th>真实 I_D</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${fI(x.I)}</td></tr>`).join('') + '</table>';
+        W.info = $t`<table class="stair"><tr><th>电磁铁 U_GS</th><th>真实 I_D</th></tr>${this.rows.map(x => `<tr><td>${x.V.toFixed(1)} V</td><td>${fI(x.I)}</td></tr>`).join('')}</table>`;
       }
     });
     S.push({
@@ -114,7 +114,7 @@
       note: '灯泡按固定电阻 2 kΩ 计算。',
       labels: BL.concat(['bBelt', 'bLamp']), cam: cams.wide,
       enter() { mset({ UGS: 2, UDS: 3, warm: 2, hero: true, view: { full: true } }, { belt: true, lamp: true, gate: true }); Object.assign(W.circ, { VBB: 2, RB: 0, VCC: 6, RC: 2e3, sw: true }); W.solve(); },
-      tick() { W.solve(); const st = sim.Vov() <= 0.02 ? '夹断区（灯灭）' : sim.UCE >= sim.Vov() ? '恒流区' : '可变电阻区（像闭合的开关）'; W.info = `U_GS = <b>${sim.UBE.toFixed(2)} V</b> · U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · 栅极电流 <b>0</b><br>状态：<b>${st}</b>`; },
+      tick() { W.solve(); const st = sim.Vov() <= 0.02 ? $t('夹断区（灯灭）') : sim.UCE >= sim.Vov() ? $t('恒流区', 'story-m3') : $t('可变电阻区（像闭合的开关）'); W.info = $t`U_GS = <b>${sim.UBE.toFixed(2)} V</b> · U_DS = <b>${sim.UCE.toFixed(2)} V</b> · I_D = <b>${fI(sim.real().IC)}</b> · 栅极电流 <b>0</b><br>状态：<b>${st}</b>`; },
       knobs: [
         { type: 'chips', label: '开关 S', opts: [['on', '闭合'], ['off', '断开']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
         { k: 'VBB', label: 'V_GG', min: 0, max: 4, step: 0.05, get: () => W.circ.VBB, set: v => W.circ.VBB = v, fmt: v => v.toFixed(2) + ' V' },

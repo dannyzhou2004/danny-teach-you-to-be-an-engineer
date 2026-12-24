@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,7 @@
 <meta name="danny:search" content="三维交互式模拟电子入门教程，共 19 章：从硅原子、PN 结、三极管、MOS 管一步步长出来，再到放大电路、差分、运放、频率响应、负反馈、滤波、振荡、功放、直流电源、MOS 共源放大、运放的实际使用、调试与测量和信号调理链与 ADC。电路板按“电压 = 高度”立起来，配示波器、电路图小窗和分步讲解卡片。可切换软核（弹珠台、水路比喻）与硬核讲解，带小沙盒、找故障、小测验和术语表。">
 <link rel="stylesheet" href="../../assets/fonts/fonts.css">
 <link rel="icon" href="../../favicon.ico">
+<script src="../../assets/js/i18n.js" data-packs="lang/*/page.js lang/*/terms.js lang/*/engine.js lang/*/ch01-06.js lang/*/ch07-12.js lang/*/ch13-19.js lang/*/quiz.js"></script>
 <style>
 :root{color-scheme:light;--F:"Libre Franklin","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif;--ink:#1d1b19;--mut:#6b625a;--panel:rgba(255,252,247,.95);--line:#e2d6c6;--acc:#1f5fe0;--hole:#e63a4f;--warn:#c2410c;--phi:#b45309}
 body[data-skin=doc]{--ink:#e8f0ff;--mut:#9aa8c2;--panel:rgba(12,16,28,.92);--line:#263049;--acc:#48d6ff;--hole:#ff4d6d;--warn:#ffb057;--phi:#fbbf24}
@@ -99,8 +100,8 @@ kbd{font:12px var(--F);border:1px solid var(--line);border-radius:4px;padding:0 
     <button class="btn" id="bFp" type="button" aria-pressed="false">第一人称 <kbd>F</kbd></button>
     <button class="btn" id="bLbl" type="button" aria-pressed="true">标签</button>
     <button class="btn" id="bSnd" type="button" aria-pressed="false">声音</button>
-    <nav class="langsw" id="langNav" aria-label="语言"><a href="./" data-lang="zh">中</a><a href="../../en/网页源码/电子过山车/index.html" data-lang="en">EN</a><a href="../../de/网页源码/电子过山车/index.html" data-lang="de">DE</a></nav>
-    <a class="langhome" href="../../" title="退出，返回语言选择">↩ 语言选择</a>
+    <nav class="langsw" id="langNav" data-langs aria-label="语言"></nav>
+    <a class="langhome" id="langHome" href="../../zh/" title="回到全部课程">← 全部课程</a>
   </div>
 </header>
 
@@ -122,23 +123,21 @@ body[data-skin=doc] #card{background:linear-gradient(135deg,rgba(40,60,100,.38),
 #card .one{backdrop-filter:none}
 #card .k{font-size:12.5px;color:var(--mut);display:flex;justify-content:space-between;gap:10px}
 #card .q{margin:6px 0 2px;font-size:14px;color:var(--mut)}
-#card .q::before{content:"问题　";color:var(--warn);font-weight:800}
+#card .q::before{content:var(--t-q,"问题　");color:var(--warn);font-weight:800}
 #card h2{margin:2px 0 6px;font-size:21px;line-height:1.25;font-weight:800}
 #card .txt{font-size:15px}
-/* "为什么要它"：新概念第一次出现时，先讲为什么引入 / 有什么用 / 工程里解决什么，再讲它是什么 */
-#card .why{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:2px 0 10px;padding:9px 12px 9px 13px;border-radius:4px 12px 12px 4px;font-size:14px;line-height:1.6;
-  background:rgba(240,165,0,.13);border:1px solid rgba(240,165,0,.35);border-left:6px solid #f0a500}
+/* "为什么要它"：新概念第一次出现时，回答为什么引入 / 有什么用 / 工程里解决什么；放在讲解之后，样式比正文轻 */
+#card .why{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0 6px;padding:8px 0 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.55;color:var(--mut)}
 #card .why dd .wl{display:block}#card .why dd .wl+.wl{margin-top:2px}#card .why dd .wl b{color:#9a5b00}
-body[data-skin=doc] #card .why{background:rgba(255,196,60,.12);border-color:rgba(255,196,60,.4);border-left-color:#ffc43c}
 body[data-skin=doc] #card .why dt,body[data-skin=doc] #card .why dd .wl b{color:#ffd36b}
-#card .why:empty{display:none}
+#card .why:empty{display:none}#card .why .wh{grid-column:1/-1;color:var(--ink);white-space:normal}
 /* 先猜再看：猜之前正文、读数、结论都收起来 */
 #card .guess:empty{display:none}
 #card .guess{margin:4px 0 8px;padding:9px 12px;border-radius:10px;font-size:14.5px;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1.5px solid color-mix(in srgb,var(--acc) 40%,transparent)}
 #card .guess .go{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}#card .guess .go .btn{text-align:left;white-space:normal;line-height:1.45;padding:7px 10px}
 #card .guess .gs{margin:2px 0 0;font-size:12.5px;color:var(--mut)}#card .guess .gq{margin:0}#card .guess .gw{margin:4px 0 0}
 #card .guess .ok{color:#0f9f6e;font-weight:800}#card .guess .no{color:var(--hole);font-weight:800}
-#card.locked .txt,#card.locked .hardtxt,#card.locked .knobs,#card.locked .info,#card.locked .one,#card.locked .nxt,#card.locked details{display:none}
+#card.locked .txt,#card.locked .hardtxt,#card.locked .knobs,#card.locked .info,#card.locked .one,#card.locked .nxt,#card.locked .why,#card.locked details{display:none}
 /* 章末总结图（浮层） */
 #sumBox{position:fixed;inset:0;z-index:70;background:rgba(10,12,20,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #sumBox[hidden]{display:none}
@@ -159,7 +158,7 @@ body[data-skin=doc] #sumBox .sumin{background:#0e1321;color:#e8f0ff;--sumbg:#141
 body[data-skin=doc] #gloss{background:rgba(14,19,33,.96);border-color:rgba(150,190,255,.35)}
 #gloss .ghead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 #gloss .ghead b{flex:1;font-size:15px}
-#schem{position:fixed;left:14px;top:64px;width:min(420px,30vw);z-index:4;border-radius:14px;padding:8px 10px 6px;cursor:zoom-in;
+#schem{position:fixed;left:14px;top:calc(var(--topbar,58px) + 6px);width:min(var(--schw,420px),30vw);z-index:4;border-radius:14px;padding:8px 10px 6px;cursor:zoom-in;
   background:rgba(255,253,248,.9);border:1px solid var(--line);box-shadow:0 8px 26px rgba(60,40,20,.14);transition:width .25s}
 #schem.big{width:min(1000px,70vw);cursor:zoom-out;z-index:20}
 body[data-skin=doc] #schem{background:rgba(11,16,32,.9);border-color:rgba(150,190,255,.35)}
@@ -172,15 +171,15 @@ body[data-skin=doc] #schem{background:rgba(11,16,32,.9);border-color:rgba(150,19
 #schem .sh{flex-wrap:nowrap}#schem .shint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .gspd{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink);margin-left:8px;white-space:nowrap}.gspd input{width:96px;accent-color:#1f5fe0}.gspd output{min-width:38px;font-variant-numeric:tabular-nums}
 #schem canvas{width:100%;display:block}
-body.circ #card{max-height:calc(100vh - 64px - min(420px,30vw) * .474 - 70px)}
-body.circ:has(#schem.min) #card{max-height:calc(100vh - 150px)}
+body.circ #card{max-height:calc(100vh - var(--topbar,58px) - min(var(--schw,420px),30vw) * .474 - 76px)}
+body.circ:has(#schem.min) #card{max-height:calc(100vh - var(--topbar,58px) - 90px)}
 .ovhot{position:fixed;inset:0;pointer-events:none;z-index:5}
 .ovhot .term{position:absolute;pointer-events:auto;background:rgba(31,95,224,.06);border-bottom:2px dotted rgba(31,95,224,.7);border-radius:3px}
 .ovhot .term:hover,.ovhot .term:focus-visible{background:rgba(31,95,224,.16)}
 #gloss .gx,#gloss .gback{border:0;background:none;color:var(--mut);font-size:20px;line-height:1;cursor:pointer;min-width:28px;min-height:28px}
 #card .one{margin:10px 0 6px;padding:8px 12px;border-left:4px solid var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent);font-weight:800}
 #card .nxt{font-size:14px;color:var(--mut)}
-#card .nxt::before{content:"留给下一步 → ";color:var(--warn);font-weight:800}
+#card .nxt::before{content:var(--t-next,"留给下一步 → ");color:var(--warn);font-weight:800}
 #card .info{margin-top:6px;font-size:14px}
 #card details{margin-top:6px;font-size:13px;color:var(--mut)}
 #card summary{cursor:pointer;font-weight:600}
@@ -207,8 +206,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:26px}
   .gspd input{width:70px}
   #card,body.circ #card{left:0;right:0;bottom:0;width:auto;max-height:46vh;border-radius:16px 16px 0 0;padding:10px 14px 10px}
   #card h2{font-size:18px}#card .txt{font-size:14px}
-  #card .k{cursor:pointer}#card .k::after{content:"▾ 收起";font-weight:700;color:var(--acc)}
-  body.cardmin #card{max-height:78px;overflow:hidden}body.cardmin #card .k::after{content:"▴ 展开"}
+  #card .k{cursor:pointer}#card .k::after{content:var(--t-min,"▾ 收起");font-weight:700;color:var(--acc)}
+  body.cardmin #card{max-height:78px;overflow:hidden}body.cardmin #card .k::after{content:var(--t-max,"▴ 展开")}
   #schem{width:min(250px,62vw);top:52px;left:8px}
   #schem .shint{display:none}
 }
@@ -228,7 +227,7 @@ body[data-skin=doc] #card .nav{background:rgba(14,19,33,.86)}
 #card .intro{margin:6px 0 8px;padding:8px 12px;border-radius:10px;font-size:13.5px;color:var(--ink);background:color-mix(in srgb,var(--acc) 7%,transparent);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent)}
 #card .intro summary{color:var(--acc);font-weight:800}#card .intro ol{margin:2px 0 0;padding-left:20px}#card .intro div{margin-top:4px}#card .intro a{color:var(--acc);font-weight:700}
 #card .endrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-weight:700}
-#resume{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;display:flex;gap:8px;align-items:center;padding:8px 10px 8px 16px;border-radius:12px;font-size:14px;
+#resume{position:fixed;left:50%;top:calc(var(--topbar,58px) + 6px);transform:translateX(-50%);z-index:30;display:flex;gap:8px;align-items:center;padding:8px 10px 8px 16px;border-radius:12px;font-size:14px;
   background:rgba(255,252,247,.97);border:1px solid var(--line);box-shadow:0 8px 26px rgba(60,40,20,.18);color:var(--ink);max-width:calc(100vw - 24px)}
 body[data-skin=doc] #resume,body[data-skin=doc] #legend,body[data-skin=doc] #tour .tbub{background:rgba(14,19,33,.97);border-color:rgba(150,190,255,.35)}
 #legend{position:fixed;right:14px;bottom:14px;z-index:12;width:min(330px,calc(100vw - 28px));max-height:calc(100vh - 90px);overflow:auto;padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.55;
@@ -247,13 +246,16 @@ body[data-skin=doc] #resume,body[data-skin=doc] #legend,body[data-skin=doc] #tou
   #legend{right:8px;left:8px;width:auto;bottom:auto;top:56px;max-height:60vh}
   #resume{top:auto;bottom:calc(46vh + 10px);font-size:13px}
 }
+/* 英文、德文的字更长：电路图窄一点，章节分段横着滚 */
+html:not([data-lang=zh]){--schw:360px}
+html:not([data-lang=zh]) #schem .shint{display:none}
+@media (min-width:761px){html:not([data-lang=zh]) .top .secs{flex:1 1 700px;min-width:0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin}html:not([data-lang=zh]) .top .secs button{flex:0 0 auto;white-space:nowrap}}
 </style>
 <div id="spdBox" role="group" aria-label="动画速度和暂停"><span class="sl">速度</span><button type="button" id="spdPause" title="暂停 / 继续动画">⏸ 暂停</button><button type="button" data-v="0.1" aria-pressed="false">0.1×</button><button type="button" data-v="0.25" aria-pressed="false">0.25×</button><button type="button" data-v="0.5" aria-pressed="false">0.5×</button><button type="button" data-v="1" aria-pressed="false">1×</button><button type="button" data-v="2" aria-pressed="false">2×</button></div>
 <section id="card" aria-live="polite">
   <div class="k"><span id="cSec"></span><span id="cStep"></span></div>
   <div class="prog" aria-hidden="true"><i id="cProg"></i></div>
   <h2 id="cTitle"></h2>
-  <dl class="why" id="cWhy"></dl>
   <p class="q" id="cQ"></p>
   <div id="cIntro"></div>
   <div class="guess" id="cGuess"></div>
@@ -265,6 +267,7 @@ body[data-skin=doc] #resume,body[data-skin=doc] #legend,body[data-skin=doc] #tou
   <p class="nxt" id="cNext"></p>
   <details id="dMis"><summary class="m">初学者常见误解</summary><div id="cMis"></div></details>
   <details id="dNote"><summary class="s">这一步简化了什么</summary><div id="cNote"></div></details>
+  <dl class="why" id="cWhy"></dl>
   <div class="endrow" id="cLab" hidden></div>
   <div class="endrow" id="cEnd" hidden></div>
   <div class="nav">
@@ -275,6 +278,10 @@ body[data-skin=doc] #resume,body[data-skin=doc] #legend,body[data-skin=doc] #tou
   </div>
 </section>
 
+<!-- 先翻译上面的静态正文，再让下面的脚本往里加内容 -->
+<script>I18N.page(); document.getElementById('langHome').href = '../../' + I18N.lang + '/';
+/* 顶栏有多高（英德版可能折成两行），电路图和提示条就从哪里开始 */
+{ const t = document.querySelector('header.top'), f = () => document.documentElement.style.setProperty('--topbar', t.getBoundingClientRect().height + 'px'); f(); new ResizeObserver(f).observe(t); }</script>
 <script src="../../assets/vendor/three.min.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/engine.js"></script>
@@ -327,6 +334,7 @@ body[data-skin=doc] #resume,body[data-skin=doc] #legend,body[data-skin=doc] #tou
 <script src="js/story-sigchain.js"></script>
 <script src="js/schem.js"></script>
 <script src="js/glossary.js"></script>
+<script src="js/terms.js"></script>
 <script src="js/overview.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/practice-a.js"></script>

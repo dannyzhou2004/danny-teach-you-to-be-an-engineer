@@ -204,7 +204,7 @@
       note: '画面里少子被放大了很多倍，否则一个也看不到。',
       labels: ['nReg'], cam: cams.crys,
       enter() { setup({ dope: 'n', T: 80 }); },
-      tick() { const ne = sim.e.filter(c => !c.dying).length, nh = sim.h.filter(c => !c.dying).length; W.info = `此刻：自由电子 <b>${ne}</b> 个（多子） · 空穴 <b>${nh}</b> 个（少子）`; }
+      tick() { const ne = sim.e.filter(c => !c.dying).length, nh = sim.h.filter(c => !c.dying).length; W.info = $t`此刻：自由电子 <b>${ne}</b> 个（多子） · 空穴 <b>${nh}</b> 个（少子）`; }
     });
     S.push({
       sec: 'C 掺杂', title: '自己玩：掺杂与导电', play: 'C',
@@ -306,7 +306,7 @@
       note: '这一步的过程被放慢到十几秒，真实只需皮秒量级。',
       labels: ['pReg', 'nReg', 'board', 'cb', 'vb'], cam: cams.junc,
       enter() { setup({ mode: 'joined', bend: 0, rep: false, gen: false, view: { board: 1 } }); },
-      tick(t) { if (t > 12 && !sim.frozen) { sim.frozen = true; W.info = '<b>先停一下。</b>交界附近发生了什么变化？'; } }
+      tick(t) { if (t > 12 && !sim.frozen) { sim.frozen = true; W.info = $t('<b>先停一下。</b>交界附近发生了什么变化？'); } }
     });
     S.push({
       sec: 'E PN 结形成', title: '剩下的离子产生电场',
@@ -390,7 +390,7 @@
         const k = Math.min(3, Math.floor(t / 9)); const cnt = () => sim.stats.eDiff + sim.stats.hDiff - sim.stats.eDrift - sim.stats.hDrift;
         if (k !== this.k) { this.k = k; sim.V = this.st[k]; this.rows[k] = { V: sim.V, c0: cnt(), t0: t }; }
         const r = this.rows[k]; r.rate = Math.max(0, (cnt() - r.c0) / Math.max(1, t - r.t0)); r.I = sim.realI();
-        W.info = '<table class="stair"><tr><th>外加电压</th><th>画面：每秒净翻坡</th><th>真实二极管电流</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(2)}</td><td>${W.fmtI(x.I)}</td></tr>`).join('') + '</table>';
+        W.info = $t`<table class="stair"><tr><th>外加电压</th><th>画面：每秒净翻坡</th><th>真实二极管电流</th></tr>${this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(2)}</td><td>${W.fmtI(x.I)}</td></tr>`).join('')}</table>`;
       }
     });
     S.push({
@@ -419,7 +419,7 @@
       note: '“每 10 °C 翻一倍”是粗略的经验值，不同器件在每升 6–10 °C 翻一倍之间；画面里少子的产生被放大了很多倍。',
       labels: ['pReg', 'nReg', 'board', 'cb', 'vb', 'batt', 'amm'], cam: cams.bothC,
       enter() { setup({ mode: 'joined', V: -2, warm: 3, view: { board: 1, ionGlow: true, fieldLines: 1, phiWall: 1, circuit: 'battery', ammeterOn: true } }); },
-      tick(t) { sim.Tc = 27 + 50 * seg(t, 1.5, 7); W.info = `温度 <b>${sim.Tc.toFixed(0)} °C</b> · 真实反向电流 <b>${W.fmtI(sim.realI())}</b>`; }
+      tick(t) { sim.Tc = 27 + 50 * seg(t, 1.5, 7); W.info = $t`温度 <b>${sim.Tc.toFixed(0)} °C</b> · 真实反向电流 <b>${W.fmtI(sim.realI())}</b>`; }
     });
     S.push({
       sec: 'F 加电压', title: '自己玩：开头那张电路图', play: 'F',
@@ -431,13 +431,13 @@
       note: '灯泡按固定电阻 150 Ω 计算；画面里坡的高低跟着二极管两端电压 U_D 变，不是跟着电池电压。',
       labels: ['pReg', 'nReg', 'board', 'cb', 'vb', 'batt', 'amm', 'cur', 'curE', 'curH', 'wireE', 'cP', 'cN', 'phi', 'field', 'hero', 'lampL'], cam: cams.bothC,
       enter() { setup({ mode: 'joined', V: 0.6, warm: 3, view: { board: 1, ionGlow: true, fieldLines: 1, phiWall: 1, circuit: 'battery', ammeterOn: true, lamp: true } }); W.Vsrc = 2; W.solve(); W.pickHero(c => c.x > 2); W.autoHero = true; },
-      tick() { W.solve(); const I = sim.realI(); W.info = `电池 <b>${W.Vsrc.toFixed(2)} V</b> = 二极管 <b>${W.Vd.toFixed(3)} V</b> + 灯泡 <b>${Math.abs(I * W.Rlamp) < 5e-4 ? '0.000' : (I * W.Rlamp).toFixed(3)} V</b> · 电流 <b>${W.fmtI(I)}</b>`; },
+      tick() { W.solve(); const I = sim.realI(); W.info = $t`电池 <b>${W.Vsrc.toFixed(2)} V</b> = 二极管 <b>${W.Vd.toFixed(3)} V</b> + 灯泡 <b>${Math.abs(I * W.Rlamp) < 5e-4 ? '0.000' : (I * W.Rlamp).toFixed(3)} V</b> · 电流 <b>${W.fmtI(I)}</b>`; },
       knobs: [{ k: 'Vsrc', label: '电池电压', min: -3, max: 3, step: 0.01, get: () => W.Vsrc, set: v => W.Vsrc = v, fmt: v => (v >= 0 ? '+' : '') + v.toFixed(2) + ' V' }, { k: 'Tc', label: '温度', min: -20, max: 120, step: 1, fmt: v => v + ' °C' }, { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
 
     /* ================= G 回放 ================= */
     S.push({
-      sec: 'G 回放', title: '回放：模型是怎么长出来的',
+      sec: $t('G 回放', 'story'), title: '回放：模型是怎么长出来的',
       q: '回头看：这个模型是怎么一步步长出来的？',
       body: '<b>原子</b>（4 个外层电子）→ <b>键</b>（共用一对）→ <b>晶体</b>（全被拴住）→ <b>热激发</b>（自由电子 + 空穴）→ <b>掺杂</b>（N 型 ⊕、P 型 ⊖）→ <b>能量展板</b>（价带、导带、禁带）→ <b>贴在一起</b>（扩散、复合、离子、电场）→ <b>电位墙</b>（N 高 P 低）→ <b>翻过来</b>（展板两层弯成坡 = 势垒）→ <b>动态平衡</b>（来往抵消）→ <b>加电压</b>（压低或抬高坡）。',
       one: '每一个新零件，都回答了上一步留下的一个问题。', next: '下一章：两个 PN 结背靠背 = 三极管。',

@@ -14,7 +14,7 @@ App.def('ch7', root => {
   const row = document.getElementById('c7ak'); row.innerHTML = '<span id="c7k1"></span><span id="c7k2"></span>'; row.style.display = 'flex'; row.style.gap = '4px 24px'; row.style.flexWrap = 'wrap';
   const ck1 = U.check(document.getElementById('c7k1'), '给定滤波 1/(1 + sT<sub>n</sub>)', false, v => { pf = v; run(); });
   const ck2 = U.check(document.getElementById('c7k2'), '只用 P（去掉积分）', false, v => { pOnly = v; run(); });
-  U.chips(document.getElementById('k7a'), [{ k: 'so', label: '按 BO / SO 整定' }, { k: 'sof', label: 'SO + 给定滤波' }, { k: 'hi', label: 'K_p 太大（×3）'.replace('K_p', 'Kp') }, { k: 'fast', label: '积分太快（T_n ×0.3）'.replace('T_n', 'Tn') }, { k: 'p', label: '只用 P' }, { k: 'big', label: '大阶跃：碰到限流' }], key => {
+  U.chips(document.getElementById('k7a'), [{ k: 'so', label: '按 BO / SO 整定' }, { k: 'sof', label: 'SO + 给定滤波' }, { k: 'hi', label: 'K_p 太大（×3）' }, { k: 'fast', label: '积分太快（T_n ×0.3）' }, { k: 'p', label: '只用 P' }, { k: 'big', label: '大阶跃：碰到限流' }], key => {
     const P = { so: [1, 1, 0, 0, 50], sof: [1, 1, 1, 0, 50], hi: [3, 1, 0, 0, 50], fast: [1, 0.3, 0, 0, 50], p: [1, 1, 0, 1, 50], big: [1, 1, 1, 0, 600] }[key];
     pf = !!P[2]; pOnly = !!P[3]; ck1.checked = pf; ck2.checked = pOnly;
     sa.set({ kp: P[0], tn: P[1], dn: P[4] });
@@ -75,7 +75,7 @@ App.def('ch7', root => {
 
   /* ---- current loop alone ---- */
   const sb = U.controls(document.getElementById('c7b'), 'c7b', [
-    { k: 'kp', label: '电流环 K<sub>p</sub> 倍数', min: 0.25, max: 4, log: true, v: 1, fmt: v => '×' + v.toFixed(2) + '（' + (KpI * v).toFixed(2) + ' V/A）' }
+    { k: 'kp', label: '电流环 K<sub>p</sub> 倍数', min: 0.25, max: 4, log: true, v: 1, fmt: v => $t`×${v.toFixed(2)}（${(KpI * v).toFixed(2)} V/A）` }
   ], () => pb.redraw());
   const pb = U.canvas(document.getElementById('p7b'), w => Math.max(220, Math.min(280, w * 0.3)), o => {
     const ctx = o.ctx, box = { x: 50, y: 14, w: o.w - 62, h: o.h - 40 };

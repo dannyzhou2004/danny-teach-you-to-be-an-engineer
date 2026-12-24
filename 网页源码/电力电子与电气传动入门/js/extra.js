@@ -2,62 +2,42 @@
    用法：X.block(章节id, {...})；动画用 App.anim，已自动跟随倍速。
    教材对应只写主题，不写章号。 */
 var X = (function () {
-  const sb = s => String(s).replace(/([A-Za-zα-ωΦΨ])_([A-Za-z0-9α]+)/g, '$1<sub>$2</sub>');
-  const sec = id => document.getElementById('v-' + id);
+  const T = Course.T, HS = Course.HS, sec = id => document.getElementById('v-' + id);
   let uid = 0;
-  const hs = v => Array.isArray(v) ? `<span class="hard">${v[0]}</span><span class="soft">${v[1]}</span>` : v;
-  function why3(t, w, d, u) {
-    return `<div class="why3"><h4>先问为什么：${t}</h4><p><b>为什么需要它：</b>${hs(w)}</p><p><b>它能做什么：</b>${hs(d)}</p><p><b>用在哪：</b>${u[0].replace(/<br>$/, '')}<br>${u[1]}</p></div>`;
-  }
+  const why3 = (t, w, d, u) => `<div class="why3"><h4>${$t('学它有什么用：')}${T(t)}</h4><p><b>${$t('为什么需要它：')}</b>${HS(w)}</p><p><b>${$t('它能做什么：')}</b>${HS(d)}</p><p><b>${$t('用在哪：')}</b>${T(u[0]).replace(/<br>$/, '')}<br>${T(u[1])}</p></div>`;
   /* 先猜再看：o = {q, opts:[...], a:正确下标, why} */
-  function guess(o) {
-    return `<div class="pg" data-a="${o.a}"><p class="pq"><b>先猜再看：</b>${sb(o.q)}</p><div class="po">${o.opts.map((t, j) => `<button type="button" data-j="${j}">${sb(t)}</button>`).join('')}</div><p class="pw" hidden>${sb(o.why)}</p></div>`;
-  }
-  document.addEventListener('click', e => {
-    const b = e.target.closest('.pg .po button'); if (!b) return;
-    const g = b.closest('.pg'), a = +g.dataset.a, j = +b.dataset.j;
-    g.querySelectorAll('.po button').forEach(x => x.removeAttribute('data-r'));
-    b.dataset.r = j === a ? 'ok' : 'no'; if (j !== a) g.querySelectorAll('.po button')[a].dataset.r = 'hint';
-    const w = g.querySelector('.pw'); w.hidden = false; w.innerHTML = (j === a ? '<b>对。</b>' : '<b>不对。</b>') + w.innerHTML.replace(/^<b>(对|不对)。<\/b>/, '');
-  });
-  const tryBox = list => `<div class="trybox"><b>试一试：先猜结果，再动手，最后点开对答案</b><ol class="tasks">${list.map(x => `<li>${sb(x[0])}<details><summary>应该看到什么</summary>${sb(x[1])}</details></li>`).join('')}</ol></div>`;
-  function anchor(id) { const s = sec(id); return s && (s.querySelector('.derive') || s.querySelector('.ex') || s.querySelector('.mis')); }
+  const guess = o => Course.guess({ q: o.q, o: o.opts, a: o.a, why: o.why });
+  const anchor = id => { const s = sec(id); return s && (s.querySelector('.derive') || s.querySelector('.ex') || s.querySelector('.mis')); };
   /* 在章节里插一个 .w 块。o: title, tag('基础'|'进阶'), why3:[标题,w,d,u], how, ana(软核比喻), html(控件容器), after(尾部 html), init(ids) */
   function block(id, o) {
     const s = sec(id), a = anchor(id); if (!s || !a) { console.warn('extra: no anchor', id); return null; }
     const pre = 'x' + (uid++), w = document.createElement('div');
     w.className = 'w' + (o.adv ? ' adv' : ''); w.id = o.id || pre;
-    w.innerHTML = `<h3>${o.title}<span class="tag ${o.adv ? 'a' : 'b'}">${o.adv ? '进阶' : '基础'}</span></h3>` +
-      sb(why3(...o.why3)) + (o.how ? `<p class="how">${sb(o.how)}</p>` : '') + (o.ana ? `<p class="ana soft"><b>比喻：</b>${sb(o.ana)}</p>` : '') +
-      (o.html ? o.html(pre) : '') + (o.guess ? guess(o.guess) : '') + (o.tr ? tryBox(o.tr) : '');
+    w.innerHTML = `<h3>${T(o.title)}<span class="tag ${o.adv ? 'a' : 'b'}">${$t(o.adv ? $t('进阶') : $t('基础'))}</span></h3>${o.how ? `<p class="how">${T(o.how)}</p>` : ''}${o.ana ? `<p class="ana soft"><b>${$t('比喻：')}</b>${T(o.ana)}</p>` : ''}${o.html ? o.html(pre) : ''}${o.guess ? guess(o.guess) : ''}${Course.tryBox(o.tr)}${why3(...o.why3)}`;
     a.before(w);
-    if (o.ex) {
-      const e = document.createElement('div'); e.className = 'ex hard';
-      e.innerHTML = `<h3>例题：${o.ex[0]}</h3><p>${sb(o.ex[1])}</p><details><summary>看解答</summary><ol>${o.ex[2].map(x => `<li>${sb(x)}</li>`).join('')}</ol></details>`;
-      w.after(e);
-    }
+    if (o.ex) w.insertAdjacentHTML('afterend', Course.exBox({ t: o.ex[0], stem: o.ex[1], sol: o.ex[2] }));
     if (o.init) o.init(pre, w);
     return w;
   }
-  function mis(id, arr) { const m = sec(id) && sec(id).querySelector('.mis'); if (m) arr.forEach(t => { const d = document.createElement('div'); d.innerHTML = sb(t); m.appendChild(d); }); }
-  function ref(id, html) { const r = sec(id) && sec(id).querySelector('.refs'); if (r) { const p = document.createElement('p'); p.innerHTML = html; const h = r.querySelector('.hard'); h ? h.before(p) : r.appendChild(p); } }
-  return { sb, block, mis, ref, guess, tryBox, hs };
+  function mis(id, arr) { const m = sec(id) && sec(id).querySelector('.mis'); if (m) arr.forEach(t => { const d = document.createElement('div'); d.innerHTML = T(t); m.appendChild(d); }); }
+  function ref(id, html) { const r = sec(id) && sec(id).querySelector('.refs'); if (r) { const p = document.createElement('p'); p.innerHTML = T(html); const h = r.querySelector('.hard'); h ? h.before(p) : r.appendChild(p); } }
+  return { sb: T, block, mis, ref, guess, tryBox: Course.tryBox, hs: HS };
 })();
 
 /* ===== 铭牌、工作制与温升（第 5 章） ===== */
 (function () {
   const PLATE = [
-    { k: 'mot', t: '3~ Mot.', big: '3~ Mot.', h: '三相异步电机（3~ 表示三相交流）。', s: '三相异步电机，帆船追风的那一种。' },
-    { k: 'p', t: '11 kW', big: '11 kW', h: '<b>额定功率：轴上输出的机械功率</b>，不是从电网吃进的电功率。电网输入 P<sub>in</sub> = 11 / η = 11 / 0.914 ≈ 12.0 kW。', s: '电机轴上能"干活"的力气有多大；从电网吃进去的比它多一点，差的那部分变成了热。' },
-    { k: 'u', t: '400 V Δ / 690 V Y', big: '400 V Δ / 690 V Y', h: '绕组每相能承受的电压。电网线电压 400 V 时接成<b>三角形（Δ）</b>；690 V 的电网则接<b>星形（Y）</b>，每相绕组承受的电压都一样。变频器输出 400 V 时，电机要接 Δ。', s: '同一台电机有两种接法，对应两种电网电压：接错了，绕组要么吃不饱，要么被"撑坏"。' },
-    { k: 'i', t: '21 A / 12.1 A', big: '21 A / 12.1 A', h: '额定线电流，分别对应 Δ 接 400 V 和 Y 接 690 V（21/√3 ≈ 12.1）。<b>选变频器要看这个电流</b>，变频器的额定输出电流不能小于它。', s: '电机满负荷时水管里的水流量。给它配的"水泵"（变频器）流量不能比这个小。' },
-    { k: 'cos', t: 'cos φ 0.83', big: 'cos φ 0.83', h: '额定负载下的功率因数。电机里有励磁电流（无功），所以小于 1；<b>轻载时更低</b>。视在功率 S = P<sub>in</sub> / cos φ ≈ 12.0 / 0.83 ≈ 14.5 kVA。', s: '吃进去的"水流"里，有一部分只是来回晃，不干活。所以管子得比干活的水流更粗。' },
-    { k: 'n', t: '1460 min⁻¹', big: '1460 min⁻¹', h: '额定转速（min⁻¹ 就是 r/min）。比同步转速 1500 r/min 慢，转差率 s = (1500 − 1460)/1500 ≈ 2.7 %。额定转矩 M<sub>N</sub> = 9550 × 11 / 1460 ≈ 72 N·m。', s: '满负荷时船速。比风速（旋转磁场）慢一点点，慢的这一点点就是产生推力的原因。' },
-    { k: 'f', t: '50 Hz', big: '50 Hz', h: '额定频率。变频器可以改变它：低于 50 Hz 时要同时降电压，保持磁通不变（V/f）。', s: '设计时假定的电网"节拍"。' },
-    { k: 'ip', t: 'IP55', big: 'IP55', h: '防护等级：第一个 5 = 防尘（不能完全防尘，但灰尘进不去到影响运行），第二个 5 = 防各个方向的喷水。户外、有水汽的车间至少要 IP55。', s: '外壳的"防护服"等级：数字越大，灰尘和水越难进去。' },
-    { k: 'iso', t: 'Iso.-Kl. F', big: 'Iso.-Kl. F', h: '绝缘等级 F：绝缘材料长期耐 155 °C；国际标准按 40 °C 环境温度计算，允许绕组温升 105 K（电阻法）。B 级 130 °C（80 K），H 级 180 °C（125 K）。', s: '线圈外面那层绝缘"外套"能耐多高的温度。超过它，外套老化，电机寿命快速缩短。' },
-    { k: 's', t: 'S1', big: 'S1', h: '工作制 S1 = 连续运行，可以一直在额定负载下工作。S2 短时、S3 断续……见下面的图。', s: '"能一直这样干"。换成别的工作制，就是"只能干一会儿"或"干一会儿歇一会儿"。' },
-    { k: 'ie', t: 'IE3', big: 'IE3', h: '能效等级（IE1 标准、IE2 高效、IE3 超高效、IE4 超超高效）。同一功率下 IE 越高，额定点效率越高。这台 11 kW 4 极的 IE3，额定效率约 91.4 %。', s: '"省电等级"：同样干活，吃的电更少、发的热更少。' }
+    { k: 'mot', t: '3~ Mot.', big: '3~ Mot.', h: $t('三相异步电机（3~ 表示三相交流）。'), s: $t('三相异步电机，帆船追风的那一种。') },
+    { k: 'p', t: '11 kW', big: '11 kW', h: $t('<b>额定功率：轴上输出的机械功率</b>，不是从电网吃进的电功率。电网输入 P<sub>in</sub> = 11 / η = 11 / 0.914 ≈ 12.0 kW。'), s: $t('电机轴上能"干活"的力气有多大；从电网吃进去的比它多一点，差的那部分变成了热。') },
+    { k: 'u', t: '400 V Δ / 690 V Y', big: '400 V Δ / 690 V Y', h: $t('绕组每相能承受的电压。电网线电压 400 V 时接成<b>三角形（Δ）</b>；690 V 的电网则接<b>星形（Y）</b>，每相绕组承受的电压都一样。变频器输出 400 V 时，电机要接 Δ。'), s: $t('同一台电机有两种接法，对应两种电网电压：接错了，绕组要么吃不饱，要么被"撑坏"。') },
+    { k: 'i', t: '21 A / 12.1 A', big: '21 A / 12.1 A', h: $t('额定线电流，分别对应 Δ 接 400 V 和 Y 接 690 V（21/√3 ≈ 12.1）。<b>选变频器要看这个电流</b>，变频器的额定输出电流不能小于它。'), s: $t('电机满负荷时水管里的水流量。给它配的"水泵"（变频器）流量不能比这个小。') },
+    { k: 'cos', t: 'cos φ 0.83', big: 'cos φ 0.83', h: $t('额定负载下的功率因数。电机里有励磁电流（无功），所以小于 1；<b>轻载时更低</b>。视在功率 S = P<sub>in</sub> / cos φ ≈ 12.0 / 0.83 ≈ 14.5 kVA。'), s: $t('吃进去的"水流"里，有一部分只是来回晃，不干活。所以管子得比干活的水流更粗。') },
+    { k: 'n', t: '1460 min⁻¹', big: '1460 min⁻¹', h: $t('额定转速（min⁻¹ 就是 r/min）。比同步转速 1500 r/min 慢，转差率 s = (1500 − 1460)/1500 ≈ 2.7 %。额定转矩 M<sub>N</sub> = 9550 × 11 / 1460 ≈ 72 N·m。'), s: $t('满负荷时船速。比风速（旋转磁场）慢一点点，慢的这一点点就是产生推力的原因。') },
+    { k: 'f', t: '50 Hz', big: '50 Hz', h: $t('额定频率。变频器可以改变它：低于 50 Hz 时要同时降电压，保持磁通不变（V/f）。'), s: $t('设计时假定的电网"节拍"。') },
+    { k: 'ip', t: 'IP55', big: 'IP55', h: $t('防护等级：第一个 5 = 防尘（不能完全防尘，但灰尘进不去到影响运行），第二个 5 = 防各个方向的喷水。户外、有水汽的车间至少要 IP55。'), s: $t('外壳的"防护服"等级：数字越大，灰尘和水越难进去。') },
+    { k: 'iso', t: 'Iso.-Kl. F', big: 'Iso.-Kl. F', h: $t('绝缘等级 F：绝缘材料长期耐 155 °C；国际标准按 40 °C 环境温度计算，允许绕组温升 105 K（电阻法）。B 级 130 °C（80 K），H 级 180 °C（125 K）。'), s: $t('线圈外面那层绝缘"外套"能耐多高的温度。超过它，外套老化，电机寿命快速缩短。') },
+    { k: 's', t: 'S1', big: 'S1', h: $t('工作制 S1 = 连续运行，可以一直在额定负载下工作。S2 短时、S3 断续……见下面的图。'), s: $t('"能一直这样干"。换成别的工作制，就是"只能干一会儿"或"干一会儿歇一会儿"。') },
+    { k: 'ie', t: 'IE3', big: 'IE3', h: $t('能效等级（IE1 标准、IE2 高效、IE3 超高效、IE4 超超高效）。同一功率下 IE 越高，额定点效率越高。这台 11 kW 4 极的 IE3，额定效率约 91.4 %。'), s: $t('"省电等级"：同样干活，吃的电更少、发的热更少。') }
   ];
   const T = { ton: 20, toff: 40, cyc: 10, dTh: 105 };
   /* 一阶热模型：运行时升温（时间常数 ton，稳态 p²），停转时降温（时间常数 toff，自扇冷电机停转后散热更差）。
@@ -76,10 +56,10 @@ var X = (function () {
     why3: ['铭牌', ['实习第一天、选变频器、查故障，手里先拿到的就是这一小块金属牌，可铭牌上的数字看着都差不多。', '到新地方要先看"使用说明"；电机的使用说明就刻在铭牌上，可上面是一串缩写。'], ['铭牌上的每个数字都对应前面学过的一个量：功率、电压、电流、功率因数、转速、绝缘、工作制；点一下就知道它是什么、怎么用。', '点一下每一项，就知道它在说什么、选配件时看哪几项。'], ['日常：洗衣机、水泵电机上贴着的那块牌子<br>', '工厂／现场：选变频器（看额定电流）、换电机（看功率、转速、防护等级和绝缘等级）']],
     how: '点铭牌上的任意一项，下面解释它的意思，以及它在前面的章节里对应什么。',
     ana: '铭牌就是电机的"身份证"：能出多大的力、吃多少电、能连续干多久、怕水怕灰到什么程度。',
-    html: p => `<div class="plate" id="${p}p"><div class="plate-h"><b>三相异步电机</b><span>EXAMPLE · 4 极</span></div><div class="plate-g">${PLATE.map(x => `<button type="button" data-k="${x.k}" aria-pressed="${x.k === 'p'}">${x.t}</button>`).join('')}</div><div class="plate-x" id="${p}x"></div></div>`,
+    html: p => $t`<div class="plate" id="${p}p"><div class="plate-h"><b>三相异步电机</b><span>EXAMPLE · 4 极</span></div><div class="plate-g">${PLATE.map(x => `<button type="button" data-k="${x.k}" aria-pressed="${x.k === 'p'}">${x.t}</button>`).join('')}</div><div class="plate-x" id="${p}x"></div></div>`,
     init: p => {
       const el = document.getElementById(p + 'p'), box = document.getElementById(p + 'x');
-      const show = k => { const x = PLATE.find(y => y.k === k); box.innerHTML = `<p class="hard"><b>${x.t}</b>：${x.h}</p><p class="soft"><b>${x.t}</b>：${x.s}</p>`; el.querySelectorAll('.plate-g button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
+      const show = k => { const x = PLATE.find(y => y.k === k); box.innerHTML = $t`<p class="hard"><b>${x.t}</b>：${x.h}</p><p class="soft"><b>${x.t}</b>：${x.s}</p>`; el.querySelectorAll('.plate-g button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
       el.querySelector('.plate-g').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); });
       show('p');
     },
@@ -141,25 +121,25 @@ var X = (function () {
   function tj(Tc, I) { let T = Tc; for (let k = 0; k < 200; k++) T = Tc + Rth * I * I * Rds(T); return T; }
   window.DSHEET = { idmax, tj, Rds };
   const ROWS = [
-    { k: 'v', t: 'V_DSS 600 V', h: '漏源击穿电压：关断时能承受的最高电压。母线 325–400 V 时要留余量，常取不超过额定值的 70 %，因为关断瞬间还有开关尖峰。', s: '这根管子能扛多大的压力。' },
-    { k: 'i', t: 'I_D 20 A（T_C = 25 °C）', h: '<b>最容易被误读</b>。这是外壳恒定在 25 °C 时的连续电流，装上散热器后壳温早就超过了。壳温到 100 °C 时只剩约 12.8 A（看右边的曲线）。', s: '"20 A"只在凉快的理想天气里成立。真干活时壳体会发热，能过的电流小得多。' },
-    { k: 'r', t: 'R_DS(on) 0.19 Ω（25 °C，典型值）', h: '导通电阻，决定导通损耗 P = R·I_rms²（第 1 章）。温度越高越大，150 °C 时约 2 倍（0.38 Ω）。设计看<b>最大值和高温值</b>，不看典型值。', s: '阀门全开时的摩擦阻力。越热越大。' },
-    { k: 'q', t: 'Q_g 40 nC', h: '栅极电荷：把栅极充满所需电荷。想在 40 ns 内开通，需要驱动电流 I_g = Q_g / t ≈ 1 A；驱动损耗 P = Q_g·U_GS·f_s = 40 nC × 10 V × 100 kHz = 0.04 W。', s: '把阀门的按钮压到底要费多少力。越费力，开关越慢。' },
-    { k: 't', t: 'V_GS(th) 3 V（2–4 V）', h: '栅极阈值电压：栅极电压超过它，管子才开始导通。范围宽，高温下还会下降，高温时更容易被干扰误开通。', s: '阀门刚刚松动的压力。离它太近，一点干扰就会误开。' },
-    { k: 'h', t: 'R_thJC 0.8 K/W', h: '结到外壳的热阻。T_j = T_C + P·R_thJC（再串上散热器的热阻）。热阻越小，同样发热量下芯片越凉。', s: '热从芯片传到外壳有多难。越小越好。' },
-    { k: 'j', t: 'T_j,max 150 °C', h: '最高结温（芯片温度）。设计时要留 20–30 K 余量，不要算到正好 150 °C。', s: '芯片能烫到的上限。' },
-    { k: 'd', t: 'V_SD 1.2 V，t_rr 300 ns', h: '体二极管（MOSFET 内部自带的续流二极管）的正向压降和反向恢复时间。t_rr 越长，桥臂开关时的损耗和尖峰越大。', s: '内置的单向阀。关得越慢，越容易漏一下。' },
-    { k: 'a', t: '安全工作区 SOA', h: '图上画出电压–电流平面里管子能同时承受的区域，脉冲越短区域越大。开关过程的轨迹必须完全落在 SOA 之内，不能只看额定值。', s: '不会坏的操作范围。又高压又大电流，不能撑太久。' }
+    { k: 'v', t: 'V_DSS 600 V', h: $t('漏源击穿电压：关断时能承受的最高电压。母线 325–400 V 时要留余量，常取不超过额定值的 70 %，因为关断瞬间还有开关尖峰。'), s: $t('这根管子能扛多大的压力。') },
+    { k: 'i', t: $t('I_D 20 A（T_C = 25 °C）'), h: $t('<b>最容易被误读</b>。这是外壳恒定在 25 °C 时的连续电流，装上散热器后壳温早就超过了。壳温到 100 °C 时只剩约 12.8 A（看右边的曲线）。'), s: $t('"20 A"只在凉快的理想天气里成立。真干活时壳体会发热，能过的电流小得多。') },
+    { k: 'r', t: $t('R_DS(on) 0.19 Ω（25 °C，典型值）'), h: $t('导通电阻，决定导通损耗 P = R·I_rms²（第 1 章）。温度越高越大，150 °C 时约 2 倍（0.38 Ω）。设计看<b>最大值和高温值</b>，不看典型值。'), s: $t('阀门全开时的摩擦阻力。越热越大。') },
+    { k: 'q', t: 'Q_g 40 nC', h: $t('栅极电荷：把栅极充满所需电荷。想在 40 ns 内开通，需要驱动电流 I_g = Q_g / t ≈ 1 A；驱动损耗 P = Q_g·U_GS·f_s = 40 nC × 10 V × 100 kHz = 0.04 W。'), s: $t('把阀门的按钮压到底要费多少力。越费力，开关越慢。') },
+    { k: 't', t: $t('V_GS(th) 3 V（2–4 V）'), h: $t('栅极阈值电压：栅极电压超过它，管子才开始导通。范围宽，高温下还会下降，高温时更容易被干扰误开通。'), s: $t('阀门刚刚松动的压力。离它太近，一点干扰就会误开。') },
+    { k: 'h', t: 'R_thJC 0.8 K/W', h: $t('结到外壳的热阻。T_j = T_C + P·R_thJC（再串上散热器的热阻）。热阻越小，同样发热量下芯片越凉。'), s: $t('热从芯片传到外壳有多难。越小越好。') },
+    { k: 'j', t: 'T_j,max 150 °C', h: $t('最高结温（芯片温度）。设计时要留 20–30 K 余量，不要算到正好 150 °C。'), s: $t('芯片能烫到的上限。') },
+    { k: 'd', t: $t('V_SD 1.2 V，t_rr 300 ns'), h: $t('体二极管（MOSFET 内部自带的续流二极管）的正向压降和反向恢复时间。t_rr 越长，桥臂开关时的损耗和尖峰越大。'), s: $t('内置的单向阀。关得越慢，越容易漏一下。') },
+    { k: 'a', t: $t('安全工作区 SOA'), h: $t('图上画出电压–电流平面里管子能同时承受的区域，脉冲越短区域越大。开关过程的轨迹必须完全落在 SOA 之内，不能只看额定值。'), s: $t('不会坏的操作范围。又高压又大电流，不能撑太久。') }
   ];
   X.block('ch1', {
     id: 'x-ds', title: '读一页数据手册：哪些数字能信，哪些要打折',
     why3: ['数据手册', ['选管子、查故障，最后都要翻器件的数据手册（datasheet）。可首页那个大数字（如 20 A）不是你实际能用的电流。', '买东西看包装上的最大值，可它是在最理想的条件下测的。真用起来要打折。'], ['手册里每个数字都对应前面学过的一个量：耐压、导通电阻（导通损耗）、栅极电荷（驱动与开关速度）、热阻（结温）、SOA（安全范围）。点一下，知道每个数字在干什么、要不要打折。', '点一下每个数字，就知道它在说什么。也知道什么时候要按热天打折。'], ['日常：想自己换一个损坏的电源或充电器里的管子，要会看手册<br>', '工厂／现场：驱动器维修选型替换、变频器散热设计、查"为什么这只管子总是炸"']],
     how: '点左边手册的每一行，看它是什么、在哪章用到。右边拖"壳温"和"实际电流"：手册首页 20 A，到了壳温 100 °C 只能连续通过 12.8 A，而 10 A 工作在 90 °C 的壳温下，芯片已经到 116 °C。',
     ana: '手册首页的数字，像汽车的最高时速 250 km/h。只在最理想的路面、最凉快的天气里才成立。',
-    html: p => `<div class="g2b"><div class="plate"><div class="plate-h"><b>示例：600 V MOSFET（TO-220）</b><span>虚构器件，仅作教学</span></div><div class="plate-g" id="${p}g">${ROWS.map(r => `<button type="button" data-k="${r.k}" aria-pressed="${r.k === 'i'}">${r.t}</button>`).join('')}</div><div class="plate-x" id="${p}x"></div></div><div><div class="ctls" id="${p}c"></div><div class="stats" id="${p}s"></div><div class="cap">允许的连续电流 I_D 随壳温下降</div><div class="plot" id="${p}p"></div></div></div>`,
+    html: p => $t`<div class="g2b"><div class="plate"><div class="plate-h"><b>示例：600 V MOSFET（TO-220）</b><span>虚构器件，仅作教学</span></div><div class="plate-g" id="${p}g">${ROWS.map(r => `<button type="button" data-k="${r.k}" aria-pressed="${r.k === 'i'}">${r.t}</button>`).join('')}</div><div class="plate-x" id="${p}x"></div></div><div><div class="ctls" id="${p}c"></div><div class="stats" id="${p}s"></div><div class="cap">允许的连续电流 I<sub>D</sub> 随壳温下降</div><div class="plot" id="${p}p"></div></div></div>`,
     init: p => {
       const g = document.getElementById(p + 'g'), box = document.getElementById(p + 'x');
-      const show = k => { const x = ROWS.find(r => r.k === k); box.innerHTML = `<p class="hard"><b>${X.sb(x.t)}</b>：${X.sb(x.h)}</p><p class="soft"><b>${X.sb(x.t)}</b>：${x.s}</p>`; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
+      const show = k => { const x = ROWS.find(r => r.k === k); box.innerHTML = $t`<p class="hard"><b>${X.sb(x.t)}</b>：${X.sb(x.h)}</p><p class="soft"><b>${X.sb(x.t)}</b>：${x.s}</p>`; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
       g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); }); show('i');
       g.querySelectorAll('button').forEach(b => { b.innerHTML = X.sb(b.innerHTML); });
       const st = U.controls(document.getElementById(p + 'c'), p, [
@@ -167,7 +147,7 @@ var X = (function () {
         { k: 'i', label: '实际电流（有效值）', min: 1, max: 20, step: 0.5, v: 10, fmt: v => v.toFixed(1) + ' A' }], draw);
       const cv = U.canvas(document.getElementById(p + 'p'), w => Math.max(220, Math.min(280, w * 0.7)), o => {
         const ctx = o.ctx, C = U.C, box = { x: 46, y: 12, w: o.w - 58, h: o.h - 38 };
-        const F = U.frame(ctx, box, { xr: [25, 150], yr: [0, 22], xticks: [25, 50, 75, 100, 125, 150], yticks: [0, 5, 10, 15, 20], xlabel: 'T_C / °C', ylabel: 'I_D / A'.replace('I_D', 'ID') });
+        const F = U.frame(ctx, box, { xr: [25, 150], yr: [0, 22], xticks: [25, 50, 75, 100, 125, 150], yticks: [0, 5, 10, 15, 20], xlabel: 'T_C / °C', ylabel: 'I_D / A' });
         const pts = []; for (let t = 25; t <= 150; t += 1) pts.push([t, idmax(t)]);
         F.clip(); U.path(ctx, F, pts, C.blue, 2.6); F.unclip();
         U.dot(ctx, F, st.tc, st.i, tj(st.tc, st.i) > 150 ? C.red : C.gold, 6);
@@ -175,7 +155,7 @@ var X = (function () {
       });
       function draw() {
         const T = tj(st.tc, st.i), P = st.i * st.i * Rds(T);
-        U.stats(document.getElementById(p + 's'), [{ l: '此壳温下允许的连续电流', v: idmax(st.tc).toFixed(1) + ' A' }, { l: '结温 T_j', v: T.toFixed(0) + ' °C', cls: T > 150 ? 'bad' : '' }, { l: '导通损耗', v: P.toFixed(0) + ' W' }]);
+        U.stats(document.getElementById(p + 's'), [{ l: '此壳温下允许的连续电流', v: idmax(st.tc).toFixed(1) + ' A' }, { l: '结温 T_j', v: T.toFixed(0) + ' °C', cls: T > 150 ? 'bad' : '' }, { l: $t('导通损耗', 'extra'), v: P.toFixed(0) + ' W' }]);
         cv.redraw();
       }
       draw();
@@ -218,7 +198,7 @@ var X = (function () {
     why3: ['整流桥加电容和 PFC', ['前面的整流都接电阻或大电感，输出是脉动的。可手机充电头、变频器母线都要"平稳的直流"，办法是整流后并一个大电容。', '想要稳定的水压，就在水管后面接一个大水箱。可水箱总是满的，只有水管压力比它高的那一小会儿，水才进得去。'], ['电容让直流电压变平，代价是二极管只在电网电压超过电容电压的那一小段（每半周几毫秒）导通，电流成了窄脉冲，THD 一百二三十个百分点以上。PFC 在整流桥和电容之间加一个升压斩波器（第 3 章），让输入电流跟着电压形状走。', '水箱让水压稳，代价是进水只在顶峰那一刻猛灌。PFC 像在水箱前面加了一个聪明阀门，让水平稳地进来。'], ['日常：手机和电脑电源、LED 灯驱动里的 PFC 电路<br>', '工厂／现场：变频器的整流桥 + 母线电容（常配进线电抗器）、服务器电源']],
     how: '电源 230 V / 50 Hz，线路阻抗约 0.4 mH + 0.5 Ω，整流桥后接母线电容和电阻负载。改变功率和电容大小，看输入电流的形状、THD 和功率因数。切到"有 PFC"，电流回到接近正弦。',
     ana: '大水箱让水压稳，可水只在水管压力高过水箱的那一小会儿冲进去。水箱越大，水越稳，冲进去的那一下就越猛。',
-    html: p => `<div class="chips" id="${p}m"></div><div class="ctls" id="${p}c"></div><div class="stats" id="${p}s"></div><div class="g2b"><div><div class="cap">电网电压、母线电压（V）</div><div class="plot" id="${p}a"></div></div><div><div class="cap">输入电流（A）</div><div class="plot" id="${p}b"></div></div></div>`,
+    html: p => $t`<div class="chips" id="${p}m"></div><div class="ctls" id="${p}c"></div><div class="stats" id="${p}s"></div><div class="g2b"><div><div class="cap">电网电压、母线电压（V）</div><div class="plot" id="${p}a"></div></div><div><div class="cap">输入电流（A）</div><div class="plot" id="${p}b"></div></div></div>`,
     init: p => {
       let pfc = false, R;
       U.chips(document.getElementById(p + 'm'), [{ k: 'n', label: '无 PFC（整流桥 + 电容）' }, { k: 'y', label: '有 PFC（升压斩波，典型值）' }], k => { pfc = k === 'y'; draw(); }, 'n');
@@ -252,29 +232,28 @@ var X = (function () {
 })();
 
 /* ===== 故障现象速查（速查卡页） ===== */
-(function () {
+App.def('cheat', () => {
   const L = (id, t) => `<a href="#${id}">${t}</a>`;
   const ROWS = [
-    ['加速时过流（OC）', '加速时间设得太短；起动转矩提升太大；电机或电缆短路；负载卡死', L('ch5', '第 5 章 起动时间') + '、' + L('ch9', '第 9 章 起动电流')],
-    ['匀速运行中过流', '负载突然加大；机械卡阻；电流环增益太大引起振荡', L('ch7', '第 7 章 电流环') + '、' + L('ch5', '第 5 章 工作点')],
-    ['减速时过压（OV）', '减速太快，电机变成发电机，能量送回母线，母线电压升高；没有制动电阻或回馈单元', L('ch6', '第 6 章 制动') + '、' + L('lab', '实验台')],
-    ['欠压（UV）', '电网电压低或瞬间跌落；输入缺相；预充没完成；母线电解电容老化', L('ch2', '第 2 章 整流桥 + 电容')],
-    ['过热（OH）', '散热器积灰、风扇停转、柜内温度高、开关频率设得太高', L('ch1', '第 1 章 开关损耗与数据手册')],
-    ['电机过载（I²t）', '长时间超过额定电流；低速时自冷风扇风量不够；电机选小了', L('ch5', '第 5 章 铭牌与工作制')],
-    ['对地短路（GF）', '电机或电缆绝缘损坏、受潮；电缆太长引起漏电流', L('ch5', '第 5 章 绝缘等级')],
-    ['输出缺相、电机嗡嗡响不转', '输出接线松动；一相的功率管损坏；电机绕组断路', L('ch8', '第 8 章 旋转磁场')],
-    ['电机转向反了', '相序接反；对调任意两相，或改变频率的符号', L('ch8', '第 8 章 对调两相')],
-    ['低速抖动、转矩不均', '死区影响；编码器分辨率不足；转矩提升不合适；六步驱动的转矩脉动', L('ch4', '第 4 章 死区') + '、' + L('ch10', '第 10 章 六步换相')],
-    ['转速上不到额定', '母线电压不足；限流动作；已进入弱磁区，转矩不够', L('ch6', '第 6 章 弱磁') + '、' + L('ch10', '第 10 章 基速')],
-    ['变压器发热、电容柜异常', '谐波电流大；补偿电容与电网电感谐振，把谐波放大', L('ch2', '第 2 章 谐波与功率因数')]
+    [$t('加速时过流（OC）'), $t('加速时间设得太短；起动转矩提升太大；电机或电缆短路；负载卡死'), $t`${L('ch5', $t('第 5 章 起动时间'))}、${L('ch9', $t('第 9 章 起动电流'))}`],
+    [$t('匀速运行中过流'), $t('负载突然加大；机械卡阻；电流环增益太大引起振荡'), $t`${L('ch7', $t('第 7 章 电流环'))}、${L('ch5', $t('第 5 章 工作点'))}`],
+    [$t('减速时过压（OV）'), $t('减速太快，电机变成发电机，能量送回母线，母线电压升高；没有制动电阻或回馈单元'), $t`${L('ch6', $t('第 6 章 制动'))}、${L('lab', $t('实验台'))}`],
+    [$t('欠压（UV）'), $t('电网电压低或瞬间跌落；输入缺相；预充没完成；母线电解电容老化'), L('ch2', $t('第 2 章 整流桥 + 电容'))],
+    [$t('过热（OH）'), $t('散热器积灰、风扇停转、柜内温度高、开关频率设得太高'), L('ch1', $t('第 1 章 开关损耗与数据手册'))],
+    [$t('电机过载（I²t）'), $t('长时间超过额定电流；低速时自冷风扇风量不够；电机选小了'), L('ch5', $t('第 5 章 铭牌与工作制'))],
+    [$t('对地短路（GF）'), $t('电机或电缆绝缘损坏、受潮；电缆太长引起漏电流'), L('ch5', $t('第 5 章 绝缘等级'))],
+    [$t('输出缺相、电机嗡嗡响不转'), $t('输出接线松动；一相的功率管损坏；电机绕组断路'), L('ch8', $t('第 8 章 旋转磁场'))],
+    [$t('电机转向反了'), $t('相序接反；对调任意两相，或改变频率的符号'), L('ch8', $t('第 8 章 对调两相'))],
+    [$t('低速抖动、转矩不均'), $t('死区影响；编码器分辨率不足；转矩提升不合适；六步驱动的转矩脉动'), $t`${L('ch4', $t('第 4 章 死区'))}、${L('ch10', $t('第 10 章 六步换相'))}`],
+    [$t('转速上不到额定'), $t('母线电压不足；限流动作；已进入弱磁区，转矩不够'), $t`${L('ch6', $t('第 6 章 弱磁'))}、${L('ch10', $t('第 10 章 基速'))}`],
+    [$t('变压器发热、电容柜异常'), $t('谐波电流大；补偿电容与电网电感谐振，把谐波放大'), L('ch2', $t('第 2 章 谐波与功率因数'))]
   ];
   const body = document.getElementById('cheatBody'); if (!body) return;
   const d = document.createElement('div'); d.className = 'w'; d.id = 'x-fault'; d.style.marginTop = '28px';
-  d.innerHTML = `<h3>实习速查：故障现象 → 可能原因 → 去看哪一章<span class="tag b">基础</span></h3>` +
-    why3Fault() + `<div class="scroll"><table class="stack dev"><thead><tr><th>现象</th><th>常见原因</th><th>去看</th></tr></thead><tbody>${ROWS.map(r => `<tr><td data-l="现象"><b>${r[0]}</b></td><td data-l="常见原因">${r[1]}</td><td data-l="去看">${r[2]}</td></tr>`).join('')}</tbody></table></div><p class="cap">这是各品牌变频器共有的常见现象，具体代码和复位方法以设备手册为准。</p>`;
+  d.innerHTML = $t`<h3>实习速查：故障现象 → 可能原因 → 去看哪一章<span class="tag b">基础</span></h3><div class="scroll"><table class="stack dev"><thead><tr><th>现象</th><th>常见原因</th><th>去看</th></tr></thead><tbody>${ROWS.map(r => $t`<tr><td data-l="现象"><b>${r[0]}</b></td><td data-l="常见原因">${r[1]}</td><td data-l="去看">${r[2]}</td></tr>`).join('')}</tbody></table></div><p class="cap">这是各品牌变频器共有的常见现象，具体代码和复位方法以设备手册为准。</p>${why3Fault()}`;
   body.after(d);
-  function why3Fault() { return X.hs && `<div class="why3"><h4>先问为什么：故障速查</h4><p><b>为什么需要它：</b>每章都讲了一部分原理，可真正碰到变频器报警时，你只看到一个代码，不知道该回哪里找。</p><p><b>它能做什么：</b>从"现象"出发，列出最常见的原因，并链到本教程里讲这件事的那一章。</p><p><b>用在哪：</b>日常：空调、洗衣机的故障代码<br>工厂／现场：变频器和伺服驱动器的面板报警（OC、OV、UV、OH）</p></div>`; }
-})();
+  function why3Fault() { return X.hs && $t(`<div class="why3"><h4>学它有什么用：故障速查</h4><p><b>为什么需要它：</b>每章都讲了一部分原理，可真正碰到变频器报警时，你只看到一个代码，不知道该回哪里找。</p><p><b>它能做什么：</b>从"现象"出发，列出最常见的原因，并链到本教程里讲这件事的那一章。</p><p><b>用在哪：</b>日常：空调、洗衣机的故障代码<br>工厂／现场：变频器和伺服驱动器的面板报警（OC、OV、UV、OH）</p></div>`); }
+});
 
 /* ===== 谐波与功率因数（第 2 章） ===== */
 (function () {
@@ -322,7 +301,7 @@ var X = (function () {
   const rad = Math.PI / 180, md = t => ((t % 360) + 360) % 360;
   const trap = t => { t = md(t); return t < 60 ? -1 + 2 * t / 60 : t < 180 ? 1 : t < 240 ? 1 - 2 * (t - 180) / 60 : -1; };
   const blk = t => { t = md(t); return t >= 30 && t < 150 ? 1 : t >= 210 && t < 330 ? -1 : 0; };
-  const MODES = { bldc: ['梯形反电势 + 方波电流（BLDC）', t => trap(t + 30), blk], six: ['正弦反电势 + 方波电流（六步驱动 PMSM）', t => Math.sin(t * rad), blk], foc: ['正弦反电势 + 正弦电流（FOC）', t => Math.sin(t * rad), t => Math.sin(t * rad)] };
+  const MODES = { bldc: [$t('梯形反电势 + 方波电流（BLDC）'), t => trap(t + 30), blk], six: [$t('正弦反电势 + 方波电流（六步驱动 PMSM）'), t => Math.sin(t * rad), blk], foc: [$t('正弦反电势 + 正弦电流（FOC）'), t => Math.sin(t * rad), t => Math.sin(t * rad)] };
   const SECT = ['A+ B−', 'A+ C−', 'B+ C−', 'B+ A−', 'C+ A−', 'C+ B−'];
   const sector = th => Math.floor(md(th - 30) / 60);
   const hall = th => { const t = md(th - 30);   /* 霍尔边沿和换相点（30° + 60°k）对齐 */ return [t < 180 ? 1 : 0, (t >= 120 && t < 300) ? 1 : 0, (t >= 240 || t < 60) ? 1 : 0]; };
@@ -335,7 +314,7 @@ var X = (function () {
     why3: ['六步换相', ['前面把电机当一台"旋转的永磁体"，用电流把它拽着转。可最便宜的办法是什么？不必知道转子的精确角度，只要知道它大概转到了哪个 60° 区间。', '推秋千不用每一刻都推，只在对的位置推一下。给电机的"推"，也可以只在每一小段换一次。'], ['用 3 个霍尔传感器报告转子在 6 个 60° 区间中的哪一个，控制器据此每 60° 换一次通电的两相（每次一相接正、一相接负、第三相悬空）；电流是方块，不是正弦，所以电路最简单。', '三个哨兵报告"秋千现在在哪一段"。每一段换一个人去推，每次只推一下。简单，又省钱。'], ['日常：电脑散热风扇、电动工具、无人机电机<br>', '工厂／现场：输送线上的滚筒电机、小型冷却泵和风机']],
     how: '左边是转子（红北极）和 6 个通电状态，右边从上到下是三个霍尔信号、三相电流和转矩。切换三种"反电势 + 电流"的组合，看转矩平不平。拖滑块或让它自己转，倍速按钮对它同样有效。',
     ana: '三个哨兵（霍尔）每隔 60° 换一次"谁推秋千"，每次只有两个人出力。这样推得简单，但换人的瞬间会有点不匀。让每个人都按"正弦"的力度推，就匀了，只是要更精细的哨兵。',
-    html: p => `<div class="chips" id="${p}m"></div><div class="ctls" id="${p}c"></div><div class="stats" id="${p}s"></div><div class="g2b"><div><div class="cap">转子位置与通电状态</div><div class="plot" id="${p}a"></div></div><div><div class="cap">霍尔信号、相电流、转矩（竖线 = 当前位置）</div><div class="plot" id="${p}b"></div></div></div>`,
+    html: p => $t`<div class="chips" id="${p}m"></div><div class="ctls" id="${p}c"></div><div class="stats" id="${p}s"></div><div class="g2b"><div><div class="cap">转子位置与通电状态</div><div class="plot" id="${p}a"></div></div><div><div class="cap">霍尔信号、相电流、转矩（竖线 = 当前位置）</div><div class="plot" id="${p}b"></div></div></div>`,
     init: p => {
       let mode = 'bldc', play = !App.reduced;
       U.chips(document.getElementById(p + 'm'), Object.keys(MODES).map(k => ({ k, label: MODES[k][0] })), k => { mode = k; redraw(); }, 'bldc');
@@ -354,7 +333,7 @@ var X = (function () {
       });
       const B = U.canvas(document.getElementById(p + 'b'), w => Math.max(300, Math.min(380, w * 0.9)), o => {
         const ctx = o.ctx, [, e, i] = MODES[mode], pad = { x: 40, w: o.w - 50 }, hh = (o.h - 34) / 3;
-        const rows = [{ yr: [-0.4, 3.6], l: '霍尔' }, { yr: [-1.4, 1.4], l: '电流' }, { yr: [0, 2.2], l: '转矩' }];
+        const rows = [{ yr: [-0.4, 3.6], l: $t('霍尔') }, { yr: [-1.4, 1.4], l: $t('电流') }, { yr: [0, 2.2], l: $t('转矩') }];
         const cols = [C.red, C.blue, C.gold];
         rows.forEach((r, k) => {
           const box = { x: pad.x, y: 6 + k * (hh + 8), w: pad.w, h: hh - 6 };
@@ -374,7 +353,7 @@ var X = (function () {
       }
       redraw();
       App.anim('ch10', dt => { if (!play || App.reduced) return; st.set({ th: (st.th + dt * 90) % 360 }, true); redraw(); });
-      const pb = document.createElement('div'); pb.className = 'chips'; pb.innerHTML = '<button type="button" aria-pressed="true">自动转动</button>';
+      const pb = document.createElement('div'); pb.className = 'chips'; pb.innerHTML = $t('<button type="button" aria-pressed="true">自动转动</button>');
       pb.firstChild.addEventListener('click', e => { play = !play; e.currentTarget.setAttribute('aria-pressed', play); }); document.getElementById(p + 'm').after(pb);
     },
     guess: { q: '六步换相时，三相绕组里任一时刻有几相在通电？', opts: ['1 相', '2 相（第三相悬空）', '3 相'], a: 1, why: '每个 60° 区间，一相接正、一相接负，第三相不通电（悬空）。悬空的那一相正好用来检测它的反电势，这就是"无霍尔传感器"六步控制的原理。' },

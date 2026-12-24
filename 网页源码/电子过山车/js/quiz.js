@@ -17,24 +17,24 @@
     3: [
       { q: 'MOS 管的栅极电流约为多少？', o: ['几毫安', '和漏极电流一样大', '几乎为零', '取决于 U_DS'], a: 2, e: '栅极和沟道之间隔着一层二氧化硅绝缘层，几乎没有电流——这是 MOS 管和三极管最大的不同。' },
       { q: '增强型 N 沟道 MOS 管的导电沟道是怎么形成的？', o: ['出厂时就有', 'U_GS 超过阈值电压，把电子吸到栅极下面形成反型层', '加 U_DS 冲出来的', '靠基极电流'], a: 1, e: '栅压超过 U_th 后，栅极下面的 P 区表面聚集了足够的电子，反型成一条 N 型沟道。' },
-      { q: '预夹断以后（恒流区），I_D 随 U_DS 怎样变？', o: ['成正比增大', '几乎不变', '迅速减小', '变为零'], a: 1, e: '漏端沟道被夹断成"瀑布"，再加大 U_DS 只是让瀑布更高，流过的电子数几乎不变，所以是恒流区。' },
-      { q: 'U_GS 小于阈值电压时，MOS 管处于？', o: ['可变电阻区', '恒流区', '截止（夹断）区', '击穿区'], a: 2, e: '没有沟道，漏源之间不导电，处于截止状态。' }
+      { q: '预夹断以后（恒流区），I_D 随 U_DS 怎样变？', o: ['成正比增大', $t('几乎不变', 'quiz'), '迅速减小', '变为零'], a: 1, e: '漏端沟道被夹断成"瀑布"，再加大 U_DS 只是让瀑布更高，流过的电子数几乎不变，所以是恒流区。' },
+      { q: 'U_GS 小于阈值电压时，MOS 管处于？', o: [$t('可变电阻区', 'quiz'), $t('恒流区', 'quiz'), '截止（夹断）区', '击穿区'], a: 2, e: '没有沟道，漏源之间不导电，处于截止状态。' }
     ],
     4: [
       { q: '为什么信号源和基极之间要串一个电容 C_1？', o: ['放大信号', '隔直通交，不让信号源破坏静态工作点', '限制电流', '滤除高频'], a: 1, e: '直接连上，信号源会改变基极的直流电位，Q 点就乱了。电容挡住直流、放过交流。' },
       { q: '共射放大电路的输出和输入相比？', o: ['同相', '反相', '超前 90°', '完全无关'], a: 1, e: '基极电压升高 → I_C 增大 → R_C 上压降变大 → 集电极电压下降，所以反相。' },
       { q: 'Q 点设得太低（I_C 太小），大信号时会出现？', o: ['饱和失真', '截止失真', '交越失真', '不会失真'], a: 1, e: '信号负半周时三极管进入截止，I_C 不能再小于 0，输出波形被削掉一半，叫截止失真。' },
-      { q: '接上负载 R_L 以后，电压放大倍数会？', o: ['变大', '不变', '变小', '变为零'], a: 2, e: '交流上 R_L 与 R_C 并联，等效集电极电阻变小，放大倍数 −β(R_C ∥ R_L)/r_be 变小。' }
+      { q: '接上负载 R_L 以后，电压放大倍数会？', o: [$t('变大', 'quiz'), '不变', $t('变小', 'quiz'), $t('变为零', 'quiz')], a: 2, e: '交流上 R_L 与 R_C 并联，等效集电极电阻变小，放大倍数 −β(R_C ∥ R_L)/r_be 变小。' }
     ],
     5: [
       { q: '固定偏置电路最大的问题是？', o: ['放大倍数太小', '换管子（β 变）或升温时 I_C 变化很大，Q 点不稳', '输入电阻太大', '不能放大交流'], a: 1, e: '固定偏置的 I_B 是定的，I_C = βI_B 直接跟着 β 和温度走。' },
       { q: '发射极电阻 R_e 起什么作用？', o: ['提高放大倍数', '引入直流负反馈，稳定 I_C', '隔直流', '提供基准电压'], a: 1, e: 'I_C 一增大，R_e 上压降增大，U_BE 被压小，I_C 又被拉回——这是负反馈。' },
       { q: '分压式偏置中，R_b1、R_b2 的作用是？', o: ['把基极电位钉在一个几乎不变的值', '提高输入电阻', '旁路交流', '限制集电极电流'], a: 0, e: '分压电流远大于基极电流时，U_B 基本只由两个电阻决定，再配合 R_e 就能稳住 I_C。' },
-      { q: '在 R_e 两端并上大电容 C_e，是为了？', o: ['稳定 Q 点', '让交流不经过 R_e，恢复放大倍数', '滤除电源噪声', '提高输入电阻'], a: 1, e: 'R_e 对交流也有负反馈，会把放大倍数压得很低；C_e 把交流旁路掉，直流仍然稳定。' }
+      { q: '在 R_e 两端并上大电容 C_e，是为了？', o: ['稳定 Q 点', '让交流不经过 R_e，恢复放大倍数', '滤除电源噪声', $t('提高输入电阻', 'quiz')], a: 1, e: 'R_e 对交流也有负反馈，会把放大倍数压得很低；C_e 把交流旁路掉，直流仍然稳定。' }
     ],
     6: [
       { q: '共集电极电路（射极跟随器）的电压放大倍数约为？', o: ['−100', '约 1，同相', '约 1，反相', '无穷大'], a: 1, e: '输出取自发射极，发射极电压紧跟基极电压，所以放大倍数略小于 1、同相。' },
-      { q: '三种组态中，输入电阻最小的是？', o: ['共射', '共集', '共基', '一样大'], a: 2, e: '共基电路的信号从发射极输入，输入电阻约为 r_be/(1+β)，只有十几欧。' },
+      { q: '三种组态中，输入电阻最小的是？', o: ['共射', '共集', '共基', $t('一样大', 'quiz')], a: 2, e: '共基电路的信号从发射极输入，输入电阻约为 r_be/(1+β)，只有十几欧。' },
       { q: '信号源内阻很大时，输入级最好用哪种组态？', o: ['共射', '共集', '共基', '都可以'], a: 1, e: '共集电路输入电阻大，能从高内阻信号源"接住"大部分电压。' },
       { q: '"共"哪个极是怎么判断的？', o: ['看哪个极接电源', '看哪个极是输入回路和输出回路的公共端（交流接地）', '看三极管型号', '看放大倍数'], a: 1, e: '交流通路里，既属于输入回路又属于输出回路的那个极，就是"共"的那个极。' }
     ],
@@ -65,7 +65,7 @@
     11: [
       { q: '反相比例电路，R_1 = 10 kΩ，R_f = 100 kΩ，u_I = 0.2 V，u_O = ？', o: ['2 V', '−2 V', '−0.2 V', '20 V'], a: 1, e: 'u_O = −(R_f/R_1)·u_I = −10 × 0.2 = −2 V。' },
       { q: '"虚地"是什么意思？', o: ['反相端真的接了地', '同相端接地时，反相端电压被负反馈维持在接近 0 V', '运放没接电源', '输出端接地'], a: 1, e: '虚短让 u_N ≈ u_P = 0，但反相端并没有真的接地，运放一饱和就不成立了。' },
-      { q: '积分电路输入方波，输出是？', o: ['方波', '三角波', '正弦波', '尖脉冲'], a: 1, e: '方波的每一段是恒定电压，产生恒定电流给电容充电，输出匀速变化，连起来就是三角波。' },
+      { q: '积分电路输入方波，输出是？', o: [$t('方波', 'quiz'), $t('三角波', 'quiz'), '正弦波', '尖脉冲'], a: 1, e: '方波的每一段是恒定电压，产生恒定电流给电容充电，输出匀速变化，连起来就是三角波。' },
       { q: '反相求和电路中，两路输入为什么互不影响？', o: ['因为电阻很大', '因为反相端是虚地，每路电流只由自己的电压和电阻决定', '因为用了两个运放', '其实会互相影响'], a: 1, e: '虚地使反相端一直约为 0 V，各路电流 u_Ii/R_i 互相独立，在节点处相加。' }
     ],
     12: [
@@ -88,8 +88,8 @@
     ],
     15: [
       { q: '桥式整流（不加滤波）输出电压平均值约为？', o: ['0.45 U_2', '0.9 U_2', '1.2 U_2', '1.414 U_2'], a: 1, e: '正负半周都被利用，平均值约 0.9 U_2（U_2 是有效值）；半波整流只有 0.45 U_2。' },
-      { q: '滤波电容是怎样减小波动的？', o: ['把交流变成直流', '电压高时充电、电压低时放电给负载，填平鼓包', '降低电压', '限制电流'], a: 1, e: '电容像一个水箱：峰值附近被灌满，空档时慢慢放出来。' },
-      { q: '稳压管工作在哪个区？', o: ['正向导通区', '反向击穿区', '截止区', '饱和区'], a: 1, e: '稳压管反着接，工作在反向击穿区，电流变化很大而电压几乎不变。' },
+      { q: '滤波电容是怎样减小波动的？', o: ['把交流变成直流', '电压高时充电、电压低时放电给负载，填平鼓包', '降低电压', $t('限制电流', 'quiz')], a: 1, e: '电容像一个水箱：峰值附近被灌满，空档时慢慢放出来。' },
+      { q: '稳压管工作在哪个区？', o: ['正向导通区', '反向击穿区', $t('截止区', 'quiz'), $t('饱和区', 'quiz')], a: 1, e: '稳压管反着接，工作在反向击穿区，电流变化很大而电压几乎不变。' },
       { q: '带运放的串联型稳压电路，U_Z = 6 V，R_1 = 5 kΩ，R_2 = 10 kΩ，输出约为？', o: ['6 V', '9 V', '12 V', '3 V'], a: 1, e: 'U_O = U_Z·(1 + R_1/R_2) = 6 × 1.5 = 9 V。' }
     ],
     16: [
@@ -104,7 +104,7 @@
       { q: '电源线杂散电感 100 nH，输出级 10 ns 内多拉 20 mA，电源脚上的毛刺主要来自哪里？', o: ['电阻 0.5 Ω 上的压降', '电感上的 L·di/dt，约 0.2 V', '运放的输入失调', '电源本身的纹波'], a: 1, e: 'L·di/dt = 100 nH × 2×10⁶ A/s = 0.2 V，而电阻只有 0.5 Ω × 20 mA = 10 mV。电流变化越快，电感顶出的电压越大。' },
       { q: '同一只 0.1 µF 去耦电容，贴着电源脚、离 3 cm、放在电源入口，毛刺从小到大的顺序是？', o: ['入口 < 3 cm < 贴着', '三者一样', '贴着（约 22 mV）< 3 cm（约 47 mV）< 入口（约 103 mV）', '3 cm < 贴着 < 入口'], a: 2, e: '电容和电源脚之间的连线也有电感，越远隔得越开：约 22 mV、47 mV、103 mV；没有电容是 210 mV。去耦电容要贴着电源脚。' },
       { q: '输入端串 R_in = 10 kΩ 加两只二极管，输入误接 30 V（夹在 12.7 V），R_in 里的电流约为？', o: ['1.73 mA', '3 mA', '12.7 mA', '17.3 mA'], a: 0, e: '多出来的电压落在 R_in 上：(30 − 12.7)/10 kΩ = 1.73 mA。R_in 短路了电流就不再受限。' },
-      { q: '100 nF 电缆直接接在增益 11 运放的输出上，阶跃响应冲过头约 38%，主要原因是？', o: ['电源电压不够', 'R_o 与 C_L 让环路相位裕度只剩约 33°', '增益太低', '输入电阻太大'], a: 1, e: '运放输出电阻 R_o = 50 Ω 和 C_L = 100 nF 形成约 31.8 kHz 的极点，反馈环多出相位滞后，相位裕度只剩约 33°。串 47 Ω 后回到约 74°，过冲约 1.9%。' },
+      { q: '100 nF 电缆直接接在增益 11 运放的输出上，阶跃响应冲过头约 38%，主要原因是？', o: [$t('电源电压不够', 'quiz'), 'R_o 与 C_L 让环路相位裕度只剩约 33°', '增益太低', $t('输入电阻太大', 'quiz')], a: 1, e: '运放输出电阻 R_o = 50 Ω 和 C_L = 100 nF 形成约 31.8 kHz 的极点，反馈环多出相位滞后，相位裕度只剩约 33°。串 47 Ω 后回到约 74°，过冲约 1.9%。' },
       { q: '"输出串一只 47 Ω 隔离电阻会降低增益，所以不能用。"这句话对吗？', o: ['对，增益会降一半', '只对一半：电容负载没有直流电流，直流增益几乎不变；高频才会被 R_iso·C_L 低通削弱（转折约 33.9 kHz）', '对，而且过冲会更大', '不对，串电阻会让增益变大'], a: 1, e: '电缆电容不取直流电流，R_iso 上没有压降；1 kHz 只衰减约 0.04%。相位裕度却从约 33° 恢复到约 74°。' },
       { q: '+5 V 单电源、2.5 V 偏置、增益 11。普通运放（输出离轨 1.5 V）能不削顶的最大输入幅度是？', o: ['223 mV', '91 mV', '0.2 V', '2.5 V'], a: 1, e: '输出只能在 1.5 ~ 3.5 V 之间，围绕 2.5 V 只有 ±1.0 V，最大输入 = 1.0/11 ≈ 91 mV。轨到轨运放 ±2.45 V，最大约 223 mV。偏置只让输出有了中点，摆幅仍受运放限制。' }
     ],
@@ -115,7 +115,7 @@
       { q: '探头的接地夹用约 100 nH 的长引线，量一个干净的阶跃，主要会看到什么？', o: ['没有任何变化', '边沿后面有振铃（约 130 MHz，过冲约 36%），是测量引入的假象', '边沿变得更陡', '直流电平整体抬高'], a: 1, e: '长引线的电感 100 nH 和探头电容 15 pF、回路电阻 50 Ω 串成 RLC：f₀ = 130 MHz，阻尼比 0.31，过冲约 36%。换弹簧接地针（10 nH）阻尼比约 0.97，几乎不振铃。' },
       { q: '一台 100 MHz 示波器看真实上升时间 5 ns 的边沿，显示值最接近？', o: ['5 ns', '约 6.1 ns', '约 8.5 ns', '约 3.5 ns'], a: 1, e: '示波器自身 t_r = 0.35/100 MHz = 3.5 ns，显示 = √(5² + 3.5²) = 6.1 ns，偏大 22%。要量得准，带宽应取信号最高频率成分（约 70 MHz）的 3 ~ 5 倍，即 210 ~ 350 MHz。' },
       { q: '5 V 直流上叠着 50 mV 峰峰值的纹波，想用 10 mV/格看清纹波，应该怎么做？', o: ['DC 耦合，直接放大到 10 mV/格', '用 AC 耦合，纹波占 5 格', '把触发电平调高', '换 ×1 探头'], a: 1, e: 'DC 耦合 10 mV/格时，5 V 直流 = 500 格，波形飞出屏幕；AC 耦合把直流挡住，50 mV ÷ 10 mV = 5 格。代价是几 Hz 以下的低频成分也被衰减。' },
-      { q: '一块共射放大板输出信号很小，量得 V_CC = 12 V、U_B ≈ 2.3 V、U_E ≈ 1.6 V、U_C ≈ 7.3 V，最可能的毛病是？', o: ['电源没电', 'R_b1 开路', 'C_e 开路（增益从约 −159 掉到约 −2.9）', '三极管截止'], a: 2, e: '电源和静态工作点都正常，说明直流没问题；只有信号通路出了毛病。C_e 开路后 R_e 对信号起负反馈，增益约 −βR_c/(r_be + (1+β)R_e) ≈ −2.9。分级排查：先电源，再静态，再看信号。' }
+      { q: '一块共射放大板输出信号很小，量得 V_CC = 12 V、U_B ≈ 2.3 V、U_E ≈ 1.6 V、U_C ≈ 7.3 V，最可能的毛病是？', o: [$t('电源没电', 'quiz'), $t('R_b1 开路', 'quiz'), 'C_e 开路（增益从约 −159 掉到约 −2.9）', '三极管截止'], a: 2, e: '电源和静态工作点都正常，说明直流没问题；只有信号通路出了毛病。C_e 开路后 R_e 对信号起负反馈，增益约 −βR_c/(r_be + (1+β)R_e) ≈ −2.9。分级排查：先电源，再静态，再看信号。' }
     ],
     19: [
       { q: '称重传感器满量程 10 mV，直接接 12 位、0–3.3 V 的 ADC（不放大），满量程时码值大约是？', o: ['4095', '约 12', '约 120', '0'], a: 1, e: '1 LSB = 3.3 V/4096 ≈ 0.806 mV，10 mV ÷ 0.806 mV ≈ 12.4，占量程 0.30%。5 kg 的秤每个码约 400 g，连一个苹果都分辨不出来。' },
@@ -133,7 +133,8 @@
   const css = document.createElement('style');
   css.textContent = `
   .qbtns{display:flex;gap:6px;margin-left:8px}
-  .qbtns button{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 11px;min-height:36px;cursor:pointer;font-size:13px;color:var(--ink);white-space:nowrap}
+  .qbtns a{display:inline-flex;align-items:center;text-decoration:none}
+  .qbtns button,.qbtns a{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 11px;min-height:36px;cursor:pointer;font-size:13px;color:var(--ink);white-space:nowrap}
   #qbox{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(20,16,12,.35)}
   #qbox .qp{width:min(640px,92vw);max-height:86vh;overflow:auto;background:var(--panel,#fffaf2);color:var(--ink);border-radius:16px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25);font-size:15px;line-height:1.65}
   #qbox h2{margin:0 0 4px;font-size:19px}#qbox .qsub{color:var(--mut,#7a6f63);font-size:13px;margin-bottom:12px}
@@ -154,6 +155,7 @@
   #qbox .pa{margin-top:6px;padding:8px 12px;border-left:3px solid #15803d;background:rgba(21,128,61,.07);border-radius:6px;font-size:14px}
   #qbox .pa[hidden]{display:none}
   #qbox .prv{border:1.5px solid var(--line,#e5dccd);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;min-height:36px;font:inherit;font-size:13.5px;cursor:pointer}
+  #qbox .pmore{margin:18px 0 4px;font-weight:700}#qbox .pmore a{color:#1f5fe0}
   #qbox .psrc{font-size:12px;color:var(--mut,#7a6f63);margin-top:8px}`;
   document.head.appendChild(css);
   const box = document.createElement('div'); box.id = 'qbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
@@ -166,24 +168,23 @@
 
   /* 三题渐隐：示范（全给）→ 抹掉最后一步 → 完全独立；软核换成水的说法，数字相同 */
   function practice(ch) {
-    const pr = window.Practice && Practice[ch]; if (!pr) return '';
+    const pr = window.Practice && I18N.deep(Practice[ch]); if (!pr) return '';
     let soft = false; try { soft = JSON.parse(localStorage.getItem('coaster2.level')) === 'easy'; } catch (e) { }
-    const K = ['w', 'f', 'n'], T = ['先看别人算', '自己补最后一步', '完全自己算'];
+    const K = ['w', 'f', 'n'], T = [$t('先看别人算'), $t('自己补最后一步'), $t('完全自己算')];
     const it = pr.items.map(x => soft && x.S ? Object.assign({}, x, x.S) : x);
     const li = (a, from) => '<ol start="' + (from || 1) + '">' + a.map(s => '<li>' + s + '</li>').join('') + '</ol>';
-    const open = soft ? '<details class="pr"><summary style="cursor:pointer;font-weight:600;padding:6px 0">想算一算再点开：' + pr.t + '</summary><h3>' : '<div class="pr"><h3>';
+    const open = soft ? $t`<details class="pr"><summary style="cursor:pointer;font-weight:600;padding:6px 0">想算一算再点开：${pr.t}</summary><h3>` : '<div class="pr"><h3>';
     const close = soft ? '</details>' : '</div>';
-    return open + '算一算：' + pr.t + '（三步渐隐）</h3><div class="qsub">第 1 题完整算给你看；第 2 题只留最后一步给你；第 3 题全部自己算。每一步先在纸上写，再点按钮对答案。</div>' +
-      it.map((x, i) => '<div class="pi" data-k="' + K[i] + '"><span class="pt">' + (i + 1) + '</span><b>' + T[i] + '</b><div>' + x.q + '</div>' +
-        (i === 0 ? li(x.steps) + '<div class="pa">' + x.a + '</div>'
-          : i === 1 ? li(x.steps) + '<button type="button" class="prv">看最后一步</button><div class="pa" hidden>' + li([x.last], x.steps.length + 1) + x.a + '</div>'
-            : '<button type="button" class="prv">看解答</button><div class="pa" hidden>' + li(x.steps) + x.a + '</div>')
-        + '</div>').join('') + (pr.src ? '<div class="psrc">' + pr.src + '</div>' : '') + close;
+    return $t`${open}算一算：${pr.t}（三步渐隐）</h3><div class="qsub">第 1 题完整算给你看；第 2 题只留最后一步给你；第 3 题全部自己算。每一步先在纸上写，再点按钮对答案。</div>${it.map((x, i) => `<div class="pi" data-k="${K[i]}"><span class="pt">${i + 1}</span><b>${T[i]}</b><div>${x.q}</div>${i === 0 ? li(x.steps) + '<div class="pa">' + x.a + '</div>'
+          : i === 1 ? $t`${li(x.steps)}<button type="button" class="prv">看最后一步</button><div class="pa" hidden>${li([x.last], x.steps.length + 1)}${x.a}</div>`
+            : $t`<button type="button" class="prv">看解答</button><div class="pa" hidden>${li(x.steps)}${x.a}</div>`}</div>`).join('')}${pr.src ? '<div class="psrc">' + pr.src + '</div>' : ''}${close}`;
   }
+  /* 分级习题在单独的习题册里（drill/），和这里一章对一章 */
+  const book = ch => I18N.link('drill/index.html#ch' + ch);
+  const more = ch => `<p class="pmore"><a href="${book(ch)}">${$t('还想多练？去习题册：这一章有分级习题和逐步解答 →')}</a></p>`;
   function quiz(ch, name) {
-    const qs = Q[ch] || []; let right = 0, done = 0;
-    P.innerHTML = `<button class="qx" aria-label="关闭">×</button><h2>第 ${ch} 章小测验：${name}</h2><div class="qsub">点选你认为对的答案，马上就能看到解析。蓝色的词可以点开看解释。</div>` +
-      qs.map((x, i) => `<div class="qq" data-i="${i}"><b>${i + 1}. ${x.q}</b>${x.o.map((o, j) => `<button type="button" class="qo" data-j="${j}">${o}</button>`).join('')}<div class="qe">${x.e}</div></div>`).join('') + '<div class="score"></div>' + practice(ch);
+    const qs = I18N.deep(Q[ch] || []); let right = 0, done = 0;
+    P.innerHTML = $t`<button class="qx" aria-label="关闭">×</button><h2>第 ${ch} 章小测验：${name}</h2><div class="qsub">点选你认为对的答案，马上就能看到解析。蓝色的词可以点开看解释。</div>${qs.map((x, i) => `<div class="qq" data-i="${i}"><b>${i + 1}. ${x.q}</b>${x.o.map((o, j) => `<button type="button" class="qo" data-j="${j}">${o}</button>`).join('')}<div class="qe">${x.e}</div></div>`).join('')}<div class="score"></div>${practice(ch)}` + more(ch);
     P.querySelectorAll('.pr .prv').forEach(b => b.addEventListener('click', () => { b.nextElementSibling.hidden = false; b.hidden = true; link(b.nextElementSibling); }));
     P.querySelectorAll('.pr .pi').forEach(d => link(d.querySelector('div')));
     P.querySelectorAll('.qq').forEach(d => {
@@ -192,16 +193,15 @@
         const b = e.target.closest('.qo'); if (!b || d.dataset.done) return; d.dataset.done = 1; done++;
         const x = qs[+d.dataset.i], j = +b.dataset.j; if (j === x.a) right++;
         b.dataset.s = j === x.a ? 'ok' : 'no'; d.querySelectorAll('.qo')[x.a].dataset.s = 'ok'; d.querySelector('.qe').style.display = 'block';
-        if (done === qs.length) P.querySelector('.score').textContent = `答对 ${right} / ${qs.length}` + (right === qs.length ? ' —— 全对！' : '。错的题可以回到对应的步骤再看一遍。');
+        if (done === qs.length) P.querySelector('.score').textContent = $t`答对 ${right} / ${qs.length}${right === qs.length ? $t(' —— 全对！') : $t('。错的题可以回到对应的步骤再看一遍。')}`;
       });
     });
     box.style.display = 'flex'; P.scrollTop = 0;
   }
   function index(ch) {
     const G = (window.Gloss && Gloss.entries) || [];
-    const items = G.map((e, i) => ({ e, i })).filter(x => !x.e.ch || x.e.ch.includes(ch)).sort((a, b) => a.e.t.localeCompare(b.e.t, 'zh-Hans-CN'));
-    P.innerHTML = `<button class="qx" aria-label="关闭">×</button><h2>术语表（${items.length} 条）</h2><div class="qsub">按拼音排序。输入几个字可以筛选；点一条展开解释，解释里的蓝色词还能继续点。</div><input type="search" placeholder="搜索：比如 反馈、Q 点、稳压…" aria-label="搜索术语">` +
-      items.map(x => `<div class="gi" data-k="${(x.e.t + ' ' + x.e.k.join(' ')).toLowerCase()}"><b>${x.e.t}</b><div class="gd">${x.e.d}</div></div>`).join('');
+    const items = G.map((e, i) => ({ e, i })).filter(x => !x.e.ch || x.e.ch.includes(ch)).sort((a, b) => a.e.t.localeCompare(b.e.t, document.documentElement.lang));
+    P.innerHTML = $t`<button class="qx" aria-label="关闭">×</button><h2>术语表（${items.length} 条）</h2><div class="qsub">按拼音排序。输入几个字可以筛选；点一条展开解释，解释里的蓝色词还能继续点。</div><input type="search" placeholder="搜索：比如 反馈、Q 点、稳压…" aria-label="搜索术语">${items.map(x => `<div class="gi" data-k="${(x.e.t + ' ' + x.e.k.join(' ')).toLowerCase()}"><b>${x.e.t}</b><div class="gd">${x.e.d}</div></div>`).join('')}`;
     const inp = P.querySelector('input');
     inp.addEventListener('input', () => { const v = inp.value.trim().toLowerCase(); P.querySelectorAll('.gi').forEach(g => g.style.display = !v || g.dataset.k.includes(v) ? '' : 'none'); });
     P.querySelectorAll('.gi').forEach(g => g.addEventListener('click', e => { if (e.target.closest('.term')) return; if (g.hasAttribute('open')) g.removeAttribute('open'); else { g.setAttribute('open', ''); const d = g.querySelector('.gd'); if (!d.dataset.l) { d.dataset.l = 1; link(d); } } }));
@@ -211,7 +211,7 @@
     mount(ch, name) {
       const secs = document.getElementById('secs'); if (!secs || document.querySelector('.qbtns')) return;
       const w = document.createElement('div'); w.className = 'qbtns';
-      w.innerHTML = (Q[ch] ? '<button type="button" data-q="1">本章小测验</button>' : '') + '<button type="button" data-g="1">术语表</button>';
+      w.innerHTML = $t`${(Q[ch] ? $t('<button type="button" data-q="1">本章小测验</button>') : '')}<button type="button" data-g="1">术语表</button>` + `<a href="${book(ch)}">${$t('习题册')}</a>`;
       secs.after(w);
       w.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.q) quiz(ch, name); else index(ch); });
     },

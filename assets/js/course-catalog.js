@@ -14,7 +14,7 @@
 
   var match = /^(zh|en|de)/i.exec((document.documentElement.lang || 'zh').toLowerCase());
   var lang = match ? match[1].toLowerCase() : 'zh';
-  var TONES = { blue: 1, red: 1, gold: 1, ink: 1 };
+  var TONES = { blue: 1, red: 1, gold: 1, ink: 1, teal: 1, violet: 1 };
   var ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
   function el(tag, className, text) {
@@ -47,7 +47,8 @@
     card.appendChild(list);
 
     var linkEl = el('a', 'go');
-    linkEl.setAttribute('href', '../' + path);
+    /* 课程页面三种语言共用一份，语言写在网址里 */
+    linkEl.setAttribute('href', '../' + path + (lang === 'zh' ? '' : '?lang=' + lang));
     linkEl.appendChild(el('span', '', String(text.cta || text.title)));
     var arrow = el('span', 'arrow', '\u2192');
     arrow.setAttribute('aria-hidden', 'true');

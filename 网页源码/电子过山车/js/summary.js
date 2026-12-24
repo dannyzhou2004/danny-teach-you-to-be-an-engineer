@@ -19,9 +19,9 @@
     ] },
     3: { t: 'MOS 管：用电场开一条沟道', f: [
       { k: 'np', t: 'N–P–N 不通', d: '两块 N 中间夹 P，背靠背两个结', s: '两座台子夹一座高台' },
-      { k: 'gate', t: '栅极 + 绝缘层', d: '隔着玻璃加电压，栅极不取电流', s: '电磁铁隔空吸', f: 'I_G = 0' },
+      { k: 'gate', t: '栅极 + 绝缘层', d: '隔着玻璃加电压，栅极不取电流', s: $t('电磁铁隔空吸', 'summary'), f: 'I_G = 0' },
       { k: 'chan', t: '沟道（反型层）', d: '栅压超过阈值，吸出一层电子把两边连通', s: '高台被吸下，弹珠铺成河', f: 'U_GS > U_th' },
-      { k: 'pinch', t: '预夹断 → 恒流', d: 'U_DS 大到漏端变"瀑布"，电流不再随 U_DS 涨', s: '河尾变瀑布', f: 'I_D = K(U_GS − U_th)²' },
+      { k: 'pinch', t: '预夹断 → 恒流', d: 'U_DS 大到漏端变"瀑布"，电流不再随 U_DS 涨', s: $t('河尾变瀑布', 'summary'), f: 'I_D = K(U_GS − U_th)²' },
       { k: 'amp', t: '放大', d: '栅压晃一点，漏极电流跟着晃', f: 'g_m = 2K(U_GS − U_th)' }
     ] },
     4: { t: '共射放大电路是怎么长出来的', f: [
@@ -33,7 +33,7 @@
     ] },
     5: { t: 'Q 点稳定：分压偏置', f: [
       { k: 'q', t: '固定偏置怕换管、怕热', d: 'β 翻倍、升温 → I_C 跟着跑，甚至饱和' },
-      { k: 'fb', t: '加 R_e', d: 'I_C 一大，U_E 抬高，U_BE 变小，把 I_C 拉回来（负反馈）', f: 'I_C ≈ (U_B − 0.7)/R_e' },
+      { k: 'fb', t: $t('加 R_e', 'summary'), d: 'I_C 一大，U_E 抬高，U_BE 变小，把 I_C 拉回来（负反馈）', f: 'I_C ≈ (U_B − 0.7)/R_e' },
       { k: 'div', t: 'R_b1、R_b2 钉住 U_B', d: '分压比基极电流大得多，U_B 几乎不动', f: 'U_B ≈ V_CC·R_b2/(R_b1 + R_b2)' },
       { k: 'cap', t: 'C_e 旁路', d: '直流照样稳，交流绕过 R_e，放大倍数回来', f: 'A_u ≈ −R_L′/R_e → −β·R_L′/r_be' }
     ] },
@@ -52,7 +52,7 @@
     8: { t: '集成运放：几级拼成一个三角形', f: [
       { k: 'mirror', t: '电流镜', d: '一只管子定电流，另一只照抄', s: '共用一根手柄的两个水龙头' },
       { k: 'act', t: '有源负载', d: '电流源当 R_c：增益大、又不饱和', f: 'A_u ≈ −1500' },
-      { k: 'opa', t: '差分输入 + 中间级 + 输出级', d: '缩成一个三角形：运放', s: '超级阀门' },
+      { k: 'opa', t: '差分输入 + 中间级 + 输出级', d: '缩成一个三角形：运放', s: $t('超级阀门', 'summary') },
       { k: 'vtc', t: '开环只有 ±0.1 mV 线性区', d: '必须接反馈才能用', f: 'u_O = A_od(u_P − u_N)' }
     ] },
     9: { t: '频率响应：两头都会掉', f: [
@@ -70,7 +70,7 @@
       { k: 'osc', t: '延迟太多 = 自激', d: '相移转了半圈，负反馈变正反馈；补偿后停振' }
     ] },
     11: { t: '运算电路：虚短 + 虚断', f: [
-      { k: 'inv', t: '反相比例', d: '输入电流全部流过 R_f', f: 'u_O = −(R_f/R_1)·u_I' },
+      { k: 'inv', t: $t('反相比例', 'summary'), d: '输入电流全部流过 R_f', f: 'u_O = −(R_f/R_1)·u_I' },
       { k: 'vg', t: '虚短、虚断、虚地', d: '负反馈下 u_P ≈ u_N，输入端不取电流' },
       { k: 'sum', t: '求和、减法', d: '几路电流在虚地处相加', f: 'u_O = −R_f(u_1/R_1 + u_2/R_2)' },
       { k: 'int', t: '积分 / 微分', d: '电容换进来：方波 → 三角波，三角波 → 方波', f: 'u_O = −(1/RC)∫u_I dt' }
@@ -84,7 +84,7 @@
     ] },
     13: { t: '振荡与比较器：故意用正反馈', f: [
       { k: 'cmp', t: '比较器', d: '开环运放：输入过门限，输出翻到一边' },
-      { k: 'hys', t: '滞回比较器', d: '正反馈给出两个门限，干扰不再让输出乱跳' },
+      { k: 'hys', t: $t('滞回比较器', 'summary'), d: '正反馈给出两个门限，干扰不再让输出乱跳' },
       { k: 'sq', t: '方波 / 三角波发生器', d: '滞回比较器 + RC（或积分器）自己翻来翻去' },
       { k: 'wien', t: '文氏桥', d: '正反馈在 f_0 处 1/3，放大 3 倍刚好起振', f: 'f_0 = 1/(2πRC)，A ≥ 3' },
       { k: 'amp', t: '稳幅', d: '二极管让幅度大时增益自动降到 3' }
@@ -93,14 +93,14 @@
       { k: 'spk', t: '喇叭要大电流', d: '电压放大器带不动 8 Ω' },
       { k: 'a', t: '甲类', d: '静态电流大，不响也发烫', f: 'η 很低' },
       { k: 'pp', t: '乙类推挽', d: '两只管子轮流上，静态不耗电', f: 'η_max = π/4 ≈ 78.5%' },
-      { k: 'cross', t: '交越失真', d: '过零附近两只都没导通', s: '交接时两人手都松开' },
+      { k: 'cross', t: $t('交越失真', 'summary'), d: '过零附近两只都没导通', s: '交接时两人手都松开' },
       { k: 'ab', t: '甲乙类', d: '两只二极管预先偏置，交接不断', f: '静态约 17 mA' }
     ] },
     15: { t: '直流电源：从插座到稳定的直流', f: [
       { k: 'ac', t: '变压', d: '220 V 交流降到合适的峰值' },
-      { k: 'rect', t: '整流', d: '二极管让负半周也朝一个方向', f: 'U_O(AV) ≈ 0.9·U_2（桥式）' },
+      { k: 'rect', t: $t('整流', 'summary'), d: '二极管让负半周也朝一个方向', f: 'U_O(AV) ≈ 0.9·U_2（桥式）' },
       { k: 'cap', t: '电容滤波', d: '在鼓包之间补水，纹波变小', f: '纹波 ≈ I_O/(2fC)' },
-      { k: 'zen', t: '稳压管', d: '电网变化时输出不动；电流大了带不动', s: '溢流阀' },
+      { k: 'zen', t: '稳压管', d: '电网变化时输出不动；电流大了带不动', s: $t('溢流阀', 'summary') },
       { k: 'reg', t: '串联型稳压', d: '调整管 + 误差放大，像三端稳压器 7805', f: 'U_O = U_Z(1 + R_1/R_2)' }
     ] },
     16: { t: 'MOS 共源放大：栅极不取电流，也要偏置', f: [
@@ -108,7 +108,7 @@
       { k: 'div', t: 'R_g1、R_g2 分压 + R_s', d: 'U_G 由分压定，U_GS = U_G − I_D·R_s；解平方律，舍去使 U_GS < U_th 的根', s: '两根细管分出水压，出口细管自动刹车', f: 'I_D = K(U_GS − U_th)²' },
       { k: 'q', t: 'Q 点在恒流区中间', d: 'I_D = 0.5 mA，U_GS = 3 V，U_D = 7 V，U_DS ≥ U_GS − U_th', f: 'U_G = V_DD·R_g2/(R_g1 + R_g2)' },
       { k: 'amp', t: '跨导 g_m 与放大倍数', d: 'g_m = 2K(U_GS − U_th) = 1 mS；有 C_s：A_u = −g_m R_d = −10，去掉 C_s 只剩 −3.3', s: '吸力多一点，流量多多少', f: 'A_u = −g_m R_d' },
-      { k: 'buf', t: '输入电阻大', d: 'R_i = R_g1 ∥ R_g2 = 66.7 kΩ，比共射（约 1.3 kΩ）大得多；选讲共漏：A_u ≈ 0.67，输出电阻小', f: 'R_i = R_g1 ∥ R_g2' }
+      { k: 'buf', t: $t('输入电阻大', 'summary'), d: 'R_i = R_g1 ∥ R_g2 = 66.7 kΩ，比共射（约 1.3 kΩ）大得多；选讲共漏：A_u ≈ 0.67，输出电阻小', f: 'R_i = R_g1 ∥ R_g2' }
     ] },
     17: { t: '运放的实际使用：纸上算对，板上还要补四个细节', f: [
       { k: 'amp', t: '标准电路', d: '同相放大器 R_f = 10 kΩ、R_1 = 1 kΩ：增益 11，0.2 V 输入 → 2.2 V 输出，闭环带宽约 GBW/11 = 91 kHz', s: '回流细管定下放大 11 倍', f: 'A = 1 + R_f/R_1' },
@@ -145,43 +145,58 @@
   const ic = k => ICON[k] || '';   // 没有专门图标的帧就不画，免得出现没意义的空圈
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const sup = s => esc(s).replace(/\^\{([^}]*)\}/g, '<tspan baseline-shift="super" font-size="10">$1</tspan>');
-  /* 按宽度把中文折行（每行约 n 个字） */
-  const wrapT = (s, n) => { const out = []; let cur = ''; for (const ch of String(s)) { cur += ch; if (cur.length >= n && /[，、；：。 ）)]/.test(ch)) { out.push(cur); cur = ''; } else if (cur.length >= n + 4) { out.push(cur); cur = ''; } } if (cur) out.push(cur); return out; };
+  /* 折行：中文按字数，英文、德文按单词 */
+  const wrapT = (s, n) => {
+    const str = String(s);
+    if (/\s/.test(str) && !/[\u4e00-\u9fff]/.test(str)) {
+      const out = []; let cur = '';
+      for (const w of str.split(/\s+/)) { if (!w) continue; if (!cur) cur = w; else if ((cur + ' ' + w).length > 26) { out.push(cur); cur = w; } else cur += ' ' + w; }
+      if (cur) out.push(cur); return out;
+    }
+    const out = []; let cur = ''; for (const ch of str) { cur += ch; if (cur.length >= n && /[，、；：。 ）)]/.test(ch)) { out.push(cur); cur = ''; } else if (cur.length >= n + 4) { out.push(cur); cur = ''; } } if (cur) out.push(cur); return out;
+  };
+  const wrapBy = (s, max) => { const str = String(s); if (/[\u4e00-\u9fff]/.test(str)) return [str]; const out = []; let cur = ''; for (const w of str.split(/\s+/)) { if (!w) continue; if (!cur) { } else if ((cur + ' ' + w).length <= max) { cur += ' ' + w; continue; } else { out.push(cur); cur = ''; } if (w.length > max) { const parts = Math.ceil(w.length / (max - 1)); let at = 0; for (let k = 0; k < parts; k++) { const sz = Math.ceil((w.length - at) / (parts - k)); const chunk = w.slice(at, at + sz); at += sz; if (k < parts - 1) out.push(chunk + '-'); else cur = chunk; } } else cur = w; } if (cur) out.push(cur); return out.length ? out : ['']; };
   function svg(ch, soft) {
-    const c = D[ch]; if (!c) return '';
-    const n = c.f.length, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), W = 220, H = soft ? 130 : 170, gx = 46, gy = 40;
-    const w = cols * W + (cols - 1) * gx + 20, h = rows * H + (rows - 1) * gy + 60;
-    let g = `<text x="${w / 2}" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">${esc(c.t)}</text>`;
-    const pos = i => { const r = Math.floor(i / cols), cc = r % 2 ? cols - 1 - (i % cols) : i % cols; return [10 + cc * (W + gx), 50 + r * (H + gy)]; };   // 蛇形排列：第二行从右往左，箭头不交叉
+    const c = I18N.deep(D[ch]); if (!c) return '';
+    const W = 220, gx = 46, gy = 40;
+    const lines = c.f.map(fr => wrapT(soft && fr.s ? fr.s : fr.d, 14));
+    const titleLines = c.f.map(fr => wrapBy(fr.t, Math.max(8, Math.floor((W - 42 - 66) / 8.4))));
+    const maxL = Math.max(...lines.map(l => l.length));
+    const maxTL = Math.max(...titleLines.map(l => l.length));
+    const n = c.f.length, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), H = (soft ? 130 : 170) + Math.max(0, maxL - 4) * 20 + Math.max(0, maxTL - 1) * 19;
+    const w = cols * W + (cols - 1) * gx + 20;
+    const chLines = wrapBy(c.t, Math.max(12, Math.floor((w - 24) / 11.2)));
+    const topExtra = (chLines.length - 1) * 26;
+    const h = rows * H + (rows - 1) * gy + 60 + topExtra;
+    let g = chLines.map((ln, j) => `<text x="${w / 2}" y="${30 + j * 26}" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">${esc(ln)}</text>`).join('');
+    const pos = i => { const r = Math.floor(i / cols), cc = r % 2 ? cols - 1 - (i % cols) : i % cols; return [10 + cc * (W + gx), 50 + topExtra + r * (H + gy)]; };   // 蛇形排列：第二行从右往左，箭头不交叉
     c.f.forEach((fr, i) => {
       const [x, y] = pos(i);
       g += `<g transform="translate(${x},${y})"><rect width="${W}" height="${H}" rx="12" fill="var(--sumbg,#fffdf8)" stroke="currentColor" stroke-opacity=".25"/>`;
       g += `<circle cx="22" cy="22" r="13" fill="#1f5fe0"/><text x="22" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${i + 1}</text>`;
       g += `<g transform="translate(${W - 34},24)" fill="currentColor" color="currentColor">${ic(fr.k)}</g>`;
-      g += `<text x="42" y="28" font-size="15" font-weight="800" fill="currentColor">${esc(fr.t)}</text>`;
-      wrapT(soft && fr.s ? fr.s : fr.d, 14).slice(0, 4).forEach((ln, j) => { g += `<text x="14" y="${58 + j * 20}" font-size="13.5" fill="currentColor" fill-opacity=".85">${esc(ln)}</text>`; });
-      if (fr.f && !soft) g += `<rect x="10" y="${H - 38}" width="${W - 20}" height="28" rx="6" fill="#1f5fe0" fill-opacity=".09"/><text x="${W / 2}" y="${H - 19}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1f5fe0">${sup(fr.f)}</text>`;
+      titleLines[i].forEach((ln, j) => { g += `<text x="42" y="${28 + j * 18}" font-size="15" font-weight="800" fill="currentColor">${esc(ln)}</text>`; });
+      lines[i].forEach((ln, j) => { g += `<text x="14" y="${58 + (titleLines[i].length - 1) * 18 + j * 20}" font-size="13.5" fill="currentColor" fill-opacity=".85">${esc(ln)}</text>`; });
+      if (fr.f && !soft) { const fsz = fr.f.length > 30 ? 10.5 : fr.f.length > 24 ? 12 : 13.5; g += `<rect x="10" y="${H - 38}" width="${W - 20}" height="28" rx="6" fill="#1f5fe0" fill-opacity=".09"/><text x="${W / 2}" y="${H - 19}" text-anchor="middle" font-size="${fsz}" font-weight="700" fill="#1f5fe0">${sup(fr.f)}</text>`; }
       g += '</g>';
       if (i < n - 1) { const [x2, y2] = pos(i + 1); let a, b;
         if (y2 === y) { const dir = x2 > x ? 1 : -1; a = [dir > 0 ? x + W + 4 : x - 4, y + H / 2]; b = [dir > 0 ? x2 - 6 : x2 + W + 6, y2 + H / 2]; }
         else { a = [x + W / 2, y + H + 4]; b = [x2 + W / 2, y2 - 6]; }
         g += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#c2410c" stroke-width="3" marker-end="url(#sumArr)"/>`; }
     });
-    return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(c.t)}：本章总结图"><defs><marker id="sumArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#c2410c"/></marker></defs>${g}</svg>`;
+    return $t`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(c.t)}：本章总结图"><defs><marker id="sumArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#c2410c"/></marker></defs>${g}</svg>`;
   }
   /* 软核比喻对照表（数据在 analogy.js）：每个比喻对应真实里的什么、在哪类问题上会推错 */
   function analogy(ch, soft) {
-    const a = window.Analogy && Analogy[ch]; if (!a) return '';
-    return '<details class="sumana"' + (soft ? ' open' : '') + '><summary>软核的比喻对照表：每个比喻在哪里会推错</summary><p class="sab">' + esc(a.base) + '</p>' +
-      '<table><tr><th>比喻里的</th><th>真实里是</th><th>用它推理时，在哪类问题上会推错</th></tr>' + a.rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>').join('') + '</table>' +
-      (a.second ? '<p class="sab"><b>换一个比喻：</b></p><table><tr><th>第二个比喻</th><th>适合讲</th><th>不适合讲</th></tr>' + a.second.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>').join('') + '</table>' : '') + '</details>';
+    const a = window.Analogy && I18N.deep(Analogy[ch]); if (!a) return '';
+    return $t`<details class="sumana"${soft ? ' open' : ''}><summary>软核的比喻对照表：每个比喻在哪里会推错</summary><p class="sab">${esc(a.base)}</p><table><tr><th>比喻里的</th><th>真实里是</th><th>用它推理时，在哪类问题上会推错</th></tr>${a.rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>').join('')}</table>${a.second ? $t`<p class="sab"><b>换一个比喻：</b></p><table><tr><th>第二个比喻</th><th>适合讲</th><th>不适合讲</th></tr>${a.second.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>').join('')}</table>` : ''}</details>`;
   }
   function open(ch, soft) {
     let box = document.getElementById('sumBox');
-    if (!box) { box = document.createElement('div'); box.id = 'sumBox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '本章总结图'); document.body.appendChild(box);
+    if (!box) { box = document.createElement('div'); box.id = 'sumBox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', $t('本章总结图')); document.body.appendChild(box);
       box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-x]')) box.hidden = true; });
       addEventListener('keydown', e => { if (e.key === 'Escape') box.hidden = true; }); }
-    box.innerHTML = `<div class="sumin"><button type="button" class="sumx" data-x aria-label="关闭">×</button><div class="sumk">本章总结图 · 第 ${ch} 章${soft ? '（软核说法）' : ''}　按顺序看 1 → ${D[ch] ? D[ch].f.length : ''}，每一格回答了上一格留下的问题</div>${svg(ch, soft)}${analogy(ch, soft)}<p class="sumt">试着合上这张图，自己从 1 讲到最后一格：每一步为什么要它、它解决了什么。讲不下去的那一格，回去看对应的步骤。</p></div>`;
+    box.innerHTML = $t`<div class="sumin"><button type="button" class="sumx" data-x aria-label="关闭">×</button><div class="sumk">本章总结图 · 第 ${ch} 章${soft ? $t('（软核说法）') : ''}　按顺序看 1 → ${D[ch] ? D[ch].f.length : ''}，每一格回答了上一格留下的问题</div>${svg(ch, soft)}${analogy(ch, soft)}<p class="sumt">试着合上这张图，自己从 1 讲到最后一格：每一步为什么要它、它解决了什么。讲不下去的那一格，回去看对应的步骤。</p></div>`;
     box.hidden = false;
   }
   window.Summary = { open, svg, has: ch => !!D[ch] };

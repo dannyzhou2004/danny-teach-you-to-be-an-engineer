@@ -3,12 +3,12 @@ App.def('ch1', root => {
   M3D.mount(document.getElementById('m3-ch1'), 'dev');
   const C = U.C, SC = U.SC;
 
-  document.getElementById('t1').innerHTML = '<thead><tr><th>器件</th><th>怎么开通</th><th>怎么关断</th><th>典型电压等级</th><th>典型开关频率</th><th>常见用途</th></tr></thead><tbody>' + [
-    ['二极管 Diode', '不可控：正向电压到了就导通', '不可控：电流过零后关断', '到数 kV', '随电路', '整流、续流'],
-    ['晶闸管 Thyristor', '门极脉冲（之后自锁）', '<b>不能</b>用门极关断，等电流过零', '到 8 kV 以上', '电网频率 50 Hz', '大功率整流、高压直流输电、软起动器'],
-    ['MOSFET', '门极电压', '门极电压', 'Si 通常 ≤ 900 V；SiC 到 1.7 kV 以上', '几十 kHz 到 MHz', '开关电源、低压电机驱动、电动汽车（SiC）'],
-    ['IGBT', '门极电压', '门极电压', '600 V 到 6.5 kV', '几 kHz 到几十 kHz', '工业变频器、轨道牵引、电动汽车']
-  ].map(r => `<tr>${r.map((c, j) => j ? `<td>${c}</td>` : `<td><b>${c}</b></td>`).join('')}</tr>`).join('') + '</tbody>';
+  document.getElementById('t1').innerHTML = $t`<thead><tr><th>器件</th><th>怎么开通</th><th>怎么关断</th><th>典型电压等级</th><th>典型开关频率</th><th>常见用途</th></tr></thead><tbody>${[
+    [$t('二极管 Diode'), $t('不可控：正向电压到了就导通'), $t('不可控：电流过零后关断'), $t('到数 kV'), $t('随电路'), $t('整流、续流')],
+    [$t('晶闸管 Thyristor'), $t('门极脉冲（之后自锁）'), $t('<b>不能</b>用门极关断，等电流过零'), $t('到 8 kV 以上'), $t('电网频率 50 Hz'), $t('大功率整流、高压直流输电、软起动器')],
+    ['MOSFET', $t('门极电压'), $t('门极电压'), $t('Si 通常 ≤ 900 V；SiC 到 1.7 kV 以上'), $t('几十 kHz 到 MHz'), $t('开关电源、低压电机驱动、电动汽车（SiC）')],
+    ['IGBT', $t('门极电压'), $t('门极电压'), $t('600 V 到 6.5 kV'), $t('几 kHz 到几十 kHz'), $t('工业变频器、轨道牵引、电动汽车')]
+  ].map(r => `<tr>${r.map((c, j) => j ? `<td>${c}</td>` : `<td><b>${c}</b></td>`).join('')}</tr>`).join('')}</tbody>`;
   document.getElementById('t1').classList.add('stack');
 
   /* ---- (a) conduction ---- */
@@ -89,13 +89,13 @@ App.def('ch1', root => {
     ctx.save(); ctx.globalAlpha = 0.25; U.fillPath(ctx, F, p, C.red, 0); ctx.restore(); U.path(ctx, F, p, C.red, 1.6);
     U.path(ctx, F, u, C.gold, 2.4); U.path(ctx, F, i, C.blue, 2.4);
     F.unclip();
-    U.text(ctx, '开通', F.X(t), box.y + 10, C.mut, 'center', 13, 600); U.text(ctx, '关断', F.X(5 * t), box.y + 10, C.mut, 'center', 13, 600);
+    U.text(ctx, '开通', F.X(t), box.y + 10, C.mut, 'center', 13, 600); U.text(ctx, $t('关断', 'c1'), F.X(5 * t), box.y + 10, C.mut, 'center', 13, 600);
   });
   const pd = U.canvas(document.getElementById('p1d'), w => Math.max(220, Math.min(280, w * 0.6)), o => {
     const ctx = o.ctx, Ls = loss();
     const E2 = Ls.Eon + Ls.Eoff, ymax = U.nice(Math.max(Ls.Pc + E2 * 100e3, 20) * 1.05);
     const box = { x: 50, y: 14, w: o.w - 62, h: o.h - 40 };
-    const F = U.frame(ctx, box, { xr: [1e3, 100e3], yr: [0, ymax], xlog: true, xlabel: 'f_s / Hz'.replace('_s', 's'), ylabel: 'P / W', fx: v => U.eng(v, '') });
+    const F = U.frame(ctx, box, { xr: [1e3, 100e3], yr: [0, ymax], xlog: true, xlabel: 'f_s / Hz', ylabel: 'P / W', fx: v => U.eng(v, '') });
     const ps = [], pt = [];
     for (let e = 3; e <= 5.001; e += 0.02) { const f = Math.pow(10, e); ps.push([f, E2 * f]); pt.push([f, E2 * f + Ls.Pc]); }
     F.clip(); U.hline(ctx, F, Ls.Pc, C.blue, [6, 4], 2.2); U.path(ctx, F, ps, C.red, 2.2, [6, 4]); U.path(ctx, F, pt, C.ink, 2.8); F.unclip();
@@ -104,8 +104,8 @@ App.def('ch1', root => {
     U.text(ctx, '总损耗', box.x + box.w - 6, F.Y(E2 * 100e3 + Ls.Pc) + 14, C.ink, 'right', 13, 700);
     const Pt = Ls.Psw + Ls.Pc;
     U.stats(document.getElementById('r1c'), [
-      { v: U.eng(Ls.Eon, 'J'), l: '每次开通能量 E_on'.replace('E_on', 'Eon') },
-      { v: U.eng(Ls.Eoff, 'J'), l: '每次关断能量 E_off'.replace('E_off', 'Eoff') },
+      { v: U.eng(Ls.Eon, 'J'), l: '每次开通能量 E_on' },
+      { v: U.eng(Ls.Eoff, 'J'), l: '每次关断能量 E_off' },
       { v: Ls.Psw.toFixed(1) + ' W', l: '开关损耗', cls: 'hot' },
       { v: Ls.Pc.toFixed(1) + ' W', l: '导通损耗（D = 0.5）', cls: 'ok' },
       { v: (Ls.Psw / Pt * 100).toFixed(0) + ' %', l: '开关损耗占比' }

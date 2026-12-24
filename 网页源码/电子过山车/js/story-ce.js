@@ -22,8 +22,8 @@
     W.syncCircuit = sync;
     const LBL = () => W.labelIds();
     function amp() { const S = W.recent(1.6); if (!S) return null; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; S.forEach(s => { a = Math.min(a, s[1]); b = Math.max(b, s[1]); c = Math.min(c, s[2]); d = Math.max(d, s[2]); }); return { i: (b - a) / 2, o: (d - c) / 2 }; }
-    const qinfo = () => W.qpt ? `静态：I_BQ = <b>${fI(W.qpt.ib)}</b> · I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b>` : '';
-    const now = () => `此刻：U_B = <b>${(net.v('b') * 1000).toFixed(0)} mV</b> · I_C = <b>${fI(net.by.Q.ic)}</b> · U_C = <b>${fV(net.v('c'))}</b>`;
+    const qinfo = () => W.qpt ? $t`静态：I_BQ = <b>${fI(W.qpt.ib)}</b> · I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b>` : '';
+    const now = () => $t`此刻：U_B = <b>${(net.v('b') * 1000).toFixed(0)} mV</b> · I_C = <b>${fI(net.by.Q.ic)}</b> · U_C = <b>${fV(net.v('c'))}</b>`;
     const S = [];
 
     /* ================= A 先搭一半 ================= */
@@ -69,7 +69,7 @@
       hard: 'I_B = (V_BB − U_BE)/R_B，I_C = β·I_B，U_C = V_CC − I_C·R_C。<br>怎么来的：R_B 两端的电压是 V_BB 减去发射结的约 0.7 V，除以 R_B 就是基极电流；集电极电流是它的 β 倍；这股电流在 R_C 上的压降从 V_CC 里减掉，就是集电极电压。',
       mis: '三极管把电压"变大"了——能量全部来自 V_CC，三极管只是按基极的变化去"拧"集电极的电流。',
       labels: LBL(), enter() { setup({ P: { base: true, VK: 0.72 } }); P.isNew = 'VK'; },
-      tick(t) { P.VK = 0.72 + 0.26 * (0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (t - 1) / 9)))); sync(); W.info = `旋钮 V_BB = <b>${P.VK.toFixed(3)} V</b><br>` + now(); }
+      tick(t) { P.VK = 0.72 + 0.26 * (0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (t - 1) / 9)))); sync(); W.info = $t`旋钮 V_BB = <b>${P.VK.toFixed(3)} V</b><br>${now()}`; }
     });
     S.push({
       sec: 'A 先搭一半', title: '拧太少、拧太多都不行：Q 点放中间', cam: cams.scope,
@@ -84,7 +84,7 @@
       one: 'Q 点要停在负载线中间，上下都留出余量。', oneS: '平时把阀门开一半，上下都有余地。',
       next: '每次都要一个旋钮电源，太麻烦了。能省掉吗？',
       labels: LBL(), enter() { setup({ P: { base: true, VK: 0.6 }, view: { scope: 1, scopeMode: 'load' } }); },
-      tick(t) { const k = Math.min(1, Math.max(0, (t - 1) / 12)); P.VK = 0.6 + 0.8 * (0.5 - 0.5 * Math.cos(Math.PI * 2 * k)) ; if (t > 13) P.VK = 0.88; sync(); W.scopeDirty = true; const st = net.by.Q.ic < 1e-5 ? '截止' : net.v('c') < 0.3 ? '饱和' : '放大'; W.info = `旋钮 V_BB = <b>${P.VK.toFixed(2)} V</b> · ` + now() + ` · <b>${st}</b>`; }
+      tick(t) { const k = Math.min(1, Math.max(0, (t - 1) / 12)); P.VK = 0.6 + 0.8 * (0.5 - 0.5 * Math.cos(Math.PI * 2 * k)) ; if (t > 13) P.VK = 0.88; sync(); W.scopeDirty = true; const st = net.by.Q.ic < 1e-5 ? $t('截止') : net.v('c') < 0.3 ? $t('饱和') : $t('放大', 'story-ce'); W.info = $t`旋钮 V_BB = <b>${P.VK.toFixed(2)} V</b> · ${now()} · <b>${st}</b>`; }
     });
     S.push({
       sec: 'A 先搭一半', title: '省掉旋钮：R_B 直接接到 V_CC', cam: cams.board,
@@ -100,7 +100,7 @@
       next: '现在要放大真正的信号了，比如话筒的声音。',
       hard: 'I_BQ = (V_CC − U_BEQ)/R_B ≈ 11.3 V / 560 kΩ ≈ 20 µA。<br>怎么来的：基极被发射结钳在约 0.7 V，R_B 两端就是 12 − 0.7 = 11.3 V，用欧姆定律一除就是基极电流。',
       labels: LBL(), enter() { setup({ P: { base: true, VK: 0.88 } }); this.done = false; },
-      tick(t) { if (t > 2 && !this.done) { this.done = true; Object.assign(P, { knob: false, RB: 560e3 }); P.isNew = 'RB'; sync(); } W.info = (this.done ? '已改成：R_B = 560 kΩ 接 V_CC · ' : '旋钮供电中 · ') + qinfo(); }
+      tick(t) { if (t > 2 && !this.done) { this.done = true; Object.assign(P, { knob: false, RB: 560e3 }); P.isNew = 'RB'; sync(); } W.info = (this.done ? $t('已改成：R_B = 560 kΩ 接 V_CC · ') : $t('旋钮供电中 · ')) + qinfo(); }
     });
 
     /* ================= B 接上信号 ================= */
@@ -165,7 +165,7 @@
       one: 'A_u = −β·R_C / r_be，这里约 −230。', oneS: '放大倍数约 230 倍，方向相反。',
       next: '输出接上负载以后呢？',
       labels: LBL(), enter() { setup({ P: FINAL, view: { scope: 1 } }); },
-      tick() { const a = amp(), rbe = 0.02585 / Math.max(1e-9, W.qpt.ib), Au = P.bf * P.RC / rbe; W.info = `r_be ≈ ${(rbe / 1e3).toFixed(2)} kΩ · 公式 A_u ≈ <b>−${Au.toFixed(0)}</b>` + (a ? ` · 示波器量到 <b>−${(a.o / a.i).toFixed(0)}</b>` : ' · 正在测量…'); }
+      tick() { const a = amp(), rbe = 0.02585 / Math.max(1e-9, W.qpt.ib), Au = P.bf * P.RC / rbe; W.info = $t`r_be ≈ ${(rbe / 1e3).toFixed(2)} kΩ · 公式 A_u ≈ <b>−${Au.toFixed(0)}</b>${a ? $t` · 示波器量到 <b>−${(a.o / a.i).toFixed(0)}</b>` : $t(' · 正在测量…')}`; }
     });
     S.push({
       sec: 'C 放大倍数', title: '接上负载：放大倍数变小', g: { q: '输出端接上一个负载电阻 R_L。放大倍数会怎样？', o: ['变小', '不变：放大倍数是三极管自己的事', '变大'], a: 0, why: '对信号来说，R_L 和 R_C 是并联的：集电极电流的变化要分给两条路，换成的电压变化就小了，A_u = −β·(R_C∥R_L)/r_be。' }, cam: cams.scope,
@@ -180,7 +180,7 @@
       one: '带负载后 A_u = −β·(R_C ∥ R_L)/r_be，变小了。', oneS: '多一条泄水的路，输出晃得就小了。',
       next: 'Q 点放得不好会怎样？',
       labels: LBL(), enter() { setup({ P: FINAL, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 3 && !this.done) { this.done = true; P.loadOn = true; P.isNew = 'RL'; sync(); W.scope = []; } const a = amp(); W.info = (P.loadOn ? '已接 R_L = 3 kΩ' : '还没接负载') + (a ? ` · 量到 A_u ≈ <b>−${(a.o / a.i).toFixed(0)}</b>` : ''); }
+      tick(t) { if (t > 3 && !this.done) { this.done = true; P.loadOn = true; P.isNew = 'RL'; sync(); W.scope = []; } const a = amp(); W.info = (P.loadOn ? $t('已接 R_L = 3 kΩ') : $t('还没接负载')) + (a ? $t` · 量到 A_u ≈ <b>−${(a.o / a.i).toFixed(0)}</b>` : ''); }
     });
 
     /* ================= D 失真 ================= */
@@ -219,13 +219,13 @@
       one: 'Q 点在中间、信号不太大，输出才又大又不失真。', oneS: '阀门开一半、活塞推得适中，输出才又大又不被削平。',
       next: '电路坏了怎么办？下一步：找故障。',
       labels: LBL(), enter() { setup({ P: FINAL, view: { scope: 1 } }); },
-      tick() { sync(); const a = amp(); W.info = qinfo() + (a ? `<br>u_o 峰值 ≈ <b>${a.o.toFixed(2)} V</b>，A_u ≈ <b>−${(a.o / Math.max(1e-6, a.i)).toFixed(0)}</b>` : ''); },
+      tick() { sync(); const a = amp(); W.info = qinfo() + (a ? $t`<br>u_o 峰值 ≈ <b>${a.o.toFixed(2)} V</b>，A_u ≈ <b>−${(a.o / Math.max(1e-6, a.i)).toFixed(0)}</b>` : ''); },
       knobs: [
         { k: 'RB', label: 'R_B', min: 200, max: 3000, step: 10, get: () => P.RB / 1e3, set: v => P.RB = v * 1e3, fmt: v => v.toFixed(0) + ' kΩ' },
         { k: 'RC', label: 'R_C', min: 1, max: 6, step: 0.1, get: () => P.RC / 1e3, set: v => P.RC = v * 1e3, fmt: v => v.toFixed(1) + ' kΩ' },
         { k: 'A', label: '信号幅度', min: 0, max: 50, step: 1, get: () => P.A * 1000, set: v => P.A = v / 1000, fmt: v => v.toFixed(0) + ' mV' },
         { type: 'chips', label: '负载 R_L', opts: [['off', '不接'], ['on', '接 3 kΩ']], cur: () => P.loadOn ? 'on' : 'off', on: v => { P.loadOn = v === 'on'; } },
-        { type: 'chips', label: '后面的图', opts: [['wave', '示波器'], ['load', '负载线']], cur: () => W.V.scopeMode, on: v => { W.V.scopeMode = v; W.scopeDirty = true; } },
+        { type: 'chips', label: '后面的图', opts: [['wave', $t('示波器', 'story-ce')], ['load', '负载线']], cur: () => W.V.scopeMode, on: v => { W.V.scopeMode = v; W.scopeDirty = true; } },
         { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
     /* 找故障（实习调试向）：随机弄坏一个零件，看各点电压和"哪一段晃、哪一段不晃"找出来。症状已用仿真核对 */
@@ -239,7 +239,7 @@
       opts: [['RB', 'R_B'], ['RC', 'R_C'], ['C1', 'C_1'], ['C2', 'C_2'], ['Q', '三极管']],
       set(k) { setup({ P: Object.assign({}, FINAL, { RB: 560e3, fault: k }), view: { scope: 1 } }); },
       tick() { sync(); },
-      read: () => `基极 U_B = <b>${fV(net.v('b'))}</b> · 集电极 U_C = <b>${fV(net.v('c'))}</b> · I_C = <b>${fI(net.by.Q.ic)}</b>`,
+      read: () => $t`基极 U_B = <b>${fV(net.v('b'))}</b> · 集电极 U_C = <b>${fV(net.v('c'))}</b> · I_C = <b>${fI(net.by.Q.ic)}</b>`,
       card: {
         sec: 'E 找故障', title: '找故障：电路不工作了，哪个零件坏了？', cam: cams.board, play: 'D',
         q: '实习时最常见的情况：电路搭好了，却不工作。怎样不拆零件就找出坏在哪？',

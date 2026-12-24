@@ -4,14 +4,14 @@
   const lbl = (h, s) => ({ h, s: s || h });
   const rows = r => '<table>' + r.map(x => `<tr><td>${x[0]}</td><td><b>${x[1]}</b></td>${x[2] != null ? `<td><i style="width:${Math.max(0, Math.min(100, x[2] * 100)).toFixed(0)}%"></i></td>` : '<td></td>'}</tr>`).join('') + '</table>';
   M3D.story('mech', {
-    title: '卷扬机：转矩、转速和四个象限', cam: { r: 12.5, th: 0.55, ph: 0.28, target: [0, 0.4, 0] },
+    title: '卷扬机：转矩、转速和四个象限', cam: { r: 13, th: 0.55, ph: 0.28, target: [0.2, 1.1, 0] },
     steps: [
       { t: '一根轴上的两个转矩', hard: '电机（左）通过一根轴带动卷筒（右），卷筒上的绳子吊着重物。红色弯箭头是<b>电机转矩 M<sub>M</sub></b>，灰色弯箭头是重物通过绳子产生的<b>负载转矩 M<sub>L</sub></b>，两者方向相反。现在两者一样大（都是 15 N·m）：差为零，所以轴不加速，重物悬停。', soft: '把它想成一个人摇辘轳提水桶。人手上的力（红箭头）往上摇，水桶的重量（灰箭头）往下拽。两边一样大，辘轳就停在那里不动。' },
       { t: '转矩差决定加速', ctl: [{ k: 'MM', label: '电机转矩 M<sub>M</sub>', min: 0, max: 30, step: 0.5, v: 20, fmt: v => v + ' N·m' }],
         hard: '拖动电机转矩。M<sub>M</sub> &gt; M<sub>L</sub>：多出来的那部分让整根轴加速，重物越升越快；M<sub>M</sub> &lt; M<sub>L</sub>：减速，最后反过来往下掉。这就是<b>运动方程 J·dω/dt = M<sub>M</sub> − M<sub>L</sub></b>。转速太高时动画会自动重来。', soft: '手上用的力比水桶重，辘轳就越摇越快；比水桶轻，就越来越慢，最后被水桶拽着倒转。' },
       { t: '真实电机：转得越快，转矩越小', ctl: [{ k: 'U', label: '电枢电压 U', min: 0, max: 220, step: 1, v: 150, fmt: v => v + ' V' }],
         hard: '换成真实的直流电机：加上电压后，转速越高、反电动势越大，电机转矩越小。于是加速会自动停在 M<sub>M</sub> = M<sub>L</sub> 的那个转速：这就是<b>工作点</b>。拖动电压，看工作点（稳定转速）怎么变。', soft: '真实的人摇得越快，手上能使的劲越小。于是摇着摇着，劲刚好等于水桶的重量，速度就稳定下来了：这个速度就是工作点。' },
-      { t: '加一个飞轮：转动惯量 J', ctl: [{ k: 'U', label: '电枢电压 U', min: 0, max: 220, step: 1, v: 150, fmt: v => v + ' V' }, { k: 'J', label: '转动惯量 J', min: 1, max: 10, step: 0.5, v: 6, fmt: v => v.toFixed(1) + '（示意）' }],
+      { t: '加一个飞轮：转动惯量 J', ctl: [{ k: 'U', label: '电枢电压 U', min: 0, max: 220, step: 1, v: 150, fmt: v => v + ' V' }, { k: 'J', label: '转动惯量 J', min: 1, max: 10, step: 0.5, v: 6, fmt: v => $t`${v.toFixed(1)}（示意）` }],
         hard: '轴上加一个飞轮。工作点不变（稳态只看转矩平衡），但从静止到工作点要花更长的时间：同样的转矩差，J 越大，dω/dt 越小。每次改 J 后，点一下上面的"4"重新开始，对比加速快慢。', soft: '辘轳上加一个沉重的大轮子。最后的速度还是一样，但要摇很久才能转起来，停下来也要很久。' },
       { t: '下放重物：第 IV 象限', ctl: [{ k: 'U', label: '电枢电压 U', min: -120, max: 0, step: 1, v: -48, fmt: v => v + ' V' }],
         hard: '把电压调成负的。重物往下走（转速为负），但电机转矩仍然朝"提升"方向（为正）：电机在<b>拉住</b>重物，让它慢慢下放，相当于发电机。左边的能量箭头反了过来：重物的势能变成电能送回电源。转速和转矩异号，这就是<b>第 IV 象限</b>。', soft: '水桶往井里放，人没有松手，而是一直往上拽着让它慢慢下去。人手上的力还是向上，可水桶在往下走：这时是水桶在"带"着人，能量反过来流。' },
@@ -51,7 +51,8 @@
         cone.position.set(0, r * Math.sin(t), -r * Math.cos(t));
         cone.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(0, Math.cos(t), Math.sin(t)).normalize());
         g.add(cone);
-        return { g, set(v) { g.visible = Math.abs(v) > 0.3; g.rotation.y = v >= 0 ? PI : 0; const s = 0.75 + Math.min(0.5, Math.abs(v) / 60); g.scale.set(1, s, s); } };
+        /* 箭头尖放在靠观众、也就是绳子所在的一侧：正转矩朝上（提升），负转矩朝下，和绳子的走向一眼就能对上 */
+        return { g, set(v) { g.visible = Math.abs(v) > 0.3; const s = 0.75 + Math.min(0.5, Math.abs(v) / 60); g.scale.set(1, v >= 0 ? -s : s, s); } };
       }
       const aM = curved(0xff4a4a, 1.0, -2.0), aL = curved(0x9aa3ad, 0.85, 2.35);
       const pArrow = W.arrow(0xffcc00);
@@ -62,11 +63,11 @@
         if (i === 0 || i === 1 || i === 2 || i === 3) w = 0;
         if (i === 4) w = -30;
         fly.visible = flyMk.visible = !!cfg.J;
-        W.label('mm', lbl('电机转矩 M<sub>M</sub>', '人手上的力'), [-2.0, Y + 1.35, 0], 'force');
-        W.label('ml', lbl('负载转矩 M<sub>L</sub>', '水桶 / 风的阻力'), [2.4, Y + 1.25, 0], 'dim');
-        W.label('mo', lbl('电机', '摇辘轳的人'), [-2.9, Y - 1.0, 0.8], 'dim');
-        W.label('sr', lbl('电源', '体力（能量来源）'), [-4.6, Y + 1.0, 0], 'dim');
-        if (cfg.J) W.label('fl', lbl('飞轮（J 大）', '沉重的大轮子'), [-1.0, Y - 1.4, 0.8], 'dim');
+        W.label('mm', lbl($t('电机转矩 M<sub>M</sub>'), $t('人手上的力')), [-2.0, Y + 1.35, 0], 'force');
+        W.label('ml', lbl($t('负载转矩 M<sub>L</sub>'), $t('水桶 / 风的阻力')), [2.4, Y + 1.25, 0], 'dim');
+        W.label('mo', lbl($t('电机'), $t('摇辘轳的人')), [-2.9, Y - 1.0, 0.8], 'dim');
+        W.label('sr', lbl($t('电源'), $t('体力（能量来源）')), [-4.6, Y + 1.0, 0], 'dim');
+        if (cfg.J) W.label('fl', lbl($t('飞轮（J 大）'), $t('沉重的大轮子')), [-1.0, Y - 1.4, 0.8], 'dim');
       };
       S.update = (dt, P) => {
         const fanMode = !!(cfg.fan || (cfg.any && P.fan));
@@ -88,15 +89,16 @@
         rot.rotation.x = -th;
         fan.visible = fanMode; rope.visible = weight.visible = !fanMode; marks.forEach(m => m.visible = !fanMode);
         mPos += (w / 30) * 0.5 * dt;
-        marks.forEach((m, i) => { const yy = ropeTop - ((mPos * 1 + i * (ropeTop - ropeBot) / 6) % (ropeTop - ropeBot) + (ropeTop - ropeBot)) % (ropeTop - ropeBot); m.position.set(1.6, yy, 0.5); });
+        /* 绳子在卷筒靠前的一侧（z > 0）：w > 0 时这一侧往上走，记号也要往上走 */
+        marks.forEach((m, i) => { const L = ropeTop - ropeBot; m.position.set(1.6, ropeBot + ((mPos + i * L / 6) % L + L) % L, 0.5); });
         W.setArrow(vArrow, [2.25, weight.position.y, 0.5], [0, Math.max(-1.4, Math.min(1.4, w / 80)), 0], 0.06);
         if (fanMode) vArrow.visible = false;
         aM.set(MM); aL.set(-(fanMode ? ML : ML));
         const Pm = MM * w;
         W.setArrow(pArrow, Pm >= 0 ? [-4.1, Y + 0.25, 0.75] : [-3.6, Y + 0.25, 0.75], [Pm >= 0 ? 0.5 : -0.5, 0, 0], 0.05); pArrow.visible = Math.abs(Pm) > 30;
         const nn = w * 60 / TAU, acc = (MM - ML);
-        const q = Math.abs(nn) < 3 ? '静止' : nn > 0 ? (MM >= 0 ? 'I：正转电动' : 'II：正转制动') : (MM <= 0 ? 'III：反转电动' : 'IV：反转制动');
-        W.hud(rows([['电机转矩 M<sub>M</sub>', MM.toFixed(1) + ' N·m', Math.abs(MM) / 42], ['负载转矩 M<sub>L</sub>', ML.toFixed(1) + ' N·m', Math.abs(ML) / 42], ['M<sub>M</sub> − M<sub>L</sub>', acc.toFixed(1) + ' → ' + (Math.abs(acc) < 0.3 ? '匀速' : Math.abs(w) < 0.5 ? '开始转动' : (acc > 0) === (w > 0) ? '越转越快' : '越转越慢')], ['转速 n', nn.toFixed(0) + ' r/min', Math.abs(nn) / 1500], ['象限', q], ['能量', Math.abs(Pm) < 30 ? '—' : Pm > 0 ? '电源 → 负载' : '负载 → 电源（回馈）']]));
+        const q = Math.abs(nn) < 3 ? $t('静止') : nn > 0 ? (MM >= 0 ? $t('I：正转电动') : $t('II：正转制动')) : (MM <= 0 ? $t('III：反转电动') : $t('IV：反转制动'));
+        W.hud(rows([[$t('电机转矩 M<sub>M</sub>'), MM.toFixed(1) + ' N·m', Math.abs(MM) / 42], [$t('负载转矩 M<sub>L</sub>'), ML.toFixed(1) + ' N·m', Math.abs(ML) / 42], ['M<sub>M</sub> − M<sub>L</sub>', `${acc.toFixed(1)} → ${Math.abs(acc) < 0.3 ? $t('匀速') : Math.abs(w) < 0.5 ? $t('开始转动') : (acc > 0) === (w > 0) ? $t('越转越快') : $t('越转越慢')}`], [$t('转速 n'), nn.toFixed(0) + ' r/min', Math.abs(nn) / 1500], [$t('象限'), q], [$t('能量'), Math.abs(Pm) < 30 ? '—' : Pm > 0 ? $t('电源 → 负载') : $t('负载 → 电源（回馈）')]]));
       };
       return S;
     }

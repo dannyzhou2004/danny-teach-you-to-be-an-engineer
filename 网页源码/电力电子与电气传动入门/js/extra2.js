@@ -3,17 +3,17 @@
 /* ===== 拆开一台变频器（第 4 章） ===== */
 (function () {
   const BL = [
-    { k: 'grid', t: '电网 3~ 400 V', h: '三相 400 V、50 Hz 电网（线电压有效值）。整流后得到的直流母线电压约 1.35 × 400 ≈ 540 V。', s: '水塔：供水（电网）。' },
-    { k: 'line', t: '进线电抗器 / 滤波器', h: '串在进线上的电感（和 EMC 滤波器）。把整流桥产生的窄脉冲电流抹宽一点，减小谐波（第 2 章），也抑制电网的浪涌。', s: '进水管上的缓冲段，让水流不要一下一下地猛冲。' },
-    { k: 'rect', t: '整流桥（6 个二极管）', h: '不可控三相桥（第 2 章 B6）：把交流变成脉动直流，只能单向，所以<b>送不回电网</b>。', s: '一组单向阀：水只能从水塔流向水箱，不能倒流。' },
-    { k: 'pre', t: '预充电阻 + 旁路接触器', h: '刚上电时母线电容是空的，像短路，电流极大。先经电阻限流慢慢充，充到接近 540 V（常见到约 80 % 以上）再合上接触器短路掉电阻。预充没完成就会报<b>欠压</b>或限制运行。', s: '空水箱一下子灌水会冲坏管子，先用小水龙头慢慢灌，灌得差不多再全开。' },
-    { k: 'cap', t: '母线电容（电解电容）', h: '稳住直流母线电压，给逆变桥提供脉冲电流，也是制动时的缓冲。它存的能量不大：1 mF 从 540 V 升到 700 V 只多吸收约 99 J，所以大惯量负载制动要靠制动电阻或回馈。电解电容怕热、会老化，是变频器最常见的寿命件。', s: '大水箱：让水压平稳。水箱不大，一次灌不进太多水。' },
-    { k: 'brake', t: '制动斩波 + 制动电阻', h: '电机制动时母线电压被抬高；超过设定值（400 V 级常见约 780 V）制动斩波管导通，把多余能量烧在电阻里，母线电压被拉回。没有它，减速太快就会报<b>过压</b>。', s: '水箱上的泄水口：水太多时打开，把多余的水放掉。' },
-    { k: 'inv', t: '逆变桥（6 个 IGBT）', h: '两电平逆变器（第 4 章）：用 PWM 把母线直流变成幅值和频率都可调的三相交流。是整台变频器发热最多的地方，要看数据手册和散热。', s: '三个三通阀快速切换，调出大小和节拍都可调的水流。' },
-    { k: 'ctrl', t: '控制板（电流环、速度环、保护）', h: '运行电流环和速度环（第 7 章），产生 PWM；同时采集母线电压、相电流（和编码器），发现过流、过压、欠压、过热就封锁脉冲。', s: '大脑：看着水压和水流，随时决定该开哪个阀。' },
-    { k: 'motor', t: '电机（+ 编码器）', h: '电机把电能变成机械能；制动时反过来变成发电机，把动能送回母线。编码器把转速和位置告诉控制板。', s: '水车：被水推着转，刹车时反过来推水回去。' }
+    { k: 'grid', t: $t('电网 3~ 400 V'), h: $t('三相 400 V、50 Hz 电网（线电压有效值）。整流后得到的直流母线电压约 1.35 × 400 ≈ 540 V。'), s: $t('水塔：供水（电网）。') },
+    { k: 'line', t: $t('进线电抗器 / 滤波器'), h: $t('串在进线上的电感（和 EMC 滤波器）。把整流桥产生的窄脉冲电流抹宽一点，减小谐波（第 2 章），也抑制电网的浪涌。'), s: $t('进水管上的缓冲段，让水流不要一下一下地猛冲。') },
+    { k: 'rect', t: $t('整流桥（6 个二极管）'), h: $t('不可控三相桥（第 2 章 B6）：把交流变成脉动直流，只能单向，所以<b>送不回电网</b>。'), s: $t('一组单向阀：水只能从水塔流向水箱，不能倒流。') },
+    { k: 'pre', t: $t('预充电阻 + 旁路接触器'), h: $t('刚上电时母线电容是空的，像短路，电流极大。先经电阻限流慢慢充，充到接近 540 V（常见到约 80 % 以上）再合上接触器短路掉电阻。预充没完成就会报<b>欠压</b>或限制运行。'), s: $t('空水箱一下子灌水会冲坏管子，先用小水龙头慢慢灌，灌得差不多再全开。') },
+    { k: 'cap', t: $t('母线电容（电解电容）'), h: $t('稳住直流母线电压，给逆变桥提供脉冲电流，也是制动时的缓冲。它存的能量不大：1 mF 从 540 V 升到 700 V 只多吸收约 99 J，所以大惯量负载制动要靠制动电阻或回馈。电解电容怕热、会老化，是变频器最常见的寿命件。'), s: $t('大水箱：让水压平稳。水箱不大，一次灌不进太多水。') },
+    { k: 'brake', t: $t('制动斩波 + 制动电阻'), h: $t('电机制动时母线电压被抬高；超过设定值（400 V 级常见约 780 V）制动斩波管导通，把多余能量烧在电阻里，母线电压被拉回。没有它，减速太快就会报<b>过压</b>。'), s: $t('水箱上的泄水口：水太多时打开，把多余的水放掉。') },
+    { k: 'inv', t: $t('逆变桥（6 个 IGBT）'), h: $t('两电平逆变器（第 4 章）：用 PWM 把母线直流变成幅值和频率都可调的三相交流。是整台变频器发热最多的地方，要看数据手册和散热。'), s: $t('三个三通阀快速切换，调出大小和节拍都可调的水流。') },
+    { k: 'ctrl', t: $t('控制板（电流环、速度环、保护）'), h: $t('运行电流环和速度环（第 7 章），产生 PWM；同时采集母线电压、相电流（和编码器），发现过流、过压、欠压、过热就封锁脉冲。'), s: $t('大脑：看着水压和水流，随时决定该开哪个阀。') },
+    { k: 'motor', t: $t('电机（+ 编码器）'), h: $t('电机把电能变成机械能；制动时反过来变成发电机，把动能送回母线。编码器把转速和位置告诉控制板。'), s: $t('水车：被水推着转，刹车时反过来推水回去。') }
   ];
-  const J = 'M 母线电容 1 mF 从 540 V 升到 700 V';
+  const J = $t('M 母线电容 1 mF 从 540 V 升到 700 V');
   X.block('ch4', {
     id: 'x-drive', title: '整机图：拆开一台变频器看看里面有什么',
     why3: ['变频器整机结构', ['前面几章分别讲了整流、母线、逆变、制动、控制，可它们在一台变频器里是怎么接在一起的？实习第一天拿到的就是一个盒子。', '前面学了一个个零件，现在要看看它们怎么拼成一台机器。'], ['把"交–直–交"画成一条能量路线：电网 → 整流桥 → 母线电容 → 逆变桥 → 电机，旁边是预充、制动和控制板。点每一块，知道它管什么、出问题时是什么现象。', '一条水路：水塔 → 单向阀 → 大水箱 → 三通阀 → 水车，旁边有小水龙头（预充）、泄水口（制动）和大脑（控制）。'], ['日常：变频空调、变频冰箱的控制板<br>', '工厂／现场：风机水泵、传送带、起重机上的变频器；故障代码 OC、OV、UV 就是这些块在报警']],
@@ -23,10 +23,10 @@
     init: p => {
       let mode = 'm', sel = 'cap', ph = 0;
       const g = document.getElementById(p + 'g'), box = document.getElementById(p + 'x');
-      const show = k => { sel = k; const x = BL.find(b => b.k === k); box.innerHTML = `<p class="hard"><b>${x.t}</b>：${x.h}</p><p class="soft"><b>${x.t}</b>：${x.s}</p>`; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); cv.redraw(); };
+      const show = k => { sel = k; const x = BL.find(b => b.k === k); box.innerHTML = $t`<p class="hard"><b>${x.t}</b>：${x.h}</p><p class="soft"><b>${x.t}</b>：${x.s}</p>`; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); cv.redraw(); };
       g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); });
       U.chips(document.getElementById(p + 'm'), [{ k: 'm', label: '电动（加速、带负载）' }, { k: 'b', label: '制动（减速、下放重物）' }], k => { mode = k; cv.redraw(); }, 'm');
-      const C = U.C, NODE = [['grid', '电网', .1], ['rect', '整流', .3], ['cap', '母线', .5], ['inv', '逆变', .7], ['motor', '电机', .9]];
+      const C = U.C, NODE = [['grid', $t('电网'), .1], ['rect', $t('整流', 'extra2'), .3], ['cap', $t('母线'), .5], ['inv', $t('逆变', 'extra2'), .7], ['motor', $t('电机'), .9]];
       const cv = U.canvas(document.getElementById(p + 'f'), w => w < 480 ? 210 : 190, o => {
         const ctx = o.ctx, w = o.w, y0 = 62, bw = Math.min(62, w * .15), bh = 40, px = f => w * f;
         ctx.save(); ctx.font = '700 13px ' + U.FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -35,9 +35,9 @@
         for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(px(NODE[i][2]) + bw / 2, y0); ctx.lineTo(px(NODE[i + 1][2]) - bw / 2, y0); ctx.stroke(); }
         ctx.beginPath(); ctx.moveTo(px(.5), y0 + bh / 2); ctx.lineTo(px(.5), y0 + 62); ctx.stroke();
         NODE.forEach(n => rect(n[0], px(n[2]), y0, n[1]));
-        rect('brake', px(.5), y0 + 82, '制动电阻', bw + 20);
-        rect('pre', px(.39), y0 - 40, '预充', 44); rect('line', px(.2), y0 - 40, '电抗器', 54);
-        rect('ctrl', px(.7), y0 + 82, '控制板', bw + 6);
+        rect('brake', px(.5), y0 + 82, $t('制动电阻'), bw + 20);
+        rect('pre', px(.39), y0 - 40, $t('预充'), 44); rect('line', px(.2), y0 - 40, $t('电抗器'), 54);
+        rect('ctrl', px(.7), y0 + 82, $t('控制板'), bw + 6);
         ctx.setLineDash([4, 4]); ctx.strokeStyle = C.mut; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(px(.7), y0 + bh / 2); ctx.lineTo(px(.7), y0 + 62); ctx.stroke(); ctx.beginPath(); ctx.moveTo(px(.7) + bw / 2 + 4, y0 + 82); ctx.lineTo(px(.9), y0 + 82); ctx.lineTo(px(.9), y0 + bh / 2); ctx.stroke(); ctx.setLineDash([]);
         /* 能量小点 */
@@ -46,7 +46,7 @@
         if (mode === 'm') { for (let i = 0; i < 9; i++) { const f = ((i / 9 + ph) % 1); ctx.beginPath(); ctx.arc(px(.1 + .8 * f), y0, 4.5, 0, 7); ctx.fill(); } }
         else { for (let i = 0; i < 5; i++) { const f = ((i / 5 + ph) % 1); ctx.beginPath(); ctx.arc(px(.9 - .4 * f), y0, 4.5, 0, 7); ctx.fill(); } for (let i = 0; i < 3; i++) { const f = ((i / 3 + ph) % 1); ctx.beginPath(); ctx.arc(px(.5), y0 + bh / 2 + 4 + f * 40, 4.5, 0, 7); ctx.fill(); } }
         ctx.fillStyle = C.mut; ctx.font = '600 12px ' + U.FONT; ctx.textAlign = 'left';
-        ctx.fillText(mode === 'm' ? '能量：电网 → 电机' : '能量：电机 → 母线 → 制动电阻（送不回电网）', 8, o.h - 8);
+        ctx.fillText(mode === 'm' ? $t('能量：电网 → 电机') : $t('能量：电机 → 母线 → 制动电阻（送不回电网）'), 8, o.h - 8);
         ctx.restore();
       });
       show('cap');
@@ -77,15 +77,15 @@
     init: p => {
       const st = U.controls(document.getElementById(p + 'c'), p, [
         { k: 'rg', label: '门极电阻 R_g', min: 2, max: 100, step: 0.5, log: true, v: 10, fmt: v => v.toFixed(0) + ' Ω' },
-        { k: 'i', label: '开关电流', min: 2, max: 30, step: 0.5, v: 10, fmt: v => v.toFixed(1) + ' A' }], draw);
+        { k: 'i', label: $t('开关电流', 'extra2'), min: 2, max: 30, step: 0.5, v: 10, fmt: v => v.toFixed(1) + ' A' }], draw);
       const C = U.C;
       const cv = U.canvas(document.getElementById(p + 'g'), w => Math.max(220, Math.min(280, w * 0.45)), o => {
         const ctx = o.ctx, box = { x: 50, y: 12, w: o.w - 62, h: o.h - 40 };
-        const F = U.frame(ctx, box, { xr: [2, 100], yr: [0, 1.05], xlog: true, xticks: [2, 5, 10, 20, 50, 100], yticks: [0, 0.5, 1], fx: v => String(v), xlabel: 'R_g / Ω'.replace('R_g', 'Rg'), ylabel: '相对大小（各自归一）' });
+        const F = U.frame(ctx, box, { xr: [2, 100], yr: [0, 1.05], xlog: true, xticks: [2, 5, 10, 20, 50, 100], yticks: [0, 0.5, 1], fx: v => String(v), xlabel: 'R_g / Ω', ylabel: '相对大小（各自归一）' });
         const a = [], b = []; const c0 = calc(2, st.i), c1 = calc(100, st.i);
         for (let r = 2; r <= 100; r *= 1.06) { const c = calc(r, st.i); a.push([r, c.P / c1.P]); b.push([r, c.over / c0.over]); }
         F.clip(); U.path(ctx, F, a, C.red, 2.6); U.path(ctx, F, b, C.blue, 2.6); U.vline(ctx, F, st.rg, C.gold, [4, 4], 2); F.unclip();
-        U.text(ctx, '开关损耗', F.X(60), F.Y(0.95), C.red, 'left', 12, 700); U.text(ctx, '电压尖峰', F.X(2.6), F.Y(0.94), C.blue, 'left', 12, 700);
+        U.text(ctx, $t('开关损耗', 'extra2'), F.X(60), F.Y(0.95), C.red, 'left', 12, 700); U.text(ctx, '电压尖峰', F.X(2.6), F.Y(0.94), C.blue, 'left', 12, 700);
       });
       function draw() {
         const c = calc(st.rg, st.i);
@@ -101,7 +101,7 @@
   const g = document.getElementById('x-gate');
   if (g) {
     const d = document.createElement('div'); d.className = 'ex hard';
-    d.innerHTML = `<h3>短路保护：去饱和检测（desat）</h3><p>IGBT 导通时，正常 U<sub>CE(sat)</sub> 只有 1.5–2 V；一旦短路，电流急剧上升，管子退出饱和区，U<sub>CE</sub> 迅速升到几十伏。驱动芯片检测 U<sub>CE</sub>：超过阈值（常见约 7 V），并且持续超过消隐时间（约 2–3 µs，避开开通瞬间的尖峰），就<b>软关断</b>，同时给控制板一个故障信号。IGBT 的短路耐受时间约 10 µs，驱动必须在它烧坏之前完成这一步。关断得太快，di/dt 过大，尖峰会把管子打穿，所以要"软"关断。</p>`;
+    d.innerHTML = $t(`<h3>短路保护：去饱和检测（desat）</h3><p>IGBT 导通时，正常 U<sub>CE(sat)</sub> 只有 1.5–2 V；一旦短路，电流急剧上升，管子退出饱和区，U<sub>CE</sub> 迅速升到几十伏。驱动芯片检测 U<sub>CE</sub>：超过阈值（常见约 7 V），并且持续超过消隐时间（约 2–3 µs，避开开通瞬间的尖峰），就<b>软关断</b>，同时给控制板一个故障信号。IGBT 的短路耐受时间约 10 µs，驱动必须在它烧坏之前完成这一步。关断得太快，di/dt 过大，尖峰会把管子打穿，所以要"软"关断。</p>`);
     const ex = g.nextElementSibling; (ex && ex.classList.contains('ex') ? ex : g).after(d);
   }
   X.mis('ch1', ['<b>误解：开关速度越快越好。</b>快，损耗小，但 dv/dt、di/dt 大，电压尖峰、电磁干扰、米勒误导通和对电机绝缘的冲击都会变严重；要在损耗和这些之间找平衡。']);
@@ -117,23 +117,23 @@
   const cross = ppr => Math.sqrt(3600 * fc / (16 * ppr * ppr * Ts));
   window.ENC = { dnM, errM, errT, cross };
   const SEN = [
-    { k: 'shunt', t: '分流电阻', h: '串在电路里的毫欧级电阻，测它两端电压就得到电流。便宜、快、线性好，但不隔离、有损耗。常放在下桥臂。', s: '水管上的小窄口：测窄口两边的压差，就知道流量。' },
-    { k: 'hall', t: '霍尔电流传感器', h: '测导线周围的磁场得到电流。有电气隔离，损耗小，价格较高，大电流（几十到几百安）常用。', s: '不碰水管，只在外面测水流产生的"推力"。' },
-    { k: 'enc', t: '增量编码器', h: '每转发出固定数量的脉冲（PPR，如 1024），两路 A、B 相差 90°，可判断方向并四倍频计数；还有一个每转一个的 Z 脉冲。位置靠累计脉冲，断电后会丢失零位。', s: '转盘上的刻度线：每转过一格"嘀"一声，数声音就知道转了多少、转多快。' },
-    { k: 'abs', t: '绝对值编码器', h: '每个位置有唯一编码，上电就知道转子角度（单圈）或圈数（多圈），不需要回零。常用在伺服和机器人关节。', s: '带数字的刻度盘：随时都知道指针在哪。' },
-    { k: 'res', t: '旋转变压器（旋变）', h: '像一个能输出两路正余弦的小电机，没有电子元件，耐高温、耐振动。电动汽车的驱动电机常用它测位置。', s: '全金属的、很皮实的角度计，不怕热、不怕震。' },
-    { k: 'hs', t: '霍尔位置传感器', h: '3 个相差 120° 的霍尔，只知道转子在 6 个 60° 区间的哪一个，精度低但便宜，BLDC 六步换相用它（第 10 章）。', s: '三个哨兵，只报"在第几段"。' },
-    { k: 'sl', t: '无传感器（观测器）', h: '不装编码器，由电压和电流估算反电势或磁链，反推转子位置和转速。省成本，但<b>零速、极低速</b>时信息太少，估计不准，常需要注入高频信号。', s: '不看转盘，凭听水车的"声音"判断转速；水车停着时就听不出来了。' }
+    { k: 'shunt', t: $t('分流电阻'), h: $t('串在电路里的毫欧级电阻，测它两端电压就得到电流。便宜、快、线性好，但不隔离、有损耗。常放在下桥臂。'), s: $t('水管上的小窄口：测窄口两边的压差，就知道流量。') },
+    { k: 'hall', t: $t('霍尔电流传感器'), h: $t('测导线周围的磁场得到电流。有电气隔离，损耗小，价格较高，大电流（几十到几百安）常用。'), s: $t('不碰水管，只在外面测水流产生的"推力"。') },
+    { k: 'enc', t: $t('增量编码器'), h: $t('每转发出固定数量的脉冲（PPR，如 1024），两路 A、B 相差 90°，可判断方向并四倍频计数；还有一个每转一个的 Z 脉冲。位置靠累计脉冲，断电后会丢失零位。'), s: $t('转盘上的刻度线：每转过一格"嘀"一声，数声音就知道转了多少、转多快。') },
+    { k: 'abs', t: $t('绝对值编码器'), h: $t('每个位置有唯一编码，上电就知道转子角度（单圈）或圈数（多圈），不需要回零。常用在伺服和机器人关节。'), s: $t('带数字的刻度盘：随时都知道指针在哪。') },
+    { k: 'res', t: $t('旋转变压器（旋变）'), h: $t('像一个能输出两路正余弦的小电机，没有电子元件，耐高温、耐振动。电动汽车的驱动电机常用它测位置。'), s: $t('全金属的、很皮实的角度计，不怕热、不怕震。') },
+    { k: 'hs', t: $t('霍尔位置传感器'), h: $t('3 个相差 120° 的霍尔，只知道转子在 6 个 60° 区间的哪一个，精度低但便宜，BLDC 六步换相用它（第 10 章）。'), s: $t('三个哨兵，只报"在第几段"。') },
+    { k: 'sl', t: $t('无传感器（观测器）'), h: $t('不装编码器，由电压和电流估算反电势或磁链，反推转子位置和转速。省成本，但<b>零速、极低速</b>时信息太少，估计不准，常需要注入高频信号。'), s: $t('不看转盘，凭听水车的"声音"判断转速；水车停着时就听不出来了。') }
   ];
   X.block('ch7', {
     id: 'x-enc', title: '传感器：控制环的"眼睛"，以及编码器怎么测速',
     why3: ['传感器与编码器', ['前面的电流环、速度环都默认"电流和转速是已知的"。可控制器是一块芯片，它只能靠传感器"看"，而传感器有精度、有延迟。', '控制再聪明，也得先看得见：测错了，调节就跟着错。'], ['电流用分流电阻或霍尔测，转速和位置用编码器、旋变或霍尔测；还有不装传感器、靠估算的方式。下面特别讲编码器怎么测速：数脉冲（M 法）和量脉冲间隔（T 法），各自在什么转速下准。', '点一下每种传感器，知道它"看"什么、有什么缺点；再看数脉冲的两种办法，在慢和快的时候谁更准。'], ['日常：电梯、洗衣机、电动车上的霍尔和编码器<br>', '工厂／现场：伺服电机尾部的编码器、变频器的电流采样；"编码器故障""速度反馈丢失"是最常见的报警之一']],
     how: '点上面的传感器卡片，读说明。下面拖转速和编码器线数：M 法（数 1 ms 里的脉冲）高速准、低速差；T 法（量脉冲间隔，时钟 1 MHz）低速准、高速差。',
     ana: '测速像数转盘上的刻度线。转得快，一秒钟数到很多"嘀"，容易算。转得很慢，只数到一两下，算不准，就改为量两声"嘀"隔了多久。',
-    html: p => `<div class="plate"><div class="plate-h"><b>传感器一览</b><span>点一点</span></div><div class="plate-g" id="${p}g">${SEN.map(s => `<button type="button" data-k="${s.k}" aria-pressed="${s.k === 'enc'}">${s.t}</button>`).join('')}</div><div class="plate-x" id="${p}x"></div></div><div class="chips" id="${p}m"></div><div class="ctls" id="${p}c"></div><div class="stats" id="${p}s"></div><div class="plot" id="${p}p"></div>`,
+    html: p => $t`<div class="plate"><div class="plate-h"><b>传感器一览</b><span>点一点</span></div><div class="plate-g" id="${p}g">${SEN.map(s => `<button type="button" data-k="${s.k}" aria-pressed="${s.k === 'enc'}">${s.t}</button>`).join('')}</div><div class="plate-x" id="${p}x"></div></div><div class="chips" id="${p}m"></div><div class="ctls" id="${p}c"></div><div class="stats" id="${p}s"></div><div class="plot" id="${p}p"></div>`,
     init: p => {
       const g = document.getElementById(p + 'g'), box = document.getElementById(p + 'x');
-      const show = k => { const x = SEN.find(s => s.k === k); box.innerHTML = `<p class="hard"><b>${x.t}</b>：${x.h}</p><p class="soft"><b>${x.t}</b>：${x.s}</p>`; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
+      const show = k => { const x = SEN.find(s => s.k === k); box.innerHTML = $t`<p class="hard"><b>${x.t}</b>：${x.h}</p><p class="soft"><b>${x.t}</b>：${x.s}</p>`; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
       g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); }); show('enc');
       let ppr = 1024;
       U.chips(document.getElementById(p + 'm'), [{ k: '256', label: '256 线' }, { k: '1024', label: '1024 线' }, { k: '4096', label: '4096 线' }], k => { ppr = +k; draw(); }, '1024');

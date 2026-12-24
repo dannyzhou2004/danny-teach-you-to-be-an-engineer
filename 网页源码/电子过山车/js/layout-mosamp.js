@@ -100,14 +100,14 @@
     /* 后面的图：转移特性 I_D–U_GS（平方律曲线），Q 点处的切线斜率 = g_m */
     loadLine(c, g, net, W) {
       const { X0, Y0, PW, PH, mut, soft } = g, umax = 5, imax = 2.5e-3, X = u => X0 + u / umax * PW, Y = i => Y0 - i / imax * PH, K = P.K, Vt = P.Vth;
-      c.fillText(soft ? '电磁铁吸力—流量图：吸力过了门槛才有流量，越吸越猛' : '转移特性 I_D–U_GS：平方律曲线，Q 点处切线的斜率 = g_m', X0, 34);
+      c.fillText(soft ? $t('电磁铁吸力—流量图：吸力过了门槛才有流量，越吸越猛') : $t('转移特性 I_D–U_GS：平方律曲线，Q 点处切线的斜率 = g_m'), X0, 34);
       c.font = '600 24px sans-serif'; c.fillStyle = mut; c.fillText('U_GS / V', X0 + PW - 120, Y0 + 50); c.fillText('I_D / mA', 10, 60);
       for (let u = 0; u <= umax; u++) c.fillText(u, X(u) - 8, Y0 + 30);
       for (let k = 1; k * 1e-3 < imax; k++) c.fillText(k, X0 - 30, Y(k * 1e-3) + 8);
       c.setLineDash([10, 8]); c.lineWidth = 3; c.strokeStyle = mut; c.beginPath(); c.moveTo(X(Vt), Y0); c.lineTo(X(Vt), Y(imax)); c.stroke(); c.setLineDash([]); c.fillText('U_th = ' + Vt + ' V', X(Vt) + 8, Y(imax) + 26);
       c.lineWidth = 6; c.strokeStyle = '#1f5fe0'; c.beginPath(); for (let i = 0; i <= 80; i++) { const u = umax * i / 80, id = u > Vt ? K * (u - Vt) * (u - Vt) : 0; i ? c.lineTo(X(u), Y(Math.min(id, imax * 1.05))) : c.moveTo(X(u), Y(id)); } c.stroke();
-      const Q = W.qpt; if (Q) { const gm = 2 * K * (Q.ugs - Vt); c.strokeStyle = '#0f766e'; c.setLineDash([14, 10]); c.lineWidth = 5; c.beginPath(); c.moveTo(X(Q.ugs - 1), Y(Q.id - gm)); c.lineTo(X(Q.ugs + 1), Y(Q.id + gm)); c.stroke(); c.setLineDash([]); c.font = '700 26px sans-serif'; c.fillStyle = '#0f766e'; c.fillText((soft ? '切线斜率 = g_m = ' : '切线斜率 g_m = ') + (gm * 1e3).toFixed(2) + ' mS', X(Q.ugs) + 20, Y(Q.id) + 56); }
-      const ugs = net.v('g') - net.v('s'), id = net.by.Q.Id; c.fillStyle = '#d97706'; c.beginPath(); c.arc(X(Math.max(0, Math.min(umax, ugs))), Y(Math.min(imax * 1.05, id)), 13, 0, 7); c.fill(); c.fillText('此刻', X(Math.max(0, Math.min(umax, ugs))) + 16, Y(Math.min(imax * 1.05, id)) - 14);
+      const Q = W.qpt; if (Q) { const gm = 2 * K * (Q.ugs - Vt); c.strokeStyle = '#0f766e'; c.setLineDash([14, 10]); c.lineWidth = 5; c.beginPath(); c.moveTo(X(Q.ugs - 1), Y(Q.id - gm)); c.lineTo(X(Q.ugs + 1), Y(Q.id + gm)); c.stroke(); c.setLineDash([]); c.font = '700 26px sans-serif'; c.fillStyle = '#0f766e'; c.fillText(`${(soft ? $t('切线斜率 = g_m = ') : $t('切线斜率 g_m = ')) + (gm * 1e3).toFixed(2)} mS`, X(Q.ugs) + 20, Y(Q.id) + 56); }
+      const ugs = net.v('g') - net.v('s'), id = net.by.Q.Id; c.fillStyle = '#d97706'; c.beginPath(); c.arc(X(Math.max(0, Math.min(umax, ugs))), Y(Math.min(imax * 1.05, id)), 13, 0, 7); c.fill(); c.fillText($t('此刻', 'layout-mosamp'), X(Math.max(0, Math.min(umax, ugs))) + 16, Y(Math.min(imax * 1.05, id)) - 14);
     }
   };
   CircuitLayouts.mosamp.full = { div: true, rs: true, cs: true, sig: true, c1: true, c2: true, ggnd: false, cd: false };   // 电路图"完全体"：这一章最后长成的电路

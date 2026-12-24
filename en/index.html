@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Electrical Engineering for Beginners · Interactive Tutorials</title>
-<meta name="description" content="Interactive, visual tutorials for getting started in electrical engineering: Game Analog Electronics (19 chapters, 3D), Introduction to Power Electronics and Electrical Drives (LE-EA, 11 chapters + lab), and the classic Analog Electronics Visual Lab.">
+<meta name="description" content="Interactive, visual tutorials for getting started in electrical engineering: Game Analog Electronics (19 chapters, 3D, with an exercise book), Introduction to Circuits (14 chapters), Introduction to Digital Electronics (14 chapters), Introduction to Power Electronics and Electrical Drives (LE-EA, 11 chapters + lab), and the classic Analog Electronics Visual Lab.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1b19'/%3E%3Cpath d='M9 32h13l6-15 10 30 6-15h11' fill='none' stroke='%23ffd36b' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{
   --paper:#f4ede2; --card:#fffaf2; --ink:#1d1b19; --mut:#6b625a; --line:#e0d3c2;
-  --blue:#1f5fe0; --red:#b3263f; --gold:#8a5a00; --dark:#1d1b19;
+  --blue:#1f5fe0; --red:#b3263f; --gold:#8a5a00; --teal:#00786a; --violet:#6b3fb8; --dark:#1d1b19;
   --shadow:0 14px 34px rgba(80,58,24,.10), 0 2px 4px rgba(80,58,24,.06);
   --font:"Libre Franklin","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif;
 }
@@ -93,25 +93,6 @@ h1 em{font-style:normal;color:var(--blue)}
 
 
 /* ---------- upcoming courses: grey construction placeholder cards ---------- */
-.card.wip{--c:#8a8780;background:linear-gradient(180deg,#f1efea,#e9e7e1);border:1.5px solid #cbc7bd;box-shadow:0 10px 24px rgba(62,55,42,.09);padding:20px 22px 18px;min-height:198px}
-.card.wip::before{background:repeating-linear-gradient(135deg,#9a968d 0 8px,#d7d3c9 8px 16px)}
-.card.wip:hover{transform:none;box-shadow:0 10px 24px rgba(62,55,42,.09)}
-.card.wip .tags{margin:2px 0 10px;gap:6px}
-.card.wip .tags span{background:#e1ded7;border-color:#c8c4ba;color:#58544d;font-size:11.5px;padding:2px 10px}
-.card.wip h2{font-size:clamp(24px,2.7vw,30px);margin:0 0 4px;color:#37342f}
-.card.wip .desc{color:#5f5a52;font-size:14.5px;line-height:1.55;margin:0 0 14px;max-width:28em}
-.card.wip .wip-body{display:flex;align-items:center;gap:12px;flex:1}
-.card.wip .wip-copy{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
-.card.wip .wip-art{flex:0 0 auto;width:112px;height:108px;display:block;margin:14px 0 0 2px;opacity:.97}
-.card.wip .go.wip-go{background:#c9c5bc;color:#4d4942;cursor:not-allowed;box-shadow:none;padding:8px 16px;font-size:13.5px;pointer-events:none}
-.card.wip .go.wip-go .arrow{font-size:15px;opacity:.7}
-.wip-ribbon{position:absolute;top:18px;right:-62px;width:214px;transform:rotate(34deg);background:repeating-linear-gradient(135deg,#f3c73b 0 9px,#302d27 9px 18px);padding:3px 0;text-align:center;z-index:3;box-shadow:0 3px 9px rgba(0,0,0,.22);pointer-events:none}
-.wip-ribbon span{display:block;background:#f3c73b;color:#292722;font-weight:900;font-size:13px;line-height:1.45;letter-spacing:.16em;padding:1px 0 1px 2px;white-space:nowrap}
-html[lang="de"] .wip-ribbon{right:-76px;width:236px}
-html[lang="en"] .wip-ribbon{top:26px;right:-46px;width:248px}
-html[lang="en"] .wip-ribbon span{font-size:10px;letter-spacing:.04em}
-html[lang="de"] .wip-ribbon span{font-size:12px;letter-spacing:.14em}
-@media (max-width:760px){.card.wip{min-height:0}.card.wip .wip-art{width:92px;height:88px}.wip-ribbon{right:-70px;width:200px}.wip-ribbon span{font-size:11.5px}}
 
 /* ---------- docs ---------- */
 .docs{
@@ -178,14 +159,14 @@ footer a{color:var(--mut)}
     <nav class="langs" aria-label="Language"><a href="../">← Language chooser</a><a href="../zh/">中文</a><a href="./" aria-current="true">English</a><a href="../de/">Deutsch</a></nav>
     <p class="kicker">Danny teach you to be an engineer</p>
     <h1>See the <em>circuit</em> standing up.</h1>
-    <p class="lede">Two interactive tutorials and an old lab: from a single PN junction all the way to amplifiers, power electronics and motor drives. <b>Drag, poke and try every step yourself.</b></p>
-    <p class="pilot"><b>English edition — complete.</b> This landing page, the README, Game Analog Electronics (19 chapters), LE-EA (11 chapters + lab), the 20 lecture notes and the 11 answer sheets are available in English. The Chinese originals remain available from the language chooser.</p>
+    <p class="lede">Four interactive tutorials and an old lab: from Ohm’s law and a single PN junction all the way to amplifiers, digital systems, power electronics and motor drives. <b>Drag, poke and try every step yourself.</b></p>
+    <p class="pilot"><b>English edition — complete.</b> This landing page, the README, all four courses with their exercises (Game Analog Electronics, Circuits, Digital Electronics, LE-EA), the 20 lecture notes and the 11 answer sheets are available in English. The Chinese originals remain available from the language chooser.</p>
   </header>
 
     <section class="film" id="film" aria-labelledby="film-title">
-    <p class="film-kicker">Promo film · about 91 seconds</p>
-    <h2 id="film-title">See the <em>circuit</em> standing up.</h2>
-    <p class="film-sub">It starts with an engineering question: <strong>Where does the energy go when a motor brakes?</strong> Guess first, then test — watch the current reverse and energy flow back into the DC link, then explore 3D circuits, soft-core and hard-core, and three languages.</p>
+    <p class="film-kicker">Promo film · about 102 seconds</p>
+    <h2 id="film-title">The car that <em>won’t</em> start.</h2>
+    <p class="film-sub">One winter morning: <strong>the battery still reads 12 V, but the car won’t start.</strong> Follow the battery, starter, door light and relay into four hands-on electrical engineering courses.</p>
     <video class="film-video" controls preload="metadata" playsinline width="1280" height="720" poster="../docs/promo/poster-en.jpg">
       <source src="../docs/promo/promo-en.mp4" type="video/mp4">
       <track kind="captions" src="../docs/promo/promo-en.vtt" srclang="en" label="English">
@@ -204,8 +185,9 @@ footer a{color:var(--mut)}
         <li>19 chapters of step-by-step 3D explanations, each card links to its interactive figure</li>
         <li>“Lab” in the top bar: common-emitter bench + one interactive figure per chapter</li>
         <li>Switch soft-core / hard-core at any time; sandbox, fault finding, quizzes and glossary</li>
+        <li>Exercise book: graded problems for all 19 chapters, with changeable numbers and step-by-step solutions</li>
       </ul>
-      <a class="go" href="网页源码/电子过山车/index.html"><span>Open Game Analog Electronics</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="go" href="../网页源码/电子过山车/index.html?lang=en"><span>Open Game Analog Electronics</span><span class="arrow" aria-hidden="true">→</span></a>
     </article>
 
     <article class="card le" id="leea">
@@ -217,45 +199,23 @@ footer a{color:var(--mut)}
         <li>11 chapters (0–10) + extras: PFC, complete converters, gate drive &amp; protection, encoders, V/f and FOC…</li>
         <li>Rotatable 3D step-by-step explanations; soft-core uses water-and-bike analogies, hard-core gives derivations and examples</li>
       </ul>
-      <a class="go" href="网页源码/电力电子与电气传动入门/index.html"><span>Open LE-EA</span><span class="arrow" aria-hidden="true">→</span></a>
-    </article>
-
-    <article class="card wip" id="wip-circuits" aria-label="Circuit Analysis · under construction">
-      <div class="wip-ribbon" aria-hidden="true"><span>UNDER CONSTRUCTION</span></div>
-      <div class="wip-body">
-        <div class="wip-copy">
-          <div class="tags"><span>Circuit analysis</span><span>Coming soon</span></div>
-          <h2>Circuit Analysis</h2>
-          <p class="desc">From Kirchhoff's laws and network theorems to sinusoidal steady state and three-phase circuits.</p>
-          <span class="go wip-go" aria-disabled="true"><span>Coming soon</span><span class="arrow" aria-hidden="true">→</span></span>
-        </div>
-        <img class="wip-art" src="../assets/img/wip-truck.svg" width="112" height="108" alt="" aria-hidden="true">
-      </div>
-    </article>
-
-    <article class="card wip" id="wip-digital" aria-label="Digital Electronics · under construction">
-      <div class="wip-ribbon" aria-hidden="true"><span>UNDER CONSTRUCTION</span></div>
-      <div class="wip-body">
-        <div class="wip-copy">
-          <div class="tags"><span>Digital electronics</span><span>Coming soon</span></div>
-          <h2>Digital Electronics</h2>
-          <p class="desc">From logic gates and Boolean algebra to combinational logic, flip-flops and sequential circuits.</p>
-          <span class="go wip-go" aria-disabled="true"><span>Coming soon</span><span class="arrow" aria-hidden="true">→</span></span>
-        </div>
-        <img class="wip-art" src="../assets/img/wip-truck.svg" width="112" height="108" alt="" aria-hidden="true">
-      </div>
-    </article>
-
-    <article class="card old wide" id="lab">
-      <div class="tags"><span>Classic entry</span><span>old lab</span></div>
-      <h2>Analog Electronics Visual Lab</h2>
-      <p class="desc">A graphical revision lab keyed to Tong Shibai's textbook: a parameterised common-emitter amplifier bench, oscilloscope, load line and Q-point, plus ten chapters of interactive figures. The new version lives in the “Lab” of Game Analog Electronics; the old entry is still here.</p>
-      <a class="go" href="网页源码/电子过山车/lab/index.html"><span>Open the classic lab</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="go" href="../网页源码/电力电子与电气传动入门/index.html?lang=en"><span>Open LE-EA</span><span class="arrow" aria-hidden="true">→</span></a>
     </article>
 
   </section>
 
   <section class="cards" id="more-courses" aria-label="More courses" style="display:none"></section>
+
+  <section class="cards" aria-label="Analog Electronics Visual Lab">
+
+    <article class="card old wide" id="lab">
+      <div class="tags"><span>Classic entry</span><span>old lab</span></div>
+      <h2>Analog Electronics Visual Lab</h2>
+      <p class="desc">A graphical revision lab keyed to Tong Shibai's textbook: a parameterised common-emitter amplifier bench, oscilloscope, load line and Q-point, plus ten chapters of interactive figures. The new version lives in the “Lab” of Game Analog Electronics; the old entry is still here.</p>
+      <a class="go" href="../网页源码/电子过山车/lab/index.html?lang=en"><span>Open the classic lab</span><span class="arrow" aria-hidden="true">→</span></a>
+    </article>
+
+  </section>
 
 <section class="shots" aria-label="Screenshots">
     <div class="shead">

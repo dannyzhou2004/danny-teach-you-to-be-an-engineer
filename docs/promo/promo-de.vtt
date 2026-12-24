@@ -1,106 +1,121 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:03.210
-Wohin fließt die Energie,
-wenn der Motor bremst?
+00:00:00.000 --> 00:00:04.701
+Die Batterie hat noch zwölf Volt.
+Warum springt das Auto nicht an?
 
 2
-00:00:03.380 --> 00:00:07.615
-Zum Einstieg in die Elektrotechnik
-fragen wir zuerst nach dem Warum.
+00:00:05.101 --> 00:00:08.761
+Rate mal: Ist die Batterie leer
+oder der Anlasser kaputt?
 
 3
-00:00:07.785 --> 00:00:11.946
-Warum kann derselbe Motor
-ein Rad antreiben und auch abbremsen?
+00:00:09.961 --> 00:00:12.686
+Das Multimeter zeigt
+tatsächlich zwölf Volt an.
 
 4
-00:00:12.116 --> 00:00:15.593
-Was meinst du, kehrt sich der Strom
-beim Bremsen um?
+00:00:13.086 --> 00:00:15.957
+Doch beim Starten bricht die Spannung
+auf sechs Volt ein.
 
 5
-00:00:16.963 --> 00:00:21.089
-Die Drehzahl ist noch positiv,
-aber der Strom ist schon negativ.
+00:00:16.357 --> 00:00:19.798
+Der Innenwiderstand ist gestiegen und
+schluckt die halbe Spannung.
 
 6
-00:00:21.259 --> 00:00:25.410
-Als Generator speist der Motor
-Energie in den Zwischenkreis zurück.
+00:00:20.498 --> 00:00:25.925
+Neu: Einführung in elektrische Netzwerke.
+Hier rechnet der Schaltplan mit.
 
 7
-00:00:25.580 --> 00:00:29.676
-Pfeile zeigen die Stromrichtung,
-aber wie stellt man Spannung dar?
+00:00:26.225 --> 00:00:30.231
+Ändere einen Wert, und Anzeige
+und Kurve ziehen sofort mit.
 
 8
-00:00:29.846 --> 00:00:34.128
-Je höher die Spannung, desto höher
-liegt die Leitung im 3D-Modell.
+00:00:30.731 --> 00:00:33.385
+Und warum braucht der Anlasser
+so viel Strom?
 
 9
-00:00:34.298 --> 00:00:38.693
-Im Soft-Core-Modus werden aus
-den beiden Transistoren zwei Wasserventile.
+00:00:33.685 --> 00:00:36.969
+Am Prüfstand starten wir einen Motor
+ohne Strombegrenzung.
 
 10
-00:00:38.863 --> 00:00:43.125
-Im Hard-Core-Modus zeigen die Formeln,
-warum die Ströme fast gleich sind.
+00:00:37.569 --> 00:00:40.492
+Im ersten Moment fließt
+das Achtfache des Nennstroms.
 
 11
-00:00:43.295 --> 00:00:46.898
-Senken wir den Tastgrad,
-dreht sich der Motor langsamer.
+00:00:41.092 --> 00:00:45.099
+Jetzt die Türen: Ist eine nicht richtig zu,
+muss die Lampe leuchten.
 
 12
-00:00:47.068 --> 00:00:50.517
-Ändern wir jetzt das Lastmoment,
-wandert der Arbeitspunkt.
+00:00:45.499 --> 00:00:49.296
+Das baust du selbst, in der neuen
+Einführung in die Digitaltechnik.
 
 13
-00:00:51.887 --> 00:00:56.336
-Steigt die Zwischenkreisspannung zu stark,
-schaltet sich der Bremschopper ein.
+00:00:49.696 --> 00:00:53.251
+Von einem NAND-Gatter aus geht es
+Level für Level bis zum Addierer.
 
 14
-00:00:56.506 --> 00:01:00.359
-Der Bremswiderstand wandelt
-die überschüssige Energie in Wärme um.
+00:00:53.751 --> 00:00:57.577
+Nun zum Relais: Beim Abschalten
+können tausend Volt auftreten.
 
 15
-00:01:00.529 --> 00:01:03.934
-Beide Kurse gibt es
-auf Chinesisch, Englisch und Deutsch.
+00:00:57.977 --> 00:01:01.772
+Mit einer Diode parallel zur Spule
+bleiben es unter dreizehn Volt.
 
 16
-00:01:04.104 --> 00:01:07.001
+00:01:02.272 --> 00:01:05.972
+Aber warum lässt eine Diode den Strom
+nur in eine Richtung durch?
+
+17
+00:01:06.272 --> 00:01:09.479
+„Analog-Elektronik zum Spielen“
+nimmt dich mit hinein.
+
+18
+00:01:10.279 --> 00:01:13.216
+Ein Auto, vier Kurse,
+und alles hängt zusammen.
+
+19
+00:01:14.216 --> 00:01:18.618
+Neu dabei? Starte mit Soft-Core
+und denk an Wasserrohre.
+
+20
+00:01:18.918 --> 00:01:23.457
+Lieber genau? Hard-Core zeigt dir
+Formeln und Herleitungen.
+
+21
+00:01:23.857 --> 00:01:27.818
+Und jetzt üben: Ist das Vorzeichen falsch,
+erfährst du es sofort.
+
+22
+00:01:29.218 --> 00:01:31.885
 Beim Sprachwechsel bleibst du
 im selben Kapitel.
 
-17
-00:01:07.171 --> 00:01:11.241
-Skripte und Schriften sind dabei,
-ganz ohne externes CDN.
+23
+00:01:32.385 --> 00:01:36.926
+Zum Knobeln: Ab welchem Innenwiderstand
+fällt das Kombiinstrument aus?
 
-18
-00:01:11.411 --> 00:01:14.982
-Du kannst die Kurse lokal offline nutzen
-oder selbst hosten.
-
-19
-00:01:15.152 --> 00:01:19.829
-Für den Code gilt eine Lizenz,
-für Lehrmaterial und Film eine zweite.
-
-20
-00:01:21.199 --> 00:01:25.565
-Was passiert, wenn wir diesen Motor
-ohne Bremswiderstand abbremsen?
-
-21
-00:01:25.735 --> 00:01:29.161
-Probier diesen Motor selbst
-am virtuellen Prüfstand aus.
+24
+00:01:37.826 --> 00:01:42.441
+Probier es selbst aus: Kapitel drei,
+„Einführung in elektrische Netzwerke“.

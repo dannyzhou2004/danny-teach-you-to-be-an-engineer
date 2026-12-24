@@ -10,11 +10,11 @@ window.mosInit = function () {
   const solve = (f, lo, hi) => { for (let i = 0; i < 70; i++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; } return (lo + hi) / 2; };
 
   const s = U.controls($('c2m'), 'm2', [
-    { k: 'Rg1', label: 'R_g1（接 V_DD）', min: 100e3, max: 400e3, step: 10e3, v: 200e3, fmt: v => U.eng(v, 'Ω') },
-    { k: 'Rg2', label: 'R_g2（接地）', min: 50e3, max: 200e3, step: 5e3, v: 100e3, fmt: v => U.eng(v, 'Ω') },
+    { k: 'Rg1', label: $t('R_g1（接 V_DD）'), min: 100e3, max: 400e3, step: 10e3, v: 200e3, fmt: v => U.eng(v, 'Ω') },
+    { k: 'Rg2', label: $t('R_g2（接地）'), min: 50e3, max: 200e3, step: 5e3, v: 100e3, fmt: v => U.eng(v, 'Ω') },
     { k: 'Rs', label: 'R_s', min: 500, max: 5000, step: 100, v: 2000, fmt: v => U.eng(v, 'Ω') },
     { k: 'Rd', label: 'R_d', min: 2000, max: 20000, step: 500, v: 10000, fmt: v => U.eng(v, 'Ω') },
-    { k: 'A', label: '输入幅度', min: 0, max: 1, step: 0.01, v: 0.1, fmt: v => v.toFixed(2) + ' V' }
+    { k: 'A', label: $t('输入幅度'), min: 0, max: 1, step: 0.01, v: 0.1, fmt: v => v.toFixed(2) + ' V' }
   ], k => {
     if (gnd && (k === 'Rg1' || k === 'Rg2')) { /* 离开"栅极接地"预设：另一只电阻恢复原值，被拖的这只用新值 */
       const moved = s[k]; gnd = false; s.set(prev, true); s.set({ [k]: moved }, true);
@@ -23,8 +23,8 @@ window.mosInit = function () {
     update();
   });
   let gnd = false, cs = true, rl = false, prev = { Rg1: 200e3, Rg2: 100e3 };
-  const setCs = U.chips($('k2m'), [{ k: '1', label: '有旁路电容 C_s' }, { k: '0', label: '无 C_s' }], k => { cs = k === '1'; update(); }, '1');
-  const setRL = U.chips($('l2m'), [{ k: '0', label: 'R_L 不接' }, { k: '1', label: 'R_L = 10 kΩ' }], k => { rl = k === '1'; update(); }, '0');
+  const setCs = U.chips($('k2m'), [{ k: '1', label: $t('有旁路电容 C_s') }, { k: '0', label: $t('无 C_s') }], k => { cs = k === '1'; update(); }, '1');
+  const setRL = U.chips($('l2m'), [{ k: '0', label: $t('R_L 不接') }, { k: '1', label: 'R_L = 10 kΩ' }], k => { rl = k === '1'; update(); }, '0');
   const PRE = {
     normal: { Rg1: 200e3, Rg2: 100e3, Rs: 2000, Rd: 10000, A: 0.1, cs: true, rl: false },
     gnd: { Rg1: 400e3, Rg2: 50e3, Rs: 2000, Rd: 10000, A: 0.1, cs: true, rl: false, gnd: true },
@@ -32,15 +32,15 @@ window.mosInit = function () {
     high: { Rg1: 100e3, Rg2: 100e3, Rs: 1000, Rd: 5000, A: 0.5, cs: true, rl: false }
   };
   const setPreset = U.chips($('pre2m'), [
-    { k: 'normal', label: '正常放大' }, { k: 'gnd', label: '栅极直接接地（截止）' },
-    { k: 'low', label: 'Q 点太低（先削顶）' }, { k: 'high', label: 'Q 点太高（进可变电阻区）' }
+    { k: 'normal', label: $t('正常放大') }, { k: 'gnd', label: $t('栅极直接接地（截止）') },
+    { k: 'low', label: $t('Q 点太低（先削顶）') }, { k: 'high', label: $t('Q 点太高（进可变电阻区）') }
   ], k => {
     const p = PRE[k]; gnd = false;
     prev = { Rg1: 200e3, Rg2: 100e3 };
     s.set({ Rg1: p.Rg1, Rg2: p.Rg2, Rs: p.Rs, Rd: p.Rd, A: p.A }, true);
     if (p.gnd) {
       gnd = true; /* R_g1 = ∞，R_g2 = 0：滑块拉到头，读数写清楚 */
-      $('m2-Rg1-o').textContent = '∞（断开）'; $('m2-Rg2-o').textContent = '0 Ω（短接）';
+      $('m2-Rg1-o').textContent = $t('∞（断开）'); $('m2-Rg2-o').textContent = $t('0 Ω（短接）');
     }
     cs = p.cs; rl = p.rl; setCs(cs ? '1' : '0'); setRL(rl ? '1' : '0');
     update();
@@ -104,16 +104,16 @@ window.mosInit = function () {
     U.path(ctx, F, [[0, q.Vg / q.Rs], [q.Vg, 0]], C.gold, 2);
     F.unclip();
     U.text(ctx, 'U_th = 2 V', F.X(UTH) + 5, box.y + 8, C.mut, 'left', 12);
-    U.text(ctx, '青：转移特性 I_D = K(U_GS−U_th)²', box.x + box.w - 6, box.y + 22, C.teal, 'right', 12, 600);
-    U.text(ctx, '金：偏置线 U_GS = U_G − I_D·R_s', box.x + box.w - 6, box.y + 40, C.gold, 'right', 12, 600);
+    U.text(ctx, $t('青：转移特性 I_D = K(U_GS−U_th)²'), box.x + box.w - 6, box.y + 22, C.teal, 'right', 12, 600);
+    U.text(ctx, $t('金：偏置线 U_GS = U_G − I_D·R_s'), box.x + box.w - 6, box.y + 40, C.gold, 'right', 12, 600);
     if (q.I2 != null && q.Ugs2 >= 0 && q.I2 <= ymax) {
       U.dot(ctx, F, q.Ugs2, q.I2, C.mut, 4);
-      lab(ctx, F, box, `舍去（U_GS=${q.Ugs2.toFixed(1)} V < U_th）`, q.Ugs2, q.I2, C.mut, 8, -12, 12, 400);
+      lab(ctx, F, box, $t`舍去（U_GS=${q.Ugs2.toFixed(1)} V < U_th）`, q.Ugs2, q.I2, C.mut, 8, -12, 12, 400);
     }
     U.dot(ctx, F, q.Ugs, q.Id, C.claret, 6);
-    const note = q.reg === 'cut' ? 'Q：截止，I_D = 0' : `Q  (${q.Ugs.toFixed(2)} V, ${q.Id.toFixed(2)} mA)` + (q.reg === 'tri' ? ' 低于曲线' : '');
+    const note = q.reg === 'cut' ? $t('Q：截止，I_D = 0') : `Q  (${q.Ugs.toFixed(2)} V, ${q.Id.toFixed(2)} mA)${q.reg === 'tri' ? $t(' 低于曲线') : ''}`;
     lab(ctx, F, box, note, q.Ugs, q.Id, C.claret, 10, -14, 13, 800);
-    o.cv.setAttribute('aria-label', `转移特性与偏置线，交点 Q：U_GS ${q.Ugs.toFixed(2)} V，I_D ${q.Id.toFixed(2)} mA`);
+    o.cv.setAttribute('aria-label', $t`转移特性与偏置线，交点 Q：U_GS ${q.Ugs.toFixed(2)} V，I_D ${q.Id.toFixed(2)} mA`);
   });
 
   /* ---- 输出特性 + 区域 + 直流负载线 ---- */
@@ -141,13 +141,13 @@ window.mosInit = function () {
     const bd = []; for (let x = 0; x <= xp + 1e-9; x += 0.1) bd.push([x, K * x * x]); U.path(ctx, F, bd, C.claret, 1.5, [6, 4]);
     U.path(ctx, F, [[0, VDD / q.Rt], [VDD, 0]], C.gold, 2);
     F.unclip();
-    U.text(ctx, '可变电阻区', F.X(0.3), F.Y(ymax) + 30, C.claret, 'left', 12, 600);
-    U.text(ctx, '恒流区（放大区）', F.X(VDD) - 8, F.Y(ymax) + 12, C.teal, 'right', 12, 600);
-    U.text(ctx, '截止区（U_GS < U_th）', F.X(VDD * 0.3), F.Y(ymax * 0.025), C.mut, 'left', 12, 600);
-    U.text(ctx, '直流负载线 斜率 −1/(R_d+R_s)', F.X(VDD * 0.3), F.Y(Math.min(ymax, VDD / q.Rt * 0.7)) - 14, C.gold, 'left', 12, 600);
+    U.text(ctx, $t('可变电阻区'), F.X(0.3), F.Y(ymax) + 30, C.claret, 'left', 12, 600);
+    U.text(ctx, $t('恒流区（放大区）'), F.X(VDD) - 8, F.Y(ymax) + 12, C.teal, 'right', 12, 600);
+    U.text(ctx, $t('截止区（U_GS < U_th）'), F.X(VDD * 0.3), F.Y(ymax * 0.025), C.mut, 'left', 12, 600);
+    U.text(ctx, $t('直流负载线 斜率 −1/(R_d+R_s)'), F.X(VDD * 0.3), F.Y(Math.min(ymax, VDD / q.Rt * 0.7)) - 14, C.gold, 'left', 12, 600);
     U.dot(ctx, F, q.Uds, q.Id, C.claret, 6);
-    lab(ctx, F, box, q.reg === 'cut' ? 'Q：截止，U_DS = 12 V' : `Q  (${q.Uds.toFixed(2)} V, ${q.Id.toFixed(2)} mA)`, q.Uds, q.Id, C.claret, 10, -14, 13, 800);
-    o.cv.setAttribute('aria-label', `输出特性，Q 点 U_DS ${q.Uds.toFixed(2)} V，I_D ${q.Id.toFixed(2)} mA`);
+    lab(ctx, F, box, q.reg === 'cut' ? $t('Q：截止，U_DS = 12 V') : `Q  (${q.Uds.toFixed(2)} V, ${q.Id.toFixed(2)} mA)`, q.Uds, q.Id, C.claret, 10, -14, 13, 800);
+    o.cv.setAttribute('aria-label', $t`输出特性，Q 点 U_DS ${q.Uds.toFixed(2)} V，I_D ${q.Id.toFixed(2)} mA`);
   });
 
   /* ---- 示波器 ---- */
@@ -164,10 +164,10 @@ window.mosInit = function () {
       ctx.stroke(); ctx.restore();
     };
     tr1(W.vi, SCn.y1); tr1(W.vo, SCn.y2);
-    $('m2s1').textContent = 'CH1 u_i 峰值 ' + U.eng(s.A, 'V');
-    $('m2s2').textContent = 'CH2 u_o（只看交流部分）峰值 ' + U.eng(Math.max(...W.vo.map(Math.abs)), 'V');
-    $('m2s3').textContent = U.eng(step, 'V') + '/格（两路同刻度）';
-    o.cv.setAttribute('aria-label', '输入输出波形');
+    $('m2s1').textContent = $t`CH1 u_i 峰值 ${U.eng(s.A, 'V')}`;
+    $('m2s2').textContent = $t`CH2 u_o（只看交流部分）峰值 ${U.eng(Math.max(...W.vo.map(Math.abs)), 'V')}`;
+    $('m2s3').textContent = $t`${U.eng(step, 'V')}/格（两路同刻度）`;
+    o.cv.setAttribute('aria-label', $t('输入输出波形'));
     o.W = W;
   });
 
@@ -176,27 +176,27 @@ window.mosInit = function () {
     const q = Q();
     tr.redraw(); oc.redraw(); sc.redraw();
     const W = sc.W || wave(q);
-    const stName = { cut: '截止', sat: '恒流区（放大）', tri: '可变电阻区' }[q.reg];
+    const stName = { cut: $t('截止'), sat: $t('恒流区（放大）'), tri: $t('可变电阻区') }[q.reg];
     const cur = cs ? q.Aucs : q.Aunc, oth = cs ? q.Aunc : q.Aucs;
     U.stats($('r2m'), [
-      { v: q.Id.toFixed(3) + ' mA', l: 'I_D（静态）' },
+      { v: q.Id.toFixed(3) + ' mA', l: $t('I_D（静态）') },
       { v: q.Ugs.toFixed(2) + ' V', l: 'U_GS', cls: q.reg === 'cut' ? 'hot' : '' },
       { v: q.Uds.toFixed(2) + ' V', l: 'U_DS' },
-      { v: q.Ud.toFixed(2) + ' V', l: 'U_D（输出直流电位）' },
-      { v: q.gm.toFixed(2) + ' mS', l: 'g_m（跨导）' },
-      { v: sign(cur), l: cs ? 'A_u（有 C_s，R_L' + (rl ? '=10 kΩ' : ' 不接') + '）' : 'A_u（无 C_s，R_L' + (rl ? '=10 kΩ' : ' 不接') + '）', cls: 'ok' },
-      { v: sign(oth), l: cs ? '对照：无 C_s 时 A_u' : '对照：有 C_s 时 A_u' },
+      { v: q.Ud.toFixed(2) + ' V', l: $t('U_D（输出直流电位）') },
+      { v: q.gm.toFixed(2) + ' mS', l: $t('g_m（跨导）') },
+      { v: sign(cur), l: cs ? $t`A_u（有 C_s，R_L${rl ? ' = 10 kΩ' : $t(' 不接')}）` : $t`A_u（无 C_s，R_L${rl ? ' = 10 kΩ' : $t(' 不接')}）`, cls: 'ok' },
+      { v: sign(oth), l: cs ? $t('对照：无 C_s 时 A_u') : $t('对照：有 C_s 时 A_u') },
       { v: q.Ri === 0 ? '0 Ω' : U.eng(q.Ri * 1, 'Ω'), l: 'R_i = R_g1 ∥ R_g2' },
-      { v: stName, l: '管子状态', cls: q.reg === 'sat' ? 'ok' : 'hot' }
+      { v: stName, l: $t('管子状态'), cls: q.reg === 'sat' ? 'ok' : 'hot' }
     ]);
     let msg;
-    if (q.reg === 'cut') msg = gnd ? '栅极直接接地：U_GS = 0 < U_th，管子截止，I_D = 0，漏极被 R_d 拉到 V_DD，U_O = 12 V，完全不放大。栅极不取电流，但电压必须由偏置电阻"钉"在 U_th 以上。' : `U_G = ${q.Vg.toFixed(2)} V ≤ U_th，管子截止，输出停在 12 V，不放大。`;
-    else if (W.cut && W.tri) msg = '输入太大：顶部被截止削平，底部又进入可变电阻区被压扁。';
-    else if (W.cut) msg = 'Q 点偏低、输入又大：负半周把 U_GS 压到 U_th 以下，管子截止，I_D = 0，输出（反相）的<b>顶部</b>先被削平。';
-    else if (W.tri) msg = q.reg === 'tri' ? 'Q 点已在可变电阻区：U_DS 太小，增益变小，输出的<b>底部</b>被压扁。降低 R_d 或 R_s 让 Q 点回到恒流区。' : '输入大：U_DS 在正半周跌到 U_GS−U_th 以下，管子进可变电阻区，输出的<b>底部</b>被削平。';
-    else msg = q.reg === 'tri' ? 'Q 点已在可变电阻区，增益很小。' : (s.A > 0 ? '线性放大：输出与输入反相，幅度约为输入的 |A_u| 倍。' : '把"输入幅度"拖大，看哪一边先削顶。');
+    if (q.reg === 'cut') msg = gnd ? $t('栅极直接接地：U_GS = 0 < U_th，管子截止，I_D = 0，漏极被 R_d 拉到 V_DD，U_O = 12 V，完全不放大。栅极不取电流，但电压必须由偏置电阻"钉"在 U_th 以上。') : $t`U_G = ${q.Vg.toFixed(2)} V ≤ U_th，管子截止，输出停在 12 V，不放大。`;
+    else if (W.cut && W.tri) msg = $t('输入太大：顶部被截止削平，底部又进入可变电阻区被压扁。');
+    else if (W.cut) msg = $t('Q 点偏低、输入又大：负半周把 U_GS 压到 U_th 以下，管子截止，I_D = 0，输出（反相）的<b>顶部</b>先被削平。');
+    else if (W.tri) msg = q.reg === 'tri' ? $t('Q 点已在可变电阻区：U_DS 太小，增益变小，输出的<b>底部</b>被压扁。降低 R_d 或 R_s 让 Q 点回到恒流区。') : $t('输入大：U_DS 在正半周跌到 U_GS−U_th 以下，管子进可变电阻区，输出的<b>底部</b>被削平。');
+    else msg = q.reg === 'tri' ? $t('Q 点已在可变电阻区，增益很小。') : (s.A > 0 ? $t('线性放大：输出与输入反相，幅度约为输入的 |A_u| 倍。') : $t('把"输入幅度"拖大，看哪一边先削顶。'));
     $('t2m').innerHTML = msg;
-    $('a2m').setAttribute('aria-label', 'MOS 共源放大：' + stName);
+    $('a2m').setAttribute('aria-label', $t`MOS 共源放大：${stName}`);
   }
   update();
 };

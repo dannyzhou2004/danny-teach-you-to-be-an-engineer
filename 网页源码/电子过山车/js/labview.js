@@ -4,12 +4,12 @@
 (function () {
   'use strict';
   var MAP = { 1: 'ch1', 2: 'ch1', 3: 'ch1', 4: 'lab', 5: 'ch2', 6: 'ch2', 7: 'ch3', 8: 'ch4', 9: 'ch5', 10: 'ch6', 11: 'ch7', 12: 'ch7', 13: 'ch8', 14: 'ch9', 15: 'ch10', 16: 'ch2--a2m' };
-  var NAMES = { lab: '实验台', ch1: '半导体器件', ch2: '基本放大', ch3: '差分放大', ch4: '集成运放', ch5: '频率响应', ch6: '反馈', ch7: '运算与滤波', ch8: '振荡与比较', ch9: '功放', ch10: '直流电源' };
+  var NAMES = { lab: $t('实验台'), ch1: $t('半导体器件'), ch2: $t('基本放大'), ch3: $t('差分放大', 'labview'), ch4: $t('集成运放'), ch5: $t('频率响应', 'labview'), ch6: $t('反馈'), ch7: $t('运算与滤波'), ch8: $t('振荡与比较'), ch9: $t('功放'), ch10: $t('直流电源') };
   var box, frame, ttl, wasPaused = false, curView = 'lab', openNow = false;
   function build() {
     if (box) return;
     box = document.createElement('div'); box.id = 'labView'; box.hidden = true;
-    box.innerHTML = '<div class="lvbar"><button type="button" id="lvBack">← 回到 3D</button><b id="lvTtl">模电图解实验室</b><span class="lvhint">拖动滑块试一试；实验室里也有自己的速度控件</span></div><iframe id="lvFrame" title="模电图解实验室" loading="lazy"></iframe>';
+    box.innerHTML = $t('<div class="lvbar"><button type="button" id="lvBack">← 回到 3D</button><b id="lvTtl">模电图解实验室</b><span class="lvhint">拖动滑块试一试；实验室里也有自己的速度控件</span></div><iframe id="lvFrame" title="模电图解实验室" loading="lazy"></iframe>');
     document.body.appendChild(box);
     frame = box.querySelector('#lvFrame'); ttl = box.querySelector('#lvTtl');
     box.querySelector('#lvBack').addEventListener('click', function () { close(); });
@@ -17,23 +17,23 @@
   function norm(v) { return (v || 'lab').split('--')[0]; }
   function open(view) {
     build(); view = view || 'lab'; curView = norm(view);
-    var src = 'lab/index.html#' + view;
+    var src = I18N.link('lab/index.html') + '#' + view;
     if (!openNow) { frame.src = src; } else { try { frame.contentWindow.location.hash = '#' + view; } catch (e) { frame.src = src; } }
-    ttl.textContent = '模电图解实验室 · ' + (NAMES[curView] || '');
+    ttl.textContent = $t`模电图解实验室 · ${NAMES[curView] || ''}`;
     box.hidden = false;
-    if (!openNow) { var pb = document.getElementById('spdPause'); wasPaused = pb && /继续/.test(pb.textContent); if (pb && !wasPaused) pb.click(); }
+    if (!openNow) { var pb = document.getElementById('spdPause'); wasPaused = pb && pb.classList.contains('on'); if (pb && !wasPaused) pb.click(); }
     openNow = true;
     history.replaceState(null, '', '#lab-' + view);
   }
   function close(keepHash) {
     if (!openNow) return; openNow = false; box.hidden = true; frame.src = 'about:blank';
-    var pb = document.getElementById('spdPause'); if (pb && !wasPaused && /继续/.test(pb.textContent)) pb.click();
+    var pb = document.getElementById('spdPause'); if (pb && !wasPaused && pb.classList.contains('on')) pb.click();
     if (!keepHash) history.replaceState(null, '', '#ch' + (window.__CH || 1));
   }
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d || typeof d !== 'object') return;
     if (d.type === 'coaster-go' && d.ch) { var ch = +d.ch, from = window.__CH; if (from && norm(MAP[from]) === curView) ch = from; close(true); if (location.hash === '#ch' + ch) history.replaceState(null, '', '#ch' + ch); else location.hash = '#ch' + ch; }
-    else if (d.type === 'lab-view' && d.view && openNow) { curView = d.view; ttl.textContent = '模电图解实验室 · ' + (NAMES[d.view] || ''); history.replaceState(null, '', '#lab-' + d.view); }
+    else if (d.type === 'lab-view' && d.view && openNow) { curView = d.view; ttl.textContent = $t`模电图解实验室 · ${NAMES[d.view] || ''}`; history.replaceState(null, '', '#lab-' + d.view); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openNow) close(); });
   window.LabView = {

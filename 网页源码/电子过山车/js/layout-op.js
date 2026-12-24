@@ -61,7 +61,7 @@
       { node: 'n', pts: [[-3.6, 1.5], [-3.0, 1.5], [-3.0, -0.5]], cur: n => n.by.R2N.i, cond: m('sum') }
     ],
     comps: [
-      { id: 'V1', sym: 'u_I1', kind: 'S', na: 'gnd', pa: [-7.5, 2.4], nb: 'in1', pb: [-7.5, 0.4], label: () => has2() ? '输入 u_I1' : '输入 u_I', soft: () => has2() ? '活塞 1' : '活塞 u_I', lp: [-7.5, 1.4], lnode: 'in1', ldx: -0.6, lcls: 'left' },
+      { id: 'V1', sym: 'u_I1', kind: 'S', na: 'gnd', pa: [-7.5, 2.4], nb: 'in1', pb: [-7.5, 0.4], label: () => has2() ? $t('输入 u_I1') : $t('输入 u_I'), soft: () => has2() ? $t('活塞 1') : $t('活塞 u_I'), lp: [-7.5, 1.4], lnode: 'in1', ldx: -0.6, lcls: 'left' },
       { id: 'V2', sym: 'u_I2', kind: 'S', na: 'gnd', pa: [-6, 2.9], nb: 'in2', pb: [-6, 1.9], label: '输入 u_I2', soft: '活塞 2', lp: [-6, 2.4], lnode: 'in2', ldx: 0.001, ldz: 1.5, cond: has2 },
       { id: 'R1', sym: 'R_1', kind: 'R', na: 'in1', pa: [-5.6, -0.5], nb: 'n', pb: [-3.6, -0.5], label: 'R_1', soft: '细管 R_1', lp: [-4.6, -1.0], lnode: 'n', ldx: 0.001, cond: () => P.mode !== 'dif' },
       { id: 'CI', sym: 'C', kind: 'C', na: 'in1', pa: [-5.0, -0.5], nb: 'n', pb: [-4.2, -0.5], label: '电容 C', soft: '橡皮膜 C', lp: [-4.6, -1.1], lnode: 'n', ldx: 0, cond: m('dif'), memb: n => n.by.CI.i * 3000 },

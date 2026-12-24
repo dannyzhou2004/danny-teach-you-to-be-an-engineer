@@ -1,8 +1,8 @@
 # 新增课程接口（course catalog）
 
-**状态**：已预留（2026-12-20）。入口是仓库根的 [`course-catalog.json`](../../course-catalog.json)，渲染脚本是 [`assets/js/course-catalog.js`](../../assets/js/course-catalog.js)，校验器是 [`tools/check-course-catalog.mjs`](../../tools/check-course-catalog.mjs)。
+**状态**：使用中（2026-12-20 预留，2026-12-24 起登记「电路入门」和「数电入门」）。入口是仓库根的 [`course-catalog.json`](../../course-catalog.json)，渲染脚本是 [`assets/js/course-catalog.js`](../../assets/js/course-catalog.js)，校验器是 [`tools/check-course-catalog.mjs`](../../tools/check-course-catalog.mjs)。
 
-网站是纯静态 GitHub Pages，没有打包步骤。三张语言首页（`zh/index.html`、`en/index.html`、`de/index.html`）在原有课程卡片之后各预留了一个空容器：
+网站是纯静态 GitHub Pages，没有打包步骤。三张语言首页（`zh/index.html`、`en/index.html`、`de/index.html`）在「游戏模电 / LE-EA」两张卡片之后、旧实验室卡片之前各有一个空容器：
 
 ```html
 <section class="cards" id="more-courses" aria-label="More courses" style="display:none"></section>
@@ -10,24 +10,25 @@
 
 页面加载时 `assets/js/course-catalog.js` 读取 `course-catalog.json`，把 `status: "live"` 的课程作为新卡片（复用现有 `.card` / `.tags` / `.grow` / `.go` 样式）追加到该容器。**目录为空时容器保持隐藏，现有页面零变化。**
 
-## 当前占位卡片（2026-12-20，设计预览）
+## 课程页面怎么写
 
-三语 landing 现在在原有「游戏模电 / LE-EA」两张卡片下面、旧实验室卡片上面，各放了两张静态灰色占位卡：
+课程页面**只有一份**，中文写在代码里，英文和德文是语言包，切换语言就是换包。写法分两份文档：
 
-- `#wip-circuits`：**电路**（en: Circuit Analysis，de: Schaltungen）；`#wip-digital`：**数电**（en: Digital Electronics，de: Digitale Elektronik）。
-- 视觉：`.card.wip` 灰色卡片 + 灰色顶条/标签/禁用按钮 `.go.wip-go`；右上角斜条用黄黑警示条纹写 `正在施工` / `UNDER CONSTRUCTION` / `IM BAU`；右侧是渣土车施工标志 `assets/img/wip-truck.svg`（黄色菱形牌 + 倾倒的渣土车 + 锥桶 + 斜纹围栏），三语共用。
-- 这两张是**静态 HTML 占位**（不是 `course-catalog.json` 的条目，也不可点击）；将来课程上线时：删除相应 `.card.wip` 占位块（以及该页 `<style>` 里的 `.card.wip` / `.wip-ribbon` 规则，如果已没有别的占位卡），把课程作为 `status: "live"` 的 entry 加入 `course-catalog.json`，按本文步骤校验即可。`assets/img/wip-truck.svg` 可在新课程需要施工标志时继续复用。
+- [kit.md](kit.md)：公共框架 `assets/kit/` 的用法和内容规则（卡片顺序、软核 / 硬核、图、习题）。
+- [../i18n/README.md](../i18n/README.md)：语言包的写法和检查方法。
+
+课程还没做完、想先占个位置时，用 `status: "planned"` 登记，首页不会显示。施工标志图 `assets/img/wip-truck.svg` 留着备用。
 
 ## 现在能自动做什么
 
 - 在三语 landing 的原有卡片之后追加任意数量的新课程卡片（按 `order` 升序）。
 - 卡片内容来自 JSON：标签数组、标题、描述、要点数组、按钮文案、链接。
 - 卡片链接以**仓库根为基准**书写，脚本在 landing 页前加 `../`；仓库改名或放在子路径下仍然有效。
-- 每张卡片默认蓝色顶条；`tone` 可选 `blue`（默认）/ `red` / `gold` / `ink`。
+- 每张卡片默认蓝色顶条；`tone` 可选 `blue`（默认）/ `red` / `gold` / `ink` / `teal` / `violet`。
 
 ## 仍需要手动做的事（接口不管这些）
 
-- 课程页面本体与三语翻译；每一份都要有返回语言选择页/语言切换，并遵守仓库许可。
+- 课程页面本体与英、德语言包，并遵守仓库许可。
 - 三份 README 的课程表、目录树、统计数字；`en/README`/`de/README` 的相应说明。
 - 各 landing 的 hero 文案、`<meta name="description">`、`docs` 区等仍写死了“两门互动教程 + 旧实验室”之类的固定表述，加课后要手动改。
 - 截图（`docs/images/{,en,de}/`）、宣传片、术语表、许可/第三方声明等。
@@ -35,12 +36,7 @@
 
 ## 新增一门课程：步骤
 
-1. **放课程文件**（建议用 ASCII 目录名，翻译/中文目录名也可，只要 URL 编码后能访问）：
-   - 中文：`网页源码/<目录>/index.html`
-   - 英文：`en/网页源码/<目录>/index.html`
-   - 德文：`de/网页源码/<目录>/index.html`
-
-   三份都从 landing 的同级相对路径被链接；共用资源放在 `assets/`。如果某语言尚未翻译，先不要把该语言填成 live（见 `status`）。
+1. **放课程文件**：`网页源码/<目录>/index.html`，三种语言共用这一个页面；译文放在 `网页源码/<目录>/lang/en/` 和 `lang/de/`。用公共框架搭页面的步骤见 [kit.md](kit.md)，共用资源放在 `assets/`。某种语言还没译完时，先把整条登记为 `planned`。
 
 2. **在 `course-catalog.json` 追加一条 entry**（示例；请替换 id、路径与文案）：
 
@@ -55,8 +51,8 @@
       "tone": "red",
       "links": {
         "zh": "网页源码/信号与系统/index.html",
-        "en": "en/网页源码/信号与系统/index.html",
-        "de": "de/网页源码/信号与系统/index.html"
+        "en": "网页源码/信号与系统/index.html",
+        "de": "网页源码/信号与系统/index.html"
       },
       "text": {
         "zh": {
@@ -100,7 +96,7 @@
    python -m http.server 8000
    ```
 
-   分别打开 `/zh/`、`/en/`、`/de/`：新卡片应出现在原有卡片后面、“界面截图”之前；三语卡片的按钮分别能打开三个语言页面。改完 `course-catalog.json` 后如果浏览器缓存，硬刷新一次（脚本请求用 `no-cache`，Pages 侧更新通常需要等部署）。
+   分别打开 `/zh/`、`/en/`、`/de/`：新卡片应出现在 LE-EA 之后、旧实验室之前；英文和德文首页的卡片会自动在网址后加 `?lang=en` / `?lang=de`。改完 `course-catalog.json` 后如果浏览器缓存，硬刷新一次（脚本请求用 `no-cache`，Pages 侧更新通常需要等部署）。
 
 5. **同步手动文案**（见上）：README / landing hero 与 meta / 截图 / 术语表 / 许可；然后按现有流程检查链接与截图，再提交。
 
@@ -112,9 +108,9 @@
 | `courses` | 是 | 数组；初始为空 `[]`。 |
 | `courses[].id` | 是 | 小写 kebab-case（`a-z0-9` + 单连字符），全表唯一；卡片 DOM id 为 `course-<id>`。 |
 | `courses[].status` | 是 | `live`（渲染且校验链接文件存在）或 `planned`（仅登记，landing 不显示；可先占位）。 |
-| `courses[].order` | 否 | 数字，升序；缺省 100；同值按 id 排序。原有 3 张卡片不受影响，新卡片永远排在它们之后。 |
-| `courses[].tone` | 否 | `blue` / `red` / `gold` / `ink`；缺省蓝色。 |
-| `courses[].links.zh/.en/.de` | live 必填 | 仓库根相对的网页路径，不带前导 `/`、`..`、`?`、`#`；须是实际存在的 HTML 文件。 |
+| `courses[].order` | 否 | 数字，升序；缺省 100；同值按 id 排序。只在目录里的课程之间排序。 |
+| `courses[].tone` | 否 | `blue` / `red` / `gold` / `ink` / `teal` / `violet`；缺省蓝色。 |
+| `courses[].links.zh/.en/.de` | live 必填 | 仓库根相对的网页路径，三种语言通常写同一个，语言参数由脚本补上；不带前导 `/`、`..`、`?`、`#`；须是实际存在的 HTML 文件。 |
 | `courses[].text.<lang>.title` | 是 | 标题；所有 status 都要三语标题。 |
 | `courses[].text.<lang>.desc` | live 必填 | 简介。 |
 | `courses[].text.<lang>.bullets` | live 必填 | 非空字符串数组。 |
@@ -135,7 +131,7 @@
 
 | 位置 | 作用 |
 |---|---|
-| `course-catalog.json` | 新课程注册表（初始 `courses: []`）。 |
+| `course-catalog.json` | 新课程注册表（现有电路、数电两条）。 |
 | `assets/js/course-catalog.js` | 读取 JSON、渲染 `#more-courses` 卡片。 |
 | `zh/index.html`、`en/index.html`、`de/index.html` | 各加一个隐藏的 `#more-courses` 容器和 `defer` 脚本引用。 |
 | `tools/check-course-catalog.mjs` | Node 校验器（发版前跑）。 |

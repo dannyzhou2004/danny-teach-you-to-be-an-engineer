@@ -14,7 +14,7 @@
     const Fb = () => P.R1 / (P.R1 + P.RF), Af = () => P.AOL / (1 + P.AOL * Fb());
     function amp() { const S = W.recent(1.3); if (!S) return null; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; S.forEach(s => { a = Math.min(a, s[1]); b = Math.max(b, s[1]); c = Math.min(c, s[2]); d = Math.max(d, s[2]); }); return { i: (b - a) / 2, o: (d - c) / 2 }; }
     const LBL = () => W.labelIds();
-    const loop = '<div class="blocks"><span>u_I<br><small>输入</small></span><span>⊕<br><small>相减：u_Id = u_I − u_F</small></span><span>A<br><small>运放，10 万倍</small></span><span>u_O<br><small>输出</small></span></div><div class="blocks"><span style="flex:3">反馈网络 F = R_1 /(R_1 + R_f) = 0.1<br><small>把 u_F = F·u_O 送回 ⊕（反相端）</small></span></div>';
+    const loop = $t('<div class="blocks"><span>u_I<br><small>输入</small></span><span>⊕<br><small>相减：u_Id = u_I − u_F</small></span><span>A<br><small>运放，10 万倍</small></span><span>u_O<br><small>输出</small></span></div><div class="blocks"><span style="flex:3">反馈网络 F = R_1 /(R_1 + R_f) = 0.1<br><small>把 u_F = F·u_O 送回 ⊕（反相端）</small></span></div>');
     const S = [];
 
     S.push({
@@ -30,7 +30,7 @@
       one: '开环增益太大又不稳定，不能直接用来放大。', oneS: '超级阀门太灵敏，还时灵时不灵。',
       next: '第 8 章最后的跟随器很稳——它做了什么？',
       labels: LBL(), enter() { setup({ P: { mode: 'open', A: 0.001, ing: 1000, f: 5 }, view: { scope: 1 }, tsc: 0.2 }); },
-      tick() { W.info = `u_I 最大 1 mV · u_O = <b>${fV(net.v('out'))}</b>`; }
+      tick() { W.info = $t`u_I 最大 1 mV · u_O = <b>${fV(net.v('out'))}</b>`; }
     });
     S.push({
       sec: 'A 为什么要反馈', title: '把输出全部接回反相端：跟随器', cam: cams.scope,
@@ -52,7 +52,7 @@
       why: ['跟随器很稳，但只能放大 1 倍，我们要的是 10 倍。', '只送回输出的一部分（反馈系数 F），放大倍数就由电阻比例定。', '日常：话筒放大、体温计里把小电压放大一个固定倍数｜工业现场：PT100 / 热电偶变送器把小电压放大到 ADC 满量程'],
       whyS: ['全部接回只能 1 倍，我们要 10 倍。', '只送回一部分，倍数由两段细管的长短比例说了算。', '日常里：话筒、体温计的微弱信号按固定倍数放大｜工厂里：称重、热电偶变送器把传感器小信号放大后送采集'],
       q: '可我们要的是 10 倍，不是 1 倍。',
-      body: '新零件：两个电阻 <b>R_f = 9 kΩ</b>、<b>R_1 = 1 kΩ</b> 串起来，从输出接到地，中点接反相端。中点电压 u_F 只有输出的 1/10：<b>u_F = u_O × R_1/(R_1 + R_f) = 0.1·u_O</b>。<br>运放照旧把 u_N 推到 ≈ u_P，也就是 0.1·u_O ≈ u_I，所以 <b>u_O ≈ 10·u_I</b>。0.5 V 进去，5 V 出来。<br>整个过程可以画成一个环：' + loop + '"送回去的比例"叫<b>反馈系数 F</b>。为什么？运放放大的是差值：u_O = A·(u_I − F·u_O)，把 u_O 都移到一边，就得到放大倍数 <b>A_f = A/(1 + AF)</b>；A 很大时 <b>A_f ≈ 1/F = 1 + R_f/R_1</b>——只由两个电阻决定。这叫<b>同相比例放大电路</b>。',
+      body: $t`新零件：两个电阻 <b>R_f = 9 kΩ</b>、<b>R_1 = 1 kΩ</b> 串起来，从输出接到地，中点接反相端。中点电压 u_F 只有输出的 1/10：<b>u_F = u_O × R_1/(R_1 + R_f) = 0.1·u_O</b>。<br>运放照旧把 u_N 推到 ≈ u_P，也就是 0.1·u_O ≈ u_I，所以 <b>u_O ≈ 10·u_I</b>。0.5 V 进去，5 V 出来。<br>整个过程可以画成一个环：${loop}"送回去的比例"叫<b>反馈系数 F</b>。为什么？运放放大的是差值：u_O = A·(u_I − F·u_O)，把 u_O 都移到一边，就得到放大倍数 <b>A_f = A/(1 + AF)</b>；A 很大时 <b>A_f ≈ 1/F = 1 + R_f/R_1</b>——只由两个电阻决定。这叫<b>同相比例放大电路</b>。`,
       bodyS: '新零件：两段细管 R_f（9 份长）和 R_1（1 份长），从出口通到水池，中间那点接回 − 口。中点的水位只有出口的 1/10。<br>超级阀门还是死盯着“− 口 = + 口”：+ 口是 0.5 V，− 口也要 0.5 V，出口就得涨到 5 V，正好 10 倍。<br>倍数只看两段细管的长短比例，跟阀门多灵敏几乎无关。这叫<b>同相比例放大</b>。',
       one: 'A_f = A/(1+AF) ≈ 1/F：放大倍数由反馈网络决定。', oneS: '只送回 1/10，出口就停在入口的 10 倍。',
       next: '用 10 万倍换 10 倍，亏不亏？',
@@ -61,7 +61,7 @@
       note: '运放的开环倍数 A 当成一个固定的数，输入电流当成零；A_f ≈ 1/F 的误差约为 1/(AF)，这里只有万分之一。',
       noteS: '把阀门的灵敏度当成固定值，− 口一滴水也不取；误差只有万分之一左右。',
       labels: LBL(), enter() { setup({ P: { mode: 'follow', A: 0.5 }, view: { scope: 0 } }); this.done = false; },
-      tick(t) { if (t > 2.5 && !this.done) { this.done = true; P.mode = 'ni'; P.isNew = 'RF'; sync(); } W.info = (this.done ? `F = <b>0.1</b> · ` : '跟随器 · ') + `u_I = <b>${fV(net.v('inp'))}</b> · u_F = u_N = <b>${fV(net.v('n'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
+      tick(t) { if (t > 2.5 && !this.done) { this.done = true; P.mode = 'ni'; P.isNew = 'RF'; sync(); } W.info = `${(this.done ? `F = <b>0.1</b> · ` : $t('跟随器 · '))}u_I = <b>${fV(net.v('inp'))}</b> · u_F = u_N = <b>${fV(net.v('n'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
     });
 
     S.push({
@@ -79,7 +79,7 @@
       next: '还有别的好处吗？比如频率响应？',
       hard: 'dA_f/A_f = (dA/A)/(1 + AF)：相对变化缩小为 1/(1+AF)。怎么来的：对 A_f = A/(1 + AF) 求导得 dA_f/dA = 1/(1 + AF)²，两边再除以 A_f = A/(1 + AF) 即得。AF = 10⁴ 时，A 变 80%，A_f 只变约 0.04%。',
       labels: LBL(), enter() { setup({ P: { mode: 'ni' }, view: { scope: 1 } }); },
-      tick(t) { P.AOL = 1e5 - 8e4 * seg(t, 1, 6); sync(); W.info = `开环 A = <b>${Math.round(P.AOL)}</b> · 闭环 A_f = A/(1+AF) = <b>${Af().toFixed(4)}</b>`; }
+      tick(t) { P.AOL = 1e5 - 8e4 * seg(t, 1, 6); sync(); W.info = $t`开环 A = <b>${Math.round(P.AOL)}</b> · 闭环 A_f = A/(1+AF) = <b>${Af().toFixed(4)}</b>`; }
     });
     S.push({
       sec: 'B 换来了什么', title: '换来带宽：放大倍数降 1 万倍，频带宽 1 万倍', cam: cams.scope,
@@ -95,9 +95,9 @@
       labels: LBL(), enter() {
         setup({ P: { mode: 'ni' }, view: { scope: 1, scopeMode: 'load' } });
         P.mode = 'open'; L.apply(net); const o = net.sweep(FS, 'out', 'inp'); P.mode = 'ni'; L.apply(net); const c = net.sweep(FS, 'out', 'inp');
-        P.bode = [{ d: o, col: '#1d1b19', w: 6, label: '开环 A_od', labAt: 20 }, { d: c, col: '#1f5fe0', w: 6, label: '加负反馈 A_f', labAt: 70 }]; P.bopt = { db: true, f0: 1, f1: 1e8, ymin: -20, ymax: 110, cut: true, cutIdx: 1 }; P.cuO = Bode.cuts(o); P.cuC = Bode.cuts(c); W.scopeDirty = true;
+        P.bode = [{ d: o, col: '#1d1b19', w: 6, label: $t('开环 A_od'), labAt: 20 }, { d: c, col: '#1f5fe0', w: 6, label: $t('加负反馈 A_f'), labAt: 70 }]; P.bopt = { db: true, f0: 1, f1: 1e8, ymin: -20, ymax: 110, cut: true, cutIdx: 1 }; P.cuO = Bode.cuts(o); P.cuC = Bode.cuts(c); W.scopeDirty = true;
       },
-      tick() { W.info = `开环：<b>${Math.round(P.cuO.mx)}</b> 倍，f_H ≈ <b>${F(P.cuO.fH)}</b> · 闭环：<b>${P.cuC.mx.toFixed(2)}</b> 倍，f_H ≈ <b>${F(P.cuC.fH)}</b>`; }
+      tick() { W.info = $t`开环：<b>${Math.round(P.cuO.mx)}</b> 倍，f_H ≈ <b>${F(P.cuO.fH)}</b> · 闭环：<b>${P.cuC.mx.toFixed(2)}</b> 倍，f_H ≈ <b>${F(P.cuC.fH)}</b>`; }
     });
     S.push({
       sec: 'B 换来了什么', title: '换来"带得动"：负载从 10 kΩ 变成 100 Ω，输出不变', cam: cams.board,
@@ -112,7 +112,7 @@
       next: '要是不小心把反馈接到了 + 端呢？',
       hard: '四种组态：输出端——取电压（电压反馈，降低 r_o）或取电流（电流反馈，提高 r_o）；输入端——反馈信号和输入串联、以电压相减（串联反馈，提高 r_i），或在同一个节点以电流相减（并联反馈，降低 r_i）。本电路是<b>电压串联负反馈</b>；下一章的反相比例放大电路是电压并联负反馈。判断方法：把输出端短路（u_O = 0），反馈消失就是电压反馈；反馈信号和输入接在运放的不同输入端就是串联反馈。',
       labels: LBL(), enter() { setup({ P: { mode: 'ni', sig: 'none', off: 0.5 }, view: { scope: 0 } }); },
-      tick(t) { P.RL = Math.round(10e3 * Math.pow(100, -seg(t, 1, 6))); sync(); W.info = `R_L = <b>${P.RL >= 1e3 ? (P.RL / 1e3).toFixed(1) + ' kΩ' : P.RL + ' Ω'}</b> · 负载电流 = <b>${W.fmtI(net.by.RL.i)}</b> · u_O = <b>${net.v('out').toFixed(4)} V</b>`; }
+      tick(t) { P.RL = Math.round(10e3 * Math.pow(100, -seg(t, 1, 6))); sync(); W.info = $t`R_L = <b>${P.RL >= 1e3 ? (P.RL / 1e3).toFixed(1) + ' kΩ' : P.RL + ' Ω'}</b> · 负载电流 = <b>${W.fmtI(net.by.RL.i)}</b> · u_O = <b>${net.v('out').toFixed(4)} V</b>`; }
     });
 
     S.push({
@@ -127,7 +127,7 @@
       next: '只要接到 − 端就一定安全吗？',
       mis: '"接到 − 端就一定是负反馈"——要看整个环一圈下来的方向。比如中间如果还经过一级反相放大，接到 − 端反而是正反馈。用瞬时极性法逐点标 +、−，绕一圈看回来是加强还是削弱。',
       labels: LBL(), enter() { setup({ P: { mode: 'pos', A: 0.5, f: 5000 }, view: { scope: 1 }, tsc: 1e-4 }); },
-      tick() { W.info = `u_I = <b>${fV(net.v('inp'))}</b> · 送回 + 端 = <b>${fV(net.v('n'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
+      tick() { W.info = $t`u_I = <b>${fV(net.v('inp'))}</b> · 送回 + 端 = <b>${fV(net.v('n'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
     });
     S.push({
       sec: 'C 接反了', title: '自激振荡：延迟太多，负反馈变成了正反馈', cam: cams.scope,
@@ -143,7 +143,7 @@
       next: '自己动手，或者看回放。',
       hard: '稳定判据：环路增益 AF 的幅值降到 1（0 dB）时，附加相移还没到 180°（留出相位裕度，一般 ≥ 45°）。三个相同极点在 f = √3·f_p 处相移 180°，此时 |AF| = 100/8 = 12.5 > 1，必然自激（怎么来的：每个极点相移 arctan(f/f_p)，三个合起来 180° 即每个 60°，tan 60° = √3；这时每级幅度降为 1/√(1 + 3) = 1/2，三级共 1/8，而低频环路增益 = 1000 × 0.1 = 100）；单极点补偿后相移最多 90°，永远稳定。',
       labels: LBL(), enter() { setup({ P: { mode: 'ni', sig: 'none', poles3: true }, view: { scope: 1 }, tsc: 1e-4 }); net.by.OA.st = [4, 2, 0]; this.done = false; },
-      tick(t) { if (t > 6 && !this.done) { this.done = true; P.poles3 = false; P.isNew = 'OA'; sync(); } W.info = (this.done ? '已换成有补偿的运放 · ' : '三级放大，没有补偿 · ') + `输入 = 0 · u_O = <b>${fV(net.v('out'))}</b>`; }
+      tick(t) { if (t > 6 && !this.done) { this.done = true; P.poles3 = false; P.isNew = 'OA'; sync(); } W.info = $t`${(this.done ? $t('已换成有补偿的运放 · ') : $t('三级放大，没有补偿 · '))}输入 = 0 · u_O = <b>${fV(net.v('out'))}</b>`; }
     });
     S.push({
       sec: 'C 接反了', title: '自己玩：反馈接法与反馈深度', cam: cams.scope, play: 'C',
@@ -152,9 +152,9 @@
       bodyS: '下面的按钮和滑块，按顺序试：<br>① “接法”点“开环”，把输入幅度拖到 1 mV 上下：出口一下子开到底、关到底，记录仪上是方波；<br>② 点“同相放大”，把 R_f（回流管里长的那段）从 9 拖到 99 kΩ：倍数从 10 变成 100。倍数大了，再把活塞推大一点，出口会被 ±11 V 顶住、削成平顶；<br>③ 把“开环放大倍数”（阀门的灵敏度）从 10 万拖到 1000：看实测倍数，几乎不变；<br>④ 点“跟随”，出口和入口一模一样；点“接反”，出口锁在一边不动。',
       one: '深度负反馈：A_f ≈ 1/F，几乎与运放无关。', next: '电路坏了怎么办？下一步：找故障。',
       labels: LBL(), enter() { setup({ P: { mode: 'ni', A: 0.5 }, view: { scope: 1 } }); this.m = P.mode; },
-      tick() { if (P.mode !== this.m) { this.m = P.mode; W.tsc = P.mode === 'pos' ? 1e-4 : P.mode === 'open' ? 0.2 : 1e-3; P.f = P.mode === 'pos' ? 5000 : P.mode === 'open' ? 5 : 1000; P.ing = P.mode === 'open' ? 1000 : 1; if (P.mode === 'open') P.A = Math.min(P.A, 0.002); sync(true); W.restart(); } sync(); const a = amp(); W.info = (P.mode === 'ni' ? `A_f = 1 + R_f/R_1 = <b>${(1 + P.RF / P.R1).toFixed(1)}</b> · ` : '') + (a ? `实测 u_O/u_I ≈ <b>${(a.o / Math.max(1e-9, a.i)).toFixed(P.mode === 'open' ? 0 : 2)}</b>` : ''); },
+      tick() { if (P.mode !== this.m) { this.m = P.mode; W.tsc = P.mode === 'pos' ? 1e-4 : P.mode === 'open' ? 0.2 : 1e-3; P.f = P.mode === 'pos' ? 5000 : P.mode === 'open' ? 5 : 1000; P.ing = P.mode === 'open' ? 1000 : 1; if (P.mode === 'open') P.A = Math.min(P.A, 0.002); sync(true); W.restart(); } sync(); const a = amp(); W.info = (P.mode === 'ni' ? `A_f = 1 + R_f/R_1 = <b>${(1 + P.RF / P.R1).toFixed(1)}</b> · ` : '') + (a ? $t`实测 u_O/u_I ≈ <b>${(a.o / Math.max(1e-9, a.i)).toFixed(P.mode === 'open' ? 0 : 2)}</b>` : ''); },
       knobs: [
-        { type: 'chips', label: '接法', opts: [['open', '开环'], ['ni', '同相放大'], ['follow', '跟随'], ['pos', '接反']], cur: () => P.mode, on: v => { P.mode = v; } },
+        { type: 'chips', label: $t('接法', 'story-fb'), opts: [['open', $t('开环', 'story-fb')], ['ni', '同相放大'], ['follow', '跟随'], ['pos', '接反']], cur: () => P.mode, on: v => { P.mode = v; } },
         { k: 'RF', label: 'R_f', min: 0, max: 99, step: 1, get: () => P.RF / 1e3, set: v => P.RF = Math.max(1, v * 1e3), fmt: v => v.toFixed(0) + ' kΩ' },
         { k: 'AOL', label: '开环放大倍数', min: 3, max: 6, step: 0.1, get: () => Math.log10(P.AOL), set: v => P.AOL = Math.pow(10, v), fmt: v => Math.round(Math.pow(10, v)).toLocaleString() },
         { k: 'A', label: '输入幅度', min: 0, max: 3, step: 0.01, get: () => P.mode === 'open' ? P.A * 1000 : P.A, set: v => P.A = P.mode === 'open' ? v / 1000 : v, fmt: v => P.mode === 'open' ? v.toFixed(2) + ' mV' : v.toFixed(2) + ' V' }]
@@ -169,7 +169,7 @@
       opts: [['RF', 'R_f'], ['R1', 'R_1'], ['OA', '运放'], ['IN', '输入']],
       set(k) { setup({ P: { mode: 'ni', fault: k }, view: { scope: 1 } }); },
       tick() { sync(); },
-      read: () => { const a = amp(); return `u_I = <b>${fV(net.v('inp'))}</b> · u_N = <b>${fV(net.v('n'))}</b> · u_O = <b>${fV(net.v('out'))}</b>` + (a && a.i > 1e-3 ? ` · 放大倍数 ≈ <b>${(a.o / a.i).toFixed(1)}</b>` : ''); },
+      read: () => { const a = amp(); return `u_I = <b>${fV(net.v('inp'))}</b> · u_N = <b>${fV(net.v('n'))}</b> · u_O = <b>${fV(net.v('out'))}</b>${a && a.i > 1e-3 ? $t` · 放大倍数 ≈ <b>${(a.o / a.i).toFixed(1)}</b>` : ''}`; },
       card: {
         sec: 'D 找故障', title: '找故障：放大器不对劲了，是哪里？', cam: cams.scope, play: 'D',
         q: '同相放大器本该放大 10 倍。现在不对劲了——用"虚短"能帮你查出哪里坏了吗？',
@@ -178,7 +178,7 @@
         mis: '"运放电路不工作，先换运放"——运放本身很少坏。先查输入、电源和反馈电阻；"虚短"成不成立是最快的判断方法。',
         note: '真实的运放还要接正负电源，电源没接上是更常见的故障；这里的运放模型自带电源，没有做这一种。',
         one: '查运放电路：先看输入，再看虚短成不成立，最后看放大倍数。', oneS: '先看进水，再看追随者追没追平，最后看放大了几倍。',
-        next: '回放整章。', labels: LBL() } }));
+        next: $t('回放整章。', 'story-fb'), labels: LBL() } }));
     S.push({
       sec: 'E 回放', title: '回放：负反馈', cam: cams.board,
       q: '回头看：负反馈是怎么"驯服"运放的？',

@@ -11,7 +11,7 @@
       cmp: { target: [-1.6, 0.8, -2.6], r: 32, th: 0, ph: 0.4 }
     };
     /* 先用硬核的方式设好仿真（同一个 sim），再设比喻场景 */
-    function mset(o, mv) { setup(Object.assign({ warm: 2 }, o)); W.V.circuit = false; W.V.board = 0; M.defaults(); Object.assign(V, mv || {}); M.compare = 0; M.resetCounts(); ctx.label('bB', '窄桥：桥面有坑（基区 B）'); }
+    function mset(o, mv) { setup(Object.assign({ warm: 2 }, o)); W.V.circuit = false; W.V.board = 0; M.defaults(); Object.assign(V, mv || {}); M.compare = 0; M.resetCounts(); ctx.label('bB', $t('窄桥：桥面有坑（基区 B）')); }
     const S = [], wrap = (i, x) => Object.assign({}, P[i], { phys: [i] }, x || {});
     const BL = ['bE', 'bB', 'bC', 'bBump', 'bCliff', 'bJ1', 'bJ2', 'bHero'];
 
@@ -37,7 +37,7 @@
       mis: '弹珠翻过坎就"通了"——二极管的电流其实取决于弹珠在 P 台上掉坑有多快。',
       note: '比喻不准的地方：养路工补坑，真实里是基极导线把多出来的电子抽走、把空穴补回来。',
       labels: ['bE', 'bBump', 'bJ1', 'bWorker', 'bHero', 'bMarble', 'bPit'], cam: cams.slide,
-      enter() { mset({ hasC: false, xJC: L, UBE: 0, UCE: 0, warm: 2 }, { gate: true }); ctx.label('bB', 'P 台：坑很多（之后叫基区）'); this.go = false; },
+      enter() { mset({ hasC: false, xJC: L, UBE: 0, UCE: 0, warm: 2 }, { gate: true }); ctx.label('bB', $t('P 台：坑很多（之后叫基区）')); this.go = false; },
       tick(t) { sim.UBE = 0.65 * seg(t, 0.8, 3.5); if (t > 3.5 && !this.go) { this.go = true; M.resetCounts(); W.autoHero = W.autoLaunch = true; W.pickHero(); } }
     });
     S.push({
@@ -91,7 +91,7 @@
       note: '演示管的 β 约 15（为了让掉坑看得见），真实的一般是 100–300。快进 3 倍。',
       labels: BL.concat(['bWorker', 'bBelt']), cam: cams.wide,
       enter() { mset({ UBE: 0.65, UCE: 5, warm: 3, speed: 3, hero: true }, { gate: true, belt: true }); W.V.circuit = true; },
-      tick() { const d = k => sim.stats[k] - M.cnt0[k], R = sim.real(); W.info = `数个数：出发 <b>${d('IE')}</b> · 掉崖 <b>${d('IC')}</b> · 掉坑 <b>${d('rec')}</b>${d('rec') ? `，比值 ≈ <b>${(d('IC') / d('rec')).toFixed(1)}</b>` : ''}<br>真实读数：I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}，β = <b>${(R.IC / R.IB).toFixed(0)}</b>`; }
+      tick() { const d = k => sim.stats[k] - M.cnt0[k], R = sim.real(); W.info = $t`数个数：出发 <b>${d('IE')}</b> · 掉崖 <b>${d('IC')}</b> · 掉坑 <b>${d('rec')}</b>${d('rec') ? $t`，比值 ≈ <b>${(d('IC') / d('rec')).toFixed(1)}</b>` : ''}<br>真实读数：I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}，β = <b>${(R.IC / R.IB).toFixed(0)}</b>`; }
     });
 
     /* ================= 3 谁控制谁 ================= */
@@ -110,11 +110,11 @@
         const k = Math.min(3, Math.floor(t / 12));
         if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE, c0: sim.stats.IE, t0: t }; }
         const r = this.rows[k]; r.rate = Math.max(0, (sim.stats.IE - r.c0) / Math.max(1, t - r.t0)); r.R = sim.real();
-        W.info = '<table class="stair"><tr><th>千斤顶① U_BE</th><th>画面：每秒出发</th><th>真实 I_B</th><th>真实 I_C</th><th>β</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('') + '</table>';
+        W.info = $t`<table class="stair"><tr><th>千斤顶① U_BE</th><th>画面：每秒出发</th><th>真实 I_B</th><th>真实 I_C</th><th>β</th></tr>${this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('')}</table>`;
       }
     });
     S.push({
-      sec: '3 谁控制谁', title: '千斤顶②再往下放，掉崖的人数也不变（恒流）', g: { q: '千斤顶①不动，把千斤顶②再往下放，悬崖更深。每秒掉崖的弹珠会怎样？', o: ['几乎不变', '变多：悬崖越深掉得越多', '变少'], a: 0, why: '每秒出发多少弹珠，只看千斤顶①把小坎压多低；悬崖再深，只是让它们掉得更狠，人数不变。这就是“恒流”。' }, phys: [9],
+      sec: '3 谁控制谁', title: '千斤顶②再往下放，掉崖的人数也不变（恒流）', g: { q: '千斤顶①不动，把千斤顶②再往下放，悬崖更深。每秒掉崖的弹珠会怎样？', o: [$t('几乎不变', 'story-m2'), '变多：悬崖越深掉得越多', '变少'], a: 0, why: '每秒出发多少弹珠，只看千斤顶①把小坎压多低；悬崖再深，只是让它们掉得更狠，人数不变。这就是“恒流”。' }, phys: [9],
       q: '那千斤顶②呢？悬崖更深会怎样？',
       body: '千斤顶①不动，把千斤顶②往下放（U_CE 从 1 V 加到 5 V）：悬崖越来越深，可掉下去的弹珠数<b>几乎不变</b>。<br>弹珠走到崖边就一定会掉，悬崖再深也不会让更多弹珠出发。<br>所以这时集电极像一个<b>恒流源</b>：I_C 只看千斤顶①。这叫<b>放大区</b>。',
       one: '放大区：I_C 只看小坎（U_BE），不看悬崖多深（U_CE）。', next: '如果千斤顶②抬得太高，悬崖没了呢？',
@@ -123,7 +123,7 @@
       note: '比喻不准的地方：真实里悬崖加深会让桥稍微变短，I_C 略微增加（厄利效应）。',
       labels: BL, cam: cams.slide,
       enter() { mset({ UBE: 0.65, UCE: 1, warm: 3, hero: true }, { gate: true }); },
-      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = `千斤顶② U_CE = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_C = <b>${fI(R.IC)}</b>`; }
+      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = $t`千斤顶② U_CE = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_C = <b>${fI(R.IC)}</b>`; }
     });
     S.push({
       sec: '3 谁控制谁', title: '集电台抬得太高：弹珠又滚回来（饱和）', phys: [10],
@@ -158,7 +158,7 @@
       note: '演示管 β ≈ 16；灯泡按 2 kΩ 计算。',
       labels: BL.concat(['bWorker', 'bBelt', 'bLamp']), cam: cams.wide,
       enter() { mset({ UBE: 0.65, UCE: 4, warm: 2, hero: true, view: { full: true } }, { gate: true, belt: true, lamp: true }); W.V.circuit = true; Object.assign(W.circ, { VBB: 2, RB: 22e3, VCC: 6, RC: 2e3, sw: true }); W.solve(); },
-      tick() { W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? '截止（灯灭）' : sim.UBC() > 0 ? '饱和（灯最亮）' : '放大'; W.info = `U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>状态：<b>${st}</b>`; },
+      tick() { W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? $t('截止（灯灭）') : sim.UBC() > 0 ? $t('饱和（灯最亮）') : $t('放大', 'story-m2'); W.info = $t`U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>状态：<b>${st}</b>`; },
       knobs: [
         { type: 'chips', label: '开关 S', opts: [['on', '闭合'], ['off', '断开']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },
         { k: 'VBB', label: 'V_BB', min: 0, max: 5, step: 0.05, get: () => W.circ.VBB, set: v => W.circ.VBB = v, fmt: v => v.toFixed(2) + ' V' },

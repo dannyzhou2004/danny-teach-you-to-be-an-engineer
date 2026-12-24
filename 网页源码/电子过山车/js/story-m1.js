@@ -20,11 +20,11 @@
 
     /* ================= 0 总览（两版共用） ================= */
     S.push(wrap(0, {
-      why: ['很多电器只想让电流朝一个方向走，像单向通行的闸门。', '顺着走就放行，反着走就挡住。', '日常里：充电器把插座里来回变的电变成单向的电、电池装反也不烧坏电路｜工厂里：变频器先把工厂的交流电变成单向的电再用、24 V 电源模块里的整流'],
-      note: '这一步还没用比喻，电路是真实的。'
+      why: [$t('很多电器只想让电流朝一个方向走，像单向通行的闸门。'), $t('顺着走就放行，反着走就挡住。'), $t('日常里：充电器把插座里来回变的电变成单向的电、电池装反也不烧坏电路｜工厂里：变频器先把工厂的交流电变成单向的电再用、24 V 电源模块里的整流')],
+      note: $t('这一步还没用比喻，电路是真实的。')
     }));
     S.push(wrap(1, {
-      note: '单向阀靠一片会动的阀门挡水；二极管里没有会动的零件，挡住电流的是里面的一道“坡”（后面会看到）。'
+      note: $t('单向阀靠一片会动的阀门挡水；二极管里没有会动的零件，挡住电流的是里面的一道“坡”（后面会看到）。')
     }));
     S.push({
       sec: '0 总览', title: '钻进去：里面像一个弹珠台', phys: [2, 3, 4, 5],
@@ -105,7 +105,7 @@
       note: '画面放慢了很多；真实过程只要皮秒量级。',
       labels: ML2.concat(['mP', 'mN']).filter(x => x !== 'mPit'), cam: cams.table,
       enter() { mset({ mode: 'joined', bend: 0, rep: false, gen: false, warm: 0 }, {}); },
-      tick(t) { if (t > 12 && !sim.frozen) { sim.frozen = true; W.info = '<b>先停一下。</b>交界附近还剩下什么？'; } }
+      tick(t) { if (t > 12 && !sim.frozen) { sim.frozen = true; W.info = $t('<b>先停一下。</b>交界附近还剩下什么？'); } }
     });
     S.push({
       sec: '3 拼在一起', title: '只剩圆盘的空地，把台面拱成一道坡', phys: [19, 20, 21],
@@ -146,7 +146,7 @@
       mis: '“到 0.7 V 二极管才突然通电”？不是。坡是慢慢变矮的，电流越变越快，0.7 V 只是它大到看得见的位置。',
       labels: ML2.concat(['mP', 'mN', 'mSlope', 'mJack', 'mBelt']), cam: cams.wide,
       enter() { mset({ mode: 'joined', warm: 3, view: { circuit: 'battery', ammeterOn: true } }, { gate: true, belt: true, jack: true }); W.pickHero(c => c.x > 2); W.autoHero = true; },
-      tick(t) { sim.V = 0.62 * seg(t, 1, 5); W.info = `电池 <b>${sim.V.toFixed(2)} V</b> · 真实二极管电流 <b>${W.fmtI(sim.realI())}</b>`; }
+      tick(t) { sim.V = 0.62 * seg(t, 1, 5); W.info = $t`电池 <b>${sim.V.toFixed(2)} V</b> · 真实二极管电流 <b>${W.fmtI(sim.realI())}</b>`; }
     });
     S.push({
       sec: '4 千斤顶', title: '反接：千斤顶把坡抬高，几乎没人过得去', phys: [25],
@@ -160,7 +160,7 @@
       note: '画面里坡的高度压缩过，P 边弹珠被抖出来的速度也放大了很多倍。',
       labels: ML2.concat(['mP', 'mN', 'mSlope', 'mJack', 'mBelt']), cam: cams.wide,
       enter() { mset({ mode: 'joined', warm: 3, view: { circuit: 'battery', ammeterOn: true } }, { gate: true, belt: true, jack: true }); },
-      tick(t) { sim.V = -2 * seg(t, 1, 4); W.info = `电池 <b>${sim.V.toFixed(2)} V</b> · 真实二极管电流 <b>${W.fmtI(sim.realI())}</b>`; }
+      tick(t) { sim.V = -2 * seg(t, 1, 4); W.info = $t`电池 <b>${sim.V.toFixed(2)} V</b> · 真实二极管电流 <b>${W.fmtI(sim.realI())}</b>`; }
     });
     S.push({
       sec: '4 千斤顶', title: '抖得更凶：滚下来的少数弹珠变多', phys: [26],
@@ -173,7 +173,7 @@
       note: '比喻不准的地方：真实里“抖”是原子的热振动，不是整张台子在晃；“翻一倍”只是粗略值。',
       labels: ML2.concat(['mP', 'mN', 'mSlope', 'mJack']), cam: cams.wide,
       enter() { mset({ mode: 'joined', V: -2, warm: 3, view: { circuit: 'battery', ammeterOn: true } }, { jack: true, belt: true }); },
-      tick(t) { sim.Tc = 27 + 50 * seg(t, 1.5, 7); W.info = `温度 <b>${sim.Tc.toFixed(0)} °C</b> · 真实反向电流 <b>${W.fmtI(sim.realI())}</b>`; }
+      tick(t) { sim.Tc = 27 + 50 * seg(t, 1.5, 7); W.info = $t`温度 <b>${sim.Tc.toFixed(0)} °C</b> · 真实反向电流 <b>${W.fmtI(sim.realI())}</b>`; }
     });
     S.push({
       sec: '4 千斤顶', title: '自己玩：开头那张电路图', play: 'M', phys: [27],
@@ -184,7 +184,7 @@
       note: '灯泡按固定电阻 150 Ω 计算；千斤顶的高度跟着二极管两端的电压变，不是电池电压。',
       labels: ML2.concat(['mP', 'mN', 'mSlope', 'mJack', 'mBelt', 'mLamp']), cam: cams.wide,
       enter() { mset({ mode: 'joined', V: 0.6, warm: 3, view: { circuit: 'battery', ammeterOn: true, lamp: true } }, { jack: true, belt: true, lamp: true, gate: true }); W.Vsrc = 2; W.solve(); W.pickHero(c => c.x > 2); W.autoHero = true; },
-      tick() { W.solve(); const I = sim.realI(); W.info = `电池 <b>${W.Vsrc.toFixed(2)} V</b> = 二极管 <b>${W.Vd.toFixed(3)} V</b> + 灯泡 <b>${Math.abs(I * W.Rlamp) < 5e-4 ? '0.000' : (I * W.Rlamp).toFixed(3)} V</b> · 电流 <b>${W.fmtI(I)}</b>`; },
+      tick() { W.solve(); const I = sim.realI(); W.info = $t`电池 <b>${W.Vsrc.toFixed(2)} V</b> = 二极管 <b>${W.Vd.toFixed(3)} V</b> + 灯泡 <b>${Math.abs(I * W.Rlamp) < 5e-4 ? '0.000' : (I * W.Rlamp).toFixed(3)} V</b> · 电流 <b>${W.fmtI(I)}</b>`; },
       knobs: [{ k: 'Vsrc', label: '电池电压', min: -3, max: 3, step: 0.01, get: () => W.Vsrc, set: v => W.Vsrc = v, fmt: v => (v >= 0 ? '+' : '') + v.toFixed(2) + ' V' }, { k: 'Tc', label: '抖动（温度）', min: -20, max: 120, step: 1, fmt: v => v + ' °C' }, { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
 

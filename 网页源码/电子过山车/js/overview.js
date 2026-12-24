@@ -32,9 +32,9 @@
     const pkgMats = [shellM, metalM, bandM];
     const setPkg = a => { pkg.visible = a > 0.01; pkgMats.forEach(m => { m.opacity = a; m.depthWrite = a > 0.95; }); };
     const lab = (id, t, cls) => ctx.label(id, t, cls);
-    if (kind === 'diode') { lab('ovA', '阳极 A → 里面接 P 区', ''); lab('ovK', '阴极 K（银色环这头）→ 接 N 区', ''); lab('ovPkg', '二极管：黑色外壳 + 两根引脚', 'axis'); }
-    else if (kind === 'mos') { lab('ovE', 'S 源极', ''); lab('ovB', 'G 栅极', ''); lab('ovC', 'D 漏极', ''); lab('ovPkg', 'MOS 管：黑色外壳 + 三根腿', 'axis'); }
-    else { lab('ovE', 'E 发射极', ''); lab('ovB', 'B 基极', ''); lab('ovC', 'C 集电极', ''); lab('ovPkg', '三极管：黑色外壳 + 三根腿', 'axis'); }
+    if (kind === 'diode') { lab('ovA', $t('阳极 A → 里面接 P 区'), ''); lab('ovK', $t('阴极 K（银色环这头）→ 接 N 区'), ''); lab('ovPkg', $t('二极管：黑色外壳 + 两根引脚'), 'axis'); }
+    else if (kind === 'mos') { lab('ovE', $t('S 源极'), ''); lab('ovB', $t('G 栅极'), ''); lab('ovC', $t('D 漏极'), ''); lab('ovPkg', $t('MOS 管：黑色外壳 + 三根腿'), 'axis'); }
+    else { lab('ovE', $t('E 发射极'), ''); lab('ovB', $t('B 基极'), ''); lab('ovC', $t('C 集电极'), ''); lab('ovPkg', $t('三极管：黑色外壳 + 三根腿'), 'axis'); }
     const ovLabels = kind === 'diode' ? ['ovA', 'ovK', 'ovPkg'] : ['ovE', 'ovB', 'ovC', 'ovPkg'];
 
     /* ---------- 画布：电路图 ---------- */
@@ -82,69 +82,69 @@
         c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.moveTo(size, 0); c.lineTo(-size * 0.8, -size * 0.8); c.lineTo(-size * 0.8, size * 0.8); c.closePath(); c.fill(); c.restore();
       }
     }
-    function legend(x, y) { c.fillStyle = P.cur; c.beginPath(); c.moveTo(x + 22, y); c.lineTo(x, y - 13); c.lineTo(x, y + 13); c.fill(); text('= 电流方向（从电池 + 出发，绕一圈回到 −）', x + 40, y, { a: 'left', s: 28, w: 600, c: P.mut }); }
+    function legend(x, y) { c.fillStyle = P.cur; c.beginPath(); c.moveTo(x + 22, y); c.lineTo(x, y - 13); c.lineTo(x, y + 13); c.fill(); text($t('= 电流方向（从电池 + 出发，绕一圈回到 −）'), x + 40, y, { a: 'left', s: 28, w: 600, c: P.mut }); }
 
     function drawDiode(st) {
       const fwd = st.fwd, on = fwd;
-      text(fwd ? '正着接：电池 + → 二极管阳极' : '反着接：电池 + → 二极管阴极', 800, 70, { s: 44, w: 800, c: fwd ? '#0f766e' : P.red });
+      text(fwd ? $t('正着接：电池 + → 二极管阳极') : $t('反着接：电池 + → 二极管阴极'), 800, 70, { s: 44, w: 800, c: fwd ? '#0f766e' : P.red });
       line([[300, 460], [300, 250], [740, 250]]); line([[860, 250], [1300, 250], [1300, 460]]); line([[1300, 540], [1300, 750], [832, 750]]); line([[768, 750], [300, 750], [300, 540]]);
       // 二极管符号
       c.fillStyle = P.ink; c.beginPath(); c.moveTo(745, 205); c.lineTo(745, 295); c.lineTo(840, 250); c.closePath(); c.fill();
       c.lineWidth = 10; c.strokeStyle = P.ink; c.beginPath(); c.moveTo(845, 200); c.lineTo(845, 300); c.stroke(); line([[740, 250], [745, 250]]); line([[845, 250], [860, 250]]);
-      text('二极管', 795, 160, { s: 34, w: 800 });
-      text('阳极 A', 720, 330, { s: 26, w: 700, c: P.mut }); text('阴极 K', 880, 330, { s: 26, w: 700, c: P.mut });
-      text('三角形指向 = 允许电流走的方向', 800, 380, { s: 28, w: 700, c: '#0f766e' });
-      battery(300, 500, fwd, '电池'); lamp(1300, 500, on, st.k); text('灯泡', 1360, 500, { a: 'left', s: 30 });
+      text($t('二极管'), 795, 160, { s: 34, w: 800 });
+      text($t('阳极 A'), 720, 330, { s: 26, w: 700, c: P.mut }); text($t('阴极 K'), 880, 330, { s: 26, w: 700, c: P.mut });
+      text($t('三角形指向 = 允许电流走的方向'), 800, 380, { s: 28, w: 700, c: '#0f766e' });
+      battery(300, 500, fwd, $t('电池')); lamp(1300, 500, on, st.k); text($t('灯泡'), 1360, 500, { a: 'left', s: 30 });
       meter(800, 750, on ? 'I = 12 mA' : 'I ≈ 0', 'below');
       chevrons([[300, 460], [300, 250], [1300, 250], [1300, 750], [300, 750], [300, 540]], on, 15, 70, [[800, 250, 70], [1300, 500, 60], [800, 750, 50]], 12e-3);
-      if (!fwd) { c.strokeStyle = P.red; c.lineWidth = 12; c.beginPath(); c.moveTo(760, 200); c.lineTo(840, 300); c.moveTo(840, 200); c.lineTo(760, 300); c.stroke(); text('电流过不去', 800, 440, { s: 34, w: 800, c: P.red }); }
+      if (!fwd) { c.strokeStyle = P.red; c.lineWidth = 12; c.beginPath(); c.moveTo(760, 200); c.lineTo(840, 300); c.moveTo(840, 200); c.lineTo(760, 300); c.stroke(); text($t('电流过不去'), 800, 440, { s: 34, w: 800, c: P.red }); }
       legend(560, 940);
     }
     function drawBJT(st) {
       const on = st.baseOn, k = st.k;
-      text(on ? '基极开关闭合：一点点 I_B，点亮了灯' : '基极开关断开：灯不亮', 800, 70, { s: 44, w: 800, c: on ? '#0f766e' : P.mut });
+      text(on ? $t('基极开关闭合：一点点 I_B，点亮了灯') : $t('基极开关断开：灯不亮'), 800, 70, { s: 44, w: 800, c: on ? '#0f766e' : P.mut });
       // 公共地线
       line([[230, 680], [230, 860], [1380, 860], [1380, 560]]);
       // 基极回路
       line([[230, 600], [230, 520], [300, 520]]); line([[380, 520], [440, 520]]); line([[560, 520], [568, 520]]); line([[632, 520], [750, 520]]);
       c.fillStyle = P.ink; [300, 380].forEach(x => { c.beginPath(); c.arc(x, 520, 8, 0, 7); c.fill(); });
-      const a = on ? 0 : -0.5; line([[300, 520], [300 + 82 * Math.cos(a), 520 + 82 * Math.sin(a)]]); text('开关 S', 340, 470 - (on ? 0 : 20), { s: 26, w: 700, c: P.mut });
+      const a = on ? 0 : -0.5; line([[300, 520], [300 + 82 * Math.cos(a), 520 + 82 * Math.sin(a)]]); text($t('开关 S'), 340, 470 - (on ? 0 : 20), { s: 26, w: 700, c: P.mut });
       resistor(440, 560, 520); text('R_B', 500, 480, { s: 26, w: 700, c: P.mut });
       // 三极管符号（NPN）
       c.strokeStyle = P.ink; c.lineWidth = 5; c.beginPath(); c.arc(790, 520, 88, 0, 7); c.stroke();
       c.lineWidth = 12; c.beginPath(); c.moveTo(750, 465); c.lineTo(750, 575); c.stroke();
       line([[750, 495], [830, 430], [830, 180]]); line([[750, 545], [830, 610], [830, 860]]);
       c.fillStyle = P.ink; c.save(); c.translate(818, 600); c.rotate(Math.atan2(65, 80)); c.beginPath(); c.moveTo(14, 0); c.lineTo(-18, -14); c.lineTo(-18, 14); c.closePath(); c.fill(); c.restore();
-      text('B', 730, 488, { s: 30, w: 800 }); text('C', 865, 400, { s: 30, w: 800 }); text('E', 865, 650, { s: 30, w: 800 }); text('三极管', 900, 520, { s: 30, w: 800, c: P.mut, a: 'left' });
+      text('B', 730, 488, { s: 30, w: 800 }); text('C', 865, 400, { s: 30, w: 800 }); text('E', 865, 650, { s: 30, w: 800 }); text($t('三极管', 'overview'), 900, 520, { s: 30, w: 800, c: P.mut, a: 'left' });
       // 集电极回路
       line([[830, 180], [1040, 180]]); line([[1120, 180], [1218, 180]]); line([[1282, 180], [1380, 180], [1380, 480]]);
-      lamp(1080, 180, on, k); text('灯泡', 1080, 250, { s: 28, w: 700, c: P.mut });
+      lamp(1080, 180, on, k); text($t('灯泡'), 1080, 250, { s: 28, w: 700, c: P.mut });
       battery(230, 640, true, 'V_BB'); battery(1380, 520, true, ''); text('V_CC', 1460, 520, { a: 'left', s: 30 });
       meter(600, 520, on ? 'I_B = 20 µA' : 'I_B = 0', 'below'); meter(1250, 180, on ? 'I_C = 2.0 mA' : 'I_C = 0', 'below'); meter(830, 750, on ? 'I_E = 2.02 mA' : 'I_E = 0', 'right');
       if (on) {
         chevrons([[230, 600], [230, 520], [750, 520], [790, 535], [830, 610], [830, 860], [230, 860], [230, 680]], k > 0.1, 9, 60, [[600, 520, 40], [340, 520, 50], [500, 520, 70], [790, 520, 95], [830, 750, 40]], 20e-6);
         chevrons([[1380, 480], [1380, 180], [830, 180], [830, 430], [790, 520], [830, 610], [830, 860], [1380, 860], [1380, 560]], k > 0.5, 20, 80, [[1080, 180, 55], [1250, 180, 40], [790, 520, 95], [830, 750, 40], [1380, 520, 45]], 2e-3);
-        text('细箭头：小电流   粗箭头：大电流', 1080, 925, { s: 28, w: 600, c: P.mut, a: 'left' });
+        text($t('细箭头：小电流   粗箭头：大电流'), 1080, 925, { s: 28, w: 600, c: P.mut, a: 'left' });
       }
       legend(470, 975);
     }
     function drawMOS(st) {
       const on = st.baseOn, k = st.k;
-      text(on ? '栅极开关闭合：栅极一点电流都没有，灯却亮了' : '栅极开关断开：没有沟道，灯不亮', 800, 70, { s: 44, w: 800, c: on ? '#0f766e' : P.mut });
+      text(on ? $t('栅极开关闭合：栅极一点电流都没有，灯却亮了') : $t('栅极开关断开：没有沟道，灯不亮'), 800, 70, { s: 44, w: 800, c: on ? '#0f766e' : P.mut });
       line([[230, 680], [230, 860], [1380, 860], [1380, 560]]);
       line([[230, 600], [230, 520], [300, 520]]); line([[380, 520], [568, 520]]); line([[632, 520], [735, 520]]);
       c.fillStyle = P.ink; [300, 380].forEach(x => { c.beginPath(); c.arc(x, 520, 8, 0, 7); c.fill(); });
-      const a = on ? 0 : -0.5; line([[300, 520], [300 + 82 * Math.cos(a), 520 + 82 * Math.sin(a)]]); text('开关 S', 340, 470 - (on ? 0 : 20), { s: 26, w: 700, c: P.mut });
+      const a = on ? 0 : -0.5; line([[300, 520], [300 + 82 * Math.cos(a), 520 + 82 * Math.sin(a)]]); text($t('开关 S'), 340, 470 - (on ? 0 : 20), { s: 26, w: 700, c: P.mut });
       // MOS 管符号（增强型 N 沟道）：栅极和沟道之间有一道空隙 = 氧化层
       c.strokeStyle = P.ink; c.lineWidth = 5; c.beginPath(); c.arc(790, 520, 88, 0, 7); c.stroke();
       c.lineWidth = 10; c.beginPath(); c.moveTo(735, 465); c.lineTo(735, 575); c.stroke();
       [[468, 496], [507, 533], [544, 572]].forEach(([y1, y2]) => { c.beginPath(); c.moveTo(765, y1); c.lineTo(765, y2); c.stroke(); });
       line([[765, 482], [830, 482], [830, 180]]); line([[765, 558], [830, 558], [830, 860]]); line([[830, 520], [830, 558]]); line([[790, 520], [830, 520]]);
       c.fillStyle = P.ink; c.beginPath(); c.moveTo(770, 520); c.lineTo(795, 508); c.lineTo(795, 532); c.closePath(); c.fill();
-      text('G', 712, 490, { s: 30, w: 800 }); text('D', 865, 440, { s: 30, w: 800 }); text('S', 865, 600, { s: 30, w: 800 }); text('MOS 管', 900, 520, { s: 30, w: 800, c: P.mut, a: 'left' });
-      text('栅极和沟道之间有一道缝 = 绝缘的氧化层', 640, 680, { s: 24, w: 700, c: '#0f766e' });
+      text('G', 712, 490, { s: 30, w: 800 }); text('D', 865, 440, { s: 30, w: 800 }); text('S', 865, 600, { s: 30, w: 800 }); text($t('MOS 管'), 900, 520, { s: 30, w: 800, c: P.mut, a: 'left' });
+      text($t('栅极和沟道之间有一道缝 = 绝缘的氧化层'), 640, 680, { s: 24, w: 700, c: '#0f766e' });
       line([[830, 180], [1040, 180]]); line([[1120, 180], [1218, 180]]); line([[1282, 180], [1380, 180], [1380, 480]]);
-      lamp(1080, 180, on, k); text('灯泡', 1080, 250, { s: 28, w: 700, c: P.mut });
+      lamp(1080, 180, on, k); text($t('灯泡'), 1080, 250, { s: 28, w: 700, c: P.mut });
       battery(230, 640, true, 'V_GG'); battery(1380, 520, true, ''); text('V_DD', 1460, 520, { a: 'left', s: 30 });
       meter(600, 520, 'I_G = 0', 'below'); meter(1250, 180, on ? 'I_D = 2.0 mA' : 'I_D = 0', 'below');
       if (on) chevrons([[1380, 480], [1380, 180], [830, 180], [830, 482], [765, 482], [765, 558], [830, 558], [830, 860], [1380, 860], [1380, 560]], k > 0.4, 20, 80, [[1080, 180, 55], [1250, 180, 40], [790, 520, 95], [1380, 520, 45]], 2e-3);
@@ -153,12 +153,12 @@
     /* 第 4 章：标准符号的共射放大电路图（位置和 3D 板子完全一致） */
     function drawCE(st) {
       const C = OV.circ; if (!C) return; const Lc = C.L, net = C.net, Pp = Lc.P, Q = (x, z) => [(x + 9.5) * 100, (z + 5) * 100];
-      text('基本共射放大电路', 950, 60, { s: 44, w: 800 });
+      text($t('基本共射放大电路'), 950, 60, { s: 44, w: 800 });
       Lc.wires.forEach(w => { if (w.cond && !w.cond()) return; line(w.pts.map(p => Q(p[0], p[1])), 6); });
       const byId = {}; Lc.comps.forEach(cp => byId[cp.id] = cp);
       const lead = (a, b) => line([a, b], 6);
       // 电阻：矩形
-      ['RB', 'RC', 'RL'].forEach(id => { const cp = byId[id]; if (cp.cond && !cp.cond()) return; const a = Q(...cp.pa), b = Q(...cp.pb); lead(a, b); const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; c.fillStyle = P.bg; c.strokeStyle = P.ink; c.lineWidth = 6; c.fillRect(mx - 22, my - 60, 44, 120); c.strokeRect(mx - 22, my - 60, 44, 120); text(cp.label === '负载 R_L' ? 'R_L' : cp.label, mx + 40, my, { a: 'left', s: 34, w: 800 }); });
+      ['RB', 'RC', 'RL'].forEach(id => { const cp = byId[id]; if (cp.cond && !cp.cond()) return; const a = Q(...cp.pa), b = Q(...cp.pb); lead(a, b); const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; c.fillStyle = P.bg; c.strokeStyle = P.ink; c.lineWidth = 6; c.fillRect(mx - 22, my - 60, 44, 120); c.strokeRect(mx - 22, my - 60, 44, 120); text(cp.id === 'RL' ? 'R_L' : cp.label, mx + 40, my, { a: 'left', s: 34, w: 800 }); });
       // 电容：两块板
       ['C1', 'C2'].forEach(id => { const cp = byId[id], a = Q(...cp.pa), b = Q(...cp.pb), mx = (a[0] + b[0]) / 2, my = a[1]; lead(a, [mx - 10, my]); lead([mx + 10, my], b); c.lineWidth = 8; c.strokeStyle = P.ink; [mx - 10, mx + 10].forEach(x => { c.beginPath(); c.moveTo(x, my - 40); c.lineTo(x, my + 40); c.stroke(); }); text(cp.label, mx, my - 70, { s: 34, w: 800 }); });
       // 电源 V_CC

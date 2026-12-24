@@ -66,7 +66,7 @@
     ],
     comps: [
       { id: 'VCC', sym: 'V_CC', sub: '12 V', kind: 'V', na: 'gnd', pa: [8, 1.6], nb: 'vcc', pb: [8, -1.6], label: 'V_CC（12 V）', soft: '大水泵 V_CC（12 V 高）', lp: [8, 0], lnode: 'vcc', ldx: -0.6, lcls: 'left' },
-      { id: 'VK', sym: 'V_BB', variable: true, sub: () => '旋钮 ' + P.VK.toFixed(2) + ' V', kind: 'V', na: 'gnd', pa: [-7.5, 2.4], nb: 'rbt', pb: [-7.5, -2.2], label: '旋钮 V_BB', soft: '手摇小水泵 V_BB（旋钮）', lp: [-7.5, 0.2], lnode: 'rbt', ldx: 0.7, cond: () => P.knob && P.base },
+      { id: 'VK', sym: 'V_BB', variable: true, sub: () => $t`旋钮 ${P.VK.toFixed(2)} V`, kind: 'V', na: 'gnd', pa: [-7.5, 2.4], nb: 'rbt', pb: [-7.5, -2.2], label: '旋钮 V_BB', soft: '手摇小水泵 V_BB（旋钮）', lp: [-7.5, 0.2], lnode: 'rbt', ldx: 0.7, cond: () => P.knob && P.base },
       { id: 'VS', sym: 'u_s', kind: 'S', na: 'gnd', pa: [-7.5, 3.2], nb: 'in', pb: [-7.5, 0.8], label: '信号源 u_s', soft: '小活塞 u_s（信号）', lp: [-7.5, 2], lnode: 'in', ldx: 0.7, cond: () => P.sig },
       { id: 'C1', kind: 'C', na: 'in', pa: [-6.1, 0], nb: 'b', pb: [-5.3, 0], label: 'C_1', soft: '橡皮膜 C_1', lp: [-5.7, -0.6], lnode: 'b', ldx: 0, lcls: 'left', memb: n => n.by.C1.i * 400, cond: () => P.c1 === 'cap' },
       { id: 'RB', sside: -1, kind: 'R', na: 'rbt', pa: [-3, -3.1], nb: 'b', pb: [-3, -0.9], label: 'R_B', soft: '细管 R_B', lp: [-3, -2], lnode: 'b', ldx: -0.4, lcls: 'left', cond: () => P.base },
@@ -87,16 +87,16 @@
     probe(net, W) { return [W.t, P.sig ? net.v('in') : net.v('b') - (W.qb || 0), P.c2 ? net.v('out') : net.v('c') - (W.qpt ? W.qpt.u : 0)]; },
     loadLine(c, g, net, W) {
       const { X0, Y0, PW, PH, mut, soft } = g, xmax = P.VCC * 1.05, ymax = P.VCC / P.RC * 1.25, X = u => X0 + u / xmax * PW, Y = i => Y0 - i / ymax * PH;
-      c.fillText(soft ? '阀门的"流量—水位"图：斜线是细管 R_C 允许的范围' : '输出特性 + 直流负载线：Q 点只能在蓝线上', X0, 34);
+      c.fillText(soft ? $t('阀门的"流量—水位"图：斜线是细管 R_C 允许的范围') : $t('输出特性 + 直流负载线：Q 点只能在蓝线上'), X0, 34);
       c.font = '600 24px sans-serif'; c.fillStyle = mut; c.fillText('u_CE / V', X0 + PW - 110, Y0 + 50); c.fillText('i_C / mA', 10, 60);
       for (let u = 0; u <= P.VCC; u += 2) c.fillText(u, X(u) - 8, Y0 + 30);
       for (let k = 1; k * 1e-3 < ymax; k++) c.fillText(k, X0 - 30, Y(k * 1e-3) + 8);
       const bf = P.bf;
       c.lineWidth = 4; c.strokeStyle = mut; [10e-6, 20e-6, 30e-6, 40e-6].forEach(ib => { c.beginPath(); for (let i = 0; i <= 60; i++) { const u = xmax * i / 60, ic = bf * ib * (1 - Math.exp(-u / 0.08)); i ? c.lineTo(X(u), Y(ic)) : c.moveTo(X(u), Y(ic)); } c.stroke(); c.fillStyle = mut; c.fillText(Math.round(ib * 1e6) + ' µA', X(xmax) - 90, Y(bf * ib) - 8); });
       c.lineWidth = 6; c.strokeStyle = '#1f5fe0'; c.beginPath(); c.moveTo(X(0), Y(P.VCC / P.RC)); c.lineTo(X(P.VCC), Y(0)); c.stroke();
-      c.font = '700 26px sans-serif'; c.fillStyle = '#1f5fe0'; c.fillText(soft ? '细管 R_C 的限制线' : '直流负载线 U_CE = V_CC − I_C·R_C', X(P.VCC * 0.42), Y(P.VCC / P.RC * 0.62) - 14);
-      if (P.c2 && P.loadOn) { const Q = W.qpt, Rac = P.RC * P.RL / (P.RC + P.RL); c.strokeStyle = '#0f766e'; c.setLineDash([14, 10]); c.beginPath(); c.moveTo(X(0), Y(Q.i + Q.u / Rac)); c.lineTo(X(Q.u + Q.i * Rac), Y(0)); c.stroke(); c.setLineDash([]); c.fillStyle = '#0f766e'; c.fillText('交流负载线', X(Q.u * 0.4), Y(Q.i * 1.5)); }
-      const u = net.v('c'), i = net.by.Q.ic; c.fillStyle = '#d97706'; c.beginPath(); c.arc(X(u), Y(i), 13, 0, 7); c.fill(); c.fillText('此刻', X(u) + 16, Y(i) - 12);
+      c.font = '700 26px sans-serif'; c.fillStyle = '#1f5fe0'; c.fillText(soft ? $t('细管 R_C 的限制线') : $t('直流负载线 U_CE = V_CC − I_C·R_C'), X(P.VCC * 0.42), Y(P.VCC / P.RC * 0.62) - 14);
+      if (P.c2 && P.loadOn) { const Q = W.qpt, Rac = P.RC * P.RL / (P.RC + P.RL); c.strokeStyle = '#0f766e'; c.setLineDash([14, 10]); c.beginPath(); c.moveTo(X(0), Y(Q.i + Q.u / Rac)); c.lineTo(X(Q.u + Q.i * Rac), Y(0)); c.stroke(); c.setLineDash([]); c.fillStyle = '#0f766e'; c.fillText($t('交流负载线'), X(Q.u * 0.4), Y(Q.i * 1.5)); }
+      const u = net.v('c'), i = net.by.Q.ic; c.fillStyle = '#d97706'; c.beginPath(); c.arc(X(u), Y(i), 13, 0, 7); c.fill(); c.fillText($t('此刻'), X(u) + 16, Y(i) - 12);
     }
   };
   CircuitLayouts.ce.full = { knob: false, base: true, sig: true, c1: 'cap', c2: true, loadOn: true };   // 电路图"完全体"：这一章最后长成的电路

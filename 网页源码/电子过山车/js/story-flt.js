@@ -9,9 +9,9 @@
     const curve = () => { L.apply(net); return net.sweep(FS, L.outNode()); };
     function sync(force) { const k = [P.mode, P.R, P.C, P.loadOn].join(); if (k === key && !force) return; key = k; L.apply(net); W.scope = []; W.scopeDirty = true; }
     function setup(o) { Object.assign(P, DEF, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); key = ''; sync(true); W.restart(); W.info = ''; W.timeScale = 1; }
-    const gains = () => { L.apply(net); const r = net.sweep([300, 3000], L.outNode()); return `300 Hz 信号剩 <b>${Math.round(r[0].m * 100)}%</b> · 3 kHz 干扰剩 <b>${Math.round(r[1].m * 100)}%</b>`; };
+    const gains = () => { L.apply(net); const r = net.sweep([300, 3000], L.outNode()); return $t`300 Hz 信号剩 <b>${Math.round(r[0].m * 100)}%</b> · 3 kHz 干扰剩 <b>${Math.round(r[1].m * 100)}%</b>`; };
     const LBL = () => W.labelIds();
-    const lpName = { rc: '无源 RC 低通', a1: '有源一阶低通', a2: '二阶低通', hp: '一阶高通' };
+    const lpName = { rc: $t('无源 RC 低通'), a1: $t('有源一阶低通'), a2: $t('二阶低通'), hp: $t('一阶高通') };
     const S = [];
 
     S.push({
@@ -27,7 +27,7 @@
       one: '滤波器：让一部分频率通过、把另一部分频率挡掉的电路。', oneS: '只放慢晃过去，把快抖拦下来。',
       next: '最简单的办法：一个电阻 + 一个电容。',
       labels: LBL(), enter() { setup({ P: { mode: 'rc' }, view: { scope: 1 } }); W.V.hide = {}; },
-      tick() { W.info = '有用信号 300 Hz（1 V）+ 干扰 3 kHz（0.5 V）'; }
+      tick() { W.info = $t('有用信号 300 Hz（1 V）+ 干扰 3 kHz（0.5 V）'); }
     });
     S.push({
       sec: 'A 低通', title: 'RC 低通：电容把快的干扰"短路"到地', cam: cams.scope,
@@ -43,7 +43,7 @@
       labels: LBL(), enter() { setup({ P: { mode: 'rc', isNew: 'CA' }, view: { scope: 1 } }); }, tick() { W.info = lpName[P.mode] + ' · ' + gains(); }
     });
     S.push({
-      sec: 'A 低通', title: '无源滤波的毛病：一接负载就变样', g: { q: 'RC 低通后面直接接上一个负载电阻。输出会怎样？', o: ['变小，滤波特性也跟着变了', '不变：滤波只看 R 和 C', '变大'], a: 0, why: '负载并在电容上，跟电容一起分流：输出被分压变小，截止频率也挪了。无源滤波器怕负载，所以下一步要加一个跟随器隔开。' }, cam: cams.scope,
+      sec: 'A 低通', title: '无源滤波的毛病：一接负载就变样', g: { q: 'RC 低通后面直接接上一个负载电阻。输出会怎样？', o: ['变小，滤波特性也跟着变了', '不变：滤波只看 R 和 C', $t('变大', 'story-flt')], a: 0, why: '负载并在电容上，跟电容一起分流：输出被分压变小，截止频率也挪了。无源滤波器怕负载，所以下一步要加一个跟随器隔开。' }, cam: cams.scope,
       why: ['RC 低通单独看很好，可滤完的信号总要送给下一级。', '看清无源滤波的毛病：负载并在电容上分流，特性跟着变。', '日常：音响音调电路后面接的下一级输入太低，音色就变了｜工业现场：RC 滤波后直接接输入电阻低的 ADC 或下一级，读数会偏小'],
       whyS: ['膜单独用很好，可滤完的水总要送到下游去用。', '看清光靠细管和膜的毛病：下游一接，滤波就变样。', '日常里：音调旋钮后面接的电路一变，调出来的音色也跟着变｜工厂里：RC 滤波后接输入电阻低的 ADC，读数就偏'],
       q: '把它接到下一级（负载）上试试。',
@@ -55,8 +55,8 @@
       hard: '接上 R_L 后，低频增益 = R_L/(R + R_L) = 1 kΩ/2.6 kΩ ≈ 38%（怎么来的：低频时电容相当于断开，只剩 R 和 R_L 分压）；截止频率变为 1/(2π·(R∥R_L)·C)，因为 R∥R_L 比 R 小，f_c 跟着变了。',
       one: '无源滤波器的特性受负载影响。', oneS: '下游一接，滤波就变样。',
       next: '怎样让负载"看不见"滤波器？',
-      labels: LBL(), enter() { setup({ P: { mode: 'rc' }, view: { scope: 1, scopeMode: 'load' } }); const a = curve(); P.loadOn = true; const b = curve(); P.bode = [{ d: a, col: '#1d1b19', w: 6, label: '不接负载', labAt: 30 }, { d: b, col: '#c2410c', w: 6, label: '接 1 kΩ 负载', labAt: 30 }]; P.loadOn = false; sync(true); this.done = false; },
-      tick(t) { if (t > 2 && !this.done) { this.done = true; P.loadOn = true; P.isNew = 'RL'; sync(); W.V.scopeMode = 'load'; } if (t > 7) W.V.scopeMode = 'wave'; W.scopeDirty = true; W.info = (P.loadOn ? '接上 1 kΩ 负载 · ' : '不接负载 · ') + gains(); }
+      labels: LBL(), enter() { setup({ P: { mode: 'rc' }, view: { scope: 1, scopeMode: 'load' } }); const a = curve(); P.loadOn = true; const b = curve(); P.bode = [{ d: a, col: '#1d1b19', w: 6, label: $t('不接负载'), labAt: 30 }, { d: b, col: '#c2410c', w: 6, label: $t('接 1 kΩ 负载'), labAt: 30 }]; P.loadOn = false; sync(true); this.done = false; },
+      tick(t) { if (t > 2 && !this.done) { this.done = true; P.loadOn = true; P.isNew = 'RL'; sync(); W.V.scopeMode = 'load'; } if (t > 7) W.V.scopeMode = 'wave'; W.scopeDirty = true; W.info = (P.loadOn ? $t('接上 1 kΩ 负载 · ') : $t('不接负载 · ')) + gains(); }
     });
     S.push({
       sec: 'B 有源', title: '加一个跟随器：有源滤波', cam: cams.board,
@@ -68,7 +68,7 @@
       mis: '"有源滤波器能把干扰彻底去掉"——不能。它只是不怕负载、还能放大；衰减多少仍由 RC 的阶数决定。', note: '运放当成理想跟随器；频率很高时运放自身也跟不上，滤波器的高频特性会变差。', noteS: '超级阀门当成反应无限快；真实的阀门晃得太快会跟不上。另外“中转站”的水来自水泵（运放电源），这一点比喻是准的。',
       one: '有源滤波器：RC + 运放，特性不受负载影响，还能放大。', oneS: '跟随阀门隔开前后：下游怎么接都不影响滤波。',
       next: '干扰还剩 32%，能不能滤得更干净？',
-      labels: LBL(), enter() { setup({ P: { mode: 'a1', loadOn: true, isNew: 'OA' }, view: { scope: 0 } }); }, tick() { W.info = lpName[P.mode] + '（接 1 kΩ 负载）· ' + gains(); }
+      labels: LBL(), enter() { setup({ P: { mode: 'a1', loadOn: true, isNew: 'OA' }, view: { scope: 0 } }); }, tick() { W.info = $t`${lpName[P.mode]}（接 1 kΩ 负载）· ${gains()}`; }
     });
     S.push({
       sec: 'B 有源', title: '二阶低通：更陡，干扰只剩 11%', cam: cams.scope,
@@ -83,7 +83,7 @@
       one: '阶数越高，过渡带越陡：一阶 −20 dB/十倍频，二阶 −40 dB/十倍频。', oneS: '两道关卡，快抖拦得更干净。',
       next: '反过来：只想要高频呢？',
       hard: '二阶低通 A(jf) = 1/[1 − (f/f_0)² + j(f/f_0)/Q]。这里 R_1 = R_2 = R、C_1 = √2·C、C_2 = C/√2，f_0 = 1/(2πR√(C_1C_2)) ≈ 1 kHz，Q = 0.707（巴特沃斯：通带最平、没有尖峰）。怎么来的：用虚短、虚断对两节 RC 的中点和 + 端列节点方程，整理后分母是 f 的二次式；高频时 (f/f_0)² 项起主导，所以按 1/f² 衰减，即 −40 dB/十倍频。',
-      labels: LBL(), enter() { setup({ P: { mode: 'a1' }, view: { scope: 1, scopeMode: 'load' } }); const a = curve(); P.mode = 'a2'; const b = curve(); P.bode = [{ d: a, col: '#1d1b19', w: 5, dash: [12, 8], label: '一阶', labAt: 95 }, { d: b, col: '#1f5fe0', w: 6, label: '二阶', labAt: 80 }]; P.bopt = { cut: false }; P.mode = 'a1'; sync(true); this.done = false; },
+      labels: LBL(), enter() { setup({ P: { mode: 'a1' }, view: { scope: 1, scopeMode: 'load' } }); const a = curve(); P.mode = 'a2'; const b = curve(); P.bode = [{ d: a, col: '#1d1b19', w: 5, dash: [12, 8], label: $t('一阶', 'story-flt'), labAt: 95 }, { d: b, col: '#1f5fe0', w: 6, label: $t('二阶', 'story-flt'), labAt: 80 }]; P.bopt = { cut: false }; P.mode = 'a1'; sync(true); this.done = false; },
       tick(t) { if (t > 2 && !this.done) { this.done = true; P.mode = 'a2'; P.isNew = 'C1'; sync(); } if (t > 6) W.V.scopeMode = 'wave'; W.scopeDirty = true; W.info = lpName[P.mode] + ' · ' + gains(); }
     });
     S.push({
@@ -110,7 +110,7 @@
       tick() { sync(); const k = key; if (k !== this.k) { this.k = k; P.bode = [{ d: curve(), col: '#1d1b19', w: 6 }]; P.bopt = { cut: true }; W.scopeDirty = true; } W.info = `${lpName[P.mode]} · f_c ≈ <b>${F(1 / (2 * Math.PI * P.R * P.C))}</b> · ` + gains(); },
       knobs: [
         { type: 'chips', label: '滤波器', opts: [['rc', '无源低通'], ['a1', '有源一阶'], ['a2', '二阶低通'], ['hp', '高通']], cur: () => P.mode, on: v => { P.mode = v; } },
-        { type: 'chips', label: '负载', opts: [['0', '不接'], ['1', '1 kΩ']], cur: () => P.loadOn ? '1' : '0', on: v => { P.loadOn = v === '1'; } },
+        { type: 'chips', label: '负载', opts: [['0', $t('不接', 'story-flt')], ['1', '1 kΩ']], cur: () => P.loadOn ? '1' : '0', on: v => { P.loadOn = v === '1'; } },
         { type: 'chips', label: '面板', opts: [['wave', '示波器'], ['load', '频率特性']], cur: () => W.V.scopeMode, on: v => { W.V.scopeMode = v; W.scopeDirty = true; } },
         { k: 'R', label: 'R', min: 0.3, max: 10, step: 0.1, get: () => P.R / 1e3, set: v => P.R = v * 1e3, fmt: v => v.toFixed(1) + ' kΩ' }]
     });
@@ -121,7 +121,7 @@
       bodyS: '<b>慢晃 + 快抖</b> → <b>膜泄快抖</b> → <b>下游一接就变样</b> → <b>跟随阀门隔开</b> → <b>两道关卡</b> → <b>膜串在路上：只放快抖</b>。<br>开头只有细管和膜；2.5 秒接下游，慢晃塌下去；5 秒加跟随阀门，慢晃回来；7.5 秒换两道关卡，几乎干净；10 秒膜串到路上，只剩快抖。盯住读数：慢晃（300 Hz）、快抖（3 kHz）各剩多少。',
       one: '有源滤波 = RC 选频 + 运放隔离和放大。', next: '下一章：振荡与比较器。',
       labels: LBL(), enter() { setup({ P: { mode: 'rc' }, view: { scope: 1 } }); this.s = 0; },
-      tick(t) { const plan = [[2.5, { mode: 'rc', loadOn: true }], [5, { mode: 'a1', loadOn: true }], [7.5, { mode: 'a2', loadOn: true }], [10, { mode: 'hp', loadOn: true }]]; while (this.s < plan.length && t > plan[this.s][0]) { Object.assign(P, plan[this.s][1]); this.s++; sync(); } W.info = lpName[P.mode] + (P.loadOn ? '（接负载）' : '') + ' · ' + gains(); }
+      tick(t) { const plan = [[2.5, { mode: 'rc', loadOn: true }], [5, { mode: 'a1', loadOn: true }], [7.5, { mode: 'a2', loadOn: true }], [10, { mode: 'hp', loadOn: true }]]; while (this.s < plan.length && t > plan[this.s][0]) { Object.assign(P, plan[this.s][1]); this.s++; sync(); } W.info = `${lpName[P.mode] + (P.loadOn ? $t('（接负载）') : '')} · ${gains()}`; }
     });
     return S;
   };

@@ -39,49 +39,49 @@
     }
     const smallLine = () => {
       const ch = MC.chain(P.w, 1, 12), l = MC.lsb(12);
-      return `放上 <b>${kg(P.w)} kg</b>：传感器输出 <b>${fV(ch.vs)}</b>，占 3.3 V 量程的 <b>${(ch.f * 100).toFixed(2)}%</b>；1 LSB = 3.3 V/4096 = ${(l * 1e3).toFixed(3)} mV → 码值 <b>${ch.c}</b><br>满量程 10 mV ÷ ${(l * 1e3).toFixed(3)} mV = <b>${(K.FS / l).toFixed(1)}</b> 个码，整个量程只有 0 ~ ${MC.chain(1, 1, 12).c} 这十几个码 · 5 kg 的秤每个码约 <b>${(K.KG * 1000 / (K.FS / l)).toFixed(0)} g</b>`;
+      return $t`放上 <b>${kg(P.w)} kg</b>：传感器输出 <b>${fV(ch.vs)}</b>，占 3.3 V 量程的 <b>${(ch.f * 100).toFixed(2)}%</b>；1 LSB = 3.3 V/4096 = ${(l * 1e3).toFixed(3)} mV → 码值 <b>${ch.c}</b><br>满量程 10 mV ÷ ${(l * 1e3).toFixed(3)} mV = <b>${(K.FS / l).toFixed(1)}</b> 个码，整个量程只有 0 ~ ${MC.chain(1, 1, 12).c} 这十几个码 · 5 kg 的秤每个码约 <b>${(K.KG * 1000 / (K.FS / l)).toFixed(0)} g</b>`;
     };
     const ampLine = () => {
       const G = P.G, ch = MC.chain(P.w, G, 12), full = K.FS * G, rg = MC.rg(G), cFull = Math.min(4095, MC.code(full, 12)), g0 = K.KG * 1000 / (K.FS / MC.lsb(12));
-      return `增益 G = <b>${G}</b>：R_G = 50 kΩ/(${G} − 1) = <b>${rg.toFixed(0)} Ω</b>（取整后实际 G = ${(1 + 5e4 / Math.round(rg)).toFixed(1)}）<br>满量程 10 mV × ${G} = <b>${full.toFixed(2)} V</b>${full > K.VREF ? '，超过 3.3 V → 削顶' : ''} → 码值 <b>${cFull}</b> · 放 ${kg(P.w)} kg：${(ch.vs * 1e3).toFixed(1)} mV → ${ch.vao.toFixed(3)} V → 码 <b>${ch.c}</b>${ch.vao > K.VREF ? '（削顶）' : ''}<br>每个码约 <b>${(K.KG * 1000 / cFull).toFixed(2)} g</b>（不放大 ${g0.toFixed(0)} g，细了约 ${(g0 / (K.KG * 1000 / cFull)).toFixed(0)} 倍）${full > K.VREF ? ' · 超过 ' + (K.VREF / full * K.KG).toFixed(1) + ' kg 的重量都读成 4095' : ''} · 带宽 GBW/G = 1 MHz/${G} = <b>${(1e3 / G).toFixed(1)} kHz</b>，称重只有几 Hz，够用`;
+      return $t`增益 G = <b>${G}</b>：R_G = 50 kΩ/(${G} − 1) = <b>${rg.toFixed(0)} Ω</b>（取整后实际 G = ${(1 + 5e4 / Math.round(rg)).toFixed(1)}）<br>满量程 10 mV × ${G} = <b>${full.toFixed(2)} V</b>${full > K.VREF ? $t('，超过 3.3 V → 削顶') : ''} → 码值 <b>${cFull}</b> · 放 ${kg(P.w)} kg：${(ch.vs * 1e3).toFixed(1)} mV → ${ch.vao.toFixed(3)} V → 码 <b>${ch.c}</b>${ch.vao > K.VREF ? $t('（削顶）') : ''}<br>每个码约 <b>${(K.KG * 1000 / cFull).toFixed(2)} g</b>（不放大 ${g0.toFixed(0)} g，细了约 ${(g0 / (K.KG * 1000 / cFull)).toFixed(0)} 倍）${full > K.VREF ? $t` · 超过 ${(K.VREF / full * K.KG).toFixed(1)} kg 的重量都读成 4095` : ''} · 带宽 GBW/G = 1 MHz/${G} = <b>${(1e3 / G).toFixed(1)} kHz</b>，称重只有几 Hz，够用`;
     };
     const quantLine = () => {
-      const r = MC.quantRow(P.bits, P.G), rows = [8, 10, 12, 16].map(b => { const q = MC.quantRow(b, P.G); return `${b} 位 ${(q.lsbS * 1e6).toFixed(q.lsbS < 1e-5 ? 3 : 2)} µV`; }).join(' · ');
-      return `现在：<b>${P.bits} 位</b> → ${r.n} 个码，1 LSB = 3.3 V/${r.n} = <b>${(r.lsb * 1e3).toFixed(r.lsb < 1e-3 ? 4 : 3)} mV</b>，÷ ${P.G} 折算到传感器端 <b>${(r.lsbS * 1e6).toFixed(r.lsbS < 1e-5 ? 3 : 2)} µV</b>，5 kg 秤每码约 ${r.g.toFixed(r.g < 0.1 ? 3 : 2)} g<br>传感器端的 1 LSB：${rows} · 画面 1 秒 = 电路里 1 秒`;
+      const r = MC.quantRow(P.bits, P.G), rows = [8, 10, 12, 16].map(b => { const q = MC.quantRow(b, P.G); return $t`${b} 位 ${(q.lsbS * 1e6).toFixed(q.lsbS < 1e-5 ? 3 : 2)} µV`; }).join(' · ');
+      return $t`现在：<b>${P.bits} 位</b> → ${r.n} 个码，1 LSB = 3.3 V/${r.n} = <b>${(r.lsb * 1e3).toFixed(r.lsb < 1e-3 ? 4 : 3)} mV</b>，÷ ${P.G} 折算到传感器端 <b>${(r.lsbS * 1e6).toFixed(r.lsbS < 1e-5 ? 3 : 2)} µV</b>，5 kg 秤每码约 ${r.g.toFixed(r.g < 0.1 ? 3 : 2)} g<br>传感器端的 1 LSB：${rows} · 画面 1 秒 = 电路里 1 秒`;
     };
-    const ordName = o => o === 0 ? '不滤波' : o === 1 ? '一阶 RC' : '二阶巴特沃斯';
+    const ordName = o => o === 0 ? $t('不滤波') : o === 1 ? $t('一阶 RC') : $t('二阶巴特沃斯');
     const filtLine = () => {
       const dc = P.G * P.w * K.FS, amp = P.G * P.Ai, lsb = MC.lsb(P.bits), m = filtOf(P.order, dc, amp, 50), m1 = filtOf(1, dc, amp, 50), m2 = filtOf(2, dc, amp, 50);
-      const res = P.avg ? m.avgRes : m.out, cod = res / lsb, sens = res / P.G, mk = (m0, o) => `${o}：剩 ${m0.ratio.toFixed(3)}，传感器端 ${(m0.out / P.G * 1e3).toFixed(2)} mV（满量程的 ${(m0.out / P.G / K.FS * 100).toFixed(1)}%），约 ${(m0.out / MC.lsb(12)).toFixed(0)} 个码`;
+      const res = P.avg ? m.avgRes : m.out, cod = res / lsb, sens = res / P.G, mk = (m0, o) => $t`${o}：剩 ${m0.ratio.toFixed(3)}，传感器端 ${(m0.out / P.G * 1e3).toFixed(2)} mV（满量程的 ${(m0.out / P.G / K.FS * 100).toFixed(1)}%），约 ${(m0.out / MC.lsb(12)).toFixed(0)} 个码`;
       const top = dc + amp, f0 = 1 / (2 * Math.PI * K.TAU);
-      return `放 ${kg(P.w)} kg → 放大后 <b>${dc.toFixed(2)} V</b>，叠上 50 Hz 干扰（传感器端 ${(P.Ai * 1e3).toFixed(0)} mV，放大后 ${amp.toFixed(2)} V）；峰值 ${top.toFixed(2)} V${top > K.VREF ? '，超过 3.3 V（假设放大器供电够，不削顶）' : ''}<br>现在：<b>${ordName(P.order)}${P.avg ? ' + 数字平均（20 点）' : ''}</b> → 50 Hz 剩 <b>${m.ratio.toFixed(3)}</b>，残余 ±${fV(res)}（传感器端 ${(sens * 1e3).toFixed(2)} mV，满量程的 ${(sens / K.FS * 100).toFixed(1)}%），约 ±<b>${cod.toFixed(cod < 10 ? 2 : 0)}</b> 个码 ≈ ±${(sens / K.FS * K.KG * 1000).toFixed(0)} g<br>对比：${mk(m1, '一阶')} · ${mk(m2, '二阶')}<br>RC：τ = 15.9 kΩ × 1 µF = ${(K.TAU * 1e3).toFixed(1)} ms（f₀ ≈ ${f0.toFixed(1)} Hz），稳到 1 LSB 以内 τ·ln ${MC.nCodes(P.bits)} = <b>${MC.settle(P.bits).toFixed(2)} s</b>（f₀ 取 1 Hz 则约 ${(MC.settle(P.bits) * 10).toFixed(1)} s）· 画面 1 秒 = 电路里 10 ms`;
+      return $t`放 ${kg(P.w)} kg → 放大后 <b>${dc.toFixed(2)} V</b>，叠上 50 Hz 干扰（传感器端 ${(P.Ai * 1e3).toFixed(0)} mV，放大后 ${amp.toFixed(2)} V）；峰值 ${top.toFixed(2)} V${top > K.VREF ? $t('，超过 3.3 V（假设放大器供电够，不削顶）') : ''}<br>现在：<b>${ordName(P.order)}${P.avg ? $t(' + 数字平均（20 点）') : ''}</b> → 50 Hz 剩 <b>${m.ratio.toFixed(3)}</b>，残余 ±${fV(res)}（传感器端 ${(sens * 1e3).toFixed(2)} mV，满量程的 ${(sens / K.FS * 100).toFixed(1)}%），约 ±<b>${cod.toFixed(cod < 10 ? 2 : 0)}</b> 个码 ≈ ±${(sens / K.FS * K.KG * 1000).toFixed(0)} g<br>对比：${mk(m1, $t('一阶'))} · ${mk(m2, $t('二阶'))}<br>RC：τ = 15.9 kΩ × 1 µF = ${(K.TAU * 1e3).toFixed(1)} ms（f₀ ≈ ${f0.toFixed(1)} Hz），稳到 1 LSB 以内 τ·ln ${MC.nCodes(P.bits)} = <b>${MC.settle(P.bits).toFixed(2)} s</b>（f₀ 取 1 Hz 则约 ${(MC.settle(P.bits) * 10).toFixed(1)} s）· 画面 1 秒 = 电路里 10 ms`;
     };
     const aliasLine = () => {
       const a = aliasOf(P.alf), lsbS = MC.lsb(12) / P.G;
-      const flt = o => { const r = ampOf(o, 900, 5e-3); return `${o === 1 ? '一阶' : '二阶'} ${(r / 5e-3).toExponential(2)} → ${(r * 1e6).toFixed(2)} µV ≈ ${(r / lsbS).toFixed(2)} LSB`; };
-      let s = `采样率 f_s = 1 kHz，奈奎斯特频率 500 Hz · 输入 <b>${P.alf} Hz</b> → ${P.alf > 500 ? `混叠频率 |${P.alf} − ${Math.abs(a.k)} × 1000| = <b>${a.fa} Hz</b>` : `低于 500 Hz，原样 <b>${a.fa} Hz</b>，不混叠`}；每个采样点上原信号和假信号的最大差 ${a.chk.toExponential(0)}`;
-      if (P.alord) { const r = ampOf(P.alord, P.alf, 5e-3); s += `<br>现在加 <b>${P.alord === 1 ? '一阶' : '二阶'}</b> 10 Hz 抗混叠低通：${P.alf} Hz 的 5 mV 干扰剩 <b>${(r / 5e-3).toExponential(2)}</b> 倍，只有 ${(r * 1e6).toFixed(2)} µV ≈ <b>${(r / lsbS).toFixed(2)}</b> 个 LSB（传感器端 1 LSB = ${(lsbS * 1e6).toFixed(2)} µV）`; }
-      s += `<br>对比（900 Hz，5 mV）：${flt(1)} · ${flt(2)} · 画面 1 秒 = 电路里 2 ms`;
+      const flt = o => { const r = ampOf(o, 900, 5e-3); return `${o === 1 ? $t('一阶') : $t('二阶')} ${(r / 5e-3).toExponential(2)} → ${(r * 1e6).toFixed(2)} µV ≈ ${(r / lsbS).toFixed(2)} LSB`; };
+      let s = $t`采样率 f_s = 1 kHz，奈奎斯特频率 500 Hz · 输入 <b>${P.alf} Hz</b> → ${P.alf > 500 ? $t`混叠频率 |${P.alf} − ${Math.abs(a.k)} × 1000| = <b>${a.fa} Hz</b>` : $t`低于 500 Hz，原样 <b>${a.fa} Hz</b>，不混叠`}；每个采样点上原信号和假信号的最大差 ${a.chk.toExponential(0)}`;
+      if (P.alord) { const r = ampOf(P.alord, P.alf, 5e-3); s += $t`<br>现在加 <b>${P.alord === 1 ? $t('一阶', 'story-sigchain') : $t('二阶', 'story-sigchain')}</b> 10 Hz 抗混叠低通：${P.alf} Hz 的 5 mV 干扰剩 <b>${(r / 5e-3).toExponential(2)}</b> 倍，只有 ${(r * 1e6).toFixed(2)} µV ≈ <b>${(r / lsbS).toFixed(2)}</b> 个 LSB（传感器端 1 LSB = ${(lsbS * 1e6).toFixed(2)} µV）`; }
+      s += $t`<br>对比（900 Hz，5 mV）：${flt(1)} · ${flt(2)} · 画面 1 秒 = 电路里 2 ms`;
       return s;
     };
     const refLine = () => {
       const d = P.D, n0 = MC.refCode(K.VREF, 0, false, 12), lo = MC.refCode(K.VREF, d, P.ratio, 12), w6 = MC.refCode(1.98, d, P.ratio, 12), w6a = MC.refCode(1.98, 0, false, 12), q05 = MC.refCode(K.VREF, 0.0005, false, 12);
-      return `基准漂 +${(d * 100).toFixed(1)}%：满量程码 = 4096 ÷ ${(1 + d).toFixed(3)} = <b>${lo.toFixed(1)}</b>（理想 ${n0.toFixed(1)}），偏小 <b>${(n0 - lo).toFixed(1)}</b> 个 LSB${P.ratio ? '（比例测量：激励一起漂，比值不变，偏差 0）' : ''}<br>放 3 kg（1.98 V）：${w6a.toFixed(1)} → ${w6.toFixed(1)}，少 <b>${(w6a - w6).toFixed(1)}</b> 个码 ≈ ${((w6a - w6) * K.KG * 1000 / 4096).toFixed(1)} g · 1 LSB = ${(100 / 4096).toFixed(3)}% 满量程<br>对比：基准温漂 0.05% 时，满量程码偏 ${(n0 - q05).toFixed(1)} 个 LSB · 画面 1 秒 = 电路里 1 秒（慢变化）`;
+      return $t`基准漂 +${(d * 100).toFixed(1)}%：满量程码 = 4096 ÷ ${(1 + d).toFixed(3)} = <b>${lo.toFixed(1)}</b>（理想 ${n0.toFixed(1)}），偏小 <b>${(n0 - lo).toFixed(1)}</b> 个 LSB${P.ratio ? $t('（比例测量：激励一起漂，比值不变，偏差 0）') : ''}<br>放 3 kg（1.98 V）：${w6a.toFixed(1)} → ${w6.toFixed(1)}，少 <b>${(w6a - w6).toFixed(1)}</b> 个码 ≈ ${((w6a - w6) * K.KG * 1000 / 4096).toFixed(1)} g · 1 LSB = ${(100 / 4096).toFixed(3)}% 满量程<br>对比：基准温漂 0.05% 时，满量程码偏 ${(n0 - q05).toFixed(1)} 个 LSB · 画面 1 秒 = 电路里 1 秒（慢变化）`;
     };
     const loopLine = () => {
       const v = loopRead(false, P.Rl, P.Il), c = loopRead(true, P.Rl, 0.02), now = net.v('lr'), i = net.by.RLW.i;
       let s = '';
-      if (!P.cur) s += `现在：<b>电压信号</b>，发送 3.300 V，线电阻 ${P.Rl} Ω，接收端 10 kΩ → 到达 <b>${now.toFixed(3)} V</b>，少了 <b>${((P.Vs - now) * 1e3).toFixed(1)} mV</b> ≈ ${((P.Vs - now) / MC.lsb(12)).toFixed(0)} 个码（12 位 3.3 V）<br>`;
-      else s += (P.Il === 0 ? '现在：<b>电流环，读到 0 mA = 0 V → 线断了</b>（正常信号最小是 4 mA，所以 0 不会是正常值）<br>' : `现在：<b>电流环</b> ${+(P.Il * 1e3).toFixed(1)} mA，线电阻 ${P.Rl} Ω → 线上电流 <b>${(i * 1e3).toFixed(2)} mA</b>（没变），250 Ω 取样电阻上 <b>${now.toFixed(3)} V</b>，占量程 ${((i * 1e3 - 4) / 16 * 100).toFixed(0)}%<br>`);
-      s += `对比（线电阻 ${P.Rl} Ω）：电压信号 → ${v.vr.toFixed(3)} V，少 ${((3.3 - v.vr) * 1e3).toFixed(1)} mV · 电流环 20 mA → 取样 ${c.vr.toFixed(3)} V，线上掉 ${(c.i * P.Rl).toFixed(2)} V，回路需要 ${c.vs.toFixed(2)} V（电源 24 V）<br>4 mA × 250 Ω = ${(0.004 * 250).toFixed(0)} V，20 mA × 250 Ω = ${(0.02 * 250).toFixed(0)} V；接 3.3 V 的 ADC 再 ×0.66 分压：${(5 * 0.66).toFixed(1)} V`;
+      if (!P.cur) s += $t`现在：<b>电压信号</b>，发送 3.300 V，线电阻 ${P.Rl} Ω，接收端 10 kΩ → 到达 <b>${now.toFixed(3)} V</b>，少了 <b>${((P.Vs - now) * 1e3).toFixed(1)} mV</b> ≈ ${((P.Vs - now) / MC.lsb(12)).toFixed(0)} 个码（12 位 3.3 V）<br>`;
+      else s += (P.Il === 0 ? $t('现在：<b>电流环，读到 0 mA = 0 V → 线断了</b>（正常信号最小是 4 mA，所以 0 不会是正常值）<br>') : $t`现在：<b>电流环</b> ${+(P.Il * 1e3).toFixed(1)} mA，线电阻 ${P.Rl} Ω → 线上电流 <b>${(i * 1e3).toFixed(2)} mA</b>（没变），250 Ω 取样电阻上 <b>${now.toFixed(3)} V</b>，占量程 ${((i * 1e3 - 4) / 16 * 100).toFixed(0)}%<br>`);
+      s += $t`对比（线电阻 ${P.Rl} Ω）：电压信号 → ${v.vr.toFixed(3)} V，少 ${((3.3 - v.vr) * 1e3).toFixed(1)} mV · 电流环 20 mA → 取样 ${c.vr.toFixed(3)} V，线上掉 ${(c.i * P.Rl).toFixed(2)} V，回路需要 ${c.vs.toFixed(2)} V（电源 24 V）<br>4 mA × 250 Ω = ${(0.004 * 250).toFixed(0)} V，20 mA × 250 Ω = ${(0.02 * 250).toFixed(0)} V；接 3.3 V 的 ADC 再 ×0.66 分压：${(5 * 0.66).toFixed(1)} V`;
       return s;
     };
     const sandLine = () => {
       const dc = P.G * P.w * K.FS, amp = P.G * P.Ai, lsb = MC.lsb(P.bits), m = filtOf(P.order, dc, amp, 50), res = P.avg ? m.avgRes : m.out, clip = dc > K.VREF;
       const c = MC.code(dc, P.bits), sens = res / P.G;
-      return `重量 <b>${kg(P.w)} kg</b> · G = ${P.G}（R_G ≈ ${MC.rg(P.G).toFixed(0)} Ω）· ${P.bits} 位（1 LSB = ${(lsb * 1e3).toFixed(lsb < 1e-3 ? 4 : 3)} mV）· ${ordName(P.order)}${P.avg ? ' + 平均' : ''}<br>平均码值 <b>${c}</b>${clip ? '（放大后 ' + dc.toFixed(2) + ' V 超过 3.3 V，削顶）' : ''} · 抖动 ±<b>${(res / lsb).toFixed(res / lsb < 10 ? 2 : 0)}</b> 个码 ≈ ±${(sens / K.FS * K.KG * 1000).toFixed(res / lsb < 10 ? 2 : 0)} g（传感器端 ±${(sens * 1e3).toFixed(2)} mV）<br>稳定到 1 LSB 以内约 ${MC.settle(P.bits).toFixed(2)} s（一阶 RC）`;
+      return $t`重量 <b>${kg(P.w)} kg</b> · G = ${P.G}（R_G ≈ ${MC.rg(P.G).toFixed(0)} Ω）· ${P.bits} 位（1 LSB = ${(lsb * 1e3).toFixed(lsb < 1e-3 ? 4 : 3)} mV）· ${ordName(P.order)}${P.avg ? $t(' + 平均') : ''}<br>平均码值 <b>${c}</b>${clip ? $t`（放大后 ${dc.toFixed(2)} V 超过 3.3 V，削顶）` : ''} · 抖动 ±<b>${(res / lsb).toFixed(res / lsb < 10 ? 2 : 0)}</b> 个码 ≈ ±${(sens / K.FS * K.KG * 1000).toFixed(res / lsb < 10 ? 2 : 0)} g（传感器端 ±${(sens * 1e3).toFixed(2)} mV）<br>稳定到 1 LSB 以内约 ${MC.settle(P.bits).toFixed(2)} s（一阶 RC）`;
     };
-    const filtOpt = [[0, '不滤波'], [1, '一阶 RC'], [2, '二阶'], [3, '二阶 + 数字平均']];
+    const filtOpt = [[0, $t('不滤波')], [1, $t('一阶 RC')], [2, $t('二阶')], [3, $t('二阶 + 数字平均')]];
     const filtCur = () => P.order === 2 && P.avg ? 3 : P.order;
     const filtSet = v => { v = +v; P.order = v === 3 ? 2 : v; P.avg = v === 3; P.isNew = v === 2 || v === 3 ? 'SK' : 'RF'; sync(); };
     const S = [];
@@ -214,7 +214,7 @@
       next: '选讲：远距离传输的 4–20 mA 电流环。',
       hard: '码值 = V_in/V_ref × 2^N。V_ref → V_ref(1 + 0.001)：4096/1.001 = 4091.9，偏差 4.1 LSB；3 kg：1.98/3.3 × 4096 = 2457.6，漂后 2455.1，少 2.5 个码 × 1.22 g ≈ 3 g。<br>怎么来的：ADC 量的是输入占基准的比例，基准是“尺子”，尺子伸缩所有读数跟着错。比例测量：V_in 和 V_ref 同比例变化，比值不变，码值不变。',
       knobs: [{ type: 'chips', label: '基准漂移', opts: [[0.001, '±0.1 %'], [0.005, '±0.5 %']], cur: () => P.D, on: v => { P.D = +v; sync(); } },
-        { type: 'chips', label: '比例测量', opts: [[0, '没有'], [1, '有（激励和基准同源）']], cur: () => P.ratio ? 1 : 0, on: v => { P.ratio = +v === 1; sync(); } }],
+        { type: 'chips', label: '比例测量', opts: [[0, $t('没有', 'story-sigchain')], [1, '有（激励和基准同源）']], cur: () => P.ratio ? 1 : 0, on: v => { P.ratio = +v === 1; sync(); } }],
       labels: LBL(), enter() { setup({ P: { mode: 'ref', D: 0.001, ratio: false, useAmp: true, order: 0, w: 1, isNew: 'VVR' }, view: LOAD }); },
       tick() { sync(); W.info = refLine(); }
     });
@@ -247,7 +247,7 @@
       q: '亲手试试：换重量、增益、位数、滤波，看码值和抖动。',
       body: '整条链都能动：重量、增益、位数、滤波、干扰大小。试试：<br>① 增益换成 400，放 5 kg：放大后超过 3.3 V，码值停在 4095（削顶）；<br>② 位数换成 16：刻度细了，抖动的码数涨到 16 倍，抖动折合的克数不变；<br>③ 干扰调成“无”：不滤波也稳；<br>④ 二阶 + 数字平均：抖动几乎为 0，但稳定要等一会儿。',
       bodyS: '整条链都能动：重量、放大倍数、位数、滤波、晃动大小。试试：<br>① 放大换成 400，放 5 kg：水位冲出尺子，读数停在 4095；<br>② 位数换成 16：格更细了，跳的格数变成 16 倍，折成克数不变；<br>③ 晃动调成“无”：不滤也稳；<br>④ 二阶 + 平均：几乎不抖，但要等一会儿才稳。',
-      one: '每一级只管一件事：放大占满量程，滤波挡干扰，ADC 量化，基准定准头；码值只能和这条链里最差的那一环一样准。', oneS: '每一级只管一件事；读数只能和最差的那一环一样准。', next: '回放整章。',
+      one: '每一级只管一件事：放大占满量程，滤波挡干扰，ADC 量化，基准定准头；码值只能和这条链里最差的那一环一样准。', oneS: '每一级只管一件事；读数只能和最差的那一环一样准。', next: $t('回放整章。', 'story-sigchain'),
       labels: LBL(), enter() { setup({ P: { mode: 'filt', w: 0.6, G: 330, order: 1, avg: false, Ai: 5e-3, bits: 12, isNew: 'RF' }, view: LOAD }); },
       tick() { sync(); W.info = sandLine(); },
       knobs: [

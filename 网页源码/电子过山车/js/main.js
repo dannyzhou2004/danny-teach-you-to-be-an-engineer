@@ -2,11 +2,11 @@
 {
   const $ = id => document.getElementById(id);
   const store = { get(k, d) { try { const v = localStorage.getItem('coaster2.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('coaster2.' + k, JSON.stringify(v)); } catch (e) { } } };
-  if (typeof THREE === 'undefined') document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;inset:auto 20px 20px 20px;background:#fff;padding:16px;border-radius:12px">3D 库没有加载成功，请检查网络后刷新。</p>');
+  if (typeof THREE === 'undefined') document.body.insertAdjacentHTML('beforeend', $t('<p style="position:fixed;inset:auto 20px 20px 20px;background:#fff;padding:16px;border-radius:12px">3D 库没有加载成功，请检查网络后刷新。</p>'));
   const ctx = Engine.create($('stage'));
   ctx.setSkin(store.get('skin', 'toy')); document.body.dataset.skin = ctx.skin;
   /* 全部章节（第二项 = 已经做好）；新章节只要在这里打开、并在 CIRCS 里登记 */
-  const CHAPTERS = [['PN 结', 1], ['三极管', 1], ['MOS 管', 1], ['放大电路', 1], ['Q 点稳定', 1], ['三种组态', 1], ['多级与差分', 1], ['集成运放', 1], ['频率响应', 1], ['负反馈', 1], ['运算电路', 1], ['有源滤波', 1], ['振荡与比较器', 1], ['功率放大', 1], ['直流电源', 1], ['MOS 共源放大', 1], ['运放的实际使用', 1], ['调试与测量', 1], ['信号调理链与 ADC', 1]];
+  const CHAPTERS = I18N.deep([[$t('PN 结', 'main'), 1], [$t('三极管', 'main'), 1], ['MOS 管', 1], ['放大电路', 1], ['Q 点稳定', 1], ['三种组态', 1], ['多级与差分', 1], ['集成运放', 1], [$t('频率响应', 'main'), 1], [$t('负反馈', 'main'), 1], [$t('运算电路', 'main'), 1], [$t('有源滤波', 'main'), 1], ['振荡与比较器', 1], [$t('功率放大', 'main'), 1], ['直流电源', 1], ['MOS 共源放大', 1], [$t('运放的实际使用', 'main'), 1], [$t('调试与测量', 'main'), 1], ['信号调理链与 ADC', 1]]);
   const CH = Math.min(CHAPTERS.length, Math.max(1, parseInt((location.hash.match(/#ch(\d+)/) || [])[1] || (/^#lab/.test(location.hash) && sessionStorage.getItem('coaster2.ch')) || '1'))), CIRC = CH >= 4;
   window.__CH = CH; try { sessionStorage.setItem('coaster2.ch', CH); } catch (e) { }
   const CIRCS = { 4: ['ce', () => StoryCE], 5: ['dv', () => StoryDV], 6: ['cfg', () => StoryCFG], 7: ['diff', () => StoryDIFF], 8: ['opa', () => StoryOPA], 9: ['fr', () => StoryFR], 10: ['fb', () => StoryFB], 11: ['op', () => StoryOP], 12: ['flt', () => StoryFLT], 13: ['osc', () => StoryOSC], 14: ['pa', () => StoryPA], 15: ['ps', () => StoryPS], 16: ['mosamp', () => StoryMOSAMP], 17: ['opuse', () => StoryOPUSE], 18: ['meas', () => StoryMEAS], 19: ['sig', () => StorySIG] };
@@ -17,12 +17,12 @@
   let level = M ? store.get('level', 'easy') : 'phys';
   const RW = { get root() { return level === 'easy' && !CIRC ? M.root : W.root; } };
   const OV = W.ov = Overview(ctx, RW, CH);
-  const stepsP = CIRC ? CIRCS[CH][1]()(W, ctx) : CH === 3 ? StoryMOS(W, ctx) : CH === 2 ? StoryB(W, ctx) : Story(W, ctx);
-  const stepsE = CIRC ? stepsP : CH === 1 ? StoryM1(W, M, ctx, stepsP) : CH === 2 ? StoryM2(W, M, ctx, stepsP) : StoryM3(W, M, ctx, stepsP);
+  const stepsP = I18N.deep(CIRC ? CIRCS[CH][1]()(W, ctx) : CH === 3 ? StoryMOS(W, ctx) : CH === 2 ? StoryB(W, ctx) : Story(W, ctx));
+  const stepsE = I18N.deep(CIRC ? stepsP : CH === 1 ? StoryM1(W, M, ctx, stepsP) : CH === 2 ? StoryM2(W, M, ctx, stepsP) : StoryM3(W, M, ctx, stepsP));
   let steps = level === 'easy' ? stepsE : stepsP;
-  $('brandSub').textContent = '第 ' + CH + ' 章 · ' + CHAPTERS[CH - 1][0];
-  { const sel = $('chSel'); sel.innerHTML = CHAPTERS.map((c, i) => `<option value="${i + 1}"${c[1] ? '' : ' disabled'}${i + 1 === CH ? ' selected' : ''}>第 ${i + 1} 章 · ${c[0]}${c[1] ? '' : '（制作中）'}</option>`).join(''); sel.addEventListener('change', () => { location.href = location.pathname + '#ch' + sel.value; }); }
-  addEventListener('hashchange', () => { if (/^#lab/.test(location.hash)) { if (window.LabView) LabView.open(LabView.fromHash()); return; } location.href = location.pathname + location.hash; });
+  $('brandSub').textContent = $t`第 ${CH} 章 · ${CHAPTERS[CH - 1][0]}`;
+  { const sel = $('chSel'); sel.innerHTML = CHAPTERS.map((c, i) => $t`<option value="${i + 1}"${c[1] ? '' : ' disabled'}${i + 1 === CH ? ' selected' : ''}>第 ${i + 1} 章 · ${c[0]}${c[1] ? '' : $t('（制作中）')}</option>`).join(''); sel.addEventListener('change', () => { location.href = I18N.link(location.pathname + '#ch' + sel.value); }); }
+  addEventListener('hashchange', () => { if (/^#lab/.test(location.hash)) { if (window.LabView) LabView.open(LabView.fromHash()); return; } location.href = I18N.link(location.pathname + location.hash); });
   let idx = 0, stepT = 0, hard = store.get('hard', false), fp = false;
   W.timeScale = 1;
   /* 全局动画速度（顶栏拖动条）：所有动画、讲解节奏都乘上它；记在浏览器里，换章节不变 */
@@ -36,7 +36,7 @@
   { const box = document.getElementById('spdBox'), sl = document.getElementById('gSpeed'), pb = document.getElementById('spdPause');
     const sync = () => box.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(Math.log10(+b.dataset.v) - (+sl.value)) < 0.03)));
     box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-      if (b === pb) { PAUSED = !PAUSED; pb.classList.toggle('on', PAUSED); pb.textContent = PAUSED ? '▶ 继续' : '⏸ 暂停'; }
+      if (b === pb) { PAUSED = !PAUSED; pb.classList.toggle('on', PAUSED); pb.textContent = PAUSED ? $t('▶ 继续') : $t('⏸ 暂停'); }
       else { sl.value = Math.log10(+b.dataset.v); sl.dispatchEvent(new Event('input')); } sync(); });
     sl.addEventListener('input', sync); sync(); }
 
@@ -63,7 +63,7 @@
     M.root.visible = l === 'easy'; W.root.visible = l === 'phys'; M.compare = 0; M.drawLink();
     buildSecs(); markLevel(); go(to);
   }
-  function markLevel() { document.querySelectorAll('#lvl button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.l === level ? 'true' : 'false'); b.disabled = !M && b.dataset.l === 'easy'; b.title = !M && b.dataset.l === 'easy' ? '这一章的软核还在制作中' : ''; }); }
+  function markLevel() { document.querySelectorAll('#lvl button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.l === level ? 'true' : 'false'); b.disabled = !M && b.dataset.l === 'easy'; b.title = !M && b.dataset.l === 'easy' ? $t('这一章的软核还在制作中') : ''; }); }
   $('lvl').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) setLevel(b.dataset.l); });
   markLevel();
   if (M && !CIRC) { M.root.visible = level === 'easy'; W.root.visible = level === 'phys'; }
@@ -79,23 +79,22 @@
   $('cGuess').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (!b) return; guessed[gKey()] = +b.dataset.g; if (W._gHide) { Object.assign(W.V, W._gHide); W._gHide = null; } ctx.showLabels(labelsFor(steps[idx])); render(); });
   const sup = s => (s || '').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
   /* [6,7,13,14,15,16] → "7–8、14–17" */
-  function rangeTxt(a) { a = [...a].sort((x, y) => x - y); const out = []; let s0 = a[0], p = a[0]; for (let i = 1; i <= a.length; i++) { if (a[i] === p + 1) { p = a[i]; continue; } out.push(s0 === p ? `${s0 + 1}` : `${s0 + 1}–${p + 1}`); s0 = p = a[i]; } return out.join('、'); }
+  function rangeTxt(a) { a = [...a].sort((x, y) => x - y); const out = []; let s0 = a[0], p = a[0]; for (let i = 1; i <= a.length; i++) { if (a[i] === p + 1) { p = a[i]; continue; } out.push(s0 === p ? `${s0 + 1}` : `${s0 + 1}–${p + 1}`); s0 = p = a[i]; } return out.join($t('、')); }
   function render() {
-    const trNote = $('trNote'); if (trNote) trNote.hidden = !(CH > 1);
     const st = steps[idx];
-    $('cSec').textContent = st.sec + (st.fault ? '' : st.play ? ' · 小沙盒' : '') + (level === 'easy' && st.phys && !CIRC ? ` · 对应硬核第 ${rangeTxt(st.phys)} 步` : '');
+    $('cSec').textContent = st.sec + (st.fault ? '' : st.play ? $t(' · 小沙盒') : '') + (level === 'easy' && st.phys && !CIRC ? $t` · 对应硬核第 ${rangeTxt(st.phys)} 步` : '');
     /* 软核：有专门写的 noteS 才叫"比喻不准的地方"；电路章节没写 noteS 时显示的是硬核那段，标题也要说"简化了什么" */
-    $('dNote').querySelector('summary').textContent = level === 'easy' && (!CIRC || st.noteS) ? '比喻在这里不准的地方' : '这一步简化了什么';
-    $('cStep').textContent = `第 ${idx + 1} / ${steps.length} 步`; $('cProg').style.width = ((idx + 1) / steps.length * 100).toFixed(1) + '%';
+    $('dNote').querySelector('summary').textContent = level === 'easy' && (!CIRC || st.noteS) ? $t('比喻在这里不准的地方') : $t('这一步简化了什么');
+    $('cStep').textContent = $t`第 ${idx + 1} / ${steps.length} 步`; $('cProg').style.width = ((idx + 1) / steps.length * 100).toFixed(1) + '%';
     $('cIntro').innerHTML = idx === 0 && window.Guide ? Guide.intro(CH) : '';
     $('cQ').textContent = st.q; $('cTitle').textContent = st.title;
     const S2 = k => level === 'easy' && st[k + 'S'] ? st[k + 'S'] : st[k];
     /* why / whyS = [为什么要引入, 有什么用, 工程里解决什么]：只写在新概念第一次出现的那一步 */
-    { const w = S2('why'); $('cWhy').innerHTML = w ? ['为什么要它', '有什么用', level === 'easy' ? '实际用在哪' : '工程里'].map((h, i) => w[i] ? `<dt>${h}</dt><dd>${i === 2 ? String(w[i]).split('｜').map(p => '<span class="wl">' + p.replace(/^([^：<]{1,6})：/, '<b>$1：</b>') + '</span>').join('') : w[i]}</dd>` : '').join('') : ''; }
+    { const w = S2('why'); $('cWhy').innerHTML = w ? $t`<dt class="wh">学它有什么用 · ${S2('title')}</dt>${[$t('为什么要它'), $t('有什么用'), level === 'easy' ? $t('实际用在哪') : $t('工程里')].map((h, i) => w[i] ? `<dt>${h}</dt><dd>${i === 2 ? String(w[i]).split(/｜|\s+\|\s+/).map(p => '<span class="wl">' + p.trim().replace(/^([\u4e00-\u9fff／、]{1,6}|[^:：<\u4e00-\u9fff]{1,20})([:：])/, '<b>$1$2</b>') + '</span>').join('') : w[i]}</dd>` : '').join('')}` : ''; }
     /* 先猜再看：g = { q, o: [选项…], a: 正确选项下标, why }（软核 gS 覆盖其中几项）。错误选项写成这一步"常见误解"里的说法。
        没猜之前：动画暂停、3D 读数隐藏、正文收起；猜完再放。 */
-    { const g = guessOf(st); if (g && !guessing()) { const pk = guessed[gKey()]; $('cGuess').innerHTML = `<p class="gq"><b>你猜的：</b>${g.o[pk]} ${pk === g.a ? '<span class="ok">✓ 对了</span>' : '<span class="no">✗ 正确答案：' + g.o[g.a] + '</span>'}</p><p class="gw">${g.why}</p>`; }
-      else if (g) { const ord = g.o.map((_, i) => i).sort((x, y) => ((x * 7 + idx) % 5) - ((y * 7 + idx) % 5)); $('cGuess').innerHTML = `<p class="gq"><b>先猜一猜：</b>${g.q}</p><div class="go">${ord.map(j => `<button class="btn" type="button" data-g="${j}">${g.o[j]}</button>`).join('')}</div><p class="gs">动画已暂停，读数先藏起来。猜完再看。</p>`; }
+    { const g = guessOf(st); if (g && !guessing()) { const pk = guessed[gKey()]; $('cGuess').innerHTML = $t`<p class="gq"><b>你猜的：</b>${g.o[pk]} ${pk === g.a ? $t('<span class="ok">✓ 对了</span>') : $t`<span class="no">✗ 正确答案：${g.o[g.a]}</span>`}</p><p class="gw">${g.why}</p>`; }
+      else if (g) { const ord = g.o.map((_, i) => i).sort((x, y) => ((x * 7 + idx) % 5) - ((y * 7 + idx) % 5)); $('cGuess').innerHTML = $t`<p class="gq"><b>先猜一猜：</b>${g.q}</p><div class="go">${ord.map(j => `<button class="btn" type="button" data-g="${j}">${g.o[j]}</button>`).join('')}</div><p class="gs">动画已暂停，读数先藏起来。猜完再看。</p>`; }
       else $('cGuess').innerHTML = '';
       $('card').classList.toggle('locked', guessing()); }
     $('cTxt').innerHTML = S2('body');
@@ -104,14 +103,14 @@
     $('cMis').textContent = S2('mis') || ''; $('dMis').style.display = S2('mis') ? '' : 'none';
     $('cNote').textContent = S2('note') || ''; $('dNote').style.display = S2('note') ? '' : 'none'; $('dNote').open = hard;
     /* 卡片里的专业词都变成可点的链接（每张卡片里每个词只链第一次出现） */
-    const used = new Set(); ['cQ', 'cIntro', 'cWhy', 'cTxt', 'cOne', 'cNext', 'cHard', 'cMis', 'cNote'].forEach(id => Gloss.linkify($(id), used)); Gloss.close();
-    $('bPrev').disabled = idx === 0; $('bNext').textContent = idx === steps.length - 1 ? '从头再看' : '下一步';
+    const used = new Set(); ['cQ', 'cIntro', 'cTxt', 'cOne', 'cNext', 'cHard', 'cMis', 'cNote', 'cWhy'].forEach(id => Gloss.linkify($(id), used)); Gloss.close();
+    $('bPrev').disabled = idx === 0; $('bNext').textContent = idx === steps.length - 1 ? $t('从头再看') : $t('下一步');
     /* 最后一步：做本章小测验 / 去下一章 */
     const last = idx === steps.length - 1, qb = document.querySelector('.qbtns [data-q]');
-    $('cEnd').innerHTML = last ? (window.Summary && Summary.has(CH) ? '<button class="btn" type="button" data-e="s">看本章总结图</button>' : '') + (qb ? '<button class="btn" type="button" data-e="q">做本章小测验</button>' : '') + (CH < CHAPTERS.length ? `<button class="btn pri" type="button" data-e="n">下一章：${CHAPTERS[CH][0]} →</button>` : '<span>全书完，辛苦了！</span><a class="btn pri" href="' + LANG_HOME + '">← 返回语言选择</a>') : '';
+    $('cEnd').innerHTML = last ? (window.Summary && Summary.has(CH) ? $t('<button class="btn" type="button" data-e="s">看本章总结图</button>') : '') + (qb ? $t('<button class="btn" type="button" data-e="q">做本章小测验</button>') : '') + (CH < CHAPTERS.length ? $t`<button class="btn pri" type="button" data-e="n">下一章：${CHAPTERS[CH][0]} →</button>` : $t`<span>全书完，辛苦了！</span><a class="btn pri" href="../../${I18N.lang}/">← 全部课程</a>`) : '';
     $('cEnd').hidden = !last;
     /* 实验室入口：每章第一步和最后一步 */
-    { const lv = window.LabView && LabView.viewFor(CH), bx = $('cLab'); if (bx) { bx.hidden = !(lv && (idx === 0 || last)); bx.innerHTML = lv ? '<button class="btn" type="button" data-lab="' + lv + '">拖一拖这一章的交互图 →</button>' : ''; } }
+    { const lv = window.LabView && LabView.viewFor(CH), bx = $('cLab'); if (bx) { bx.hidden = !(lv && (idx === 0 || last)); bx.innerHTML = lv ? $t`<button class="btn" type="button" data-lab="${lv}">拖一拖这一章的交互图 →</button>` : ''; } }
     document.querySelectorAll('#secs button').forEach(b => b.setAttribute('aria-current', steps[+b.dataset.i].sec === st.sec ? 'true' : 'false'));
     renderKnobs(st);
   }
@@ -139,16 +138,8 @@
     for (let i = 0; i < 300; i++) sim.step(1 / 30); sim.events.length = 0; W.hero = null; W.heroHole = null;
   }
   function labelsFor(st) { return $('bLbl').getAttribute('aria-pressed') === 'true' && !fp && !guessing() ? st.labels : []; }
-  /* i18n: language switch — keeps chapter & step via ?step=N#chN */
-  const LANG = 'zh';
-  const LANG_HOME = '../../';
-  const LANG_URLS = { zh: './index.html', en: '../../en/网页源码/电子过山车/index.html', de: '../../de/网页源码/电子过山车/index.html' };
-  function syncLangLinks() {
-    var q = '?step=' + (idx + 1) + '#ch' + CH;
-    var box = document.getElementById('langNav');
-    if (box) { var as = box.querySelectorAll('a[data-lang]'); for (var i = 0; i < as.length; i++) { var k = as[i].getAttribute('data-lang'); if (LANG_URLS[k]) as[i].href = LANG_URLS[k] + q; as[i].setAttribute('aria-current', k === LANG ? 'page' : 'false'); } }
-    try { history.replaceState(null, '', location.pathname + q); } catch (e) { }
-  }
+  /* 网址里记着章、步和语言：?step=N&lang=en#chN。刷新、分享、换语言都回到同一步 */
+  const syncUrl = () => { try { history.replaceState(null, '', I18N.link(location.pathname + '?step=' + (idx + 1) + '#ch' + CH)); } catch (e) { } };
   function go(i) {
     idx = Math.max(0, Math.min(steps.length - 1, i)); stepT = 0; W.autoHero = false;
     const st = steps[idx]; OV.hide(); st.enter.call(st);
@@ -157,8 +148,8 @@
     ctx.showLabels(labelsFor(st));
     if (!fp) ctx.goCam(st.cam);
     render(); $('card').scrollTop = 0; store.set('pos' + CH + level, idx);
-    $('cSpeed').textContent = W.timeScale > 1.01 && !st.play ? `快进 ${W.timeScale}×` : '';
-    syncLangLinks();
+    $('cSpeed').textContent = W.timeScale > 1.01 && !st.play ? $t`快进 ${W.timeScale}×` : '';
+    syncUrl();
   }
   $('bPrev').onclick = () => go(idx - 1);
   $('bReplay').onclick = () => go(idx);
@@ -221,7 +212,7 @@
   /* 接着上次看：这一章上次看到第几步 */
   if (startStep == null) { const k = 'pos' + CH + level, last = lastPos;
     if (last > 0 && last < steps.length) {
-      const t = document.createElement('div'); t.id = 'resume'; t.innerHTML = `上次看到第 ${last + 1} 步「${steps[last].title}」<button class="btn pri" type="button" data-r="go">接着看</button><button class="btn" type="button" data-r="x">从头开始</button>`;
+      const t = document.createElement('div'); t.id = 'resume'; t.innerHTML = $t`上次看到第 ${last + 1} 步「${steps[last].title}」<button class="btn pri" type="button" data-r="go">接着看</button><button class="btn" type="button" data-r="x">从头开始</button>`;
       document.body.appendChild(t); store.set(k, last);
       const close = () => t.remove(); setTimeout(close, 15000);
       t.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r === 'go') go(last); close(); });

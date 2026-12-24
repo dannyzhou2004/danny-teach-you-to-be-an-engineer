@@ -11,7 +11,7 @@
     function sync(force) { const k = [P.mode, P.RL].join(); if (k === key && !force) return; key = k; L.apply(net); W.scope = []; W.scopeDirty = true; pw = { o: 0, v: 0, t: -1 }; }
     function setup(o) { Object.assign(P, DEF, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); key = ''; sync(true); W.restart(); W.info = ''; W.timeScale = 1; }
     /* 功率：对时间做滑动平均（约 2 个周期） */
-    function power(t) { const dt = pw.t < 0 ? 0 : Math.min(0.1, t - pw.t); pw.t = t; const vo = net.v('out'), po = vo * vo / P.RL, pv = 12 * net.by.VCC.i + 12 * net.by.VEE.i, a = Math.min(1, dt / 2); if (!pw.n) { pw.o = po; pw.v = pv; pw.n = 1; } pw.o += (po - pw.o) * a; pw.v += (pv - pw.v) * a; return `喇叭得到 P_o ≈ <b>${fW(pw.o)}</b> · 电源付出 P_V ≈ <b>${fW(pw.v)}</b> · 效率 η ≈ <b>${pw.v > 0.01 ? Math.round(100 * pw.o / pw.v) : 0}%</b> · 两管发热 ≈ <b>${fW(Math.max(0, pw.v - pw.o - (P.mode === 'a' ? 0 : 0)))}</b>`; }
+    function power(t) { const dt = pw.t < 0 ? 0 : Math.min(0.1, t - pw.t); pw.t = t; const vo = net.v('out'), po = vo * vo / P.RL, pv = 12 * net.by.VCC.i + 12 * net.by.VEE.i, a = Math.min(1, dt / 2); if (!pw.n) { pw.o = po; pw.v = pv; pw.n = 1; } pw.o += (po - pw.o) * a; pw.v += (pv - pw.v) * a; return $t`喇叭得到 P_o ≈ <b>${fW(pw.o)}</b> · 电源付出 P_V ≈ <b>${fW(pw.v)}</b> · 效率 η ≈ <b>${pw.v > 0.01 ? Math.round(100 * pw.o / pw.v) : 0}%</b> · 两管发热 ≈ <b>${fW(Math.max(0, pw.v - pw.o - (P.mode === 'a' ? 0 : 0)))}</b>`; }
     const LBL = () => W.labelIds();
     const S = [];
 
@@ -27,7 +27,7 @@
       note: '喇叭当成一个纯 8 Ω 电阻；真实喇叭的阻抗随频率变，还带电感。前面的电压放大级省略了，信号直接送进这一级。',
       noteS: '喇叭当成一段固定粗细的细管；真实的喇叭是个会动的纸盆，对快晃和慢晃的“阻力”不一样。',
       next: '这样能用，可电源花了多少力气？',
-      labels: LBL(), enter() { setup({ view: { scope: 1 } }); }, tick() { W.info = `T_1 此刻的电流 <b>${W.fmtI(net.by.Q1.ic)}</b>（没有信号时约 0.73 A） · u_O = <b>${fV(net.v('out'))}</b> · 喇叭电流 <b>${W.fmtI(net.by.RL.i)}</b>`; }
+      labels: LBL(), enter() { setup({ view: { scope: 1 } }); }, tick() { W.info = $t`T_1 此刻的电流 <b>${W.fmtI(net.by.Q1.ic)}</b>（没有信号时约 0.73 A） · u_O = <b>${fV(net.v('out'))}</b> · 喇叭电流 <b>${W.fmtI(net.by.RL.i)}</b>`; }
     });
     S.push({
       sec: 'A 甲类', title: '甲类：不响也发烫，效率只有 4%', cam: cams.scope,
@@ -55,7 +55,7 @@
       one: '乙类推挽：两管各管半个周期，静态电流为零，效率高（理论最高 78.5%）。', oneS: '一推一拉，轮流干活，不响不费水。',
       next: '小信号时听起来怎么样？',
       hard: '最大输出功率 P_om = (V_CC − U_CES)²/(2R_L)；效率 η = (π/4)·U_om/V_CC，U_om → V_CC 时 η → 78.5%。这里 U_om ≈ 7.2 V，η ≈ 0.785 × 7.2/12 ≈ 47%。怎么来的：喇叭得到 P_o = U_om²/(2R_L)（正弦有效值的平方除以 R_L）；每只管子只在半个周期从电源取电，电流是半个正弦，平均值 U_om/(πR_L)，两管合计 P_V = 2V_CC·U_om/(πR_L)；两式相除就是 η = (π/4)·U_om/V_CC。',
-      labels: LBL(), enter() { setup({ P: { mode: 'b', A: 8, isNew: 'Q2' }, view: { scope: 1 } }); }, tick(t) { W.info = power(t) + ` · T_1：<b>${W.fmtI(net.by.Q1.ic)}</b> · T_2：<b>${W.fmtI(-net.by.Q2.ic)}</b>`; }
+      labels: LBL(), enter() { setup({ P: { mode: 'b', A: 8, isNew: 'Q2' }, view: { scope: 1 } }); }, tick(t) { W.info = $t`${power(t)} · T_1：<b>${W.fmtI(net.by.Q1.ic)}</b> · T_2：<b>${W.fmtI(-net.by.Q2.ic)}</b>`; }
     });
     S.push({
       sec: 'B 推挽', title: '交越失真：两管交接时谁都不管', g: { q: '乙类推挽，把输入调小到 1 V。输出波形会怎样？', o: ['在过零附近断一截，变扁', '完好的正弦，只是小一点', '整个波形被削顶'], a: 0, why: '三极管要 U_BE 超过约 0.6 V 才导通。输入在 ±0.6 V 之间时两只管子都没开，输出停在 0——这一段叫死区，造成交越失真。信号越小，它占的比例越大。' }, cam: cams.scope,
@@ -83,7 +83,7 @@
       noteS: '单向阀上的“0.68 落差”当成固定的；真实二极管的落差随温度和电流变，平时那一点点水流也会跟着变。',
       next: '最后算一笔功率账。',
       hard: '二极管和三极管发射结是同一种 PN 结，温度变化时两者 U_BE 一起变，静态电流比较稳。功率管还常在发射极串零点几欧的电阻，防止发热→电流增大→更热的"热失控"。',
-      labels: LBL(), enter() { setup({ P: { mode: 'ab', A: 1, isNew: 'D1' }, view: { scope: 1, scopeMode: 'load' } }); }, tick(t) { if (t > 5) W.V.scopeMode = 'wave'; W.scopeDirty = true; W.info = `静态电流 ≈ <b>17 mA</b> · u_I = <b>${fV(net.v('mid'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
+      labels: LBL(), enter() { setup({ P: { mode: 'ab', A: 1, isNew: 'D1' }, view: { scope: 1, scopeMode: 'load' } }); }, tick(t) { if (t > 5) W.V.scopeMode = 'wave'; W.scopeDirty = true; W.info = $t`静态电流 ≈ <b>17 mA</b> · u_I = <b>${fV(net.v('mid'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
     });
     S.push({
       sec: 'B 推挽', title: '功率账：甲类、乙类、甲乙类', cam: cams.scope,
@@ -108,7 +108,7 @@
       knobs: [
         { type: 'chips', label: '类型', opts: [['a', '甲类'], ['b', '乙类'], ['ab', '甲乙类']], cur: () => P.mode, on: v => { P.mode = v; } },
         { type: 'chips', label: '喇叭', opts: [['4', '4 Ω'], ['8', '8 Ω'], ['16', '16 Ω']], cur: () => String(P.RL), on: v => { P.RL = +v; } },
-        { type: 'chips', label: '面板', opts: [['wave', '示波器'], ['load', '传输特性']], cur: () => W.V.scopeMode, on: v => { W.V.scopeMode = v; W.scope = []; W.scopeDirty = true; } },
+        { type: 'chips', label: '面板', opts: [['wave', $t('示波器', 'story-pa')], ['load', '传输特性']], cur: () => W.V.scopeMode, on: v => { W.V.scopeMode = v; W.scope = []; W.scopeDirty = true; } },
         { k: 'A', label: '输入幅度', min: 0, max: 11, step: 0.1, get: () => P.A, set: v => P.A = v, fmt: v => v.toFixed(1) + ' V' }]
     });
     S.push({

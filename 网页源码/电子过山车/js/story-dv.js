@@ -12,9 +12,9 @@
     function setup(o) { Object.assign(P, FIX, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); net.Tc = 27; W.restart(); key = ''; sync(true); W.info = ''; W.timeScale = 1; }
     /* 同一个电路，β = 100 和 β = 200 各算一次静态工作点，放进表格比较 */
     function qTable(extra) {
-      const b0 = P.bf, T0 = net.Tc, rows = [[100, 27, '原来的管子'], [200, 27, '换一只 β = 200 的管子'], [100, 80, '原来的管子，升温到 80 °C']].map(([b, T, name]) => { P.bf = b; net.Tc = T; L.apply(net); W.ts = 0, net.op(0); return { name, ic: net.by.Q.ic, uce: net.v('c') - net.v('e') }; });
+      const b0 = P.bf, T0 = net.Tc, rows = [[100, 27, $t('原来的管子')], [200, 27, $t('换一只 β = 200 的管子')], [100, 80, $t('原来的管子，升温到 80 °C')]].map(([b, T, name]) => { P.bf = b; net.Tc = T; L.apply(net); W.ts = 0, net.op(0); return { name, ic: net.by.Q.ic, uce: net.v('c') - net.v('e') }; });
       P.bf = b0; net.Tc = T0; key = ''; sync(true);
-      return '<table class="stair"><tr><th></th><th>I_CQ</th><th>U_CEQ</th><th>状态</th></tr>' + rows.map(r => `<tr><td>${r.name}</td><td>${fI(r.ic)}</td><td>${fV(r.uce)}</td><td>${r.uce < 0.4 ? '<b>饱和了</b>' : '放大'}</td></tr>`).join('') + '</table>' + (extra || '');
+      return $t`<table class="stair"><tr><th></th><th>I_CQ</th><th>U_CEQ</th><th>状态</th></tr>${rows.map(r => `<tr><td>${r.name}</td><td>${fI(r.ic)}</td><td>${fV(r.uce)}</td><td>${r.uce < 0.4 ? $t('<b>饱和了</b>') : $t('放大', 'story-dv')}</td></tr>`).join('')}</table>${extra || ''}`;
     }
     function amp() { const S = W.recent(1.6); if (!S) return null; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; S.forEach(s => { a = Math.min(a, s[1]); b = Math.max(b, s[1]); c = Math.min(c, s[2]); d = Math.max(d, s[2]); }); return { i: (b - a) / 2, o: (d - c) / 2 }; }
     const LBL = () => W.labelIds();
@@ -33,7 +33,7 @@
       one: '固定偏置：I_B 被定死，I_C = β·I_B 跟着 β 和温度跑。', oneS: '控制口的细流定死了，阀门一松，主流量就跟着变。',
       next: '能不能让电路自己"发现"电流变大了，并且把它拉回来？',
       labels: LBL(), enter() { setup({ view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 4 && !this.done) { this.done = true; P.bf = 200; sync(); } W.info = (this.done ? '已换成 β = 200 的管子 · ' : '原来的管子 β = 100 · ') + `I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b><br>` + (t > 5 ? qTable() : ''); }
+      tick(t) { if (t > 4 && !this.done) { this.done = true; P.bf = 200; sync(); } W.info = `${(this.done ? $t('已换成 β = 200 的管子 · ') : $t('原来的管子 β = 100 · '))}I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b><br>${t > 5 ? qTable() : ''}`; }
     });
     S.push({
       sec: 'B 刹车', title: '发射极加一个电阻 R_e：电流一大就自己刹车', g: { q: '换上一只 β 大一倍的管子。R_e 的“刹车”是怎样发生的？', o: ['电流、U_E、U_BE 同时落到一组新的平衡值上，没有“先冲高再拉回”', 'I_C 先冲高，然后 U_E 才慢慢升上来把它拉回', 'R_e 只在 I_C 变化的那一瞬间起作用，稳定后就没用了'], a: 0, why: '“I_C 变大 → U_E 升高 → U_BE 变小 → I_C 被拉回”是帮你理解的因果链，不是先后发生的几步。电路里这些量是<b>同时</b>满足一组方程的：直接联立就得到 I_B = (V_CC − U_BE)/[R_b + (1+β)R_e]。（经典误解：顺序推理）' }, cam: cams.board,
@@ -50,7 +50,7 @@
       next: '为什么刹车不够狠？因为基极电压自己也跟着变了。怎样把它钉住？',
       hard: '固定偏置加 R_e 后：I_BQ = (V_CC − U_BE)/[R_B + (1+β)R_e]，β 仍在分母里起很大作用（R_B ≫ (1+β)R_e）。<br>怎么来的：沿“V_CC → R_B → 发射结 → R_e → 地”列电压：V_CC = I_B·R_B + U_BE + I_E·R_e，再把 I_E = (1+β)I_B 代进去解出 I_B。分母主要还是 R_B，I_B 仍几乎定死，所以刹车不够狠。',
       labels: LBL(), enter() { setup({ P: FIX }); this.done = false; },
-      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, RE1); P.isNew = 'RE'; sync(); } W.info = this.done ? qTable() : '固定偏置（还没加 R_e）'; }
+      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, RE1); P.isNew = 'RE'; sync(); } W.info = this.done ? qTable() : $t('固定偏置（还没加 R_e）'); }
     });
     S.push({
       sec: 'B 刹车', title: '把基极电压钉住：R_b1、R_b2 分压', cam: cams.board,
@@ -81,7 +81,7 @@
       next: '能不能让 R_e 只管直流、不管信号？',
       hard: 'A_u = −β·R_L′ / [r_be + (1+β)R_e]。发射极电阻折算到基极要乘 (1+β)。<br>怎么来的：基极电流 i_b 流过 r_be，发射极的 (1+β)i_b 流过 R_e，所以 u_i = i_b·[r_be + (1+β)R_e]；输出 u_o = −β·i_b·R_L′，两者相除。(1+β)R_e 远大于 r_be 时，就约成 −R_L′/R_e。',
       labels: LBL(), enter() { setup({ P: DIV, view: { scope: 1 } }); },
-      tick() { const a = amp(); W.info = a ? `示波器量到 A_u ≈ <b>−${(a.o / a.i).toFixed(2)}</b>（R_L′/R_e = ${(1.5 / 1.2).toFixed(2)}）` : '正在测量…'; }
+      tick() { const a = amp(); W.info = a ? $t`示波器量到 A_u ≈ <b>−${(a.o / a.i).toFixed(2)}</b>（R_L′/R_e = ${(1.5 / 1.2).toFixed(2)}）` : $t('正在测量…'); }
     });
     S.push({
       sec: 'C 代价', title: '给 R_e 并一个电容 C_e：直流刹车，信号放行', cam: cams.scope,
@@ -96,7 +96,7 @@
       next: '自己动手：换管子、升温、拔掉 C_e。',
       hard: '有 C_e：A_u = −β·R_L′/r_be ≈ −95，R_i = R_b1 ∥ R_b2 ∥ r_be ≈ 1.3 kΩ。<br>怎么来的：C_e 让发射极交流接地，上一步式子里的 (1+β)R_e 就消失了，只剩 r_be；从基极看进去有三条到地的路（R_b1 经 V_CC、R_b2、r_be），所以输入电阻是三者并联。',
       labels: LBL(), enter() { setup({ P: DIV, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2.5 && !this.done) { this.done = true; P.ce = true; P.isNew = 'CE'; sync(); W.scope = []; } const a = amp(); W.info = (this.done ? '已加 C_e · ' : '还没加 C_e · ') + (a ? `A_u ≈ <b>−${(a.o / a.i).toFixed(1)}</b>` : '正在测量…'); }
+      tick(t) { if (t > 2.5 && !this.done) { this.done = true; P.ce = true; P.isNew = 'CE'; sync(); W.scope = []; } const a = amp(); W.info = (this.done ? $t('已加 C_e · ') : $t('还没加 C_e · ')) + (a ? `A_u ≈ <b>−${(a.o / a.i).toFixed(1)}</b>` : $t('正在测量…')); }
     });
     S.push({
       sec: 'C 代价', title: '自己玩：Q 点稳定', cam: cams.scope, play: 'C',
@@ -105,10 +105,10 @@
       bodyS: '这是加了旁路膜的完整水路，下面的按钮和滑块可以随便换：<br>① 点“固定”，再把 β 从 100 拖到 200（换一个“松”阀门），看读数里是不是出现“饱和了”；<br>② 点“分压”，再拖 β，看平时的流量 I_CQ 几乎不动；<br>③ 把 C_e 点成“没有”（拿掉旁路膜），看放大倍数从约 95 掉到 1 左右；<br>④ 把温度拖到 100 °C，三种接法轮流点一遍，比一比哪种的 I_CQ 跑得最少。',
       one: '分压偏置 + C_e：直流稳，交流大。', next: '电路坏了怎么办？下一步：找故障。',
       labels: LBL(), enter() { setup({ P: Object.assign({}, DIV, { ce: true }), view: { scope: 1 } }); },
-      tick() { sync(); const a = amp(); W.info = `I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b>` + (W.qpt.u < 0.4 ? ' · <b>饱和了</b>' : '') + (a ? ` · A_u ≈ <b>−${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''); },
+      tick() { sync(); const a = amp(); W.info = `I_CQ = <b>${fI(W.qpt.i)}</b> · U_CEQ = <b>${fV(W.qpt.u)}</b>${W.qpt.u < 0.4 ? $t(' · <b>饱和了</b>') : ''}${a ? ` · A_u ≈ <b>−${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''}`; },
       knobs: [
         { type: 'chips', label: '偏置', opts: [['fix', '固定'], ['re', '加 R_e'], ['div', '分压']], cur: () => P.div ? 'div' : P.re ? 're' : 'fix', on: v => { Object.assign(P, v === 'div' ? DIV : v === 're' ? RE1 : { RB1: 560e3, div: false, re: false }); W.scope = []; } },
-        { type: 'chips', label: 'C_e', opts: [['on', '有'], ['off', '没有']], cur: () => P.ce ? 'on' : 'off', on: v => { P.ce = v === 'on'; W.scope = []; } },
+        { type: 'chips', label: 'C_e', opts: [['on', '有'], ['off', $t('没有', 'story-dv')]], cur: () => P.ce ? 'on' : 'off', on: v => { P.ce = v === 'on'; W.scope = []; } },
         { k: 'bf', label: 'β', min: 50, max: 300, step: 5, get: () => P.bf, set: v => P.bf = v, fmt: v => v.toFixed(0) },
         { k: 'Tc', label: '温度', min: -20, max: 120, step: 1, get: () => net.Tc, set: v => net.Tc = v, fmt: v => v.toFixed(0) + ' °C' },
         { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
@@ -124,7 +124,7 @@
       opts: [['RB1', 'R_b1'], ['RB2', 'R_b2'], ['RE', 'R_e'], ['CE', 'C_e'], ['RC', 'R_C']],
       set(k) { setup({ P: Object.assign({}, DIV, { ce: true, fault: k }), view: { scope: 1 } }); },
       tick() { sync(); },
-      read: () => { const a = amp(); return `U_B = <b>${fV(net.v('b'))}</b> · U_E = <b>${fV(net.v('e'))}</b> · U_C = <b>${fV(net.v('c'))}</b> · I_C = <b>${fI(net.by.Q.ic)}</b>` + (a ? ` · 放大倍数 ≈ <b>${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''); },
+      read: () => { const a = amp(); return `U_B = <b>${fV(net.v('b'))}</b> · U_E = <b>${fV(net.v('e'))}</b> · U_C = <b>${fV(net.v('c'))}</b> · I_C = <b>${fI(net.by.Q.ic)}</b>${a ? $t` · 放大倍数 ≈ <b>${(a.o / Math.max(1e-6, a.i)).toFixed(1)}</b>` : ''}`; },
       card: {
         sec: 'D 找故障', title: '找故障：分压偏置电路哪里坏了？', cam: cams.board, play: 'D',
         q: '电路多了几个零件，故障也多了几种。还能只靠量电压找出来吗？',
@@ -133,7 +133,7 @@
         mis: '"某一点电压不为 0，就说明那里有电流"——不一定。R_e 断开时发射极照样有约 3 V，但一点电流都没有：电压只是"浮"在那里。判断有没有电流，要看电阻两端有没有电压差。',
         note: '真实电路里量"浮空"的点，万用表的内阻会把它拉低一些，读数会和这里不完全一样。',
         one: '先对照正常值：U_BE ≈ 0.7 V，U_CE 有好几伏；直流正常再看交流。', oneS: '先对照正常水位，再看晃动。',
-        next: '回放整章。', labels: LBL() } }));
+        next: $t('回放整章。', 'story-dv'), labels: LBL() } }));
     S.push({
       sec: 'E 回放', title: '回放：分压偏置是怎么长出来的', cam: cams.board,
       q: '回头看：分压偏置是怎么一步步长出来的？',

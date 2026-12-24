@@ -12,12 +12,12 @@ var App = (function () {
     const st = document.createElement('style');
     st.textContent = '#spdBox{position:fixed;right:14px;bottom:14px;z-index:50;display:none;gap:4px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.2);font:13px var(--F)}#spdBox.show{display:flex}#spdBox .sl{font-weight:800;margin-right:2px}#spdBox button{min-height:34px;min-width:44px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:inherit;cursor:pointer;font:inherit;font-weight:700}#spdBox button[aria-pressed=true]{background:var(--teal);color:var(--bg);border-color:var(--teal)}#spdBox #spdPause.on{background:var(--claret);color:var(--bg);border-color:var(--claret)}@media(max-width:600px){#spdBox{left:8px;right:8px;justify-content:center;gap:3px;padding:4px 6px}#spdBox .sl{display:none}#spdBox button{min-width:0;padding:4px 6px;font-size:12.5px}}';
     document.head.appendChild(st);
-    box = document.createElement('div'); box.id = 'spdBox'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '动画速度和暂停');
-    box.innerHTML = '<span class="sl">速度</span><button type="button" id="spdPause">⏸ 暂停</button>' + [0.1, 0.25, 0.5, 1, 2].map(v => '<button type="button" data-v="' + v + '" aria-pressed="false">' + v + '×</button>').join('');
+    box = document.createElement('div'); box.id = 'spdBox'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', $t('动画速度和暂停'));
+    box.innerHTML = $t`<span class="sl">速度</span><button type="button" id="spdPause">⏸ 暂停</button>${[0.1, 0.25, 0.5, 1, 2].map(v => '<button type="button" data-v="' + v + '" aria-pressed="false">' + v + '×</button>').join('')}`;
     const sync = () => box.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === spd)));
     box.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.id === 'spdPause') { paused = !paused; b.classList.toggle('on', paused); b.textContent = paused ? '▶ 继续' : '⏸ 暂停'; }
+      if (b.id === 'spdPause') { paused = !paused; b.classList.toggle('on', paused); b.textContent = paused ? $t('▶ 继续') : $t('⏸ 暂停'); }
       else { spd = +b.dataset.v; try { localStorage.setItem('lab.speed', JSON.stringify(spd)); } catch (x) { } }
       sync();
     });
@@ -108,6 +108,15 @@ var U = (function () {
     return v.toExponential(2) + ' ' + unit;
   }
 
+  /* 画布文字：i_C、U_om 的下划线部分画成小一号的下标，其余照常 */
+  function put(ctx, s, x, y) {
+    s = String(s); const parts = s.split(/_(\{[^}]+\}|[A-Za-z0-9\u0370-\u03ff]+)/); if (parts.length < 2) { ctx.fillText(s, x, y); return; }
+    const big = ctx.font, px = parseFloat((/([\d.]+)px/.exec(big) || [0, 12])[1]), small = big.replace(/[\d.]+px/, Math.round(px * 0.74) + 'px'), al = ctx.textAlign;
+    const w = parts.map((t, i) => { ctx.font = i % 2 ? small : big; parts[i] = i % 2 ? t.replace(/[{}]/g, '') : t; return ctx.measureText(parts[i]).width; }), sum = w.reduce((a, b) => a + b, 0);
+    let q = al === 'right' || al === 'end' ? x - sum : al === 'center' ? x - sum / 2 : x; ctx.textAlign = 'left';
+    parts.forEach((t, i) => { ctx.font = i % 2 ? small : big; ctx.fillText(t, q, y + (i % 2 ? px * (ctx.textBaseline === 'top' ? 0.45 : 0.26) : 0)); q += w[i]; });
+    ctx.font = big; ctx.textAlign = al;
+  }
   function frame(ctx, box, o) {
     const xl = !!o.xlog, yl = !!o.ylog;
     const tx = v => xl ? Math.log10(v) : v, ty = v => yl ? Math.log10(v) : v;
@@ -128,8 +137,8 @@ var U = (function () {
     ctx.strokeStyle = sc ? SC.axis : C.line; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(box.x, box.y); ctx.lineTo(box.x, box.y + box.h); ctx.lineTo(box.x + box.w, box.y + box.h); ctx.stroke();
     ctx.fillStyle = sc ? SC.txt : C.mut;
-    if (o.xlabel) { ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(o.xlabel, box.x + box.w, box.y + box.h - 4); }
-    if (o.ylabel) { ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(o.ylabel, box.x + 6, box.y + 2); }
+    if (o.xlabel) { ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; put(ctx, o.xlabel, box.x + box.w, box.y + box.h - 4); }
+    if (o.ylabel) { ctx.textAlign = 'left'; ctx.textBaseline = 'top'; put(ctx, o.ylabel, box.x + 6, box.y + 2); }
     ctx.restore();
     return { X, Y, box, clip() { ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y - 1, box.w, box.h + 2); ctx.clip(); }, unclip() { ctx.restore(); } };
   }
@@ -152,7 +161,7 @@ var U = (function () {
   }
   function text(ctx, s, x, y, color, align, size, weight, base) {
     ctx.save(); ctx.fillStyle = color || C.ink; ctx.textAlign = align || 'left'; ctx.textBaseline = base || 'middle';
-    ctx.font = (weight || 400) + ' ' + (size || 12) + 'px ' + FONT; ctx.fillText(s, x, y); ctx.restore();
+    ctx.font = (weight || 400) + ' ' + (size || 12) + 'px ' + FONT; put(ctx, s, x, y); ctx.restore();
   }
   function screen(ctx, o) { ctx.save(); ctx.fillStyle = SC.bg; ctx.fillRect(0, 0, o.w, o.h); ctx.restore(); }
   function scopeFrame(ctx, box, divX, divY) {

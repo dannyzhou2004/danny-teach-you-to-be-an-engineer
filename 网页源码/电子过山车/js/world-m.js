@@ -71,7 +71,7 @@
     const gateM = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.4, metalness: 0.5 });
     [ZF + 0.05, ZK - 0.05].forEach(z => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.14), gateM); p.position.set(0, 0.7, z); gate.add(p); });
     const bar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, ZF - ZK + 0.3), gateM); bar.position.set(0, 1.4, 0); gate.add(bar);
-    const gateTxt = ctx.textSprite('闸机', { color: '#fff', bg: '#374151', h: 0.5 }); gateTxt.position.set(0, 1.85, 0); gate.add(gateTxt);
+    const gateTxt = ctx.textSprite($t('闸机'), { color: '#fff', bg: '#374151', h: 0.5 }); gateTxt.position.set(0, 1.85, 0); gate.add(gateTxt);
 
     /* ---------- 千斤顶（= 电池电压） ---------- */
     const floor = new THREE.Mesh(new THREE.BoxGeometry(X1 - X0 + 1.4, 0.12, ZF - ZK + 1.0), new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.8 })); floor.position.set(0, YB - 0.06, (ZF + ZK) / 2); root.add(floor);
@@ -97,10 +97,10 @@
 
     /* ---------- 标签 ---------- */
     const lb = (id, t, cls) => ctx.label(id, t, cls);
-    lb('mMarble', '弹珠 = 自由电子', ''); lb('mPit', '坑 = 空穴（弹珠离开后留下的空位）', 'warn'); lb('mShake', '台子一直在抖 = 温度', 'dim');
-    lb('mPostN', '橙色圆盘 = 磷：托着一颗多余的弹珠，送走后带 +', ''); lb('mPostP', '紫色圆盘 = 硼：旁边天生一个坑，被填后带 −', '');
-    lb('mSlope', '坡：弹珠从 N 去 P 要往上爬', 'warn'); lb('mJack', '千斤顶 = 电池电压', ''); lb('mBelt', '传送带 = 外电路（导线）', 'dim');
-    lb('mHigh', '↑ 越高 = 弹珠能量越大', 'axis'); lb('mP', 'P 台（坑多）', 'zone'); lb('mN', 'N 台（弹珠多）', 'zone'); lb('mHero', '小蓝', 'hero'); lb('mLamp', '灯泡', 'dim');
+    lb('mMarble', $t('弹珠 = 自由电子'), ''); lb('mPit', $t('坑 = 空穴（弹珠离开后留下的空位）'), 'warn'); lb('mShake', $t('台子一直在抖 = 温度'), 'dim');
+    lb('mPostN', $t('橙色圆盘 = 磷：托着一颗多余的弹珠，送走后带 +'), ''); lb('mPostP', $t('紫色圆盘 = 硼：旁边天生一个坑，被填后带 −'), '');
+    lb('mSlope', $t('坡：弹珠从 N 去 P 要往上爬'), 'warn'); lb('mJack', $t('千斤顶 = 电池电压'), ''); lb('mBelt', $t('传送带 = 外电路（导线）'), 'dim');
+    lb('mHigh', $t('↑ 越高 = 弹珠能量越大'), 'axis'); lb('mP', $t('P 台（坑多）'), 'zone'); lb('mN', $t('N 台（弹珠多）'), 'zone'); lb('mHero', $t('小蓝'), 'hero'); lb('mLamp', $t('灯泡', 'world-m'), 'dim');
     lb('mGateL', '', 'cnt');
     M.labels = { all: ['mMarble', 'mPit', 'mShake', 'mPostN', 'mPostP', 'mSlope', 'mJack', 'mBelt', 'mHigh', 'mP', 'mN', 'mHero', 'mLamp', 'mGateL'] };
 
@@ -147,7 +147,7 @@
       else heroMesh.visible = heroHalo.visible = false;
       // 闸机
       gate.visible = V.gate && sim.mode === 'joined'; gate.position.y = H(0) - 0.05;
-      if (gate.visible && (M.t * 5 | 0) !== M._gt) { M._gt = M.t * 5 | 0; const st = sim.stats, d = st.eDiff - M.cnt0.d, r = st.eDrift - M.cnt0.r; gateTxt.setText(`→ 翻过坡 ${d}   ← 滚下坡 ${r}   净 ${d - r}`); }
+      if (gate.visible && (M.t * 5 | 0) !== M._gt) { M._gt = M.t * 5 | 0; const st = sim.stats, d = st.eDiff - M.cnt0.d, r = st.eDrift - M.cnt0.r; gateTxt.setText($t`→ 翻过坡 ${d}   ← 滚下坡 ${r}   净 ${d - r}`); }
       // 千斤顶：在高的那一端，高度跟着台面
       /* 两端的支架；千斤顶顶在"高"的那一端（P 端，或倾斜时被抬起的那端） */
       const xa = X0 + 0.7, xb = X1 - 0.7, jackAtA = sim.mode === 'joined' || sim.Vs < 0;

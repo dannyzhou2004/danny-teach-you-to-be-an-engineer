@@ -21,7 +21,7 @@
       sim.events.length = 0; for (const k in sim.rate) sim.rate[k] = 0;
       W.cnt0 = Object.assign({}, sim.stats); W.info = ''; W.timeScale = o.speed || 1;
       W.chart.curves = []; W.chart.live = null; W.chart.scope = []; W.chartDirty = true;
-      ctx.label('E', '发射区 E（N 型，掺得很多）'); ctx.label('B', '基区 B（P 型）'); ctx.label('C', '集电区 C（N 型）');
+      ctx.label('E', $t('发射区 E（N 型，掺得很多）')); ctx.label('B', $t('基区 B（P 型）')); ctx.label('C', $t('集电区 C（N 型）'));
       if (o.hero) { W.autoHero = true; W.autoLaunch = true; W.pickHero(); }
     }
     const fI = I => W.fmtI(I);
@@ -67,7 +67,7 @@
       mis: '不加电压时，N 区的电子会一直往 P 区流——交界处那道坡挡着，往右爬和往左滚的电子一样多，净电流是 0（上一章的零偏）。',
       note: '本章简化：只画电子从发射区注入基区，忽略空穴从基区注入发射区的那一小部分。',
       labels: ['E', 'B', 'jE', 'bAxE', 'bump', 'vbb', 'rail', 'amE', 'amB', 'flowB'], cam: cams.diode,
-      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2 }); ctx.label('B', 'P 型（之后叫"基区"）'); ctx.label('E', 'N 型（之后叫"发射区"）'); }
+      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2 }); ctx.label('B', $t('P 型（之后叫"基区"）')); ctx.label('E', $t('N 型（之后叫"发射区"）')); }
     });
     S.push({
       sec: 'A 从二极管出发', title: '正偏：电子冲进 P 区，然后掉坑',
@@ -78,7 +78,7 @@
       mis: '电子翻过坡就算"导通"了，后面怎样无所谓——其实二极管电流的大小，就取决于这些电子在 P 区里掉坑的速度。',
       note: '电子在 P 区里的乱走画成了平面上的走动，真实是在三维晶体里扩散；空穴从 P 区往左注入的那一小股也没画。',
       labels: ['E', 'B', 'jE', 'bAxE', 'bump', 'vbb', 'rail', 'amE', 'amB', 'flowB', 'hero'], cam: cams.diode,
-      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2, view: { counters: true, eRoute: true } }); ctx.label('B', 'P 型（之后叫"基区"）'); ctx.label('E', 'N 型（之后叫"发射区"）'); },
+      enter() { setup({ hasC: false, xJC: L, UBE: 0, warm: 2, view: { counters: true, eRoute: true } }); ctx.label('B', $t('P 型（之后叫"基区"）')); ctx.label('E', $t('N 型（之后叫"发射区"）')); },
       tick(t) { sim.UBE = 0.65 * seg(t, 0.8, 3.5); if (t > 3.5 && !W.autoHero) { W.cnt0 = Object.assign({}, sim.stats); W.autoHero = W.autoLaunch = true; W.pickHero(); } }
     });
     S.push({
@@ -141,7 +141,7 @@
       enter() { setup({ UBE: 0.65, UCE: 5, warm: 3, speed: 3, hero: true, view: { eRoute: true } }); },
       tick() {
         const c = counts(), R = sim.real();
-        W.info = `数个数：出发 <b>${c.IE}</b> = 掉崖 <b>${c.IC}</b> + 掉坑 <b>${c.rec}</b>${c.rec ? `，比值 ≈ <b>${(c.IC / c.rec).toFixed(1)}</b>` : ''}<br>真实读数：I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}，β = <b>${(R.IC / R.IB).toFixed(0)}</b>`;
+        W.info = $t`数个数：出发 <b>${c.IE}</b> = 掉崖 <b>${c.IC}</b> + 掉坑 <b>${c.rec}</b>${c.rec ? $t`，比值 ≈ <b>${(c.IC / c.rec).toFixed(1)}</b>` : ''}<br>真实读数：I_E ${fI(R.IE)} = I_C ${fI(R.IC)} + I_B ${fI(R.IB)}，β = <b>${(R.IC / R.IB).toFixed(0)}</b>`;
       }
     });
 
@@ -161,7 +161,7 @@
         const k = Math.min(3, Math.floor(t / 12)); const cnt = () => sim.stats.IE;
         if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE, c0: cnt(), t0: t }; }
         const r = this.rows[k]; r.rate = Math.max(0, (cnt() - r.c0) / Math.max(1, t - r.t0)); r.R = sim.real();
-        W.info = '<table class="stair"><tr><th>U_BE</th><th>画面：每秒出发</th><th>真实 I_B</th><th>真实 I_C</th><th>β</th></tr>' + this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('') + '</table>';
+        W.info = $t`<table class="stair"><tr><th>U_BE</th><th>画面：每秒出发</th><th>真实 I_B</th><th>真实 I_C</th><th>β</th></tr>${this.rows.map(x => `<tr><td>${x.V.toFixed(2)} V</td><td>${x.rate.toFixed(1)}</td><td>${fI(x.R.IB)}</td><td>${fI(x.R.IC)}</td><td>${(x.R.IC / x.R.IB).toFixed(0)}</td></tr>`).join('')}</table>`;
       }
     });
     S.push({
@@ -175,7 +175,7 @@
       note: '画面里掉崖人数完全不变；真实器件 U_CE 加大时 I_C 会略微增加（厄利效应，见"显示公式"）。',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.65, UCE: 1, warm: 3, hero: true }); },
-      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_C = <b>${fI(R.IC)}</b> · I_B = ${fI(R.IB)}`; }
+      tick(t) { sim.UCE = 1 + 4 * seg(t, 1, 9); const R = sim.real(); W.info = $t`U_CE = <b>${sim.UCE.toFixed(2)} V</b> · 真实 I_C = <b>${fI(R.IC)}</b> · I_B = ${fI(R.IB)}`; }
     });
     S.push({
       sec: 'C 谁控制谁', title: '饱和：悬崖变浅，电子往回爬', g: { q: '把 U_CE 一路降到只剩 0.2 V 左右，I_C 还等于 β·I_B 吗？', o: ['不等于了，I_C 比 β·I_B 小，由外电路限住', '还等于，β 是三极管的固定参数', '比 β·I_B 更大'], a: 0, why: '悬崖太浅，集电结抓不住电子，I_C 不再听 I_B 的，只剩外电路（电源和电阻）允许的那么多。I_C = β·I_B 只在放大区成立——这时管子像一个闭合的开关，叫饱和。' },
@@ -188,7 +188,7 @@
       note: '画面只画了集电区的电子往回爬，没画基区空穴往集电区跑的那一股；饱和时基区里还会囤积多余的电子，所以从饱和关断要多花一点时间。',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.66, UCE: 3, warm: 3, hero: true }); },
-      tick(t) { sim.UCE = 3 - 2.92 * seg(t, 1, 7); const R = sim.real(); W.info = `U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_C = <b>${fI(R.IC)}</b> · β·I_B = ${fI(R.IB * sim.beta())} · 比值 I_C/I_B = <b>${(R.IC / R.IB).toFixed(1)}</b>`; }
+      tick(t) { sim.UCE = 3 - 2.92 * seg(t, 1, 7); const R = sim.real(); W.info = $t`U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_C = <b>${fI(R.IC)}</b> · β·I_B = ${fI(R.IB * sim.beta())} · 比值 I_C/I_B = <b>${(R.IC / R.IB).toFixed(1)}</b>`; }
     });
     S.push({
       sec: 'C 谁控制谁', title: '截止：小坎太高，没人出发',
@@ -214,8 +214,8 @@
       labels: LB.concat(LC, ['rb', 'lampL']), cam: cams.all,
       enter() { setup({ UBE: 0.65, UCE: 4, warm: 2, hero: true, view: { full: true } }); Object.assign(W.circ, { VBB: 2, RB: 22e3, VCC: 6, RC: 2e3, sw: true }); W.solve(); },
       tick() {
-        W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? '截止（灯灭）' : sim.UBC() > 0 ? '饱和（灯最亮，再加 V_BB 也不变）' : '放大（I_C ≈ β·I_B）';
-        W.info = `U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>状态：<b>${st}</b>`;
+        W.solve(); const R = sim.real(), st = R.IC < 1e-6 ? $t('截止（灯灭）') : sim.UBC() > 0 ? $t('饱和（灯最亮，再加 V_BB 也不变）') : $t('放大（I_C ≈ β·I_B）');
+        W.info = $t`U_BE = <b>${sim.UBE.toFixed(3)} V</b> · U_CE = <b>${sim.UCE.toFixed(2)} V</b> · I_B = ${fI(R.IB)} · I_C = ${fI(R.IC)}<br>状态：<b>${st}</b>`;
       },
       knobs: [
         { type: 'chips', label: '开关 S', opts: [['on', '闭合'], ['off', '断开']], cur: () => W.circ.sw ? 'on' : 'off', on: v => { W.circ.sw = v === 'on'; } },

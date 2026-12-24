@@ -90,16 +90,16 @@ App.def('ch2', root => {
   function info() {
     const a = sb.a, ca = Math.cos(rad(a)), Ud = Udi0 * ca, P = Ud * sb.I;
     U.stats(document.getElementById('r2b'), [
-      { v: Udi0.toFixed(0) + ' V', l: 'U_di0 = 1.35·U_L'.replace(/_/g, '') },
+      { v: Udi0.toFixed(0) + ' V', l: 'U_di0 = 1.35·U_L' },
       { v: U.f(Ud, 0) + ' V', l: '平均值 Udα', cls: Ud < 0 ? 'hot' : 'ok' },
       { v: U.f(P / 1000, 1) + ' kW', l: P < 0 ? '功率（负 = 送回电网）' : '功率（从电网取用）', cls: P < 0 ? 'hot' : '' },
       { v: U.f(ca, 2), l: '基波位移因数 cos φ₁ ≈ cos α' },
-      { v: (Udi0 * sb.I * Math.sin(rad(a)) / 1000).toFixed(1) + ' kvar', l: '基波无功 ≈ U_di0·I_d·sin α'.replace(/_/g, '') }
+      { v: (Udi0 * sb.I * Math.sin(rad(a)) / 1000).toFixed(1) + ' kvar', l: '基波无功 ≈ U_di0·I_d·sin α' }
     ]);
     const t = document.getElementById('t2b');
-    if (a < 90) t.innerHTML = `<b>整流运行（Gleichrichterbetrieb）。</b>α 越大，u<sub>d</sub> 被切得越低，但电网侧电流方块也越往后挪，位移角越大：控制角调压的代价是吃无功功率。方波电流还含有 5、7、11、13 次谐波（幅值约为基波的 1/n）。`;
-    else if (a <= 150) t.innerHTML = `<b>逆变运行（Wechselrichterbetrieb）。</b>平均电压为负，而晶闸管只允许电流单向流动，所以功率 U<sub>d</sub>·I<sub>d</sub> 为负：能量从直流侧送回电网。前提是直流侧有"能源"顶着，比如正在下放重物的直流电机（电枢反接）。`;
-    else t.innerHTML = `<b>危险区。</b>α 已经超过 150°。真实电网有换相电感，换相需要时间（见下一个图的重叠角 μ），α 太接近 180° 时换相来不及完成，就会换相失败（Wechselrichterkippen），直流侧经晶闸管短路。`;
+    if (a < 90) t.innerHTML = $t(`<b>整流运行（Gleichrichterbetrieb）。</b>α 越大，u<sub>d</sub> 被切得越低，但电网侧电流方块也越往后挪，位移角越大：控制角调压的代价是吃无功功率。方波电流还含有 5、7、11、13 次谐波（幅值约为基波的 1/n）。`);
+    else if (a <= 150) t.innerHTML = $t(`<b>逆变运行（Wechselrichterbetrieb）。</b>平均电压为负，而晶闸管只允许电流单向流动，所以功率 U<sub>d</sub>·I<sub>d</sub> 为负：能量从直流侧送回电网。前提是直流侧有"能源"顶着，比如正在下放重物的直流电机（电枢反接）。`);
+    else t.innerHTML = $t(`<b>危险区。</b>α 已经超过 150°。真实电网有换相电感，换相需要时间（见下一个图的重叠角 μ），α 太接近 180° 时换相来不及完成，就会换相失败（Wechselrichterkippen），直流侧经晶闸管短路。`);
   }
   info();
 
@@ -125,7 +125,7 @@ App.def('ch2', root => {
     const margin = 180 - a - mu;
     U.stats(document.getElementById('r2e'), [
       { v: fail ? '—' : mu.toFixed(1) + '°', l: '重叠角 μ' },
-      { v: (3 * X * se.I / Math.PI).toFixed(1) + ' V', l: '换相压降 ΔU = 3·X_K·I_d/π'.replace(/_/g, '') },
+      { v: (3 * X * se.I / Math.PI).toFixed(1) + ' V', l: '换相压降 ΔU = 3·X_K·I_d/π' },
       { v: U.f(Ud, 0) + ' V', l: '平均值 Ud', cls: 'ok' },
       { v: fail ? '换相失败' : margin.toFixed(1) + '°', l: '剩余安全角 180° − α − μ', cls: fail || margin < 15 ? 'hot' : '' }
     ]);

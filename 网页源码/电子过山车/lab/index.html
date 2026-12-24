@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,7 @@
 <meta name="danny:search" content="模拟电子技术基础的交互式图解网站，参考童诗白教材分十章复习。主打一个可拖动参数的共射放大电路实验台，示波器波形、输出特性曲线上的负载线与 Q 点、饱和与截止失真同步变化。其余各章有二极管伏安特性、三种组态对比、差分放大、波特图、反馈组态判断与稳定性、运放电路、有源滤波、振荡器、功放与直流电源等交互图，每张图配有“试一试”小任务。">
 <link rel="stylesheet" href="../../../assets/fonts/fonts.css">
 <link rel="icon" href="../../../favicon.ico">
+<script src="../../../assets/js/i18n.js" data-packs="lang/*/page.js lang/*/figures.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4e8e3);--mut:light-dark(#5e4d47,#bba9a2);--teal:light-dark(#0d7680,#4fb6bf);--claret:light-dark(#990f3d,#ec6b92);--gold:light-dark(#9a6a00,#e0b450);--panel:light-dark(#fff3ef,#261b17);--line:light-dark(#dcb2a6,#4d3b34);--grid:light-dark(#f3cfc4,#33261f);--F:"Libre Franklin","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -34,7 +35,7 @@ nav a:hover{opacity:1;background:color-mix(in srgb,var(--bg) 12%,transparent)}
 nav a[aria-current=page]{opacity:1;background:var(--claret);color:#fff;font-weight:600}
 </style>
 <header class="top">
-  <div class="wrap"><div class="brand">模电图解实验室<small>参考童诗白《模拟电子技术基础》</small></div><a class="xlink" id="xlink" href="#">想看器件和电路内部怎么动 → 《游戏模电》（3D 一步步讲）</a><a class="tochooser" href="../../../" target="_top" title="退出，返回语言选择" style="color:inherit;opacity:.85;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:4px 10px;margin-left:8px;font-size:13px;white-space:nowrap">← 语言选择</a></div>
+  <div class="wrap"><div class="brand">模电图解实验室<small>参考童诗白《模拟电子技术基础》</small></div><a class="xlink" id="xlink" href="#">想看器件和电路内部怎么动 → 《游戏模电》（3D 一步步讲）</a><nav class="langs" data-langs aria-label="语言"></nav><a class="tochooser" id="tohome" href="../../../zh/" title="回到全部课程">← 全部课程</a></div>
   <div class="merged" id="merged" hidden>本站已并入<b>《游戏模电》</b>，以后请从那里进入：<a id="mlink" href="#">打开《游戏模电》→</a></div>
   <div class="wrap"><nav class="scroll" id="nav">
     <a href="#lab">实验台</a><a href="#ch1">1 半导体器件</a><a href="#ch2">2 基本放大</a><a href="#ch3">3 差分放大</a><a href="#ch4">4 集成运放</a><a href="#ch5">5 频率响应</a><a href="#ch6">6 反馈</a><a href="#ch7">7 运算与滤波</a><a href="#ch8">8 振荡与比较</a><a href="#ch9">9 功放</a><a href="#ch10">10 直流电源</a>
@@ -73,11 +74,13 @@ input[type=range]{width:100%;accent-color:var(--claret);height:28px}
 .chk input{width:20px;height:20px;accent-color:var(--claret)}
 /* 每张图的"试一试"任务：把 X 拖到 Y，看 Z（没有引导的自由探索效果差） */
 .task{margin:8px 0 4px;padding:10px 14px 10px 34px;background:var(--panel);border-left:4px solid var(--gold);max-width:80ch;font-size:15px}
-.task::before{content:"试一试";display:block;margin-left:-20px;font-weight:800;color:var(--gold)}
+.task::before{content:var(--t-try,"试一试");display:block;margin-left:-20px;font-weight:800;color:var(--gold)}
 .task li{margin:2px 0}
 .xlink{margin-left:auto;color:var(--bg);font-size:14px;opacity:.9;text-decoration:underline;text-underline-offset:3px}
 .merged{background:var(--claret);color:#fff;padding:10px clamp(16px,3vw,32px);font-size:16px;text-align:center}.merged a{color:#fff;font-weight:800;margin-left:8px}
-body.emb .brand small{display:none}
+body.emb .brand small,body.emb .langs,body.emb .tochooser{display:none}
+.langs{display:flex;gap:2px;margin-left:8px;border:1px solid currentColor;border-radius:999px;padding:2px}.langs a{min-height:28px;padding:2px 9px;border-radius:999px;font-size:13px}
+.tochooser{color:inherit;opacity:.85;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:4px 10px;margin-left:8px;font-size:13px;white-space:nowrap}
 </style>
 <main>
 
@@ -319,9 +322,13 @@ body.emb .brand small{display:none}
 <style>
 footer{background:var(--ink);color:var(--bg);padding:28px 0;font-size:14px}
 footer p{max-width:80ch;opacity:.85}
+@media(max-width:600px){.fbt td{overflow-wrap:anywhere;hyphens:auto}}
+sub{font-size:.75em;line-height:0}
 </style>
 <footer><div class="wrap"><p>配套资料：项目文档中的 16 篇讲义（含习题）与 10 篇答案解析。所有曲线由页面内的简化模型实时计算，数值用于理解趋势，具体器件以 datasheet 为准。</p></div></footer>
 
+<!-- 先翻译上面的静态正文，再让下面的脚本往里加内容 -->
+<script>I18N.page(); document.getElementById('tohome').href = '../../../' + I18N.lang + '/';</script>
 <script src="js/u.js"></script>
 <script src="js/lab.js"></script>
 <script src="js/c1.js"></script>
@@ -336,27 +343,7 @@ footer p{max-width:80ch;opacity:.85}
 <script src="js/c8.js"></script>
 <script src="js/c9.js"></script>
 <script src="js/c10.js"></script>
-<script>{
-const views=[...document.querySelectorAll('section[data-view]')];
-const links=[...document.querySelectorAll('#nav a')];
-/* 页面标识：#ch5 或 #ch2--a2m（视图 + 视图内某张图的 id） */
-const EMB=window.parent!==window, COASTER=(/\/lab\/index\.html$/.test(location.pathname)?'../index.html':'../电子过山车/index.html');
-/* 实验室视图 -> 过山车章节（用于"去 3D 看器件内部"） */
-const TO3D={lab:4,ch1:1,ch2:6,ch3:7,ch4:8,ch5:9,ch6:10,ch7:11,ch8:13,ch9:14,ch10:15};
-if(EMB){document.body.classList.add('emb')}else{document.getElementById('merged').hidden=false}
-function sync3D(h){const xl=document.getElementById('xlink'),ch=TO3D[h]||1;
-  if(EMB){xl.textContent='去 3D 看器件内部 →';xl.href='#';xl.onclick=e=>{e.preventDefault();parent.postMessage({type:'coaster-go',ch},'*')}}
-  else{xl.textContent='想看器件和电路内部怎么动 → 《游戏模电》（3D 一步步讲）';xl.href=COASTER+'#ch'+ch;document.getElementById('mlink').href=COASTER+'#lab-'+h}
-  if(EMB)parent.postMessage({type:'lab-view',view:h},'*')}
-function show(){
-  const raw=location.hash.slice(1).split('--');let h=raw[0];if(!views.some(v=>v.dataset.view===h))h='lab';
-  views.forEach(v=>v.hidden=v.dataset.view!==h);
-  links.forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  const cur=links.find(a=>a.getAttribute('href')==='#'+h);if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
-  App.activate(h);sync3D(h);
-  if(raw[1]){const t=document.getElementById(raw[1]);if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),60)}
-}
-addEventListener('hashchange',()=>{show();if(!location.hash.includes('--'))scrollTo(0,0)});show();
-}</script>
+<script src="js/main.js"></script>
+<script src="js/subs.js"></script>
 </body>
 </html>

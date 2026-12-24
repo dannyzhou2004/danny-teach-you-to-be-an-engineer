@@ -11,7 +11,7 @@
     why3: ['V/f 控制', ['前面把异步电机接在 50 Hz 电网上。可要用变频器调速，就要改频率；若只降频率、电压不变，电机的磁通会变成原来的好几倍，铁芯饱和、电流猛增。', '风吹得慢了（频率低），帆还是原来那么大，不调整就会被吹得太猛。'], ['磁通大致正比于 U/f：想保持磁通不变，电压要和频率按比例一起变（U/f = 常数）。频率很低时，定子电阻上的压降占比变大，磁通会偏小，所以要加"转矩提升"补一点电压。超过额定频率后电压不能再升，磁通反而变小（弱磁）。', '频率降一半，电压也降一半，帆的"力度"才一样。太慢时要多给一点，否则力气不够。'], ['日常：变频空调压缩机、洗衣机的简单变频<br>', '工厂／现场：风机水泵的变频器（最常用的就是 V/f）；调试时调"转矩提升"和"基频"']],
     how: '额定频率 50 Hz，U/f 保持不变。拖动"负载电流"和"转矩提升"，看各个频率下的磁通和最大转矩是额定的多少。曲线是磁通（相对于额定值），低于 1 就表示这个频率下电机"力不从心"。',
     ana: '风速降低，帆也要按同样的比例缩小，推力才不变。风太小时，船自己的摩擦占比变大，要多放一点帆，才补得回来。',
-    html: p => `<div class="ctls" id="${p}c"></div><div class="stats" id="${p}s"></div><div class="g2b"><div><div class="cap">电压 U（占额定值）</div><div class="plot" id="${p}a"></div></div><div><div class="cap">磁通 Φ（占额定值）= 最大转矩的平方根</div><div class="plot" id="${p}b"></div></div></div>`,
+    html: p => $t`<div class="ctls" id="${p}c"></div><div class="stats" id="${p}s"></div><div class="g2b"><div><div class="cap">电压 U（占额定值）</div><div class="plot" id="${p}a"></div></div><div><div class="cap">磁通 Φ（占额定值）= 最大转矩的平方根</div><div class="plot" id="${p}b"></div></div></div>`,
     init: p => {
       const st = U.controls(document.getElementById(p + 'c'), p, [
         { k: 'i', label: '负载电流（占额定电流）', min: 0, max: 1.5, step: 0.05, v: 1, fmt: v => (v * 100).toFixed(0) + ' %' },
@@ -20,7 +20,7 @@
       const C = U.C;
       const A = U.canvas(document.getElementById(p + 'a'), w => Math.max(200, Math.min(250, w * 0.45)), o => {
         const ctx = o.ctx, box = { x: 46, y: 12, w: o.w - 58, h: o.h - 38 };
-        const F = U.frame(ctx, box, { xr: [0, 100], yr: [0, 1.1], xticks: [0, 25, 50, 75, 100], yticks: [0, 0.5, 1], xlabel: 'f / Hz', ylabel: 'U / U_N'.replace('U_N', 'UN') });
+        const F = U.frame(ctx, box, { xr: [0, 100], yr: [0, 1.1], xticks: [0, 25, 50, 75, 100], yticks: [0, 0.5, 1], xlabel: 'f / Hz', ylabel: 'U / U_N' });
         const a = [], l = []; for (let f = 1; f <= 100; f++) { a.push([f, Uf(f, st.b)]); l.push([f, Uf(f, 0)]); }
         F.clip(); U.path(ctx, F, l, C.mut, 2, [5, 4]); U.path(ctx, F, a, C.red, 2.6); F.unclip(); U.dot(ctx, F, st.f, Uf(st.f, st.b), C.gold, 6);
       });
@@ -32,7 +32,7 @@
       });
       function draw() {
         const ph = flux(st.f, st.b, st.i);
-        U.stats(document.getElementById(p + 's'), [{ l: '此频率下的电压', v: (Uf(st.f, st.b) * 230).toFixed(0) + ' V（相）' }, { l: '磁通', v: (ph * 100).toFixed(0) + ' %', cls: ph < 0.85 || ph > 1.15 ? 'bad' : '' }, { l: '最大转矩（≈ 磁通²）', v: (ph * ph * 100).toFixed(0) + ' %', cls: ph * ph < 0.7 ? 'bad' : '' }]);
+        U.stats(document.getElementById(p + 's'), [{ l: '此频率下的电压', v: $t`${(Uf(st.f, st.b) * 230).toFixed(0)} V（相）` }, { l: '磁通', v: (ph * 100).toFixed(0) + ' %', cls: ph < 0.85 || ph > 1.15 ? 'bad' : '' }, { l: '最大转矩（≈ 磁通²）', v: (ph * ph * 100).toFixed(0) + ' %', cls: ph * ph < 0.7 ? 'bad' : '' }]);
         A.redraw(); B.redraw();
       }
       draw();
@@ -68,7 +68,7 @@
     why3: ['FOC 完整链路', ['前面分别讲了采样、Clarke/Park、电流环、SVPWM、逆变桥，可它们在控制器里是怎么串成一圈的？单独学每一块，却连不起来，就不知道"FOC"到底是什么。', '零件都认识了，可还不知道整台机器是怎么转起来的。'], ['FOC（磁场定向控制）就是把这些块接成一条流水线：测三相电流 → Clarke 变成 α、β → Park 用转子角度变成 d、q（交流变直流）→ 两个 PI 电流环算出 u_d、u_q → 反 Park → SVPWM 算出三相占空比 → 逆变桥。每 50–100 µs 转一圈。', '先把三个晃来晃去的量，变成两个不动的量。用"差多少补多少"去调，再变回去推电机。每一刻都这样做一遍。'], ['日常：电动汽车、变频空调的压缩机控制、无人机云台电机<br>', '工厂／现场：伺服驱动器、变频器的"矢量控制"模式；"自整定"就是在测这条链路里的电机参数']],
     how: '永磁同步电机（p = 4，ψ_PM = 0.1 V·s，L = 1 mH，R = 0.05 Ω，母线 300 V，i_d = 0）。拖 i_q 和转速，让转子角度自动转动：三相电流（上图）一直在晃，可 i_d、i_q（下图）纹丝不动。下面是这一圈里每一步的数值。',
     ana: '三个晃来晃去的量，换一个"和转子一起转的观察位置"来看，就变成两个纹丝不动的量。控制器只需要调这两个不动的量，再变回去给电机。',
-    html: p => `<div class="ctls" id="${p}c"></div><div class="chips" id="${p}m"></div><div class="plot" id="${p}g"></div><div class="chain" id="${p}s"></div><div class="scroll"><table class="stack dev"><thead><tr><th>方式</th><th>要不要编码器</th><th>低速转矩</th><th>动态响应</th><th>典型场合</th></tr></thead><tbody><tr><td data-l="方式"><b>V/f（开环）</b></td><td data-l="要不要编码器">不要</td><td data-l="低速转矩">差，要靠转矩提升</td><td data-l="动态响应">慢</td><td data-l="典型场合">风机、水泵</td></tr><tr><td data-l="方式"><b>无传感器矢量</b></td><td data-l="要不要编码器">不要（靠电压电流估算）</td><td data-l="低速转矩">可到约 1–2 Hz，需要电机参数</td><td data-l="动态响应">较好</td><td data-l="典型场合">传送带、起重机</td></tr><tr><td data-l="方式"><b>闭环矢量 / 伺服 FOC</b></td><td data-l="要不要编码器">要（编码器或旋变）</td><td data-l="低速转矩">零速也能满转矩</td><td data-l="动态响应">最好</td><td data-l="典型场合">机床、机器人、电梯</td></tr></tbody></table></div>`,
+    html: p => $t`<div class="ctls" id="${p}c"></div><div class="chips" id="${p}m"></div><div class="plot" id="${p}g"></div><div class="chain" id="${p}s"></div><div class="scroll"><table class="stack dev"><thead><tr><th>方式</th><th>要不要编码器</th><th>低速转矩</th><th>动态响应</th><th>典型场合</th></tr></thead><tbody><tr><td data-l="方式"><b>V/f（开环）</b></td><td data-l="要不要编码器">不要</td><td data-l="低速转矩">差，要靠转矩提升</td><td data-l="动态响应">慢</td><td data-l="典型场合">风机、水泵</td></tr><tr><td data-l="方式"><b>无传感器矢量</b></td><td data-l="要不要编码器">不要（靠电压电流估算）</td><td data-l="低速转矩">可到约 1–2 Hz，需要电机参数</td><td data-l="动态响应">较好</td><td data-l="典型场合">传送带、起重机</td></tr><tr><td data-l="方式"><b>闭环矢量 / 伺服 FOC</b></td><td data-l="要不要编码器">要（编码器或旋变）</td><td data-l="低速转矩">零速也能满转矩</td><td data-l="动态响应">最好</td><td data-l="典型场合">机床、机器人、电梯</td></tr></tbody></table></div>`,
     init: p => {
       let play = !App.reduced;
       const st = U.controls(document.getElementById(p + 'c'), p, [
@@ -79,10 +79,10 @@
       const C = U.C, cols = [C.red, C.blue, C.gold];
       const cv = U.canvas(document.getElementById(p + 'g'), w => Math.max(260, Math.min(340, w * 0.5)), o => {
         const ctx = o.ctx, hh = (o.h - 28) / 2, now = foc(st.th, st.iq, st.n);
-        const rows = [{ yr: [-110, 110], l: '三相电流 / A', yt: [-100, 0, 100] }, { yr: [-110, 110], l: 'i_d、i_q / A', yt: [-100, 0, 100] }];
+        const rows = [{ yr: [-110, 110], l: $t('三相电流 / A'), yt: [-100, 0, 100] }, { yr: [-110, 110], l: $t('i_d、i_q / A'), yt: [-100, 0, 100] }];
         rows.forEach((r, k) => {
           const box = { x: 48, y: 8 + k * (hh + 12), w: o.w - 60, h: hh - 4 };
-          const F = U.frame(ctx, box, { xr: [0, 360], yr: r.yr, xticks: [0, 90, 180, 270, 360], yticks: r.yt, noxlab: k === 0, axes0: true, ylabel: r.l.replace('i_d、i_q', 'id、iq') });
+          const F = U.frame(ctx, box, { xr: [0, 360], yr: r.yr, xticks: [0, 90, 180, 270, 360], yticks: r.yt, noxlab: k === 0, axes0: true, ylabel: r.l });
           F.clip();
           if (k === 0) [0, 1, 2].forEach(j => { const pts = []; for (let t = 0; t <= 360; t += 3) { const z = foc(t, st.iq, st.n); pts.push([t, [z.ia, z.ib, z.ic][j]]); } U.path(ctx, F, pts, cols[j], 2); });
           else { U.path(ctx, F, [[0, st.iq], [360, st.iq]], C.red, 2.8); U.path(ctx, F, [[0, 0], [360, 0]], C.blue, 2.8); }
@@ -95,13 +95,13 @@
       function redraw() {
         const z = foc(st.th, st.iq, st.n);
         const S = [
-          ['① 测量 →', '第 7 章 电流采样', hsx(`i<sub>a</sub> ${f(z.ia)}　i<sub>b</sub> ${f(z.ib)}　i<sub>c</sub> ${f(z.ic)} A`, '三个晃来晃去的量')],
-          ['② Clarke →', '第 8 章', hsx(`i<sub>α</sub> ${f(z.ial)}　i<sub>β</sub> ${f(z.ibe)} A`, '三合二：变成两个互相垂直的量')],
-          ['③ Park →', '第 8、10 章（要转子角度）', hsx(`i<sub>d</sub> ${f(z.d)}　i<sub>q</sub> ${f(z.q)} A（不动）`, '站到转子上看：变成两个纹丝不动的量')],
-          ['④ 两个电流 PI →', '第 7 章', hsx(`u<sub>d</sub> ${f(z.ud)}　u<sub>q</sub> ${f(z.uq)} V（上限 ${f(z.umax, 0)} V）`, '差多少补多少，算出该给多大的"推力"')],
-          ['⑤ 反 Park →', '第 8 章', hsx(`u<sub>α</sub> ${f(z.ual)}　u<sub>β</sub> ${f(z.ube)} V`, '换回固定的两个方向')],
-          ['⑥ SVPWM →', '第 4 章', hsx(`占空比 a ${f(z.da, 2)}　b ${f(z.db, 2)}　c ${f(z.dc, 2)}`, '算出三个阀门各开多久')],
-          ['⑦ 逆变桥 → 电机', '第 4 章 整机图', hsx('三相电压施加到电机，转子被拉动，转子角度又回到 ③', '三通阀按这个比例开关，水车转起来')]
+          [$t('① 测量 →'), $t('第 7 章 电流采样'), hsx($t`i<sub>a</sub> ${f(z.ia)}　i<sub>b</sub> ${f(z.ib)}　i<sub>c</sub> ${f(z.ic)} A`, $t('三个晃来晃去的量'))],
+          ['② Clarke →', $t('第 8 章'), hsx($t`i<sub>α</sub> ${f(z.ial)}　i<sub>β</sub> ${f(z.ibe)} A`, $t('三合二：变成两个互相垂直的量'))],
+          ['③ Park →', $t('第 8、10 章（要转子角度）'), hsx($t`i<sub>d</sub> ${f(z.d)}　i<sub>q</sub> ${f(z.q)} A（不动）`, $t('站到转子上看：变成两个纹丝不动的量'))],
+          [$t('④ 两个电流 PI →'), $t('第 7 章'), hsx($t`u<sub>d</sub> ${f(z.ud)}　u<sub>q</sub> ${f(z.uq)} V（上限 ${f(z.umax, 0)} V）`, $t('差多少补多少，算出该给多大的"推力"'))],
+          [$t('⑤ 反 Park →'), $t('第 8 章'), hsx($t`u<sub>α</sub> ${f(z.ual)}　u<sub>β</sub> ${f(z.ube)} V`, $t('换回固定的两个方向'))],
+          ['⑥ SVPWM →', $t('第 4 章'), hsx($t`占空比 a ${f(z.da, 2)}　b ${f(z.db, 2)}　c ${f(z.dc, 2)}`, $t('算出三个阀门各开多久'))],
+          [$t('⑦ 逆变桥 → 电机'), $t('第 4 章 整机图'), hsx($t('三相电压施加到电机，转子被拉动，转子角度又回到 ③'), $t('三通阀按这个比例开关，水车转起来'))]
         ];
         document.getElementById(p + 's').innerHTML = S.map(s => `<div><b>${s[0]}</b><small>${s[1]}</small>${s[2]}</div>`).join('');
         cv.redraw();

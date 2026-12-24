@@ -22,7 +22,7 @@
     11: [[['负反馈、虚短', 10]], ['反相、同相比例电路怎么算？', '怎样用运放做加法、减法？', '积分、微分电路会把波形变成什么样？']],
     12: [[['频率响应', 9], ['运放电路', 11]], ['RC 滤波为什么一接负载就变样？', '加一个运放（有源）解决了什么？', '低通、高通、二阶滤波有什么区别？']],
     13: [[['正反馈与负反馈', 10], ['积分电路', 11]], ['比较器和滞回比较器有什么区别？', '方波、三角波是怎么自己"生"出来的？', '正弦波振荡要满足什么条件？']],
-    14: [[['射极跟随器', 6], ['二极管', 1]], ['甲类功放为什么效率这么低？', '乙类推挽怎样省电？交越失真从哪来？', '甲乙类怎样消除交越失真？']],
+    14: [[['射极跟随器', 6], [$t('二极管', 'guide'), 1]], ['甲类功放为什么效率这么低？', '乙类推挽怎样省电？交越失真从哪来？', '甲乙类怎样消除交越失真？']],
     15: [[['二极管单向导电', 1], ['稳压管、负反馈', 10]], ['交流怎样一步步变成平稳的直流？', '整流、滤波、稳压各做了什么？', '负载、电网变化时，输出怎样稳住？']],
     16: [[['MOS 管（栅极、U_th、恒流区）', 3], ['放大电路、Q 点、旁路电容', 5]], ['栅极不取电流，为什么 MOS 管还是要偏置？', '分压偏置怎样算 Q 点？为什么要舍掉一个根？', '跨导 g_m 怎样决定放大倍数？输入电阻为什么大？']],
     17: [[['集成运放、同相放大器', 8], ['负反馈、相位裕度', 10]], ['电源线上为什么会有毛刺？去耦电容为什么要贴着电源脚？', '输入保护、输出隔离电阻各解决什么问题？', '单电源供电时，偏置和“轨到轨”各管什么？']],
@@ -30,9 +30,9 @@
     19: [[['运放、仪表放大器', 11], ['有源滤波、RC 低通', 12]], ['传感器的毫伏信号为什么要放大到“刚好占满”ADC 的量程？', '一阶低通为什么挡不住 50 Hz 干扰？采样为什么会把 900 Hz 变成 100 Hz？', '位数越高就越准吗？基准电压漂一点，码值偏多少？']]
   };
   function intro(ch) {
-    const m = META[ch]; if (!m) return '';
-    const pre = m[0].map(([t, c]) => c && c !== ch ? `<a href="#ch${c}">第 ${c} 章</a>：${t}` : t).join('；');
-    return `<details class="intro" open><summary>开始之前</summary><div><b>需要先知道：</b>${pre}。不熟的话可以先回去看，或者遇到蓝色的词就点开。</div><div><b>学完这一章，你能回答：</b><ol>${m[1].map(x => `<li>${x}</li>`).join('')}</ol></div></details>`;
+    const m = I18N.deep(META[ch]); if (!m) return '';
+    const pre = m[0].map(([t, c]) => c && c !== ch ? $t`<a href="#ch${c}">第 ${c} 章</a>：${t}` : t).join($t('；'));
+    return $t`<details class="intro" open><summary>开始之前</summary><div><b>需要先知道：</b>${pre}。不熟的话可以先回去看，或者遇到蓝色的词就点开。</div><div><b>学完这一章，你能回答：</b><ol>${m[1].map(x => `<li>${x}</li>`).join('')}</ol></div></details>`;
   }
 
   /* ---------- 图例（电路章节） ---------- */
@@ -48,14 +48,14 @@
       ['后面的面板', '水位记录仪 = 示波器：横轴是时间，竖轴是水位。蓝线 = 输入，橙线 = 输出。']]
   };
   let legBox = null, legLevel = 'phys';
-  function legendHTML() { return `<button class="lx" type="button" aria-label="关闭">×</button><b class="lh">${legLevel === 'easy' ? '图例：这张水路图怎么看' : '图例：这张 3D 图怎么看'}</b><dl>${LEG[legLevel].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><div class="lt">3D 操作：左键拖动 = 转动，滚轮 = 缩放，右键拖动（或 Shift + 拖动）= 平移，双击 = 回到这一步的视角。</div>`; }
+  function legendHTML() { return $t`<button class="lx" type="button" aria-label="关闭">×</button><b class="lh">${legLevel === 'easy' ? $t('图例：这张水路图怎么看') : $t('图例：这张 3D 图怎么看')}</b><dl>${I18N.deep(LEG[legLevel]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><div class="lt">3D 操作：左键拖动 = 转动，滚轮 = 缩放，右键拖动（或 Shift + 拖动）= 平移，双击 = 回到这一步的视角。</div>`; }
   function legendShow(on) {
     if (!legBox) return; legBox.hidden = !on; const b = $('bLeg'); if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
     if (on) { legBox.innerHTML = legendHTML(); if (window.Gloss) Gloss.linkify(legBox, new Set()); }
   }
   function mountLegend(circ) {
     if (!circ) return;
-    const tb = document.querySelector('.tb'); const b = document.createElement('button'); b.className = 'btn'; b.id = 'bLeg'; b.type = 'button'; b.textContent = '图例'; b.title = '高度、颜色、箭头各代表什么'; b.setAttribute('aria-pressed', 'false');
+    const tb = document.querySelector('.tb'); const b = document.createElement('button'); b.className = 'btn'; b.id = 'bLeg'; b.type = 'button'; b.textContent = $t('图例'); b.title = $t('高度、颜色、箭头各代表什么'); b.setAttribute('aria-pressed', 'false');
     tb.prepend(b); legBox = document.createElement('aside'); legBox.id = 'legend'; legBox.hidden = true; document.body.appendChild(legBox);
     b.onclick = () => legendShow(legBox.hidden);
     legBox.addEventListener('click', e => { if (e.target.closest('.lx')) legendShow(false); });
@@ -64,16 +64,16 @@
   /* ---------- 新手指南（聚光灯） ---------- */
   function tourSteps(circ, level) {
     return [
-      ['#card', '讲解卡片', '每一步先提一个<b>问题</b>，再让你看画面找答案。读完点<b>「下一步」</b>，也可以按键盘 ← →。卡片长的话在卡片里滚动，按钮一直在最下面。'],
-      ['#cTxt .term', '蓝色虚线的词都能点', '点开是大白话解释，解释里的蓝色词还能接着点。<b>不认识的词随时点</b>，不用硬记。'],
-      ['#stage', '3D 画面', '左键拖动 = 转动，滚轮 = 缩放，右键拖动 = 平移。看乱了就<b>双击</b>画面，回到这一步的视角。', 'center'],
-      ['#lvl', '软核 / 硬核', circ ? '软核把电路换成<b>水管</b>来讲（水位 = 电压，水流 = 电流），硬核是真实的电路。两边是同一个仿真，随时可以切换。第一次学建议先看软核。' : '软核用<b>弹珠</b>打比方，先建立直觉；硬核是真实的物理。两边是同一个仿真，一一对应，随时可以切换。第一次学建议先看软核。'],
-      circ && ['#schem', '电路图小窗', '同一个电路的标准画法，和 3D 一一对应。每一步新加的零件会闪一下。点它放大；右上角可以显示整章最后长成的「完全体」。'],
-      circ && ['#legend', '图例', '这张 3D 图里的<b>高度、颜色、箭头</b>各代表什么，都写在这里。以后忘了，点顶栏的<b>「图例」</b>就能再打开。'],
-      ['#secs', '本章分几段', '可以直接跳到某一段。每段末尾常有一个<b>「自己玩」</b>的小沙盒，拖拖滑块试试。'],
-      ['.qbtns', '小测验和术语表', '学完一章可以做 4 道小测验；忘了某个词，可以在术语表里搜。'],
-      ['.gspd', '动画速度', '动画太快看不清？把速度拖慢。'],
-      ['#bHelp', '随时再看', '这份指南随时可以从这里再打开。祝学得开心！']
+      ['#card', $t('讲解卡片'), $t('每一步先提一个<b>问题</b>，再让你看画面找答案。读完点<b>「下一步」</b>，也可以按键盘 ← →。卡片长的话在卡片里滚动，按钮一直在最下面。')],
+      ['#cTxt .term', $t('蓝色虚线的词都能点'), $t('点开是大白话解释，解释里的蓝色词还能接着点。<b>不认识的词随时点</b>，不用硬记。')],
+      ['#stage', $t('3D 画面'), $t('左键拖动 = 转动，滚轮 = 缩放，右键拖动 = 平移。看乱了就<b>双击</b>画面，回到这一步的视角。'), 'center'],
+      ['#lvl', $t('软核 / 硬核'), circ ? $t('软核把电路换成<b>水管</b>来讲（水位 = 电压，水流 = 电流），硬核是真实的电路。两边是同一个仿真，随时可以切换。第一次学建议先看软核。') : $t('软核用<b>弹珠</b>打比方，先建立直觉；硬核是真实的物理。两边是同一个仿真，一一对应，随时可以切换。第一次学建议先看软核。')],
+      circ && ['#schem', $t('电路图小窗'), $t('同一个电路的标准画法，和 3D 一一对应。每一步新加的零件会闪一下。点它放大；右上角可以显示整章最后长成的「完全体」。')],
+      circ && ['#legend', $t('图例'), $t('这张 3D 图里的<b>高度、颜色、箭头</b>各代表什么，都写在这里。以后忘了，点顶栏的<b>「图例」</b>就能再打开。')],
+      ['#secs', $t('本章分几段'), $t('可以直接跳到某一段。每段末尾常有一个<b>「自己玩」</b>的小沙盒，拖拖滑块试试。')],
+      ['.qbtns', $t('小测验和术语表'), $t('学完一章可以做 4 道小测验；忘了某个词，可以在术语表里搜。')],
+      ['.gspd', $t('动画速度'), $t('动画太快看不清？把速度拖慢。')],
+      ['#bHelp', $t('随时再看'), $t('这份指南随时可以从这里再打开。祝学得开心！')]
     ].filter(Boolean);
   }
   let tourEl = null;
@@ -89,7 +89,7 @@
       if (mode === 'center') { w = Math.min(W * 0.4, 520); hh = Math.min(H * 0.4, 360); x = W * 0.62 - w / 2; y = H * 0.48 - hh / 2; }
       const p = 6; Object.assign(spot.style, { left: x - p + 'px', top: y - p + 'px', width: w + 2 * p + 'px', height: hh + 2 * p + 'px' });
       dim.style.clipPath = `path(evenodd, 'M0 0H${W}V${H}H0Z M${x - p} ${y - p}h${w + 2 * p}v${hh + 2 * p}h${-(w + 2 * p)}Z')`;
-      bub.innerHTML = `<div class="tk">新手指南 · ${i + 1} / ${steps.length}</div><b class="th">${h}</b><div>${t}</div><div class="tnav"><button class="btn" type="button" data-a="skip">跳过</button>${i ? '<button class="btn" type="button" data-a="prev">上一条</button>' : ''}<button class="btn pri" type="button" data-a="next">${i === steps.length - 1 ? '开始学习' : '下一条'}</button></div>`;
+      bub.innerHTML = $t`<div class="tk">新手指南 · ${i + 1} / ${steps.length}</div><b class="th">${h}</b><div>${t}</div><div class="tnav"><button class="btn" type="button" data-a="skip">跳过</button>${i ? $t('<button class="btn" type="button" data-a="prev">上一条</button>') : ''}<button class="btn pri" type="button" data-a="next">${i === steps.length - 1 ? $t('开始学习') : $t('下一条')}</button></div>`;
       const bw = Math.min(340, W - 24), bh = bub.offsetHeight || 180; let bx, by;
       if (x + w + 16 + bw < W) { bx = x + w + 16; by = Math.min(Math.max(12, y), H - bh - 12); }
       else if (x - 16 - bw > 0) { bx = x - 16 - bw; by = Math.min(Math.max(12, y), H - bh - 12); }
@@ -109,7 +109,7 @@
     mount(ch, circ, level) {
       legLevel = level === 'easy' ? 'easy' : 'phys';
       mountLegend(circ);
-      const tb = document.querySelector('.tb'); const h = document.createElement('button'); h.className = 'btn'; h.id = 'bHelp'; h.type = 'button'; h.textContent = '新手指南'; tb.appendChild(h);
+      const tb = document.querySelector('.tb'); const h = document.createElement('button'); h.className = 'btn'; h.id = 'bHelp'; h.type = 'button'; h.textContent = $t('新手指南'); tb.appendChild(h);
       h.onclick = () => tour(circ, legLevel);
       /* 第一次来（或第一次进电路章节）自动放一遍；自动化测试时不放 */
       const auto = !navigator.webdriver && (circ ? !get('tourC', 0) : !get('tour', 0));

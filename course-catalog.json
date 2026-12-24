@@ -1,4 +1,115 @@
 {
   "schemaVersion": 1,
-  "courses": []
+  "courses": [
+    {
+      "id": "circuits",
+      "status": "live",
+      "order": 10,
+      "tone": "teal",
+      "links": {
+        "zh": "网页源码/电路入门/index.html",
+        "en": "网页源码/电路入门/index.html",
+        "de": "网页源码/电路入门/index.html"
+      },
+      "text": {
+        "zh": {
+          "tags": [
+            "电路分析",
+            "14 章 · 实验台"
+          ],
+          "title": "电路入门",
+          "desc": "所有电类课程的地基：从参考方向和欧姆定律出发，走到暂态、相量、三相电和拉普拉斯变换。",
+          "bullets": [
+            "14 章分步讲解，每章都从一个真实问题开始",
+            "电路图会真的求解：拖动元件值，电流和波形马上跟着变",
+            "软核用水路打比方，硬核给推导；每章带分级习题和逐步解答"
+          ],
+          "cta": "进入电路入门"
+        },
+        "en": {
+          "tags": [
+            "Circuit analysis",
+            "14 chapters · bench"
+          ],
+          "title": "Introduction to Circuits",
+          "desc": "The foundation of every electrical course: from reference directions and Ohm’s law to transients, phasors, three-phase power and the Laplace transform.",
+          "bullets": [
+            "14 step-by-step chapters, each opening with a real question",
+            "Schematics that really solve: drag a value and the currents and waveforms follow",
+            "Soft-core uses water analogies, hard-core gives derivations; every chapter has graded problems with worked solutions"
+          ],
+          "cta": "Open Introduction to Circuits"
+        },
+        "de": {
+          "tags": [
+            "Netzwerkanalyse",
+            "14 Kapitel · Messplatz"
+          ],
+          "title": "Einführung in elektrische Netzwerke",
+          "desc": "Das Fundament aller Elektrofächer: von Zählpfeilen und ohmschem Gesetz bis zu Ausgleichsvorgängen, Zeigern, Drehstrom und Laplace-Transformation.",
+          "bullets": [
+            "14 Kapitel Schritt für Schritt, jedes beginnt mit einer echten Frage",
+            "Schaltpläne, die wirklich rechnen: Zieh an einem Wert, und Ströme und Kurven ziehen mit",
+            "Soft-Core mit Wasservergleichen, Hard-Core mit Herleitungen; zu jedem Kapitel gestufte Aufgaben mit ausführlichen Lösungen"
+          ],
+          "cta": "Netzwerke öffnen"
+        }
+      }
+    },
+    {
+      "id": "digital",
+      "status": "live",
+      "order": 20,
+      "tone": "violet",
+      "links": {
+        "zh": "网页源码/数电入门/index.html",
+        "en": "网页源码/数电入门/index.html",
+        "de": "网页源码/数电入门/index.html"
+      },
+      "text": {
+        "zh": {
+          "tags": [
+            "数字电子技术",
+            "14 章 · 实验台"
+          ],
+          "title": "数电入门",
+          "desc": "从 0 和 1 出发，用门搭出加法器、计数器和状态机，最后走到存储器、FPGA 和一颗小 CPU。",
+          "bullets": [
+            "14 章分步讲解，每章都从一个真实问题开始",
+            "逻辑图可以直接点；第 2 章有小游戏：拨开关、猜门、自己搭门闯关",
+            "软核用开关和流水线打比方，硬核给化简和时序推导；每章带分级习题和逐步解答"
+          ],
+          "cta": "进入数电入门"
+        },
+        "en": {
+          "tags": [
+            "Digital electronics",
+            "14 chapters · bench"
+          ],
+          "title": "Introduction to Digital Electronics",
+          "desc": "Start from 0 and 1, build adders, counters and state machines from gates, and end at memories, FPGAs and a small CPU.",
+          "bullets": [
+            "14 step-by-step chapters, each opening with a real question",
+            "Clickable logic diagrams, plus a mini-game in chapter 2: flip switches, guess the gate, build your own level by level",
+            "Soft-core uses switches and assembly lines, hard-core gives minimisation and timing; every chapter has graded problems with worked solutions"
+          ],
+          "cta": "Open Digital Electronics"
+        },
+        "de": {
+          "tags": [
+            "Digitaltechnik",
+            "14 Kapitel · Messplatz"
+          ],
+          "title": "Einführung in die Digitaltechnik",
+          "desc": "Von 0 und 1 über Gatter zu Addierern, Zählern und Zustandsautomaten – und am Ende zu Speichern, FPGAs und einer kleinen CPU.",
+          "bullets": [
+            "14 Kapitel Schritt für Schritt, jedes beginnt mit einer echten Frage",
+            "Logikpläne zum Anklicken, dazu ein Minispiel in Kapitel 2: Schalter umlegen, Gatter erraten, Level für Level selbst bauen",
+            "Soft-Core mit Schaltern und Fließband, Hard-Core mit Minimierung und Timing; zu jedem Kapitel gestufte Aufgaben mit ausführlichen Lösungen"
+          ],
+          "cta": "Digitaltechnik öffnen"
+        }
+      }
+    }
+  ]
 }

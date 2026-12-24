@@ -19,7 +19,7 @@
     function setup(o) { Object.assign(P, BASE, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); net.Tc = 27; W.restart(); key = ''; sync(true); W.info = ''; W.timeScale = 1; }
     W.syncCircuit = sync;
     const LBL = () => W.labelIds();
-    const REG = { cut: '截止', tri: '可变电阻区', sat: '恒流区' }, REGS = { cut: '闸门关死', tri: '闸门全开、进了“可变电阻区”', sat: '恒流区' };
+    const REG = { cut: $t('截止', 'story-mosamp'), tri: $t('可变电阻区', 'story-mosamp'), sat: $t('恒流区') }, REGS = { cut: $t('闸门关死'), tri: $t('闸门全开、进了“可变电阻区”'), sat: $t('恒流区') };
     function amp() { const S = W.recent(1.6); if (!S) return null; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; S.forEach(s => { a = Math.min(a, s[1]); b = Math.max(b, s[1]); c = Math.min(c, s[2]); d = Math.max(d, s[2]); }); return { i: (b - a) / 2, o: (d - c) / 2, up: d, dn: c }; }
     const gain = a => a ? (a.o / Math.max(1e-6, a.i)) : 0;
     const dc = () => { const q = W.qpt; return `U_G = <b>${fV(q.ug)}</b> · U_S = <b>${fV(q.us)}</b> · U_D = <b>${fV(q.ud)}</b> · I_D = <b>${fI(q.id)}</b>`; };
@@ -84,7 +84,7 @@
       next: '电流太大，U_D 贴地了。能不能让电流自己“刹车”？',
       hard: 'U_G = V_DD·R_g2/(R_g1 + R_g2) = 4 V；I_D ≈ 1.13 mA，U_DS ≈ 0.7 V < U_GS − U_th = 2 V（可变电阻区）。<br>怎么来的：栅极不取电流，所以电流 I_1 = V_DD/(R_g1 + R_g2) 同时流过两个电阻，R_g2 上的压降就是 U_G。这时源极接地，U_GS = U_G = 4 V，管子“全开”，I_D 大到 R_d 上几乎落掉全部电压，U_DS 很小。',
       labels: LBL(), enter() { setup({ P: {} }); this.done = false; },
-      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, DIV, { isNew: 'RG1' }); sync(); } W.info = this.done ? dc() + '<br>' + qline() : '栅极还没接偏置 · ' + dc(); }
+      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, DIV, { isNew: 'RG1' }); sync(); } W.info = this.done ? dc() + '<br>' + qline() : $t`栅极还没接偏置 · ${dc()}`; }
     });
     S.push({
       sec: 'B 偏置', title: '源极加 R_s：电流一大自己刹车，算出 Q 点', cam: cams.board,
@@ -100,7 +100,7 @@
       next: 'Q 点放中间了。下一步：把要放大的信号接进来。',
       hard: 'I_DQ = K(U_GSQ − U_th)²，U_GSQ = U_G − I_DQ·R_s，U_DSQ = V_DD − I_DQ(R_d + R_s)，需 U_DSQ ≥ U_GSQ − U_th。<br>怎么来的：把 U_GS 的式子代进平方律，得到关于 I_D 的一元二次方程，两个根里要舍掉使 U_GS < U_th 的那个；U_DS 是电源电压减去 R_d、R_s 上的压降；最后一个不等式检查管子确实在恒流区。',
       labels: LBL(), enter() { setup({ P: DIV }); this.done = false; },
-      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, RS, { isNew: 'RS' }); sync(); } W.info = (this.done ? '手算：I_D = 0.5 mA、U_GS = 3 V、U_S = 1 V、U_D = 7 V、g_m = 1 mS<br>' : '还没加 R_s：') + dc() + '<br>' + qline() + (this.done ? ` · g_m = 2K(U_GS − U_th) = <b>${(W.qpt.gm * 1e3).toFixed(2)} mS</b>` : ''); }
+      tick(t) { if (t > 1.5 && !this.done) { this.done = true; Object.assign(P, RS, { isNew: 'RS' }); sync(); } W.info = `${(this.done ? $t('手算：I_D = 0.5 mA、U_GS = 3 V、U_S = 1 V、U_D = 7 V、g_m = 1 mS<br>') : $t('还没加 R_s：')) + dc()}<br>${qline()}${this.done ? ` · g_m = 2K(U_GS − U_th) = <b>${(W.qpt.gm * 1e3).toFixed(2)} mS</b>` : ''}`; }
     });
 
     /* ================= C 接信号 ================= */
@@ -118,7 +118,7 @@
       next: '放大了 3.3 倍。这个倍数由什么决定？',
       hard: '耦合电容的容抗 X_C = 1/(2πfC) = 1/(2π × 1 kHz × 10 µF) ≈ 16 Ω，远小于 R_i = 66.7 kΩ，信号几乎全部通过。<br>怎么来的：电容对频率 f 的交流相当于一个 1/(2πfC) 欧的电阻；f 越高、C 越大，越像一根导线；直流（f = 0）时它是无穷大，等于断开。',
       labels: LBL(), enter() { setup({ P: Object.assign({}, RS, { sig: true }), view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2 && !this.done) { this.done = true; P.c1 = P.c2 = true; P.isNew = 'C1'; sync(); W.scope = []; } const a = amp(); W.info = (this.done ? 'C_1、C_2 已接上 · ' : '信号源接着，但还没经电容连通 · ') + (a && this.done ? `A_u ≈ <b>−${gain(a).toFixed(2)}</b>` : '') + `<br>Q 点没变：${dc()}`; }
+      tick(t) { if (t > 2 && !this.done) { this.done = true; P.c1 = P.c2 = true; P.isNew = 'C1'; sync(); W.scope = []; } const a = amp(); W.info = $t`${(this.done ? $t('C_1、C_2 已接上 · ') : $t('信号源接着，但还没经电容连通 · ')) + (a && this.done ? `A_u ≈ <b>−${gain(a).toFixed(2)}</b>` : '')}<br>Q 点没变：${dc()}`; }
     });
     S.push({
       sec: 'C 接信号', title: '跨导 g_m：栅压晃一点，漏极电流晃多少', cam: cams.scope,
@@ -134,7 +134,7 @@
       next: '10 倍和 3.3 倍之间差在 R_s 偷走的信号。能不能让它只管直流、不偷信号？',
       hard: 'g_m = ∂I_D/∂U_GS = 2K(U_GS − U_th) = 2√(K·I_D)；A_u = −g_m R_d/(1 + g_m R_s)。<br>怎么来的：对 I_D = K(U_GS − U_th)² 求导，得到 Q 点处切线的斜率；小信号时 i_d = g_m·u_gs。输出 u_o = −i_d R_d；输入 u_i = u_gs + i_d R_s = u_gs(1 + g_m R_s)，两式相除得 A_u。（(1 + g_m R_s) 的来历和第 5 章 (1 + β)R_e 完全同理，不再重复。）',
       labels: LBL(), enter() { setup({ P: SIG, view: { scope: 1, scopeMode: 'load' } }); },
-      tick() { const a = amp(); W.info = `Q 点：g_m = <b>${(W.qpt.gm * 1e3).toFixed(2)} mS</b>（U_GS = ${fV(W.qpt.ugs)}，I_D = ${fI(W.qpt.id)}）· 此刻 U_GS = <b>${fV(net.v('g') - net.v('s'))}</b>，I_D = <b>${fI(net.by.Q.Id)}</b><br>` + (a ? `量到 A_u ≈ <b>−${gain(a).toFixed(2)}</b>（手算 −g_m R_d/(1 + g_m R_s) = −3.33）` : '正在测量…'); }
+      tick() { const a = amp(); W.info = $t`Q 点：g_m = <b>${(W.qpt.gm * 1e3).toFixed(2)} mS</b>（U_GS = ${fV(W.qpt.ugs)}，I_D = ${fI(W.qpt.id)}）· 此刻 U_GS = <b>${fV(net.v('g') - net.v('s'))}</b>，I_D = <b>${fI(net.by.Q.Id)}</b><br>${a ? $t`量到 A_u ≈ <b>−${gain(a).toFixed(2)}</b>（手算 −g_m R_d/(1 + g_m R_s) = −3.33）` : $t('正在测量…', 'story-mosamp')}`; }
     });
     S.push({
       sec: 'C 接信号', title: '给 R_s 并旁路电容 C_s：直流刹车，信号放行', cam: cams.scope,
@@ -150,7 +150,7 @@
       next: '放大倍数只有 10，比第 4 章的 −234 小得多，MOS 放大器的价值在哪？',
       hard: '有 C_s：A_u = −g_m R_d = −10；接负载：A_u = −g_m (R_d ∥ R_L) = −5。<br>怎么来的：C_s 让源极交流接地，上一步分母里的 g_m R_s 就消失了（u_gs = u_i）；有负载时，漏极电流 i_d 要同时流过 R_d 和 R_L 并联，等效的交流负载电阻是 R_d ∥ R_L。',
       labels: LBL(), enter() { setup({ P: SIG, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 3 && !this.done) { this.done = true; P.cs = true; P.isNew = 'CS'; sync(); W.scope = []; } const a = amp(); W.info = (this.done ? '已加 C_s · ' : '还没加 C_s · ') + (a ? `A_u ≈ <b>−${gain(a).toFixed(1)}</b>` : '正在测量…') + `<br>Q 点：${dc()}`; }
+      tick(t) { if (t > 3 && !this.done) { this.done = true; P.cs = true; P.isNew = 'CS'; sync(); W.scope = []; } const a = amp(); W.info = $t`${(this.done ? $t('已加 C_s · ') : $t('还没加 C_s · ')) + (a ? `A_u ≈ <b>−${gain(a).toFixed(1)}</b>` : $t('正在测量…', 'story-mosamp'))}<br>Q 点：${dc()}`; }
     });
 
     /* ================= D 特点与失真 ================= */
@@ -173,7 +173,7 @@
       tick(t) {
         const plan = [[3, () => { P.Rsig = 10e3; }], [8, () => { P.Rsig = 100e3; }]]; while (this.s < plan.length && t > plan[this.s][0]) { plan[this.s][1](); this.s++; sync(); W.scope = []; }
         const a = amp(), r = ceRef(Math.max(P.Rsig, 1)), ui = a ? a.i / P.A : null;
-        W.info = `信号源内阻 R_sig = <b>${P.Rsig >= 1e3 ? (P.Rsig / 1e3) + ' kΩ' : P.Rsig + ' Ω'}</b>：MOS 放大器输入端拿到 u_s 的 <b>${ui == null ? '…' : (ui * 100).toFixed(0) + '%'}</b>（手算 ${(66.7 / (66.7 + P.Rsig / 1e3) * 100).toFixed(0)}%）· 第 4 章共射只拿到 <b>${(r.ui * 100).toFixed(1)}%</b><br>从信号源算起的总放大倍数：MOS ≈ <b>${ui == null ? '…' : (ui * gain(a)).toFixed(1)}</b>，共射 ≈ <b>${(r.ui * r.au).toFixed(1)}</b>`;
+        W.info = $t`信号源内阻 R_sig = <b>${P.Rsig >= 1e3 ? (P.Rsig / 1e3) + ' kΩ' : P.Rsig + ' Ω'}</b>：MOS 放大器输入端拿到 u_s 的 <b>${ui == null ? '…' : (ui * 100).toFixed(0) + '%'}</b>（手算 ${(66.7 / (66.7 + P.Rsig / 1e3) * 100).toFixed(0)}%）· 第 4 章共射只拿到 <b>${(r.ui * 100).toFixed(1)}%</b><br>从信号源算起的总放大倍数：MOS ≈ <b>${ui == null ? '…' : (ui * gain(a)).toFixed(1)}</b>，共射 ≈ <b>${(r.ui * r.au).toFixed(1)}</b>`;
       }
     });
     S.push({
@@ -192,7 +192,7 @@
       labels: LBL(), enter() { setup({ P: Object.assign({}, FULL, { A: 0.2 }), view: { scope: 1 } }); this.s = 0; },
       tick(t) {
         const plan = [[4, () => { P.RG2 = 50e3; }], [9, () => { P.RG2 = 150e3; }]]; while (this.s < plan.length && t > plan[this.s][0]) { plan[this.s][1](); this.s++; sync(); W.scope = []; }
-        const a = amp(); W.info = `R_g2 = <b>${P.RG2 / 1e3} kΩ</b> · U_GS = <b>${fV(W.qpt.ugs)}</b> · I_D = <b>${fI(W.qpt.id)}</b> · U_D = <b>${fV(W.qpt.ud)}</b> · Q 点在<b>${REG[W.qpt.mode]}</b>` + (a ? `<br>输出最高 <b>+${a.up.toFixed(2)} V</b>、最低 <b>${a.dn.toFixed(2)} V</b>（上下一样高才不失真）` : '');
+        const a = amp(); W.info = $t`R_g2 = <b>${P.RG2 / 1e3} kΩ</b> · U_GS = <b>${fV(W.qpt.ugs)}</b> · I_D = <b>${fI(W.qpt.id)}</b> · U_D = <b>${fV(W.qpt.ud)}</b> · Q 点在<b>${REG[W.qpt.mode]}</b>${a ? $t`<br>输出最高 <b>+${a.up.toFixed(2)} V</b>、最低 <b>${a.dn.toFixed(2)} V</b>（上下一样高才不失真）` : ''}`;
       },
       knobs: [{ type: 'chips', label: 'Q 点', rerender: true, opts: [['mid', '放对（R_g2 = 100 kΩ）'], ['low', '偏低（50 kΩ）'], ['high', '偏高（150 kΩ）']], cur: () => P.RG2 < 70e3 ? 'low' : P.RG2 > 130e3 ? 'high' : 'mid', on: v => { P.RG2 = v === 'low' ? 50e3 : v === 'high' ? 150e3 : 100e3; sync(); W.scope = []; } }]
     });
@@ -205,16 +205,16 @@
       labels: LBL(), enter() { setup({ P: FULL, view: { scope: 1 } }); },
       tick() {
         sync(); const a = amp(), q = W.qpt, ui = a ? a.i / P.A : null;
-        W.info = `U_G = <b>${fV(q.ug)}</b> · U_D = <b>${fV(q.ud)}</b> · I_D = <b>${fI(q.id)}</b> · g_m = <b>${(q.gm * 1e3).toFixed(2)} mS</b> · Q 点在<b>${REG[q.mode]}</b><br>` + (a ? `A_u ≈ <b>−${gain(a).toFixed(1)}</b> · u_i/u_s = <b>${(ui * 100).toFixed(0)}%</b>` : '正在测量…');
+        W.info = $t`U_G = <b>${fV(q.ug)}</b> · U_D = <b>${fV(q.ud)}</b> · I_D = <b>${fI(q.id)}</b> · g_m = <b>${(q.gm * 1e3).toFixed(2)} mS</b> · Q 点在<b>${REG[q.mode]}</b><br>${a ? `A_u ≈ <b>−${gain(a).toFixed(1)}</b> · u_i/u_s = <b>${(ui * 100).toFixed(0)}%</b>` : $t('正在测量…', 'story-mosamp')}`;
       },
       knobs: [
         { k: 'RG2', label: 'R_g2', min: 30, max: 300, step: 5, get: () => P.RG2 / 1e3, set: v => { P.RG2 = v * 1e3; W.scope = []; }, fmt: v => v.toFixed(0) + ' kΩ' },
         { k: 'RD', label: 'R_d', min: 4, max: 20, step: 0.5, get: () => P.RD / 1e3, set: v => { P.RD = v * 1e3; W.scope = []; }, fmt: v => v.toFixed(1) + ' kΩ' },
         { k: 'RS', label: 'R_s', min: 0.5, max: 4, step: 0.1, get: () => P.RS / 1e3, set: v => { P.RS = v * 1e3; W.scope = []; }, fmt: v => v.toFixed(1) + ' kΩ' },
-        { k: 'Rsig', label: '信号源内阻', min: 0, max: 100, step: 5, get: () => P.Rsig / 1e3, set: v => { P.Rsig = Math.max(50, v * 1e3); W.scope = []; }, fmt: v => v.toFixed(0) + ' kΩ' },
+        { k: 'Rsig', label: $t('信号源内阻', 'story-mosamp'), min: 0, max: 100, step: 5, get: () => P.Rsig / 1e3, set: v => { P.Rsig = Math.max(50, v * 1e3); W.scope = []; }, fmt: v => v.toFixed(0) + ' kΩ' },
         { k: 'A', label: '信号幅度', min: 0.02, max: 0.5, step: 0.01, get: () => P.A, set: v => { P.A = v; }, fmt: v => v.toFixed(2) + ' V' },
-        { type: 'chips', label: 'C_s', opts: [['on', '有'], ['off', '没有']], cur: () => P.cs ? 'on' : 'off', on: v => { P.cs = v === 'on'; W.scope = []; } },
-        { type: 'chips', label: '负载 R_L', opts: [['off', '不接'], ['on', '接 10 kΩ']], cur: () => P.loadOn ? 'on' : 'off', on: v => { P.loadOn = v === 'on'; W.scope = []; } },
+        { type: 'chips', label: 'C_s', opts: [['on', $t('有', 'story-mosamp')], ['off', $t('没有', 'story-mosamp')]], cur: () => P.cs ? 'on' : 'off', on: v => { P.cs = v === 'on'; W.scope = []; } },
+        { type: 'chips', label: '负载 R_L', opts: [['off', $t('不接', 'story-mosamp')], ['on', '接 10 kΩ']], cur: () => P.loadOn ? 'on' : 'off', on: v => { P.loadOn = v === 'on'; W.scope = []; } },
         { k: 'speed', label: '播放速度', min: 0.1, max: 3, step: 0.05, fmt: v => v.toFixed(2) + '×' }]
     });
     /* 找故障：共源放大电路里随机坏一个零件（症状已用仿真核对：正常时 U_G = 4 V、U_S = 1 V、U_D = 7 V、I_D = 0.5 mA、A_u = −10） */
@@ -226,10 +226,10 @@
         CS: { name: '旁路电容 C_s 断了', look: '直流电压全都正常（4 V、1 V、7 V），但放大倍数从约 10 掉到约 3.3。', why: 'C_s 不影响直流；它断了以后，信号也要经过 R_s，就回到了第 6 步那个“稳定但放大倍数只有 3.3”的电路。', hint: '直流都正常，那看放大倍数：还是 10 倍吗？' },
         C1: { name: '输入耦合电容 C_1 断了', look: '直流电压全都正常，可输出一点也不晃（放大倍数 0）。', why: '信号被 C_1 挡在外面，进不了栅极；Q 点（直流）不受影响，所以直流读数一切正常。', hint: '直流都正常，输出不晃——信号进得了栅极吗？' },
         Q: { name: 'MOS 管坏了（不导通）', look: '栅极 4 V 正常，可源极 0 V、漏极 12 V，没有电流，输出不动。', why: '栅压有了，管子却不导通，漏极停在 V_DD、源极停在 0 V。偏置电阻都没问题，坏的只能是管子。', hint: '栅极电压正常、R_d 也没断，漏极却是 12 V——问题在哪？' } },
-      opts: [['RG1', 'R_g1'], ['RG2', 'R_g2'], ['RD', 'R_d'], ['CS', 'C_s'], ['C1', 'C_1'], ['Q', 'MOS 管']],
+      opts: [['RG1', 'R_g1'], ['RG2', 'R_g2'], ['RD', 'R_d'], ['CS', 'C_s'], ['C1', 'C_1'], ['Q', $t('MOS 管', 'story-mosamp')]],
       set(k) { setup({ P: Object.assign({}, FULL, { fault: k }), view: { scope: 1 } }); },
       tick() { sync(); },
-      read: () => { const a = amp(); return dc() + (a ? ` · 放大倍数 ≈ <b>${gain(a).toFixed(1)}</b>` : ''); },
+      read: () => { const a = amp(); return dc() + (a ? $t` · 放大倍数 ≈ <b>${gain(a).toFixed(1)}</b>` : ''); },
       card: {
         sec: 'E 找故障', title: '找故障：共源放大电路哪里坏了？', cam: cams.board, play: 'E',
         q: '电路多了几个零件，故障也多了几种。还能只靠量电压找出来吗？',
@@ -258,7 +258,7 @@
       tick(t) {
         if (this.s === 0 && t > 6) { this.anl = gain(amp()); P.RL = 1e3; P.loadOn = true; this.s = 1; sync(); W.scope = []; }
         const a = amp(), g = gain(a);
-        W.info = `Q 点：U_S = <b>${fV(W.qpt.us)}</b> · U_D = <b>${fV(W.qpt.ud)}</b> · A_u ≈ <b>${a ? g.toFixed(2) : '…'}</b>（手算 ${this.s === 1 ? '0.40' : '0.67'}）` + (this.s === 1 ? ` · 已接 R_L = 1 kΩ` + (this.anl && a && t > 9 ? `<br>反算 R_o = R_L(A_空载/A_带载 − 1) ≈ <b>${(1e3 * (this.anl / g - 1) / 1e3).toFixed(2)} kΩ</b>（手算 0.67 kΩ）` : '') : '');
+        W.info = $t`Q 点：U_S = <b>${fV(W.qpt.us)}</b> · U_D = <b>${fV(W.qpt.ud)}</b> · A_u ≈ <b>${a ? g.toFixed(2) : '…'}</b>（手算 ${this.s === 1 ? '0.40' : '0.67'}）${this.s === 1 ? $t` · 已接 R_L = 1 kΩ${this.anl && a && t > 9 ? $t`<br>反算 R_o = R_L(A_空载/A_带载 − 1) ≈ <b>${(1e3 * (this.anl / g - 1) / 1e3).toFixed(2)} kΩ</b>（手算 0.67 kΩ）` : ''}` : ''}`;
       }
     });
     S.push({

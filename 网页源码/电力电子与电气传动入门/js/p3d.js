@@ -4,8 +4,8 @@
   const lbl = (h, s) => ({ h, s: s || h });
   const rows = r => '<table>' + r.map(x => `<tr><td>${x[0]}</td><td><b>${x[1]}</b></td>${x[2] != null ? `<td><i style="width:${Math.max(0, Math.min(100, x[2] * 100)).toFixed(0)}%"></i></td>` : '<td></td>'}</tr>`).join('') + '</table>';
   const CAM = { r: 13.5, th: 0.0, ph: 0.62, target: [0, 0.6, 0.6] };
-  const VH = '<b>怎么看：</b>每根导线被抬到它的电压那么高（0 V 是半透明的参考面），导线下面的"墙"就是电压。黄色小球是电流，流得越快电流越大。';
-  const VS = '<b>怎么看：</b>水管越高，水压越大。蓝色水珠是水流，流得越快，水越多。';
+  const VH = $t('<b>怎么看：</b>每根导线被抬到它的电压那么高（0 V 是半透明的参考面），导线下面的"墙"就是电压。黄色小球是电流，流得越快电流越大。');
+  const VS = $t('<b>怎么看：</b>水管越高，水压越大。蓝色水珠是水流，流得越快，水越多。');
 
   /* =====================================================================
      ch0  RL + freewheeling diode
@@ -13,7 +13,7 @@
   M3D.story('rl', {
     title: '电感、开关和续流二极管', wide: 1.55, softHud: true, cam: CAM,
     steps: [
-      { t: '电源、开关和电阻', hard: VH + '<br>24 V 电源把左边那根导线抬高 24 V。开关合上时，电阻右端接地，电压在电阻上从 24 V 一路"滑"到 0：电阻就是一段斜坡。开关一断，电流立刻为零。开关每隔一会儿自动开合一次。', soft: VS + '<br>水泵把左边的水管压力抬到 24。阀门打开时，水顺着细管（电阻）从高处流到低处；阀门一关，水立刻停。' },
+      { t: '电源、开关和电阻', hard: $t`${VH}<br>24 V 电源把左边那根导线抬高 24 V。开关合上时，电阻右端接地，电压在电阻上从 24 V 一路"滑"到 0：电阻就是一段斜坡。开关一断，电流立刻为零。开关每隔一会儿自动开合一次。`, soft: $t`${VS}<br>水泵把左边的水管压力抬到 24。阀门打开时，水顺着细管（电阻）从高处流到低处；阀门一关，水立刻停。` },
       { t: '加一个电感：电流慢慢涨', hard: '把电感串进去。合上开关的一瞬间，电流还是 0，电感两端承受全部电压（看它两端的高度差）；电流按 τ = L/R 慢慢上升，电感上的压降逐渐变小，电阻上的压降逐渐变大。为了看清楚，这里的时间常数是 1 秒，真实电路是毫秒级。', soft: '电感像一根很长、很重的水管：水柱有惯性。阀门一开，水柱要慢慢才能加速起来，所以流量是一点点涨上去的。', mis: '电感不"阻止"电流，只阻止电流<b>变化</b>。稳态时电感两端压差为零。' },
       { t: '断开开关：电压尖峰', hard: '电流还在流的时候断开开关。电感要维持电流，di/dt 极大，u = L·di/dt 让开关后面那个节点瞬间掉到几百伏以下（图上已经冲出刻度，变红），开关两端承受的电压远超电源电压，开关被击穿。这就是感性负载必须配续流二极管的原因。', soft: '水柱正冲着，突然把阀门关死：<b>水锤</b>！管子里的压力瞬间冲到极端，阀门会被砸坏。', mis: '尖峰的高低和电源电压无关，取决于电流被切断得有多快。' },
       { t: '加续流二极管：电流有路可走', hard: '在电感负载两端反并联一只二极管。开关断开时，电感电流改走二极管：开关后面的节点只降到 −0.7 V（二极管压降），电流按 τ 慢慢衰减，再也没有尖峰。看黄色小球在开关断开后改走竖着的那条二极管支路。', soft: '在阀门后面加一条装着<b>单向阀</b>的旁路。主阀一关，水柱就绕着旁路转圈，慢慢停下来，不会再砸阀门。' },
@@ -30,11 +30,11 @@
           m: [[3.4, -1.5, 4, -1.5], [4, -1.5, 4, -0.6]]
         },
         parts: [
-          { id: 'V', type: 'V', a: 'g', b: 'v', pa: [-4, 0], pb: [-4, 0], lbl: lbl('电源 24 V', '水泵 24'), lo: [-0.7, 0] },
-          { id: 'S', type: 'S', a: 'v', b: 'sw', pa: [-2, -1.5], pb: [-0.6, -1.5], lbl: lbl('开关 S', '阀门') },
-          { id: 'D', type: 'D', a: 'g', b: 'sw', pa: [0.8, 1.0], pb: [0.8, -0.2], lbl: lbl('续流二极管', '旁路单向阀'), lo: [0.9, 0] },
-          { id: 'R', type: 'R', a: 'sw', b: 'm', pa: [2, -1.5], pb: [3.4, -1.5], lbl: lbl('电阻 R', '细管 R') },
-          { id: 'L', type: 'L', a: 'm', b: 'g', pa: [4, -0.6], pb: [4, 0.9], lbl: lbl('电感 L', '长水管（有惯性）'), lo: [0.9, 0] },
+          { id: 'V', type: 'V', a: 'g', b: 'v', pa: [-4, 0], pb: [-4, 0], lbl: lbl($t('电源 24 V'), $t('水泵 24')), lo: [-0.7, 0] },
+          { id: 'S', type: 'S', a: 'v', b: 'sw', pa: [-2, -1.5], pb: [-0.6, -1.5], lbl: lbl($t('开关 S'), $t('阀门')) },
+          { id: 'D', type: 'D', a: 'g', b: 'sw', pa: [0.8, 1.0], pb: [0.8, -0.2], lbl: lbl($t('续流二极管'), $t('旁路单向阀')), lo: [0.9, 0] },
+          { id: 'R', type: 'R', a: 'sw', b: 'm', pa: [2, -1.5], pb: [3.4, -1.5], lbl: lbl($t('电阻 R'), $t('细管 R')) },
+          { id: 'L', type: 'L', a: 'm', b: 'g', pa: [4, -0.6], pb: [4, 0.9], lbl: lbl($t('电感 L'), $t('长水管（有惯性）')), lo: [0.9, 0] },
           { id: 'Wb', type: 'W', a: 'm', b: 'g', pa: [4, -0.6], pb: [4, 0.9] }
         ],
         flows: [
@@ -50,7 +50,7 @@
         st = k; t = 0; i = 0;
         cfg = { L: k >= 1, D: k >= 3 };
         B.show(['g', 'v', 'sw', 'm', 'V', 'S', 'R', cfg.L ? 'L' : 'Wb', 'src', 'load'].concat(cfg.D ? ['D', 'dio'] : []));
-        B.labels(); W.label('ref', lbl('0 V 参考面', '水平面（压力 0）'), [-4.6, 0.02, 2.2], 'dim');
+        B.labels(); W.label('ref', lbl($t('0 V 参考面'), $t('水平面（压力 0）')), [-4.6, 0.02, 2.2], 'dim');
       };
       S.update = (dt, P) => {
         t += dt;
@@ -67,7 +67,7 @@
         if (on) { iS = i; iD = 0; } else if (cfg.D && i > 1e-4) { iD = i; iS = 0; } else { iS = i; iD = 0; }
         if (spike) hold = 1.5; hold = Math.max(0, hold - dt);
         B.set({ g: 0, v: U0, sw: vsw, m: cfg.L ? vsw - R * i : 0 }, { src: iS / 12, dio: iD / 12, load: i / 12 }, { S: { on }, D: { on: iD > 0.01 } });
-        W.hud(rows([['开关', on ? '合上' : '断开'], ['电流 i', i.toFixed(2) + ' A', i / 12], ['开关两端电压', (U0 - vsw).toFixed(0) + ' V', Math.min(1, Math.abs(U0 - vsw) / 600)], hold > 0 ? ['⚠', '尖峰：开关被击穿'] : ['续流二极管', cfg.D ? (iD > 0.01 ? '导通' : '截止') : '没有']]));
+        W.hud(rows([[$t('开关'), on ? $t('合上') : $t('断开')], [$t('电流 i'), i.toFixed(2) + ' A', i / 12], [$t('开关两端电压'), (U0 - vsw).toFixed(0) + ' V', Math.min(1, Math.abs(U0 - vsw) / 600)], hold > 0 ? ['⚠', $t('尖峰：开关被击穿')] : [$t('续流二极管'), cfg.D ? (iD > 0.01 ? $t('导通', 'p3d') : $t('截止')) : $t('没有')]]));
       };
       return S;
     }
@@ -79,7 +79,7 @@
   M3D.story('bk', {
     title: '降压斩波是怎么一步步长出来的', wide: 1.55, softHud: true, cam: { r: 16, th: 0, ph: 0.62, target: [0, 0.5, 0.6] },
     steps: [
-      { t: '开关直接接负载：输出是方波', hard: VH + '<br>48 V 电源经开关直接接负载电阻。开关合上，负载两端 48 V；断开，0 V。平均值是 D·48 V，但负载实际上承受的是忽高忽低的方波。', soft: VS + '<br>水塔经阀门直接通到用户。阀门一开一关，用户那里的水压忽而 48、忽而 0。' },
+      { t: '开关直接接负载：输出是方波', hard: $t`${VH}<br>48 V 电源经开关直接接负载电阻。开关合上，负载两端 48 V；断开，0 V。平均值是 D·48 V，但负载实际上承受的是忽高忽低的方波。`, soft: $t`${VS}<br>水塔经阀门直接通到用户。阀门一开一关，用户那里的水压忽而 48、忽而 0。` },
       { t: '串一个电感：关断时有尖峰', hard: '想把电流"抹平"，就串一个电感。可是开关一断，电感电流没处去，开关后面的节点被拽到负几百伏（冲出刻度），开关被击穿：和第 0 章一样。', soft: '加一根长水管让流量平稳。可阀门一关，又是水锤。' },
       { t: '加续流二极管：电流连续', hard: '加一只续流二极管（阳极接地）。开关断开时，电感电流从地经二极管继续流，开关节点只降到约 0 V。电感电流变成在平均值附近起伏的三角波。负载电压 = R·i，已经比方波平滑多了，但还在起伏。', soft: '加一条带单向阀的旁路：主阀关上时，水柱从低处的水池里"吸"水继续流。流量变成轻轻起伏的三角形。' },
       { t: '加输出电容：输出变平', hard: '在负载两端并一个电容。电感电流的交流分量流进电容，直流分量流过负载，输出电压几乎是一条水平线：U<sub>a</sub> ≈ D·U<sub>e</sub>。看电容支路里的小球来回流动，而负载支路的小球匀速流动。', soft: '在用户前面加一个<b>水箱</b>。水量有起伏时由水箱吞吐，用户那里的水压就几乎不动了。' },
@@ -98,13 +98,13 @@
           o: [[1.0, -1.5, 4.5, -1.5], [2.2, -1.5, 2.2, -0.4], [4.5, -1.5, 4.5, -0.4]]
         },
         parts: [
-          { id: 'V', type: 'V', a: 'g', b: 'v', pa: [-5, 0], pb: [-5, 0], lbl: lbl('U<sub>e</sub> = 48 V', '水塔 48'), lo: [-0.8, 0] },
-          { id: 'S', type: 'S', a: 'v', b: 'x', pa: [-3.5, -1.5], pb: [-2, -1.5], lbl: lbl('开关 S', '阀门') },
-          { id: 'D', type: 'D', a: 'g', b: 'x', pa: [-1.2, 1.0], pb: [-1.2, -0.3], lbl: lbl('续流二极管', '单向阀'), lo: [-0.9, 0] },
-          { id: 'L', type: 'L', a: 'x', b: 'o', pa: [-0.6, -1.5], pb: [1.0, -1.5], lbl: lbl('电感 L', '长水管') },
+          { id: 'V', type: 'V', a: 'g', b: 'v', pa: [-5, 0], pb: [-5, 0], lbl: lbl('U<sub>e</sub> = 48 V', $t('水塔 48')), lo: [-0.8, 0] },
+          { id: 'S', type: 'S', a: 'v', b: 'x', pa: [-3.5, -1.5], pb: [-2, -1.5], lbl: lbl($t('开关 S'), $t('阀门')) },
+          { id: 'D', type: 'D', a: 'g', b: 'x', pa: [-1.2, 1.0], pb: [-1.2, -0.3], lbl: lbl($t('续流二极管'), $t('单向阀')), lo: [-0.9, 0] },
+          { id: 'L', type: 'L', a: 'x', b: 'o', pa: [-0.6, -1.5], pb: [1.0, -1.5], lbl: lbl($t('电感 L'), $t('长水管')) },
           { id: 'Wb', type: 'W', a: 'x', b: 'o', pa: [-0.6, -1.5], pb: [1.0, -1.5] },
-          { id: 'C', type: 'C', a: 'o', b: 'g', pa: [2.2, -0.4], pb: [2.2, 0.9], lbl: lbl('电容 C', '水箱'), lo: [0.8, 0] },
-          { id: 'R', type: 'R', a: 'o', b: 'g', pa: [4.5, -0.4], pb: [4.5, 0.9], lbl: lbl('负载 R', '用户'), lo: [0.8, 0] }
+          { id: 'C', type: 'C', a: 'o', b: 'g', pa: [2.2, -0.4], pb: [2.2, 0.9], lbl: lbl($t('电容 C'), $t('水箱')), lo: [0.8, 0] },
+          { id: 'R', type: 'R', a: 'o', b: 'g', pa: [4.5, -0.4], pb: [4.5, 0.9], lbl: lbl($t('负载 R'), $t('用户')), lo: [0.8, 0] }
         ],
         flows: [
           { id: 'src', pts: [[-1.2, 1.5, 'g'], [-5, 1.5, 'g'], [-5, 0, 'g'], [-5, 0, 'v'], [-5, -1.5, 'v'], [-3.5, -1.5, 'v'], [-2, -1.5, 'x'], [-1.2, -1.5, 'x']] },
@@ -150,7 +150,7 @@
         if (spike) hold = 1.2; hold = Math.max(0, hold - dt);
         const iL = cfg.L ? i : vo / R, iR = vo / R, iC = cfg.C ? iL - iR : 0, iS = on ? iL : (cfg.D ? 0 : iL), iD = !on && cfg.D ? iL : 0;
         B.set({ g: 0, v: Ue, x: vx, o: vo }, { src: iS / 12, dio: iD / 12, ind: iL / 12, cap: iC / 4, load: iR / 12, ret: iL / 12 }, { S: { on }, D: { on: iD > 0.01 } });
-        W.hud(rows([['开关', on ? '合上' : '断开'], ['占空比 D', D.toFixed(2)], ['输出 U<sub>a</sub>', vo.toFixed(1) + ' V', vo / 48], ['D·U<sub>e</sub>', (D * Ue).toFixed(1) + ' V'], ['电感电流', iL.toFixed(2) + ' A', iL / 12], hold > 0 ? ['⚠', '尖峰：开关被击穿'] : ['模式', !cfg.D ? '—' : dcm ? '断续' : '连续']]));
+        W.hud(rows([[$t('开关'), on ? $t('合上') : $t('断开')], [$t('占空比 D'), D.toFixed(2)], [$t('输出 U<sub>a</sub>'), vo.toFixed(1) + ' V', vo / 48], ['D·U<sub>e</sub>', (D * Ue).toFixed(1) + ' V'], [$t('电感电流'), iL.toFixed(2) + ' A', iL / 12], hold > 0 ? ['⚠', $t('尖峰：开关被击穿')] : [$t('模式'), !cfg.D ? '—' : dcm ? $t('断续') : $t('连续')]]));
       };
       return S;
     }
@@ -162,7 +162,7 @@
   M3D.story('rc', {
     title: '三相桥：上排选最高，下排选最低', wide: 1.55, softHud: true, cam: { r: 17.5, th: 0.1, ph: 0.68, target: [-0.5, 0.2, 0.3] },
     steps: [
-      { t: '三相电源：三根导线此起彼伏', hard: VH + '<br>左边三个电源从中性点 N（0 V）出发，把 L1、L2、L3 三根导线抬到各自的相电压：峰值 325 V，依次落后 120°（动画放慢到 4 秒一个周期）。看三根导线像活塞一样轮流升降。', soft: VS + '<br>三台水泵轮流加压，三根水管的压力此起彼伏，像三个活塞轮流顶起。' },
+      { t: '三相电源：三根导线此起彼伏', hard: $t`${VH}<br>左边三个电源从中性点 N（0 V）出发，把 L1、L2、L3 三根导线抬到各自的相电压：峰值 325 V，依次落后 120°（动画放慢到 4 秒一个周期）。看三根导线像活塞一样轮流升降。`, soft: $t`${VS}<br>三台水泵轮流加压，三根水管的压力此起彼伏，像三个活塞轮流顶起。` },
       { t: '上排三个二极管：总是最高的那相导通', hard: '每相接一只二极管到上面的直流母线（阳极接相线）。哪一相最高，哪只二极管就正偏导通（发绿光），把母线"顶"到和它一样高；其余两只被反偏。母线的高度就是三相电压的上包络。', soft: '三根水管各通过一个单向阀接到上面的总管。总管的压力总是等于三根里压力最高的那根，只有那根的单向阀是开着的（绿色）。' },
       { t: '下排三个二极管 + 负载：最高减最低', hard: '下排三只二极管接到下面的母线（阴极接相线），哪一相最低，哪只导通，把下母线拉到最低。接上负载（电感 + 电阻），直流电流从最高相经上管、负载、下管流回最低相。u<sub>d</sub> = 最高 − 最低，一个周期换 6 次班，平均 1.35·U<sub>L</sub> ≈ 540 V。', soft: '下面再接一排反向的单向阀，下总管总是等于最低的那根。用户（负载）接在上下两根总管之间，压差就是"最高减最低"。水从最高的那根流出去，从最低的那根流回来。' },
       { t: '换成晶闸管：控制角 α', ctl: [{ k: 'a', label: '控制角 α', min: 0, max: 85, step: 1, v: 40, fmt: v => v + '°' }],
@@ -176,7 +176,7 @@
       const parts = [], flows = [];
       for (let k = 0; k < 3; k++) {
         nodes['p' + k] = [[-6, zs[k], xs[k], zs[k]], [xs[k], zs[k] - 0.3, xs[k], zs[k] + 0.3]];
-        parts.push({ id: 'V' + k, type: 'V', a: 'N', b: 'p' + k, pa: [-6, zs[k]], pb: [-6, zs[k]], lbl: k === 1 ? lbl('三相电源', '三台水泵') : null, lo: [-1.2, 0] });
+        parts.push({ id: 'V' + k, type: 'V', a: 'N', b: 'p' + k, pa: [-6, zs[k]], pb: [-6, zs[k]], lbl: k === 1 ? lbl($t('三相电源'), $t('三台水泵')) : null, lo: [-1.2, 0] });
         ['D', 'T'].forEach(ty => {
           parts.push({ id: ty + 'u' + k, type: ty, a: 'p' + k, b: 'dp', pa: [xs[k], zs[k] - 0.3], pb: [xs[k], -2.4] });
           parts.push({ id: ty + 'l' + k, type: ty, a: 'dn', b: 'p' + k, pa: [xs[k], 2.4], pb: [xs[k], zs[k] + 0.3] });
@@ -188,9 +188,9 @@
       flows.push({ id: 'n01', pts: [[-6, 0, 'N'], [-6, -0.9, 'N']] }, { id: 'n21', pts: [[-6, 0, 'N'], [-6, 0.9, 'N']] });
       [0, 1].forEach(s => { flows.push({ id: 'bp' + s, pts: [[xs[s], -2.4, 'dp'], [xs[s + 1], -2.4, 'dp']] }); flows.push({ id: 'bn' + s, pts: [[xs[s + 1], 2.4, 'dn'], [xs[s], 2.4, 'dn']] }); });
       flows.push({ id: 'load', pts: [[xs[2], -2.4, 'dp'], [xL, -2.4, 'dp'], [xL, -1.5, 'dp'], [xL, -0.3, 'lm'], [xL, 0.2, 'lm'], [xL, 1.5, 'dn'], [xL, 2.4, 'dn'], [xs[2], 2.4, 'dn']] });
-      parts.push({ id: 'Lf', type: 'L', a: 'dp', b: 'lm', pa: [xL, -1.5], pb: [xL, -0.3], lbl: lbl('平波电感', '长水管'), lo: [1.0, 0] });
-      parts.push({ id: 'Rl', type: 'R', a: 'lm', b: 'dn', pa: [xL, 0.2], pb: [xL, 1.5], lbl: lbl('负载电阻', '用户'), lo: [1.0, 0] });
-      parts.push({ id: 'Mo', type: 'M', a: 'lm', b: 'dn', pa: [xL, 0.2], pb: [xL, 1.5], lbl: lbl('直流电机（被拖动）', '下游水泵'), lo: [1.2, 0] });
+      parts.push({ id: 'Lf', type: 'L', a: 'dp', b: 'lm', pa: [xL, -1.5], pb: [xL, -0.3], lbl: lbl($t('平波电感'), $t('长水管')), lo: [1.0, 0] });
+      parts.push({ id: 'Rl', type: 'R', a: 'lm', b: 'dn', pa: [xL, 0.2], pb: [xL, 1.5], lbl: lbl($t('负载电阻'), $t('用户')), lo: [1.0, 0] });
+      parts.push({ id: 'Mo', type: 'M', a: 'lm', b: 'dn', pa: [xL, 0.2], pb: [xL, 1.5], lbl: lbl($t('直流电机（被拖动）'), $t('下游水泵')), lo: [1.2, 0] });
       const B = M3D.board(W, { hs: 3.6 / 565, hMax: 4.2, Vref: 400, box: [-6.5, 6, -2.8, 2.8], per: 1.2, nodes, parts, flows,
         nodeLabels: [{ n: 'dp', h: '上母线', s: '上总管', at: [1.1, -2.75] }, { n: 'dn', h: '下母线', s: '下总管', at: [1.1, 2.75] }] });
       const S = {}; let st = 0, th = 0, ud = [], prev = { u: -1, l: -1 }, flash = {};
@@ -203,7 +203,7 @@
         if (k >= 1) list = list.concat(['dp', dev + 'u0', dev + 'u1', dev + 'u2']);
         if (k >= 2) list = list.concat(['dn', 'lm', dev + 'l0', dev + 'l1', dev + 'l2', 'Lf', k === 4 ? 'Mo' : 'Rl', 'u0', 'u1', 'u2', 'l0', 'l1', 'l2', 'bp0', 'bp1', 'bn0', 'bn1', 'load']);
         B.show(list); B.labels();
-        W.label('N', lbl('中性点 N（0 V）', '水平面'), [-6.6, 0.1, 1.2], 'dim');
+        W.label('N', lbl($t('中性点 N（0 V）'), $t('水平面')), [-6.6, 0.1, 1.2], 'dim');
         ['L1', 'L2', 'L3'].forEach((n, j) => W.label('ph' + j, n, [-4.8, 0, zs[j]], 'ph' + j));
       };
       S.update = (dt, P) => {
@@ -231,8 +231,8 @@
         B.set(V, I, Sx);
         ud.push(vdp - vdn); if (ud.length > 240) ud.shift();
         const avg = ud.reduce((s, x) => s + x, 0) / ud.length;
-        const r = [['α', (a * 180 / PI).toFixed(0) + '°'], ['上母线', vdp.toFixed(0) + ' V'], ['下母线', st >= 2 ? vdn.toFixed(0) + ' V' : '—']];
-        if (st >= 2) r.push(['u<sub>d</sub> 瞬时', (vdp - vdn).toFixed(0) + ' V', Math.abs(vdp - vdn) / 565], ['U<sub>d</sub> 理论平均', Uavg.toFixed(0) + ' V'], ['功率方向', Uavg >= 0 ? '电网 → 负载' : '电机 → 电网']);
+        const r = [['α', (a * 180 / PI).toFixed(0) + '°'], [$t('上母线'), vdp.toFixed(0) + ' V'], [$t('下母线'), st >= 2 ? vdn.toFixed(0) + ' V' : '—']];
+        if (st >= 2) r.push([$t('u<sub>d</sub> 瞬时'), (vdp - vdn).toFixed(0) + ' V', Math.abs(vdp - vdn) / 565], [$t('U<sub>d</sub> 理论平均'), Uavg.toFixed(0) + ' V'], [$t('功率方向'), Uavg >= 0 ? $t('电网 → 负载') : $t('电机 → 电网')]);
         W.hud(rows(r));
       };
       return S;
@@ -245,7 +245,7 @@
   M3D.story('iv', {
     title: '逆变器：用开关"画"出三相交流', wide: 1.55, softHud: true, cam: { r: 20, th: 0.05, ph: 0.66, target: [0, 0.3, 0.3] },
     steps: [
-      { t: '一个桥臂：要么接正极，要么接负极', hard: VH + '<br>直流母线：上面 +280 V、下面 −280 V（以中点为 0）。一个桥臂上下两个开关轮流导通（绝不同时），输出点要么被抬到 +280 V，要么被拉到 −280 V，没有中间状态。', soft: VS + '<br>高位水塔 +280、低位水池 −280。一个三通阀让出水口要么接水塔、要么接水池，压力只有这两种。' },
+      { t: '一个桥臂：要么接正极，要么接负极', hard: $t`${VH}<br>直流母线：上面 +280 V、下面 −280 V（以中点为 0）。一个桥臂上下两个开关轮流导通（绝不同时），输出点要么被抬到 +280 V，要么被拉到 −280 V，没有中间状态。`, soft: $t`${VS}<br>高位水塔 +280、低位水池 −280。一个三通阀让出水口要么接水塔、要么接水池，压力只有这两种。` },
       { t: 'PWM：让平均值沿正弦走', ctl: [{ k: 'm', label: '调制比 m', min: 0, max: 1, step: 0.05, v: 0.8, fmt: v => v.toFixed(2) }],
         hard: '开关不再五五开，而是按正弦调节占空比：正弦为正时上管导通得更久。输出点仍然只在 ±280 V 之间跳，但绿色圆环（一个开关周期内的平均值）沿着一条正弦缓慢升降，幅值 m·U<sub>d</sub>/2。', soft: '三通阀接水塔的时间比例按正弦慢慢变：阀后压力还是只有两种，但"平均压力"（绿色圆环）沿着正弦起伏。' },
       { t: '三个桥臂 + 电机绕组：电流接近正弦', ctl: [{ k: 'm', label: '调制比 m', min: 0, max: 1, step: 0.05, v: 0.8, fmt: v => v.toFixed(2) }],
@@ -256,13 +256,13 @@
     build(W) {
       const Ud = 560, xs = [-3.2, -1.2, 0.8], zs = [-0.9, 0, 0.9], xm = 3.2, xst = 5.2;
       const nodes = { P: [[-5.6, -1.0, -5.6, -2.4], [-5.6, -2.4, xs[2], -2.4]], Z: [[-5.6, -1.0, -5.6, 1.0]], Q: [[-5.6, 1.0, -5.6, 2.4], [-5.6, 2.4, xs[2], 2.4]], st: [[xst, -0.8, xst, 0.8]] };
-      const parts = [{ id: 'VP', type: 'V', a: 'Z', b: 'P', pa: [-5.6, -1.0], pb: [-5.6, -1.0], lbl: lbl('U<sub>d</sub>/2', '水塔'), lo: [-0.9, 0] }, { id: 'VQ', type: 'V', a: 'Q', b: 'Z', pa: [-5.6, 1.0], pb: [-5.6, 1.0], lbl: lbl('U<sub>d</sub>/2', '水池'), lo: [-0.9, 0] }];
+      const parts = [{ id: 'VP', type: 'V', a: 'Z', b: 'P', pa: [-5.6, -1.0], pb: [-5.6, -1.0], lbl: lbl('U<sub>d</sub>/2', $t('水塔')), lo: [-0.9, 0] }, { id: 'VQ', type: 'V', a: 'Q', b: 'Z', pa: [-5.6, 1.0], pb: [-5.6, 1.0], lbl: lbl('U<sub>d</sub>/2', $t('水池')), lo: [-0.9, 0] }];
       const flows = [];
       for (let k = 0; k < 3; k++) {
         nodes['o' + k] = [[xs[k], zs[k] - 0.3, xs[k], zs[k] + 0.3], [xs[k], zs[k], xm, zs[k]]];
         parts.push({ id: 'Su' + k, type: 'S', a: 'P', b: 'o' + k, pa: [xs[k], -2.4], pb: [xs[k], zs[k] - 0.3] });
         parts.push({ id: 'Sl' + k, type: 'S', a: 'o' + k, b: 'Q', pa: [xs[k], zs[k] + 0.3], pb: [xs[k], 2.4] });
-        parts.push({ id: 'Lw' + k, type: 'L', a: 'o' + k, b: 'st', pa: [xm, zs[k]], pb: [xst, zs[k]], lbl: k === 1 ? lbl('电机绕组（R + L）', '电机的长水管') : null, lo: [0, -0.5] });
+        parts.push({ id: 'Lw' + k, type: 'L', a: 'o' + k, b: 'st', pa: [xm, zs[k]], pb: [xst, zs[k]], lbl: k === 1 ? lbl($t('电机绕组（R + L）'), $t('电机的长水管')) : null, lo: [0, -0.5] });
         flows.push({ id: 'su' + k, pts: [[xs[k], -2.4, 'P'], [xs[k], zs[k] - 0.3, 'o' + k], [xs[k], zs[k], 'o' + k]] });
         flows.push({ id: 'sl' + k, pts: [[xs[k], 2.4, 'Q'], [xs[k], zs[k] + 0.3, 'o' + k], [xs[k], zs[k], 'o' + k]] });
         flows.push({ id: 'w' + k, pts: [[xs[k], zs[k], 'o' + k], [xm, zs[k], 'o' + k], [xst, zs[k], 'st']] });
@@ -280,7 +280,7 @@
         if (k >= 2) { list.push('st'); [0, 1, 2].forEach(j => list.push('Lw' + j, 'w' + j, 'su' + j, 'sl' + j)); }
         B.show(list); B.labels();
         ring.visible = k >= 1;
-        W.label('P', lbl('+U<sub>d</sub>/2 = +280 V', '水塔 +280'), [-4.0, 3.6, -2.6], 'red'); W.label('Q', lbl('−U<sub>d</sub>/2 = −280 V', '水池 −280'), [-4.0, -3.2, 2.6], 'blue');
+        W.label('P', lbl('+U<sub>d</sub>/2 = +280 V', $t('水塔 +280')), [-4.0, 3.6, -2.6], 'red'); W.label('Q', lbl('−U<sub>d</sub>/2 = −280 V', $t('水池 −280')), [-4.0, -3.2, 2.6], 'blue');
       };
       S.update = (dt, P) => {
         const slow = st === 3 ? 6 : 1; t += dt / slow;
@@ -302,8 +302,8 @@
         B.set(V, I, Sx);
         const avg = (m * Math.sin(th)) * Ud / 2;
         ring.position.set(xs[0] + 0.55, Math.max(-4.2, Math.min(4.2, avg * 3.4 / 280)), zs[0]);
-        const r = [['开关状态 (a b c)', st >= 2 ? sw.join(' ') : String(sw[0])], ['输出 a', vo[0].toFixed(0) + ' V'], ['a 的平均值（绿环）', st >= 1 ? avg.toFixed(0) + ' V' : '—']];
-        if (st >= 2) { const zero = sw[0] === sw[1] && sw[1] === sw[2]; r.push(['线电压 u<sub>ab</sub>', (vo[0] - vo[1]).toFixed(0) + ' V'], ['星点电压', vst.toFixed(0) + ' V'], ['i<sub>a</sub>', ii[0].toFixed(1) + ' A', Math.abs(ii[0]) / 45], ['矢量', zero ? '零矢量' : '有效矢量']); }
+        const r = [[$t('开关状态 (a b c)'), st >= 2 ? sw.join(' ') : String(sw[0])], [$t('输出 a'), vo[0].toFixed(0) + ' V'], [$t('a 的平均值（绿环）'), st >= 1 ? avg.toFixed(0) + ' V' : '—']];
+        if (st >= 2) { const zero = sw[0] === sw[1] && sw[1] === sw[2]; r.push([$t('线电压 u<sub>ab</sub>'), (vo[0] - vo[1]).toFixed(0) + ' V'], [$t('星点电压'), vst.toFixed(0) + ' V'], ['i<sub>a</sub>', ii[0].toFixed(1) + ' A', Math.abs(ii[0]) / 45], [$t('矢量'), zero ? $t('零矢量') : $t('有效矢量')]); }
         W.hud(rows(r));
       };
       return S;

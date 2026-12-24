@@ -75,7 +75,7 @@ App.def('lab', root => {
   const sch = document.getElementById('labSch');
   const sw = (id, x, y, lbl) => `<g id="sw${id}"><rect x="${x - 15}" y="${y - 22}" width="30" height="44" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">T${lbl}</text></g>
     <g id="dd${id}"><path d="M${x + 21} ${y + 10} h18 l-9 -16 z M${x + 21} ${y - 6} h18" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="${x + 46}" y="${y}" font-size="12" fill="var(--mut)">D${lbl}</text><path d="M${x + 30} ${y - 22} v-6 M${x + 30} ${y + 10} v12" stroke="var(--ink)" stroke-width="2"/></g>`;
-  sch.innerHTML = `<svg viewBox="0 0 600 380" role="img" aria-label="H 桥电路图，显示导通器件和电流路径">
+  sch.innerHTML = $t`<svg viewBox="0 0 600 380" role="img" aria-label="H 桥电路图，显示导通器件和电流路径">
     <path d="M40 50 H500 M40 330 H500 M300 50 V168 M300 212 V330 M500 50 V168 M500 212 V330 M300 190 H374 M426 190 H500" stroke="var(--ink)" stroke-width="2" fill="none"/>
     <path d="M300 168 V212 M500 168 V212" stroke="var(--ink)" stroke-width="2"/>
     <path id="lpath" d="" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 12" opacity=".9"/>
@@ -103,13 +103,13 @@ App.def('lab', root => {
   function drawSch(state) {
     ['sw1', 'sw2', 'sw3', 'sw4', 'dd1', 'dd2', 'dd3', 'dd4'].forEach(id => sch.querySelectorAll('#' + id + ' rect, #' + id + ' path').forEach(e => { e.setAttribute('stroke', 'var(--ink)'); e.setAttribute('stroke-width', 2); }));
     let txt = '';
-    if (Math.abs(S.i) < 0.3) { lpath.setAttribute('d', ''); txt = S.trip ? '桥臂已封锁' : '电流约为零'; }
+    if (Math.abs(S.i) < 0.3) { lpath.setAttribute('d', ''); txt = S.trip ? $t('桥臂已封锁') : $t('电流约为零'); }
     else {
       const key = (S.i > 0 ? 'p' : 'n') + state;
       lpath.setAttribute('d', 'M' + paths[key].map(p => p.join(' ')).join(' L'));
       devs[key].forEach(id => sch.querySelectorAll('#' + id + ' rect, #' + id + ' path').forEach(e => { e.setAttribute('stroke', 'var(--red)'); e.setAttribute('stroke-width', 3.5); }));
       const back = key === 'p-' || key === 'n+';
-      txt = (state === '+' ? '状态 +U' : '状态 −U') + '：' + devs[key].map(s => (s[0] === 's' ? 'T' : 'D') + s.slice(2)).join('、') + ' 导通，' + (back ? '能量流回母线' : '母线向电机供能');
+      txt = $t`${(state === '+' ? $t('状态 +U') : $t('状态 −U'))}：${devs[key].map(s => (s[0] === 's' ? 'T' : 'D') + s.slice(2)).join($t('、'))} 导通，${back ? $t('能量流回母线') : $t('母线向电机供能')}`;
     }
     sch.querySelector('#stTxt').textContent = txt;
     sch.querySelector('#vdTxt').textContent = 'Ud = ' + S.Vd.toFixed(0) + ' V';
@@ -138,7 +138,7 @@ App.def('lab', root => {
     }
     F.clip(); U.path(ctx, F, uP, U.SC.y1, 2); U.path(ctx, F, iP, U.SC.y2, 2.2);
     U.path(ctx, F, [[0, S.ueff / 100], [per * T, S.ueff / 100]], U.SC.y1, 1.2, [4, 5]); F.unclip();
-    document.getElementById('labScopeInfo').textContent = `100 V/div · ${iDiv} A/div · ${U.eng(per * T / 10, 's')}/div · 纹波 ΔI ≈ ${dI.toFixed(1)} A`;
+    document.getElementById('labScopeInfo').textContent = $t`100 V/div · ${iDiv} A/div · ${U.eng(per * T / 10, 's')}/div · 纹波 ΔI ≈ ${dI.toFixed(1)} A`;
   });
 
   /* ---------- n–M plane ---------- */
@@ -148,7 +148,7 @@ App.def('lab', root => {
     const F = U.frame(ctx, box, { xr: [-45, 45], yr: [-1800, 1800], nx: 6, ny: 6, axes0: true, xlabel: 'M / N·m', ylabel: 'n / (r/min)' });
     const C = U.C;
     ctx.save(); ctx.font = '600 13px ' + U.FONT; ctx.lineWidth = 4; ctx.strokeStyle = C.bg; ctx.fillStyle = C.mut; ctx.textBaseline = 'middle';
-    [['I 正向电动', 1, 1], ['II 正向制动', -1, 1], ['III 反向电动', -1, -1], ['IV 反向制动', 1, -1]].forEach(q => { ctx.textAlign = q[1] > 0 ? 'right' : 'left'; const x = F.X(q[1] * 43), y = F.Y(q[2] * 1350); ctx.strokeText(q[0], x, y); ctx.fillText(q[0], x, y); });
+    [[$t('I 正向电动'), 1, 1], [$t('II 正向制动'), -1, 1], [$t('III 反向电动'), -1, -1], [$t('IV 反向制动'), 1, -1]].forEach(q => { ctx.textAlign = q[1] > 0 ? 'right' : 'left'; const x = F.X(q[1] * 43), y = F.Y(q[2] * 1350); ctx.strokeText(q[0], x, y); ctx.fillText(q[0], x, y); });
     ctx.restore();
     F.clip();
     if (lim) { U.vline(ctx, F, k * Imax, C.line, [5, 5]); U.vline(ctx, F, -k * Imax, C.line, [5, 5]); }
@@ -174,7 +174,7 @@ App.def('lab', root => {
     ];
     rows.forEach((rw, j) => {
       const box = { x: 46, y: 6 + j * H, w: o.w - 56, h: H - 14 };
-      const F = U.frame(ctx, box, { xr: [-1.5, 0], yr: rw.r, yticks: rw.t, xticks: [-1.5, -1, -0.5, 0], noxlab: j < 2, axes0: true, ylabel: rw.l.replace('_A', 'A').replace('_d', 'd') });
+      const F = U.frame(ctx, box, { xr: [-1.5, 0], yr: rw.r, yticks: rw.t, xticks: [-1.5, -1, -0.5, 0], noxlab: j < 2, axes0: true, ylabel: rw.l });
       F.clip(); U.path(ctx, F, hist.map(p => [p[0] - simT, Math.max(rw.r[0] - 10, Math.min(rw.r[1] + 10, p[rw.k]))]), rw.c, 2); F.unclip();
     });
     U.text(ctx, 't / s', o.w - 10, o.h - 4, C.mut, 'right', 12, 400, 'bottom');
@@ -194,21 +194,21 @@ App.def('lab', root => {
       { v: U.f(S.Vd, 0), l: '母线电压 Ud / V', cls: S.Vd > 270 ? 'hot' : '' },
       { v: U.f(S.peak, 0), l: '峰值电流 / A', cls: S.peak > 2 * IN + 1 ? 'hot' : '' }
     ]);
-    const qs = Math.abs(n) < 5 && Math.abs(M) < 0.5 ? ['停止', 'mid'] : n >= 0 ? (M >= 0 ? ['第 I 象限 · 正向电动', ''] : ['第 II 象限 · 正向制动', 'bad']) : (M <= 0 ? ['第 III 象限 · 反向电动', ''] : ['第 IV 象限 · 反向制动', 'bad']);
+    const qs = Math.abs(n) < 5 && Math.abs(M) < 0.5 ? [$t('停止'), 'mid'] : n >= 0 ? (M >= 0 ? [$t('第 I 象限 · 正向电动'), ''] : [$t('第 II 象限 · 正向制动'), 'bad']) : (M <= 0 ? [$t('第 III 象限 · 反向电动'), ''] : [$t('第 IV 象限 · 反向制动'), 'bad']);
     let b = `<span class="badge ${qs[1]}">${qs[0]}</span>`;
-    if (S.limiting) b += ' <span class="badge mid">限流中</span>';
-    if (S.chop) b += ' <span class="badge bad">制动电阻工作</span>';
-    if (S.trip) b += ' <span class="badge bad">母线过压跳闸</span> <button type="button" id="labReset" class="badge" style="border:0;cursor:pointer;min-height:36px">复位</button>';
+    if (S.limiting) b += $t(' <span class="badge mid">限流中</span>');
+    if (S.chop) b += $t(' <span class="badge bad">制动电阻工作</span>');
+    if (S.trip) b += $t(' <span class="badge bad">母线过压跳闸</span> <button type="button" id="labReset" class="badge" style="border:0;cursor:pointer;min-height:36px">复位</button>');
     bEl.innerHTML = b;
     const rb = document.getElementById('labReset'); if (rb) rb.onclick = () => { S.trip = false; S.Vd = Vsrc; };
     let t;
-    if (S.trip) t = '没有制动电阻时，回馈的能量只能充进母线电容。二极管整流电源不能把能量送回电网，电压一路升高，变频器只好封锁桥臂保护自己（Überspannungsabschaltung）。电机此后自由滑行。';
-    else if (S.chop) t = '母线电压超过 275 V，制动斩波器接通，把电机回馈的能量烧在制动电阻上。如果电源换成可回馈电网的有源整流，这部分能量就能送回电网。';
-    else if (!lim && S.peak > 2 * IN + 1) t = `不限流直接加满电压：起动瞬间反电动势为零，电流只受电枢电阻和电感限制，峰值达到 ${S.peak.toFixed(0)} A，是额定电流的 ${(S.peak / IN).toFixed(0)} 倍。实际驱动器一定会限流。`;
-    else if (qs[0].includes('IV')) t = '电机在反转，但转矩方向是正的：电机在"拉住"重物慢慢下放，相当于发电机。平均电压 ū 和电流 i 反号，功率 ū·i 为负，能量流回母线。';
-    else if (qs[0].includes('II') && !qs[0].includes('III')) t = '平均电压低于反电动势 E，电流反向，电机变成发电机，转矩方向与转速相反，电机在减速。动能变成电能回到母线。';
-    else if (S.limiting) t = '限流把电流钉在 ±30 A，所以转矩恒定，转速按直线上升或下降。加速时间 ≈ J·Δω / (M − M_L)，拖大 J 试试。';
-    else t = '稳态时电机特性（红）和负载特性（黑）在工作点相交。占空比 D = 0.5 时平均电压为零，D &gt; 0.5 为正、D &lt; 0.5 为负：H 桥用一个 D 就能覆盖四个象限。';
+    if (S.trip) t = $t('没有制动电阻时，回馈的能量只能充进母线电容。二极管整流电源不能把能量送回电网，电压一路升高，变频器只好封锁桥臂保护自己（Überspannungsabschaltung）。电机此后自由滑行。');
+    else if (S.chop) t = $t('母线电压超过 275 V，制动斩波器接通，把电机回馈的能量烧在制动电阻上。如果电源换成可回馈电网的有源整流，这部分能量就能送回电网。');
+    else if (!lim && S.peak > 2 * IN + 1) t = $t`不限流直接加满电压：起动瞬间反电动势为零，电流只受电枢电阻和电感限制，峰值达到 ${S.peak.toFixed(0)} A，是额定电流的 ${(S.peak / IN).toFixed(0)} 倍。实际驱动器一定会限流。`;
+    else if (qs[0].includes('IV')) t = $t('电机在反转，但转矩方向是正的：电机在"拉住"重物慢慢下放，相当于发电机。平均电压 ū 和电流 i 反号，功率 ū·i 为负，能量流回母线。');
+    else if (qs[0].includes('II') && !qs[0].includes('III')) t = $t('平均电压低于反电动势 E，电流反向，电机变成发电机，转矩方向与转速相反，电机在减速。动能变成电能回到母线。');
+    else if (S.limiting) t = $t('限流把电流钉在 ±30 A，所以转矩恒定，转速按直线上升或下降。加速时间 ≈ J·Δω / (M − M_L)，拖大 J 试试。');
+    else t = $t('稳态时电机特性（红）和负载特性（黑）在工作点相交。占空比 D = 0.5 时平均电压为零，D &gt; 0.5 为正、D &lt; 0.5 为负：H 桥用一个 D 就能覆盖四个象限。');
     tk.innerHTML = t;
   }
 

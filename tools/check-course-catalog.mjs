@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const langs = ['zh', 'en', 'de'];
-const tones = new Set(['blue', 'red', 'gold', 'ink']);
+const tones = new Set(['blue', 'red', 'gold', 'ink', 'teal', 'violet']);
 const statuses = new Set(['live', 'planned']);
 const args = process.argv.slice(2);
 if (args[0] === '--help' || args[0] === '-h') {

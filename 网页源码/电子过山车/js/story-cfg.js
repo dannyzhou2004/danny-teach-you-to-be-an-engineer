@@ -16,7 +16,7 @@
       let a = 1e9, b = -1e9, c = 1e9, d = -1e9, corr = 0; S.forEach(s => { a = Math.min(a, s[1]); b = Math.max(b, s[1]); c = Math.min(c, s[2]); d = Math.max(d, s[2]); corr += s[1] * s[2]; });
       const ui = (b - a) / 2, uo = (d - c) / 2; return { ui, uo, au: Math.sign(corr) * uo / Math.max(1e-9, ui), share: ui / P.A, aus: Math.sign(corr) * uo / P.A };
     }
-    const mtxt = () => { const m = meas(); return m ? `u_i / u_s = <b>${(m.share * 100).toFixed(0)}%</b>（信号进去了多少）· A_u = u_o/u_i ≈ <b>${m.au.toFixed(m.au > -2 && m.au < 2 ? 2 : 0)}</b> · 从信号源算起 u_o/u_s ≈ <b>${m.aus.toFixed(Math.abs(m.aus) < 2 ? 2 : 0)}</b>` : '正在测量…'; };
+    const mtxt = () => { const m = meas(); return m ? $t`u_i / u_s = <b>${(m.share * 100).toFixed(0)}%</b>（信号进去了多少）· A_u = u_o/u_i ≈ <b>${m.au.toFixed(m.au > -2 && m.au < 2 ? 2 : 0)}</b> · 从信号源算起 u_o/u_s ≈ <b>${m.aus.toFixed(Math.abs(m.aus) < 2 ? 2 : 0)}</b>` : $t('正在测量…'); };
     const LBL = () => W.labelIds();
     const S = [];
 
@@ -47,7 +47,7 @@
       next: '还有一个短板：负载很重的时候呢？',
       hard: 'u_i/u_s = R_i/(R_s + R_i)。共射 R_i ≈ R_b1 ∥ R_b2 ∥ r_be。<br>怎么来的：信号源内阻和输入电阻串联分压，R_i 分到的那一份才进了电路；从基极看进去有三条到地的路（两只偏置电阻和 r_be，C_e 让发射极交流接地），所以三者并联。',
       labels: LBL(), enter() { setup({ view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2 && !this.done) { this.done = true; P.Rs = 20e3; sync(); } W.info = `信号源内阻 R_s = <b>${fr(P.Rs)}</b><br>` + mtxt(); }
+      tick(t) { if (t > 2 && !this.done) { this.done = true; P.Rs = 20e3; sync(); } W.info = $t`信号源内阻 R_s = <b>${fr(P.Rs)}</b><br>${mtxt()}`; }
     });
     S.push({
       sec: 'A 共射的短板', title: '短板二：负载很重时，输出被拉垮', cam: cams.scope,
@@ -62,7 +62,7 @@
       next: '能不能换个接法，专治这两个毛病？',
       hard: 'A_u = −β(R_C ∥ R_L)/r_be；R_o ≈ R_C。<br>怎么来的：集电极对信号是一个受控电流源 β·i_b（自身电阻极大），从输出端往回看只剩 R_C；这股电流同时流过 R_C 和 R_L 两条路，所以乘的是两者的并联。',
       labels: LBL(), enter() { setup({ view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2 && !this.done) { this.done = true; P.RL = 100; sync(); } W.info = `负载 R_L = <b>${fr(P.RL)}</b><br>` + mtxt(); }
+      tick(t) { if (t > 2 && !this.done) { this.done = true; P.RL = 100; sync(); } W.info = $t`负载 R_L = <b>${fr(P.RL)}</b><br>${mtxt()}`; }
     });
 
     S.push({
@@ -78,7 +78,7 @@
       one: '共集（射极跟随器）：基极进、发射极出，A_u ≈ 1，同相。', oneS: '出口水位跟着控制口走。',
       next: '电压没放大，它到底有什么用？',
       labels: LBL(), enter() { setup({ view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2 && !this.done) { this.done = true; P.cfg = 'cc'; P.isNew = 'C2E'; sync(); } W.info = (this.done ? '已改成共集 · ' : '共射 · ') + mtxt(); }
+      tick(t) { if (t > 2 && !this.done) { this.done = true; P.cfg = 'cc'; P.isNew = 'C2E'; sync(); } W.info = (this.done ? $t('已改成共集 · ') : $t('共射 · ')) + mtxt(); }
     });
     S.push({
       sec: 'B 共集', title: '共集的本事：带得动重负载', cam: cams.scope,
@@ -91,7 +91,7 @@
       next: '另一个短板（信号源没力气）呢？',
       hard: 'R_o = R_e ∥ [(r_be + R_s′)/(1+β)]，这里约 15 Ω。<br>怎么来的：基极一侧的电阻（r_be 加上信号源内阻与偏置电阻的并联 R_s′）上流的是基极电流，折到发射极这一侧要除以 (1+β)；它和 R_e 是从发射极到地的两条路，所以并联。',
       labels: LBL(), enter() { setup({ P: { RL: 100 }, view: { scope: 1 } }); this.done = false; this.rows = {}; },
-      tick(t) { const m = meas(); if (m && t > 2 && !this.done) { this.rows.ce = m.au; this.done = true; P.cfg = 'cc'; sync(); } if (this.done && m && t > 5) this.rows.cc = m.au; W.info = `负载 100 Ω · 共射 A_u ≈ <b>${this.rows.ce ? this.rows.ce.toFixed(1) : '…'}</b> · 共集 A_u ≈ <b>${this.rows.cc ? this.rows.cc.toFixed(2) : '…'}</b>`; }
+      tick(t) { const m = meas(); if (m && t > 2 && !this.done) { this.rows.ce = m.au; this.done = true; P.cfg = 'cc'; sync(); } if (this.done && m && t > 5) this.rows.cc = m.au; W.info = $t`负载 100 Ω · 共射 A_u ≈ <b>${this.rows.ce ? this.rows.ce.toFixed(1) : '…'}</b> · 共集 A_u ≈ <b>${this.rows.cc ? this.rows.cc.toFixed(2) : '…'}</b>`; }
     });
     S.push({
       sec: 'B 共集', title: '共集的本事：不费信号源的力气', cam: cams.scope,
@@ -121,7 +121,7 @@
       one: '共基：发射极进、集电极出，A_u 大且同相。', oneS: '从出口推进来，集电极同向大晃。',
       next: '那它的毛病是什么？用在哪？',
       labels: LBL(), enter() { setup({ view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2 && !this.done) { this.done = true; P.cfg = 'cb'; P.isNew = 'CB'; sync(); } W.info = (this.done ? '共基 · ' : '共射 · ') + mtxt(); }
+      tick(t) { if (t > 2 && !this.done) { this.done = true; P.cfg = 'cb'; P.isNew = 'CB'; sync(); } W.info = (this.done ? $t('共基 · ') : $t('共射 · ')) + mtxt(); }
     });
     S.push({
       sec: 'C 共基', title: '共基的脾气：输入电阻极小，高频最好', cam: cams.scope,

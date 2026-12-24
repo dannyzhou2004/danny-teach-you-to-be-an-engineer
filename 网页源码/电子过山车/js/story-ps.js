@@ -11,8 +11,8 @@
     function sync(force) { const k = [P.mode, P.C, P.RL, P.fault].join(); if (k === key && !force) return; key = k; L.apply(net); W.scope = []; W.scopeDirty = true; st = null; }
     function setup(o) { Object.assign(P, DEF, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); key = ''; sync(true); W.restart(); W.info = ''; W.timeScale = 1; }
     /* 输出的平均值、最小、最大（滑动约 2 个周期） */
-    function stats() { const S = W.recent(1.15); if (!S) return '正在测量…'; let mn = 1e9, mx = -1e9, av = 0; S.forEach(x => { mn = Math.min(mn, x[2]); mx = Math.max(mx, x[2]); av += x[2]; }); return `U_O 平均 ≈ <b>${(av / S.length).toFixed(2)} V</b> · 波动（纹波）≈ <b>${(mx - mn).toFixed(2)} V</b>`; }   // 最近约 1 个周期
-    const dI = () => ['D1', 'D2', 'D3', 'D4'].filter(k => net.by[k].i > 5e-3).map(k => k.replace('D', 'D_')).join('、') || '都不导通';
+    function stats() { const S = W.recent(1.15); if (!S) return $t('正在测量…'); let mn = 1e9, mx = -1e9, av = 0; S.forEach(x => { mn = Math.min(mn, x[2]); mx = Math.max(mx, x[2]); av += x[2]; }); return $t`U_O 平均 ≈ <b>${(av / S.length).toFixed(2)} V</b> · 波动（纹波）≈ <b>${(mx - mn).toFixed(2)} V</b>`; }   // 最近约 1 个周期
+    const dI = () => ['D1', 'D2', 'D3', 'D4'].filter(k => net.by[k].i > 5e-3).map(k => k.replace('D', 'D_')).join($t('、')) || $t('都不导通');
     const LBL = () => W.labelIds();
     const S = [];
 
@@ -28,7 +28,7 @@
       note: '变压器（两组线圈靠磁场传递能量）这里没画出来，只画了它的次级输出 u_2。',
       mis: '"变压器能把交流变成直流"——不能。变压器只改变交流电压的大小，出来的还是交流；变成直流要靠后面的整流。',
       noteS: '水路里“来回推”的水，平均下来哪儿也没去；可交流电照样能让电阻发热、送出能量。',
-      labels: LBL(), enter() { setup({ view: { scope: 1 } }); }, tick() { W.info = `u_2 = <b>${fV(net.v('a') - net.v('b'))}</b> · 负载上 U_O = <b>${fV(net.v('out'))}</b>`; }
+      labels: LBL(), enter() { setup({ view: { scope: 1 } }); }, tick() { W.info = $t`u_2 = <b>${fV(net.v('a') - net.v('b'))}</b> · 负载上 U_O = <b>${fV(net.v('out'))}</b>`; }
     });
     S.push({
       sec: 'A 整流', title: '半波整流：一个二极管，只放正半周', cam: cams.scope,
@@ -42,7 +42,7 @@
       noteS: '单向阀好像一推就开；真实二极管要先克服约 0.7 V 的门槛，所以“鼓包”的顶比 u_2 的峰值低一截。',
       one: '半波整流：U_O(AV) ≈ 0.45 U_2，负半周被浪费。', oneS: '单向阀：只放一半过去。',
       next: '能不能把负半周也"翻"过来用？',
-      labels: LBL(), enter() { setup({ P: { mode: 'hw', isNew: 'D1' }, view: { scope: 1 } }); }, tick(t) { W.info = stats(t) + ` · 导通的二极管：<b>${dI()}</b>`; }
+      labels: LBL(), enter() { setup({ P: { mode: 'hw', isNew: 'D1' }, view: { scope: 1 } }); }, tick(t) { W.info = $t`${stats(t)} · 导通的二极管：<b>${dI()}</b>`; }
     });
     S.push({
       sec: 'A 整流', title: '桥式整流：四个二极管，正负半周都用上', cam: cams.board,
@@ -54,7 +54,7 @@
       mis: '"桥式整流的输出电压是半波的两倍峰值"——峰值差不多（还少一个二极管压降），翻倍的是平均值：0.9 U_2 对 0.45 U_2。<br>"四个二极管同时导通"——不对。任何时刻只有对角的一对导通，另一对截止。', misS: '"桥式整流的峰值比半波高一倍"——不是。峰值差不多，翻倍的是平均水位。<br>"四个阀同时开"——不对，任何时刻只有对角的一对开着。', note: '变压器当成理想的电压源（只有 0.5 Ω 内阻），二极管导通压降约 0.7–0.9 V。', noteS: '来回推的活塞当成力气无限大；真实变压器推得越猛，自己掉得越多。',
       one: '桥式整流：U_O(AV) ≈ 0.9 U_2，两组二极管轮流导通。', oneS: '四个单向阀：推也好拉也好，都从上往下流。',
       next: '还是一个个鼓包，怎样把它填平？',
-      labels: LBL(), enter() { setup({ P: { mode: 'fw', isNew: 'D2' }, view: { scope: 1 } }); }, tick(t) { W.info = stats(t) + ` · 导通的二极管：<b>${dI()}</b>`; }
+      labels: LBL(), enter() { setup({ P: { mode: 'fw', isNew: 'D2' }, view: { scope: 1 } }); }, tick(t) { W.info = $t`${stats(t)} · 导通的二极管：<b>${dI()}</b>`; }
     });
     S.push({
       sec: 'B 滤波稳压', title: '电容滤波：在鼓包之间"续上"', g: { q: '桥式整流后并上一个大电容。输出的直流电压会怎样？', o: ['升高到接近峰值', '还是约 0.9·U_2，只是平滑了', '降低：电容分走了一部分'], a: 0, why: '电容在峰值附近被充满，然后靠放电撑到下一个峰值，所以输出贴着<b>峰值</b>（约 1.2·U_2 甚至更高），不再是没电容时的平均值 0.9·U_2。' }, cam: cams.scope,
@@ -82,7 +82,7 @@
       one: '稳压管稳压：利用反向击穿时电压几乎不变的特性。', oneS: '溢流阀：多余的水流走，水位被削平。',
       next: '负载要的电流再大一些呢？',
       labels: LBL(), enter() { setup({ P: { mode: 'zr', isNew: 'DZ' }, view: { scope: 1 } }); },
-      tick(t) { P.mains = 1 - 0.1 * Math.sin(Math.max(0, t - 2) * 0.7); W.info = `电网 <b>${P.mains >= 1 ? '+' : '−'}${Math.abs(Math.round((P.mains - 1) * 100))}%</b> · 整流滤波后 <b>${fV(net.v('p'))}</b> · ` + stats(t) + ` · 稳压管电流 <b>${W.fmtI(-net.by.DZ.i)}</b>`; }
+      tick(t) { P.mains = 1 - 0.1 * Math.sin(Math.max(0, t - 2) * 0.7); W.info = $t`电网 <b>${P.mains >= 1 ? '+' : '−'}${Math.abs(Math.round((P.mains - 1) * 100))}%</b> · 整流滤波后 <b>${fV(net.v('p'))}</b> · ${stats(t)} · 稳压管电流 <b>${W.fmtI(-net.by.DZ.i)}</b>`; }
     });
     S.push({
       sec: 'B 滤波稳压', title: '稳压管带不动大电流', g: { q: '负载从 150 Ω 换成 50 Ω（要约 3 倍的电流）。输出电压会怎样？', o: ['掉下去：限流电阻 R 最多只能过约 125 mA', '不变：稳压管会把它稳住', '不变：前面的电源会照样给出需要的电流'], a: 0, why: '所有电流都要先挤过限流电阻 R，它最多只能过约 125 mA。负载要得更多，稳压管里就一点电流都不剩，失去稳压作用，输出掉到 7 V 多。电源也不是“要多少给多少”的恒流源，它给出多少电流取决于后面的电路。（经典误解：把电源当恒流源）' }, gS: { q: '下游负载换粗（要 3 倍的水）。出口水位会怎样？', o: ['掉下去：细管 R 最多只能过约 125 mA', '不变：溢流阀会把它稳住', '不变：水泵会照样给出需要的水'], why: '所有的水都得先挤过细管 R，它最多只能过约 125 mA。下游要得更多，溢流阀那里一滴水都不剩，削不动了，出口水位就掉了。水泵也不是“要多少给多少”。（常见误会：把电源当恒流源）' }, cam: cams.board,
@@ -95,7 +95,7 @@
       one: '稳压管稳压的输出电流小，负载变化范围有限。', oneS: '细管挤不过那么多水，溢流阀失效。',
       next: '能不能让一个"大阀门"来出力，稳压管只管"定标准"？',
       labels: LBL(), enter() { setup({ P: { mode: 'zr' }, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2 && !this.done) { this.done = true; P.RL = 50; P.isNew = 'RL'; sync(); } W.info = `负载 <b>${P.RL} Ω</b> · 负载电流 <b>${W.fmtI(net.by.RL.i)}</b> · 稳压管电流 <b>${W.fmtI(Math.max(0, -net.by.DZ.i))}</b> · ` + stats(t); }
+      tick(t) { if (t > 2 && !this.done) { this.done = true; P.RL = 50; P.isNew = 'RL'; sync(); } W.info = $t`负载 <b>${P.RL} Ω</b> · 负载电流 <b>${W.fmtI(net.by.RL.i)}</b> · 稳压管电流 <b>${W.fmtI(Math.max(0, -net.by.DZ.i))}</b> · ${stats(t)}`; }
     });
     S.push({
       sec: 'B 滤波稳压', title: '串联型稳压：稳压管定标准，三极管出力气', cam: cams.board,
@@ -109,7 +109,7 @@
       one: '串联型稳压：基准（稳压管）+ 调整管（射极跟随）；加运放反馈 = 三端稳压器。', oneS: '溢流阀定标准，大阀门出力气。',
       next: '输出只能是"稳压管电压 − 0.7 V"吗？能不能更准、还能随便设？',
       hard: 'U_O = U_B − U_BE ≈ 9.8 V − 0.7 V ≈ 9.1 V。怎么来的：射极跟随器的发射极总比基极低一个 U_BE，而基极被稳压管钉在基准电压上。基极电流只要负载电流的 1/(1 + β)，所以稳压管只需供几毫安。调整管上的压降 × 负载电流就是它的发热，所以输入输出差要留够（一般 ≥ 2–3 V），又不能太大。',
-      labels: LBL(), enter() { setup({ P: { mode: 'sr', RL: 50, isNew: 'Q' }, view: { scope: 1 } }); }, tick(t) { W.info = `负载 <b>${P.RL} Ω</b> · 负载电流 <b>${W.fmtI(net.by.RL.i)}</b> · 基极电流 <b>${W.fmtI(net.by.Q.ib)}</b> · ` + stats(t); }
+      labels: LBL(), enter() { setup({ P: { mode: 'sr', RL: 50, isNew: 'Q' }, view: { scope: 1 } }); }, tick(t) { W.info = $t`负载 <b>${P.RL} Ω</b> · 负载电流 <b>${W.fmtI(net.by.RL.i)}</b> · 基极电流 <b>${W.fmtI(net.by.Q.ib)}</b> · ${stats(t)}`; }
     });
     S.push({
       sec: 'B 滤波稳压', title: '加一个运放：误差放大，输出由电阻比决定', cam: cams.board,
@@ -125,7 +125,7 @@
       noteS: '超级阀门自己的水源没画出来；真实芯片里还有"水太多就自动关"的保护。',
       hard: 'U_O = U_Z·(1 + R_1/R_2)。怎么来的：负反馈使运放虚短，分压点 = 基准，即 U_O·R_2/(R_1 + R_2) = U_Z，解出即得。整个电路就是"同相比例放大（第 10 章）+ 调整管扩流"；调整管被包在反馈环里，它的 U_BE 随电流、温度的变化也一起被纠正，所以比上一步准得多。',
       labels: LBL(), enter() { setup({ P: { mode: 'oa', RL: 50, isNew: 'OA' }, view: { scope: 1 } }); },
-      tick(t) { P.mains = 1 - 0.1 * Math.sin(Math.max(0, t - 2) * 0.7); W.info = `电网 <b>${P.mains >= 1 ? '+' : '−'}${Math.abs(Math.round((P.mains - 1) * 100))}%</b> · 负载 <b>${P.RL} Ω</b> · 基准 <b>${fV(net.v('ref'))}</b> · 分压点 <b>${fV(net.v('fb'))}</b> · U_O = <b>${net.v('out').toFixed(3)} V</b>`; }
+      tick(t) { P.mains = 1 - 0.1 * Math.sin(Math.max(0, t - 2) * 0.7); W.info = $t`电网 <b>${P.mains >= 1 ? '+' : '−'}${Math.abs(Math.round((P.mains - 1) * 100))}%</b> · 负载 <b>${P.RL} Ω</b> · 基准 <b>${fV(net.v('ref'))}</b> · 分压点 <b>${fV(net.v('fb'))}</b> · U_O = <b>${net.v('out').toFixed(3)} V</b>`; }
     });
     S.push({
       sec: 'B 滤波稳压', title: '自己玩：一步步搭一个电源', cam: cams.scope, play: 'B',
@@ -152,7 +152,7 @@
       opts: [['D1', '整流二极管'], ['C', '滤波电容'], ['DZ3', '基准稳压管'], ['RB', 'R_2'], ['Q', '调整管']],
       set(k) { setup({ P: { mode: 'oa', RL: 50, fault: k }, view: { scope: 1 } }); },
       tick() { sync(); },
-      read: () => { const s = pst(); return `整流滤波后 <b>${fV(net.v('p'))}</b>` + (s ? `（纹波 ≈ <b>${s.pr.toFixed(2)} V</b>）` : '') + ` · 基准 <b>${fV(net.v('ref'))}</b> · U_O = <b>${fV(net.v('out'))}</b>` + (s ? `（波动 ≈ <b>${s.or.toFixed(2)} V</b>）` : ''); },
+      read: () => { const s = pst(); return $t`整流滤波后 <b>${fV(net.v('p'))}</b>${s ? $t`（纹波 ≈ <b>${s.pr.toFixed(2)} V</b>）` : ''} · 基准 <b>${fV(net.v('ref'))}</b> · U_O = <b>${fV(net.v('out'))}</b>${s ? $t`（波动 ≈ <b>${s.or.toFixed(2)} V</b>）` : ''}`; },
       card: {
         sec: 'C 找故障', title: '找故障：电源出问题了，哪一级坏了？', cam: cams.scope, play: 'C',
         q: '电源是一级一级串起来的。坏了一个零件，怎样一级一级查过去？',

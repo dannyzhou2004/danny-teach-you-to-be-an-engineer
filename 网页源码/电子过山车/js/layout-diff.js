@@ -65,11 +65,11 @@
     comps: [
       { id: 'VCC', sym: 'V_CC', sub: '+12 V', kind: 'V', na: 'gnd', pa: [9, -1.2], nb: 'vcc', pb: [9, -3.4], label: 'V_CC（+12 V）', soft: '大水泵 V_CC', lp: [9, -2.3], lnode: 'vcc', ldx: -0.6, lcls: 'left' },
       { id: 'VEE', sym: 'V_EE', sub: '−12 V', kind: 'V', na: 'vee', pa: [9, 4.8], nb: 'gnd', pb: [9, 2.6], label: '−V_EE（−12 V）', soft: '抽水泵 −V_EE（抽到水面下 12 V）', lp: [9, 3.7], lnode: 'gnd', ldx: -0.6, lcls: 'left', cond: pair },
-      { id: 'VS1', sym: 'u_I1', kind: 'S', na: 'gnd', pa: [-7.5, 3.2], nb: 'in1', pb: [-7.5, 0.8], label: () => P.mode === 'one' || P.mode === 'twin' ? '输入 u_I1（含 ' + P.off1.toFixed(3) + ' V 偏置）' : '输入 u_I1', soft: '活塞 u_I1', lp: [-7.5, 2], lnode: 'in1', ldx: 0.7 },
+      { id: 'VS1', sym: 'u_I1', kind: 'S', na: 'gnd', pa: [-7.5, 3.2], nb: 'in1', pb: [-7.5, 0.8], label: () => P.mode === 'one' || P.mode === 'twin' ? $t`输入 u_I1（含 ${P.off1.toFixed(3)} V 偏置）` : $t('输入 u_I1'), soft: '活塞 u_I1', lp: [-7.5, 2], lnode: 'in1', ldx: 0.7 },
       { id: 'RB1', sym: 'R_b', kind: 'R', na: 'in1', pa: [-6.6, 0], nb: 'b1', pb: [-4.6, 0], label: 'R_b', soft: '细管 R_b', lp: [-5.6, -0.4], lnode: 'b1', ldx: 0, lcls: 'left' },
       { id: 'RC1', sym: 'R_c', sside: -1, kind: 'R', na: 'vcc', pa: [-2.5, -3.1], nb: 'c1', pb: [-2.5, -1.5], label: 'R_c', soft: '细管 R_c', lp: [-2.5, -2.3], lnode: 'c1', ldx: -0.4, lcls: 'left' },
       { id: 'Q1', kind: 'Q', nc: 'c1', pc: [-2.5, -0.75], nb: 'b1', pb: [-3.75, 0], ne: 'e', pe: [-2.5, 0.75], pos: [-3.0, 0], label: 'T1', soft: '阀门 T1', lnode: 'b1', ldx: 0.6, ldz: 0.6 },
-      { id: 'VS2', sym: 'u_I2', kind: 'S', na: 'gnd', pa: [6.5, 3.2], nb: 'in2', pb: [6.5, 0.8], label: () => P.mode === 'twin' ? '输入 u_I2（含 ' + P.off2.toFixed(3) + ' V 偏置）' : '输入 u_I2', soft: '活塞 u_I2', lp: [6.5, 2], lnode: 'in2', ldx: -0.7, lcls: 'left', cond: two },
+      { id: 'VS2', sym: 'u_I2', kind: 'S', na: 'gnd', pa: [6.5, 3.2], nb: 'in2', pb: [6.5, 0.8], label: () => P.mode === 'twin' ? $t`输入 u_I2（含 ${P.off2.toFixed(3)} V 偏置）` : $t('输入 u_I2'), soft: '活塞 u_I2', lp: [6.5, 2], lnode: 'in2', ldx: -0.7, lcls: 'left', cond: two },
       { id: 'RB2', sym: 'R_b', kind: 'R', na: 'in2', pa: [5.6, 0], nb: 'b2', pb: [4.6, 0], label: 'R_b', soft: '细管 R_b', lp: [5.1, -0.4], lnode: 'b2', ldx: 0, lcls: 'left', cond: two },
       { id: 'RC2', sym: 'R_c', kind: 'R', na: 'vcc', pa: [2.5, -3.1], nb: 'c2', pb: [2.5, -1.5], label: 'R_c', soft: '细管 R_c', lp: [2.5, -2.3], lnode: 'c2', ldx: 0.4, cond: two },
       { id: 'Q2', kind: 'Q', nc: 'c2', pc: [2.5, -0.75], nb: 'b2', pb: [3.75, 0], ne: 'e', pe: [2.5, 0.75], pos: [3.0, 0], label: 'T2', soft: '阀门 T2', lnode: 'b2', ldx: -0.6, ldz: 0.6, lcls: 'left', cond: two },

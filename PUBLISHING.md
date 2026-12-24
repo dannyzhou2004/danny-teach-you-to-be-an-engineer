@@ -108,7 +108,8 @@ python -m http.server 8000
 | 总入口（发布后的首页） | http://localhost:8000/ |
 | 游戏模电（19 章） | http://localhost:8000/网页源码/电子过山车/index.html |
 | 电力电子与电气传动入门（LE-EA，11 章） | http://localhost:8000/网页源码/电力电子与电气传动入门/index.html |
-| 模电图解实验室（旧版入口） | http://localhost:8000/网页源码/模电图解实验室/index.html |
+| 模电图解实验室（《游戏模电》里的实验室，可单独打开） | http://localhost:8000/网页源码/电子过山车/lab/index.html |
+| 英文版、德文版 | 在上面的课程网址后面加 `?lang=en` 或 `?lang=de` |
 
 资源全部为站内相对路径：three.js 在 `assets/vendor/three.min.js`，字体在 `assets/fonts/`（`fonts.css` + woff2）。
 页面不再加载 `cdn.jsdelivr.net`、`fonts.googleapis.com` 或 `fonts.gstatic.com` 的任何资源。
@@ -120,8 +121,11 @@ python -m http.server 8000
 | `index.html` | GitHub Pages 总入口：三语选择页（`/` → `zh/` `en/` `de/`） |
 | `zh/` | 中文 landing（原根目录 landing 已搬到 `zh/index.html`） |
 | `网页源码/电子过山车/` | 《游戏模电》源码（19 章）；`lab/` 是内嵌的模电图解实验室 |
-| `网页源码/电力电子与电气传动入门/` | LE-EA 源码（11 章 + 实验台 + 补充模块）；`softfix/` 是软核文字补丁 |
-| `网页源码/模电图解实验室/` | 旧版实验室入口（与 `电子过山车/lab/` 内容相同） |
+| `网页源码/电力电子与电气传动入门/` | LE-EA 源码（11 章 + 实验台 + 补充模块） |
+| `网页源码/模电图解实验室/` | 旧网址的跳转页 → 《游戏模电》的实验室 |
+| `网页源码/<课程>/lang/` | 语言包：`en/`、`de/`，中文原文做键（见 `docs/i18n/README.md`） |
+| `assets/js/i18n.js`、`assets/kit/` | 语言包运行时；所有页面式课程共用的框架（样式、3D、电路图、习题，见 `docs/courses/kit.md`） |
+| `tools/i18n.py` | 语言包检查（Python，无依赖）：缺、多余、重复、占位符不对；发版前运行 `python tools/i18n.py check` |
 | `模电讲义/`、`模电答案/` | 20 篇讲义、11 篇答案（Markdown） |
 | `course-catalog.json` | 新课程注册表（schemaVersion 1，初始 `courses: []`）；新增课程只在这里追加 entry |
 | `assets/js/course-catalog.js` | 读取 `course-catalog.json`，把 live 新课程卡片追加到三语 landing 的 `#more-courses` 容器（无构建、无依赖） |
@@ -130,8 +134,8 @@ python -m http.server 8000
 | `assets/vendor/` | `three.min.js`（0.160.0）+ `THREE-LICENSE.txt`（MIT） |
 | `assets/fonts/` | Libre Franklin、Archivo 的 woff2 子集 + `fonts.css` + OFL 许可文本 |
 | `docs/images/` | README/landing 截图：中文 5 张（`hero-main-3d.jpg`、`main-pn.jpg`、`le-ea-lab.jpg`、`le-ea-home.jpg`、`lab.jpg`），`en/`、`de/` 各 5 张本地化同名截图，`landing.jpg`（中文 landing 全页）；`social-preview.png` 为三语选择页社交预览（1280×640，2026-12-20 更新） |
-| `docs/promo/` | 三语宣传片：`promo-zh.mp4` / `promo-en.mp4` / `promo-de.mp4`（各约 91 s，1080p30，H.264/AAC），`poster-*.jpg`，`promo-*.vtt`，`transcript-*.md`，制作说明 `README.md` 与脚本 `script.md`；landing 的 `#film` 区块用原生 `<video controls>` 播放，README 用海报图链接过去 |
-| `en/`、`de/` | 英文 / 德文 landing + `网页源码/电子过山车/` 同构副本（P1 已完成全部 19 章；全部 397 条术语已译；不再显示“翻译中”提示）。`lab/` 副本已完成 EN/DE 翻译 |
+| `docs/promo/` | 三语宣传片：`promo-zh.mp4` / `promo-en.mp4` / `promo-de.mp4`（98.6 / 102.1 / 105.4 s，1080p30，H.264/AAC），`poster-*.jpg`，`promo-*.vtt`，`transcript-*.md`，制作说明 `README.md` 与脚本 `script.md`；landing 的 `#film` 区块用原生 `<video controls>` 播放，README 用海报图链接过去 |
+| `en/`、`de/` | 英文 / 德文 landing、讲义与答案；`en|de/网页源码/…` 只剩旧网址的跳转页 |
 | `README.en.md`、`README.de.md` | 英文 / 德文 README（根 README 顶部有语言切换） |
 | `docs/i18n/` | 中-英-德术语对照表 `glossary.md` 与多语言进度说明 |
 | `deploy/nginx.conf`、`Dockerfile`、`compose.yaml`、`.dockerignore` | 私有服务器 Docker 部署 |
@@ -150,10 +154,9 @@ python -m http.server 8000
   2026-12-20 之前发布的版本仍按 MIT（代码）与 CC BY-NC-SA 4.0（内容）处理，旧授权不撤回、原文存档于 `licenses/legacy/`。第三方 three.js（MIT）与字体（SIL OFL 1.1）不变。版权归 `dannyzhou2004` 所有，详见 [LICENSE](LICENSE)、[LICENSE-CONTENT](LICENSE-CONTENT)、[LICENSE-FAQ.md](LICENSE-FAQ.md)、[LICENSE-HISTORY.md](LICENSE-HISTORY.md)。
 - **教材与原创性**：README 的“参考资料与原创声明”已写明只参考公开教材/课程的体系、术语与章节顺序，不是照抄；图形由代码绘制，
   仓库里没有教材图片或扫描件。各章末尾的“教材对照”是参考阅读索引。
-- **重复代码**：`网页源码/电子过山车/lab/` 与 `网页源码/模电图解实验室/` 的 15 个文件仍逐字节相同（其中 `COASTER` 的路径表达式按
-  `location.pathname` 自动区分两处位置）；以后改动需两边同步。
+- **没有重复代码**（2026-12-23 起）：三种语言共用一套课程页面，语言只差一个包；`网页源码/模电图解实验室/` 与 `电子过山车/lab/` 不再是两份拷贝，前者改为跳转页。
 - **GitHub Pages 配置**：`.nojekyll` 存在，workflow 的 `upload-pages-artifact` 设了 `include-hidden-files: true`（默认会排除 `.nojekyll`）。
 - **仓库展示**：README 已补横幅截图、状态徽章、在线入口表、2×2 截图、快速开始、目录树与各目录索引页（`网页源码/README.md`、`模电讲义/README.md`、`模电答案/README.md`、`assets/README.md`、`docs/README.md`）；首页加了 4 张截图与锚点（`#main` / `#leea` / `#lab`）。GitHub 的社交预览图需在仓库 **Settings → General → Social preview** 手动上传 `docs/images/social-preview.png`（API 不支持设置）；仓库 homepage、description、topics 已通过 CLI 设置。
-- **多语言（2026-12-19 起）**：同仓库、`zh/` `en/` `de/` 三语 landing 并列，根 `/` 为三语选择页（三张等权卡片，不检测语言）；中文交互站与讲义留在根目录（原有深链接不变），共享 `assets/`、`docs/images/`。P0（README、landing、约 230 条中英德术语表）已上线。**P1 全部完成（第 1–19 章）**：`en/`、`de/` 的 `网页源码/电子过山车/` 副本——全站界面壳（19 章名、小节名、新手指南、UI 文案等）+ 19 章全部正文/3D 标签/总结/比喻/小测验/“算一算”练习/故障问答/共用电路图 UI；`glossary.js` 两个语言都覆盖注入了全部 397 条术语译文，并用中文章节引用提示做消歧。`trNote.hidden = true`（不再显示“翻译中”提示）。站内顶栏右侧有 中 · EN · DE 切换，保留当前章/步（`?step=N#chN`，N 为 1-based 显示步号）；中文/英文/德文页面均支持 `?step=`；切换章节会自动清掉旧的 `?step`。英文/德文 landing 的《游戏模电》与 LE-EA 按钮已指向对应本地化副本。德文用 du 口吻；术语按 `docs/i18n/glossary.md`。✅ P1 游戏模电 19 章已完成。✅ P2 LE-EA（11 章 + 实验台 + 补充模块 + softfix）已完成：en/、de/ 副本含全量 UI/3D/讲义/术语表，顶栏有 中·EN·DE（保留当前 hash 视图）与“返回语言选择”链接；en/de landing 与 README 的 LE-EA 入口已指向本地化副本。✅ P3 讲义 20 篇 + 答案 11 篇已完成：en/、de/ 的 `模电讲义/`、`模电答案/`（同文件名镜像）；en/de landing 的 Lecture notes & answers 与 README 已指向本地化版本。P2 的 LE-EA 与 P3 的讲义/答案均已完成；截图替换待后续。
+- **多语言**：根 `/` 为三语选择页（三张等权卡片，不检测语言），`zh/` `en/` `de/` 为三语 landing。互动课程只有一套页面，`?lang=en`、`?lang=de` 换包；讲义与答案每种语言一份（同文件名镜像）。顶栏右侧有 中 · EN · DE 切换，保留当前章和步（`?step=N#chN`，N 从 1 数起）。旧网址 `/en/网页源码/…`、`/de/网页源码/…` 会自动跳到新网址的同一步。德文用 du；术语按 `docs/i18n/glossary.md`；做法和利弊见 `docs/i18n/README.md`。
 - **上线验证（2026-12-19/20）**：GitHub Actions “Deploy static site to GitHub Pages” 已成功发布；此前 9 条中文路由 headless Chrome 检查 0 报错/0 404/0 外部主机请求；第 1–3 章批次后 live-check 扩到 15 条路由（新增 en/de 游戏模电第 1–3 章）同样 0 错误、0 外部主机；线上 `main.js`/`glossary.js` 与本地哈希一致。后续修复与“返回语言选择”链接见 git 提交记录。
 - **仍未实测**：Docker 镜像构建与运行（本机未安装 Docker）、私有服务器真机部署；可在服务器上按上文 `docker compose up -d --build` 验收。

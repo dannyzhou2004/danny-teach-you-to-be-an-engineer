@@ -6,22 +6,22 @@ App.def('ch2', function () {
     { k: 'beta', label: 'β', min: 30, max: 300, step: 1, v: 100, fmt: v => String(v) },
     { k: 'R', label: 'R_c / R_e', min: 500, max: 20e3, log: true, v: 3e3, fmt: v => U.eng(v, 'Ω') },
     { k: 'RL', label: 'R_L', min: 50, max: 100e3, log: true, v: 3e3, fmt: v => U.eng(v, 'Ω') },
-    { k: 'Rs', label: '信号源 R_s', min: 10, max: 100e3, log: true, v: 1e3, fmt: v => U.eng(v, 'Ω') }
+    { k: 'Rs', label: $t('信号源 R_s'), min: 10, max: 100e3, log: true, v: 1e3, fmt: v => U.eng(v, 'Ω') }
   ], () => p.redraw());
   const p = U.canvas($('p2a'), w => w < 600 ? 420 : 330, o => {
     const { ctx } = o, b = s.beta, rbe = 200 + (1 + b) * UT / (s.I * (1 + b) / b);
     const par = (a, c) => a * c / (a + c), RLp = par(s.R, s.RL);
     const cfg = [
-      { n: '共射', c: C.claret, Au: -b * RLp / rbe, Ri: rbe, Ro: s.R },
-      { n: '共集', c: C.teal, Au: (1 + b) * RLp / (rbe + (1 + b) * RLp), Ri: rbe + (1 + b) * RLp, Ro: par(s.R, (rbe + s.Rs) / (1 + b)) },
-      { n: '共基', c: C.gold, Au: b * RLp / rbe, Ri: rbe / (1 + b), Ro: s.R }
+      { n: $t('共射'), c: C.claret, Au: -b * RLp / rbe, Ri: rbe, Ro: s.R },
+      { n: $t('共集'), c: C.teal, Au: (1 + b) * RLp / (rbe + (1 + b) * RLp), Ri: rbe + (1 + b) * RLp, Ro: par(s.R, (rbe + s.Rs) / (1 + b)) },
+      { n: $t('共基'), c: C.gold, Au: b * RLp / rbe, Ri: rbe / (1 + b), Ro: s.R }
     ];
     cfg.forEach(c => c.Aus = c.Au * c.Ri / (c.Ri + s.Rs));
     const rows = [
-      { t: '|A_u| 电压增益', f: c => Math.abs(c.Au), r: [0.1, 1000], u: '', sgn: c => c.Au < 0 ? '−' : '+' },
-      { t: '|A_us| 计入 R_s', f: c => Math.abs(c.Aus), r: [0.1, 1000], u: '', sgn: c => c.Aus < 0 ? '−' : '+' },
-      { t: 'R_i 输入电阻', f: c => c.Ri, r: [1, 1e7], u: 'Ω' },
-      { t: 'R_o 输出电阻', f: c => c.Ro, r: [1, 1e7], u: 'Ω' }
+      { t: $t('|A_u| 电压增益'), f: c => Math.abs(c.Au), r: [0.1, 1000], u: '', sgn: c => c.Au < 0 ? '−' : '+' },
+      { t: $t('|A_us| 计入 R_s'), f: c => Math.abs(c.Aus), r: [0.1, 1000], u: '', sgn: c => c.Aus < 0 ? '−' : '+' },
+      { t: $t('R_i 输入电阻'), f: c => c.Ri, r: [1, 1e7], u: 'Ω' },
+      { t: $t('R_o 输出电阻'), f: c => c.Ro, r: [1, 1e7], u: 'Ω' }
     ];
     const lw = o.w < 600 ? 0 : 150, top = 8, gh = (o.h - top) / rows.length, bh = Math.min(18, (gh - 26) / 3);
     rows.forEach((r, i) => {
@@ -35,14 +35,14 @@ App.def('ch2', function () {
         U.text(ctx, c.n + '  ' + (r.sgn ? r.sgn(c) : '') + (r.u ? U.eng(v, r.u) : (v < 10 ? v.toFixed(3) : v.toFixed(1))), x0 + Math.max(2, fr * W) + 6, y + bh / 2, C.ink, 'left', 12);
       });
     });
-    U.text(ctx, `r_be = ${U.eng(rbe, 'Ω')}，R_L' = ${U.eng(RLp, 'Ω')}`, o.w - 2, o.h - 14, C.mut, 'right', 12);
-    o.cv.setAttribute('aria-label', cfg.map(c => `${c.n}: A_u ${c.Au.toFixed(2)}, R_i ${U.eng(c.Ri, 'Ω')}, R_o ${U.eng(c.Ro, 'Ω')}`).join('；'));
+    U.text(ctx, $t`r_be = ${U.eng(rbe, 'Ω')}，R_L' = ${U.eng(RLp, 'Ω')}`, o.w - 2, o.h - 14, C.mut, 'right', 12);
+    o.cv.setAttribute('aria-label', cfg.map(c => `${c.n}: A_u ${c.Au.toFixed(2)}, R_i ${U.eng(c.Ri, 'Ω')}, R_o ${U.eng(c.Ro, 'Ω')}`).join($t('；')));
   });
 
   /* ---- stability ---- */
   const t = U.controls($('c2b'), 'q2', [
-    { k: 'beta', label: 'β（25 °C）', min: 50, max: 300, step: 1, v: 100, fmt: v => String(v) },
-    { k: 'T', label: '温度', min: -20, max: 100, step: 1, v: 25, fmt: v => v + ' °C' }
+    { k: 'beta', label: $t('β（25 °C）'), min: 50, max: 300, step: 1, v: 100, fmt: v => String(v) },
+    { k: 'T', label: $t('温度'), min: -20, max: 100, step: 1, v: 25, fmt: v => v + ' °C' }
   ], () => q.redraw());
   const q = U.canvas($('p2b'), 250, o => {
     const { ctx } = o;
@@ -51,8 +51,8 @@ App.def('ch2', function () {
     const div = (be, u) => { const ib = (3 - u) / (7.5e3 + (1 + be) * 1.2e3); return Math.min(be * ib, (12 - 0.3) / (3e3 + 1.2e3 * (1 + be) / be)); };
     const nf = fixed(100, 0.7), nd = div(100, 0.7), f1 = fixed(bt, ube), d1 = div(bt, ube);
     const items = [
-      { n: '固定偏置 R_b = 565 kΩ', v: f1, n0: nf, uce: 12 - f1 * 3e3 },
-      { n: '分压偏置 + R_e', v: d1, n0: nd, uce: 12 - d1 * (3e3 + 1.2e3 * (1 + bt) / bt) }
+      { n: $t('固定偏置 R_b = 565 kΩ'), v: f1, n0: nf, uce: 12 - f1 * 3e3 },
+      { n: $t('分压偏置 + R_e'), v: d1, n0: nd, uce: 12 - d1 * (3e3 + 1.2e3 * (1 + bt) / bt) }
     ];
     const xmax = 4.2e-3, x0 = 4, W = o.w - 8;
     items.forEach((it, i) => {
@@ -63,8 +63,8 @@ App.def('ch2', function () {
       ctx.fillStyle = sat ? C.claret : C.teal; ctx.fillRect(x0, y + 16, W * Math.min(1, it.v / xmax), 30);
       const xn = x0 + W * it.n0 / xmax; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(xn, y + 10); ctx.lineTo(xn, y + 52); ctx.stroke(); ctx.setLineDash([]);
       const ch = (it.v / it.n0 - 1) * 100;
-      U.text(ctx, `I_CQ = ${U.eng(it.v, 'A')}（${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%）  U_CEQ = ${Math.max(0.3, it.uce).toFixed(2)} V${sat ? '  已饱和' : ''}`, x0, y + 66, sat ? C.claret : C.ink, 'left', 14);
-      U.text(ctx, '虚线：β = 100、25 °C 时的设计值', x0, y + 86, C.mut, 'left', 12);
+      U.text(ctx, $t`I_CQ = ${U.eng(it.v, 'A')}（${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%）  U_CEQ = ${Math.max(0.3, it.uce).toFixed(2)} V${sat ? $t('  已饱和') : ''}`, x0, y + 66, sat ? C.claret : C.ink, 'left', 14);
+      U.text(ctx, $t('虚线：β = 100、25 °C 时的设计值'), x0, y + 86, C.mut, 'left', 12);
     });
   });
 

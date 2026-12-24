@@ -65,9 +65,9 @@ App.def('ch10', root => {
     U.vline(ctx, F, 0, C.ink, [5, 4], 1.4);
     const iqs = sb.M / Kt; U.hline(ctx, F, iqs, C.red, [5, 4], 1.4);
     let pt, msg, ok = true;
-    if (psiL ** 2 + iqs ** 2 <= Rv ** 2 && iqs <= Imax) { pt = [0, iqs]; msg = '电压圆还很大，i<sub>d</sub> = 0 就够了（MTPA）。每安培电流产生的转矩最大，铜耗最小。'; }
-    else if (Rv >= iqs && (-psiL + Math.sqrt(Rv * Rv - iqs * iqs)) ** 2 + iqs * iqs <= Imax * Imax) { pt = [-psiL + Math.sqrt(Rv * Rv - iqs * iqs), iqs]; msg = '电压圆挡住了 i<sub>d</sub> = 0 的点：只能沿着等转矩线向左（负 i<sub>d</sub>）移，直到落进电压圆。这就是弱磁。电流幅值变大了，转矩却没变。'; }
-    else { const b = best(sb.n, Ud); pt = [b.id, b.iq]; ok = false; msg = '这个转速下，电流圆和电压圆的重叠区域里够不到这条等转矩线：转矩指令超出了电机在此转速的能力，只能给出两圆交点处的最大转矩。'; }
+    if (psiL ** 2 + iqs ** 2 <= Rv ** 2 && iqs <= Imax) { pt = [0, iqs]; msg = $t('电压圆还很大，i<sub>d</sub> = 0 就够了（MTPA）。每安培电流产生的转矩最大，铜耗最小。'); }
+    else if (Rv >= iqs && (-psiL + Math.sqrt(Rv * Rv - iqs * iqs)) ** 2 + iqs * iqs <= Imax * Imax) { pt = [-psiL + Math.sqrt(Rv * Rv - iqs * iqs), iqs]; msg = $t('电压圆挡住了 i<sub>d</sub> = 0 的点：只能沿着等转矩线向左（负 i<sub>d</sub>）移，直到落进电压圆。这就是弱磁。电流幅值变大了，转矩却没变。'); }
+    else { const b = best(sb.n, Ud); pt = [b.id, b.iq]; ok = false; msg = $t('这个转速下，电流圆和电压圆的重叠区域里够不到这条等转矩线：转矩指令超出了电机在此转速的能力，只能给出两圆交点处的最大转矩。'); }
     U.path(ctx, F, [[0, 0], pt], C.red, 3);
     F.unclip();
     U.dot(ctx, F, pt[0], pt[1], ok ? C.red : C.gold, 7);
@@ -78,15 +78,15 @@ App.def('ch10', root => {
     U.stats(document.getElementById('r10b'), [
       { v: U.f(pt[0], 1) + ' A', l: 'id' },
       { v: pt[1].toFixed(1) + ' A', l: 'iq' },
-      { v: Math.hypot(pt[0], pt[1]).toFixed(1) + ' A', l: '电流幅值' },
+      { v: Math.hypot(pt[0], pt[1]).toFixed(1) + ' A', l: $t('电流幅值', 'c10') },
       { v: (Kt * pt[1]).toFixed(1) + ' N·m', l: '实际转矩', cls: ok ? 'ok' : 'hot' },
       { v: Rv < 2000 ? Rv.toFixed(0) + ' A' : '∞', l: '电压圆半径 Umax/(ωL)' }
     ]);
   });
 
   U.quiz(document.getElementById('q10'), [
-    { q: '表贴式永磁同步电机（L_d = L_q）的电磁转矩只取决于哪个量？', o: ['i_d', 'i_q', '电流幅值', '转速'], a: 1, why: 'M = 1.5·p·[ψ_PM·i_q + (L_d − L_q)·i_d·i_q]，L_d = L_q 时第二项为零，只剩 ψ_PM·i_q。' },
+    { q: '表贴式永磁同步电机（L_d = L_q）的电磁转矩只取决于哪个量？', o: ['i_d', 'i_q', $t('电流幅值', 'c10'), '转速'], a: 1, why: 'M = 1.5·p·[ψ_PM·i_q + (L_d − L_q)·i_d·i_q]，L_d = L_q 时第二项为零，只剩 ψ_PM·i_q。' },
     { q: '高速时为什么要注入负的 i_d？', o: ['增大转矩', '抵消一部分永磁磁链，降低端电压', '减小铜耗', '让电机反转'], a: 1, why: '端电压约为 ω·|ψ|，转速高到电源电压顶不住时，负 i_d 让 ψ_d = L_d·i_d + ψ_PM 变小，电压降下来，电机才能继续升速。' },
-    { q: '转速超过基速后，电机能输出的最大转矩会怎样？', o: ['保持不变', '下降', '上升', '变为零'], a: 1, why: '负 i_d 占用了电流额度，留给 i_q 的变少，转矩下降；功率大致保持（恒功率区）。' }
+    { q: '转速超过基速后，电机能输出的最大转矩会怎样？', o: [$t('保持不变', 'c10'), '下降', '上升', $t('变为零', 'c10')], a: 1, why: '负 i_d 占用了电流额度，留给 i_q 的变少，转矩下降；功率大致保持（恒功率区）。' }
   ]);
 });

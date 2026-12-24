@@ -40,7 +40,7 @@
       noteS: '真实比较器的乱跳快得肉眼看不见，画面放慢了很多；真的水阀门不可能开关得这么快。另外“关死”是 −11，比水池还低（负电压），水路里做不到。',
       one: '单门限比较器抗干扰能力差：输入在门限附近抖动，输出就来回跳。', oneS: '门槛只有一条线：一抖就来回跳。',
       next: '能不能让它"上去容易下来难"？',
-      labels: LBL(), enter() { setup({ P: { noise: 0.5 }, view: { scope: 1 } }); }, tick() { countFlips(); W.info = `输出已经翻转 <b>${flips}</b> 次（正常应该每个周期 2 次）`; }
+      labels: LBL(), enter() { setup({ P: { noise: 0.5 }, view: { scope: 1 } }); }, tick() { countFlips(); W.info = $t`输出已经翻转 <b>${flips}</b> 次（正常应该每个周期 2 次）`; }
     });
     S.push({
       sec: 'A 比较器', title: '加一点正反馈：滞回比较器', cam: cams.scope,
@@ -54,7 +54,7 @@
       next: '把输入拿掉，让电路自己翻来翻去？',
       hard: '+ 端电压 u_P = (R_f·u_I + R_2·u_O)/(R_2 + R_f)（怎么来的：叠加原理，u_I 经 R_2、u_O 经 R_f 分别分压到 + 端再相加）。− 端接地，u_P 穿过 0 的那一刻输出翻转，所以令 u_P = 0 得门限 U_T = −(R_2/R_f)·u_O = ∓U_OM·R_2/R_f = ∓1.1 V。回差 ΔU = 2U_T = 2.2 V。',
       labels: LBL(), enter() { setup({ P: { mode: 'sch', noise: 0.5, isNew: 'RF' }, view: { scope: 1 } }); this.sw = false; },
-      tick(t) { countFlips(); if (t > 5 && !this.sw) { this.sw = true; W.V.scopeMode = 'load'; W.scope = []; } W.scopeDirty = true; W.info = `当前门限 = <b>${fV(net.v('out') > 0 ? -ut() : ut())}</b> · u_I = <b>${fV(net.v('in'))}</b> · 已翻转 <b>${flips}</b> 次`; }
+      tick(t) { countFlips(); if (t > 5 && !this.sw) { this.sw = true; W.V.scopeMode = 'load'; W.scope = []; } W.scopeDirty = true; W.info = $t`当前门限 = <b>${fV(net.v('out') > 0 ? -ut() : ut())}</b> · u_I = <b>${fV(net.v('in'))}</b> · 已翻转 <b>${flips}</b> 次`; }
     });
 
     S.push({
@@ -69,7 +69,7 @@
       one: '方波发生器 = 滞回比较器 + RC 充放电。', oneS: '橡皮膜慢慢撑、门槛一到就翻。',
       next: '再加一个积分器，还能同时得到三角波吗？',
       hard: '振荡周期 T = 2RC·ln(1 + 2R_2/R_f) = 2 × 1 ms × ln 1.2 ≈ 0.36 ms（约 2.7 kHz）。怎么来的：门限 U_T = U_OM·R_2/(R_2 + R_f)；电容经 R 朝 ±U_OM 指数充电，从 −U_T 充到 +U_T 用时 RC·ln[(U_OM + U_T)/(U_OM − U_T)] = RC·ln(1 + 2R_2/R_f)，一个周期充、放各一次。下一步就把积分器接上，做成三角波发生器。',
-      labels: LBL(), enter() { setup({ P: { mode: 'rel', isNew: 'CT' }, view: { scope: 1 } }); }, tick() { W.info = `u_C = <b>${fV(net.v('n'))}</b> · + 端门限 = <b>${fV(net.v('p'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
+      labels: LBL(), enter() { setup({ P: { mode: 'rel', isNew: 'CT' }, view: { scope: 1 } }); }, tick() { W.info = $t`u_C = <b>${fV(net.v('n'))}</b> · + 端门限 = <b>${fV(net.v('p'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
     });
     S.push({
       sec: 'B 振荡', title: '再加一个积分器：三角波发生器', cam: cams.scope,
@@ -84,7 +84,7 @@
       note: '比较器翻转需要一点时间，所以三角波的顶点比理论的 ±1.1 V 稍大一点（约 ±1.3 V），周期也比理论值长一点。',
       noteS: '两个阀门“互相当活塞”在水路里很难想象：电路里传来传去的只是电压信号，几乎不取电流（虚断），所以能这样首尾相接；真实水路里，下游取水会把上游拉低。',
       hard: '三角波幅度 U_m = U_OM·R_2/R_f = 1.1 V（怎么来的：和上一步滞回比较器的门限一样，三角波要走到门限，比较器才翻）；周期 T = 4R_2·R·C / R_f = 4 × 10 kΩ × 10 kΩ × 0.1 µF / 100 kΩ = 0.4 ms（约 2.5 kHz）。怎么来的：积分器输出的斜率是 U_OM/(RC)，从 −U_m 走到 +U_m 用时 2U_m·RC/U_OM = 2R_2RC/R_f，一个周期来回两趟。',
-      labels: LBL(), enter() { setup({ P: { mode: 'tri', isNew: 'OA2' }, view: { scope: 1 } }); }, tick() { W.info = `三角波 u_O2 = <b>${fV(net.v('ot'))}</b> · 方波 u_O1 = <b>${fV(net.v('out'))}</b>`; }
+      labels: LBL(), enter() { setup({ P: { mode: 'tri', isNew: 'OA2' }, view: { scope: 1 } }); }, tick() { W.info = $t`三角波 u_O2 = <b>${fV(net.v('ot'))}</b> · 方波 u_O1 = <b>${fV(net.v('out'))}</b>`; }
     });
     S.push({
       sec: 'B 振荡', title: '正弦波振荡：只在一个频率上"正好"正反馈', cam: cams.scope,
@@ -97,7 +97,7 @@
       one: 'RC 串并联网络：f_0 = 1/(2πRC) 时反馈系数 F = 1/3、相移为 0。', oneS: '只放一个快慢的晃动原样回去，但打了三折。',
       next: '把放大倍数提到 3 以上呢？',
       hard: '振荡的两个条件：相位条件——绕环一圈相移为 0（正反馈）；幅值条件——|AF| = 1 维持，|AF| > 1 才能起振。这里 F = 1/3，A = 1 + (R_f + R_f′)/R_1。怎么来的：信号绕环一圈变成原来的 AF 倍——相位一致才是“顺着推”，倍数大于 1 才越滚越大，正好等于 1 才保持不变。F 来自 RC 串并联网络：F = 1/[3 + j(ωRC − 1/(ωRC))]，虚部为 0 即 ωRC = 1 时，相移为 0、F = 1/3，于是 f_0 = 1/(2πRC)；A 就是第 10 章的同相比例 1 + R_f/R_1。',
-      labels: LBL(), enter() { setup({ P: { mode: 'wien', RFA: 8e3, isNew: 'RS' }, view: { scope: 1 } }); }, tick() { W.info = `放大倍数 A = 1 + (R_f + R_f′)/R_1 = <b>${(1 + (P.RFA + P.RFB) / P.R1).toFixed(1)}</b> · AF = <b>${((1 + (P.RFA + P.RFB) / P.R1) / 3).toFixed(2)}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
+      labels: LBL(), enter() { setup({ P: { mode: 'wien', RFA: 8e3, isNew: 'RS' }, view: { scope: 1 } }); }, tick() { W.info = $t`放大倍数 A = 1 + (R_f + R_f′)/R_1 = <b>${(1 + (P.RFA + P.RFB) / P.R1).toFixed(1)}</b> · AF = <b>${((1 + (P.RFA + P.RFB) / P.R1) / 3).toFixed(2)}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
     });
     S.push({
       sec: 'B 振荡', title: '放大倍数大于 3：起振，然后被削顶', cam: cams.scope,
@@ -123,7 +123,7 @@
       next: '自己动手，或者看回放。',
       note: '二极管当成约 0.6 V 开始导通、电流随电压平滑变大；真实二极管的特性随温度变，稳住的幅度也会跟着漂一点。二极管稳幅时波形仍有一点点失真，精密仪器常改用热敏电阻或场效应管稳幅。',
       hard: '振荡频率 f_0 = 1/(2πRC) = 1/(2π × 10 kΩ × 10 nF) ≈ 1.59 kHz（由 ωRC = 1 得到，见“正弦波振荡”那一步）。要更高频率（MHz 以上）时运放跟不上，改用 LC 振荡电路或石英晶体振荡电路。',
-      labels: LBL(), enter() { setup({ P: { mode: 'wien', RFA: 15e3, dio: true, isNew: 'D1' }, view: { scope: 1 } }); }, tick() { W.info = `u_O = <b>${fV(net.v('out'))}</b> · 二极管电流 <b>${W.fmtI(Math.abs(net.by.D1.i - net.by.D2.i))}</b>`; }
+      labels: LBL(), enter() { setup({ P: { mode: 'wien', RFA: 15e3, dio: true, isNew: 'D1' }, view: { scope: 1 } }); }, tick() { W.info = $t`u_O = <b>${fV(net.v('out'))}</b> · 二极管电流 <b>${W.fmtI(Math.abs(net.by.D1.i - net.by.D2.i))}</b>`; }
     });
     S.push({
       sec: 'B 振荡', title: '自己玩：比较器与振荡器', cam: cams.scope, play: 'B',
@@ -132,7 +132,7 @@
       bodyS: '先在"电路"里选一种，再按顺序试：<br>① 比较器：拖 U_REF，看出口翻转的时刻前后挪；再把"干扰"拖大，看门槛附近乱跳；<br>② 滞回比较器：把 R_f 往小拖，两道门槛离得更远，更抖不动；"面板"切到"传输特性"，看回线变宽；<br>③ 方波发生器：拖 R，R 越小膜撑得越快，方波越密；<br>④ 正弦振荡：拖 R_f，看读数里的 A：小于 3 晃动慢慢停，大于 3 越晃越大；把"稳幅二极管"点成"没有"，看波浪被削平。',
       one: '比较器靠"开环 / 正反馈"，振荡器靠"正反馈 + 选频 + 稳幅"。', next: '下一章：功率放大。',
       labels: LBL(), enter() { setup({ view: { scope: 1 } }); },
-      tick() { sync(); W.scopeDirty = true; W.info = `u_O = <b>${fV(net.v('out'))}</b>` + (P.mode === 'wien' ? ` · A = ${(1 + (P.RFA + P.RFB) / P.R1).toFixed(2)}` : P.mode === 'sch' || P.mode === 'rel' ? ` · 门限 ±${ut().toFixed(2)} V` : ''); },
+      tick() { sync(); W.scopeDirty = true; W.info = `u_O = <b>${fV(net.v('out'))}</b>${P.mode === 'wien' ? ` · A = ${(1 + (P.RFA + P.RFB) / P.R1).toFixed(2)}` : P.mode === 'sch' || P.mode === 'rel' ? $t` · 门限 ±${ut().toFixed(2)} V` : ''}`; },
       knobs: [
         { type: 'chips', label: '电路', opts: [['cmp', '比较器'], ['sch', '滞回比较器'], ['rel', '方波发生器'], ['tri', '三角波发生器'], ['wien', '正弦振荡']], cur: () => P.mode, on: v => { P.mode = v; } },
         { type: 'chips', label: '面板', opts: [['wave', '示波器'], ['load', '传输特性']], cur: () => W.V.scopeMode, on: v => { W.V.scopeMode = v; W.scope = []; W.scopeDirty = true; } },
@@ -141,7 +141,7 @@
         { k: 'RF', label: 'R_f（滞回）', min: 20, max: 300, step: 5, get: () => P.RF / 1e3, set: v => P.RF = v * 1e3, fmt: v => v.toFixed(0) + ' kΩ' },
         { k: 'RT', label: 'R（方波频率）', min: 2, max: 30, step: 0.5, get: () => P.RT / 1e3, set: v => P.RT = v * 1e3, fmt: v => v.toFixed(1) + ' kΩ' },
         { k: 'RFA', label: 'R_f（正弦振荡）', min: 5, max: 20, step: 0.5, get: () => P.RFA / 1e3, set: v => P.RFA = v * 1e3, fmt: v => v.toFixed(1) + ' kΩ' },
-        { type: 'chips', label: '稳幅二极管', opts: [['1', '有'], ['0', '没有']], cur: () => P.dio ? '1' : '0', on: v => { P.dio = v === '1'; } }]
+        { type: 'chips', label: '稳幅二极管', opts: [['1', $t('有', 'story-osc')], ['0', $t('没有', 'story-osc')]], cur: () => P.dio ? '1' : '0', on: v => { P.dio = v === '1'; } }]
     });
     S.push({
       sec: 'C 回放', title: '回放：比较器与振荡器', cam: cams.scope,

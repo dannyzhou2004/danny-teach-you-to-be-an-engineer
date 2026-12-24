@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Elektrotechnik für Einsteiger · Interaktive Tutorials</title>
-<meta name="description" content="Interaktive, visuelle Tutorials für den Einstieg in die Elektrotechnik: Analog-Elektronik zum Spielen (19 Kapitel, 3D), Einführung in Leistungselektronik und Elektrische Antriebe (LE-EA, 11 Kapitel + Labor) und das klassische Analog-Elektronik-Labor.">
+<meta name="description" content="Interaktive, visuelle Tutorials für den Einstieg in die Elektrotechnik: Analog-Elektronik zum Spielen (19 Kapitel, 3D, mit Übungsbuch), Einführung in elektrische Netzwerke (14 Kapitel), Einführung in die Digitaltechnik (14 Kapitel), Einführung in Leistungselektronik und Elektrische Antriebe (LE-EA, 11 Kapitel + Labor) und das klassische Analog-Elektronik-Labor.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1b19'/%3E%3Cpath d='M9 32h13l6-15 10 30 6-15h11' fill='none' stroke='%23ffd36b' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{
   --paper:#f4ede2; --card:#fffaf2; --ink:#1d1b19; --mut:#6b625a; --line:#e0d3c2;
-  --blue:#1f5fe0; --red:#b3263f; --gold:#8a5a00; --dark:#1d1b19;
+  --blue:#1f5fe0; --red:#b3263f; --gold:#8a5a00; --teal:#00786a; --violet:#6b3fb8; --dark:#1d1b19;
   --shadow:0 14px 34px rgba(80,58,24,.10), 0 2px 4px rgba(80,58,24,.06);
   --font:"Libre Franklin","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif;
 }
@@ -93,24 +93,6 @@ h1 em{font-style:normal;color:var(--blue)}
 
 
 /* ---------- upcoming courses: grey construction placeholder cards ---------- */
-.card.wip{--c:#8a8780;background:linear-gradient(180deg,#f1efea,#e9e7e1);border:1.5px solid #cbc7bd;box-shadow:0 10px 24px rgba(62,55,42,.09);padding:20px 22px 18px;min-height:198px}
-.card.wip::before{background:repeating-linear-gradient(135deg,#9a968d 0 8px,#d7d3c9 8px 16px)}
-.card.wip:hover{transform:none;box-shadow:0 10px 24px rgba(62,55,42,.09)}
-.card.wip .tags{margin:2px 0 10px;gap:6px}
-.card.wip .tags span{background:#e1ded7;border-color:#c8c4ba;color:#58544d;font-size:11.5px;padding:2px 10px}
-.card.wip h2{font-size:clamp(24px,2.7vw,30px);margin:0 0 4px;color:#37342f}
-.card.wip .desc{color:#5f5a52;font-size:14.5px;line-height:1.55;margin:0 0 14px;max-width:28em}
-.card.wip .wip-body{display:flex;align-items:center;gap:12px;flex:1}
-.card.wip .wip-copy{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
-.card.wip .wip-art{flex:0 0 auto;width:112px;height:108px;display:block;margin:14px 0 0 2px;opacity:.97}
-.card.wip .go.wip-go{background:#c9c5bc;color:#4d4942;cursor:not-allowed;box-shadow:none;padding:8px 16px;font-size:13.5px;pointer-events:none}
-.card.wip .go.wip-go .arrow{font-size:15px;opacity:.7}
-.wip-ribbon{position:absolute;top:18px;right:-62px;width:214px;transform:rotate(34deg);background:repeating-linear-gradient(135deg,#f3c73b 0 9px,#302d27 9px 18px);padding:3px 0;text-align:center;z-index:3;box-shadow:0 3px 9px rgba(0,0,0,.22);pointer-events:none}
-.wip-ribbon span{display:block;background:#f3c73b;color:#292722;font-weight:900;font-size:13px;line-height:1.45;letter-spacing:.16em;padding:1px 0 1px 2px;white-space:nowrap}
-html[lang="en"] .wip-ribbon, html[lang="de"] .wip-ribbon{right:-76px;width:236px}
-html[lang="en"] .wip-ribbon span{font-size:11px;letter-spacing:.09em}
-html[lang="de"] .wip-ribbon span{font-size:12px;letter-spacing:.14em}
-@media (max-width:760px){.card.wip{min-height:0}.card.wip .wip-art{width:92px;height:88px}.wip-ribbon{right:-70px;width:200px}.wip-ribbon span{font-size:11.5px}}
 
 /* ---------- docs ---------- */
 .docs{
@@ -177,14 +159,14 @@ footer a{color:var(--mut)}
     <nav class="langs" aria-label="Sprache"><a href="../">← Sprachauswahl</a><a href="../zh/">中文</a><a href="../en/">English</a><a href="./" aria-current="true">Deutsch</a></nav>
     <p class="kicker">Danny teach you to be an engineer</p>
     <h1>Stell die <em>Schaltung</em> aufrecht hin.</h1>
-    <p class="lede">Zwei interaktive Tutorials und ein altes Labor: von einem einzelnen PN-Übergang bis zu Verstärkern, Leistungselektronik und Motorantrieben. <b>Bei jedem Schritt kannst du selbst ziehen, klicken und ausprobieren.</b></p>
-    <p class="pilot"><b>Deutsche Ausgabe — vollständig.</b> Diese Startseite, die README, Analog-Elektronik zum Spielen (19 Kapitel), LE-EA (11 Kapitel + Labor), die 20 Skriptkapitel und die 11 Lösungskapitel gibt es auf Deutsch. Die chinesischen Originale bleiben über die Sprachauswahl erreichbar.</p>
+    <p class="lede">Vier interaktive Tutorials und ein altes Labor: vom ohmschen Gesetz und einem einzelnen PN-Übergang bis zu Verstärkern, Digitaltechnik, Leistungselektronik und Motorantrieben. <b>Bei jedem Schritt kannst du selbst ziehen, klicken und ausprobieren.</b></p>
+    <p class="pilot"><b>Deutsche Ausgabe — vollständig.</b> Diese Startseite, die README, alle vier Kurse mit ihren Aufgaben (Analog-Elektronik zum Spielen, Netzwerke, Digitaltechnik, LE-EA), die 20 Skriptkapitel und die 11 Lösungskapitel gibt es auf Deutsch. Die chinesischen Originale bleiben über die Sprachauswahl erreichbar.</p>
   </header>
 
     <section class="film" id="film" aria-labelledby="film-title">
-    <p class="film-kicker">Promofilm · ca. 91 Sekunden</p>
-    <h2 id="film-title">Stell die <em>Schaltung</em> aufrecht hin.</h2>
-    <p class="film-sub">Am Anfang steht eine Ingenieursfrage: <strong>Wohin fließt die Energie, wenn ein Motor bremst?</strong> Erst raten, dann ausprobieren – der Strom wird negativ, Energie fließt in den Zwischenkreis zurück. Danach: 3D-Schaltungen, Soft-Core und Hard-Core und drei Sprachen.</p>
+    <p class="film-kicker">Promofilm · ca. 105 Sekunden</p>
+    <h2 id="film-title">Das Auto, das <em>nicht</em> anspringt.</h2>
+    <p class="film-sub">Ein Wintermorgen: <strong>Die Batterie hat noch 12 V, aber das Auto springt nicht an.</strong> Folge Batterie, Anlasser, Türlampe und Relais in vier Elektrotechnik-Kurse zum Ausprobieren.</p>
     <video class="film-video" controls preload="metadata" playsinline width="1280" height="720" poster="../docs/promo/poster-de.jpg">
       <source src="../docs/promo/promo-de.mp4" type="video/mp4">
       <track kind="captions" src="../docs/promo/promo-de.vtt" srclang="de" label="Deutsch">
@@ -203,8 +185,9 @@ footer a{color:var(--mut)}
         <li>19 Kapitel 3D-Schritt-für-Schritt-Erklärungen, jede Karte springt zu ihrem interaktiven Bild</li>
         <li>„Labor“ in der Kopfzeile: Messplatz Emitterschaltung + ein interaktives Bild pro Kapitel</li>
         <li>Soft-Core / Hard-Core jederzeit umschalten – mit Sandbox, Fehlersuche, Quiz und Glossar</li>
+        <li>Übungsbuch: gestufte Aufgaben zu allen 19 Kapiteln, mit wechselnden Zahlen und Lösungen Schritt für Schritt</li>
       </ul>
-      <a class="go" href="网页源码/电子过山车/index.html"><span>Analog-Elektronik zum Spielen öffnen</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="go" href="../网页源码/电子过山车/index.html?lang=de"><span>Analog-Elektronik zum Spielen öffnen</span><span class="arrow" aria-hidden="true">→</span></a>
     </article>
 
     <article class="card le" id="leea">
@@ -216,45 +199,23 @@ footer a{color:var(--mut)}
         <li>11 Kapitel (0–10) + Zusatzmodule: PFC, komplette Umrichter, Ansteuerung &amp; Schutz, Geber, U/f und FOC …</li>
         <li>Drehbare 3D-Schritt-für-Schritt-Erklärungen; Soft-Core mit Wasser- und Fahrradvergleichen, Hard-Core mit Herleitungen und Beispielen</li>
       </ul>
-      <a class="go" href="网页源码/电力电子与电气传动入门/index.html"><span>LE-EA öffnen</span><span class="arrow" aria-hidden="true">→</span></a>
-    </article>
-
-    <article class="card wip" id="wip-circuits" aria-label="Schaltungen · im Bau">
-      <div class="wip-ribbon" aria-hidden="true"><span>IM BAU</span></div>
-      <div class="wip-body">
-        <div class="wip-copy">
-          <div class="tags"><span>Schaltungsanalyse</span><span>Demnächst</span></div>
-          <h2>Schaltungen</h2>
-          <p class="desc">Von den Kirchhoffschen Gesetzen und Netzwerktheoremen bis zum sinusförmigen stationären Zustand und Drehstromkreisen.</p>
-          <span class="go wip-go" aria-disabled="true"><span>Demnächst</span><span class="arrow" aria-hidden="true">→</span></span>
-        </div>
-        <img class="wip-art" src="../assets/img/wip-truck.svg" width="112" height="108" alt="" aria-hidden="true">
-      </div>
-    </article>
-
-    <article class="card wip" id="wip-digital" aria-label="Digitale Elektronik · im Bau">
-      <div class="wip-ribbon" aria-hidden="true"><span>IM BAU</span></div>
-      <div class="wip-body">
-        <div class="wip-copy">
-          <div class="tags"><span>Digitale Elektronik</span><span>Demnächst</span></div>
-          <h2>Digitale Elektronik</h2>
-          <p class="desc">Von Logikgattern und Boolescher Algebra bis zu Kombinationslogik, Flipflops und sequenziellen Schaltungen.</p>
-          <span class="go wip-go" aria-disabled="true"><span>Demnächst</span><span class="arrow" aria-hidden="true">→</span></span>
-        </div>
-        <img class="wip-art" src="../assets/img/wip-truck.svg" width="112" height="108" alt="" aria-hidden="true">
-      </div>
-    </article>
-
-    <article class="card old wide" id="lab">
-      <div class="tags"><span>Klassischer Einstieg</span><span>altes Labor</span></div>
-      <h2>Analog-Elektronik-Labor</h2>
-      <p class="desc">Ein grafischer Wiederholungskurs zum Lehrbuch von Tong Shibai: der Messplatz für die Emitterschaltung mit ziehbaren Parametern, Oszilloskop, Lastgerade und Arbeitspunkt sowie zehn Kapitel interaktive Diagramme. Die neue Version steckt im „Labor“ von Analog-Elektronik zum Spielen; der alte Einstieg bleibt.</p>
-      <a class="go" href="网页源码/电子过山车/lab/index.html"><span>Klassisches Labor öffnen</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="go" href="../网页源码/电力电子与电气传动入门/index.html?lang=de"><span>LE-EA öffnen</span><span class="arrow" aria-hidden="true">→</span></a>
     </article>
 
   </section>
 
   <section class="cards" id="more-courses" aria-label="Weitere Kurse" style="display:none"></section>
+
+  <section class="cards" aria-label="Analog-Elektronik-Labor">
+
+    <article class="card old wide" id="lab">
+      <div class="tags"><span>Klassischer Einstieg</span><span>altes Labor</span></div>
+      <h2>Analog-Elektronik-Labor</h2>
+      <p class="desc">Ein grafischer Wiederholungskurs zum Lehrbuch von Tong Shibai: der Messplatz für die Emitterschaltung mit ziehbaren Parametern, Oszilloskop, Lastgerade und Arbeitspunkt sowie zehn Kapitel interaktive Diagramme. Die neue Version steckt im „Labor“ von Analog-Elektronik zum Spielen; der alte Einstieg bleibt.</p>
+      <a class="go" href="../网页源码/电子过山车/lab/index.html?lang=de"><span>Klassisches Labor öffnen</span><span class="arrow" aria-hidden="true">→</span></a>
+    </article>
+
+  </section>
 
 <section class="shots" aria-label="Screenshots">
     <div class="shead">

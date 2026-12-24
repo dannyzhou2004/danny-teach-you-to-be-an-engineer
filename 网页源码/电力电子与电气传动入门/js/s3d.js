@@ -36,7 +36,7 @@
     S.setP = pp => { if (pp !== p) build(pp); };
     S.set = (i) => { flows.forEach((f, k) => f.amp(i[k])); coils.filter(c => c.isMat).forEach(c => c.mat.emissiveIntensity = 0.55 * Math.min(1, Math.abs(i[c.k]))); };
     S.skin = m => coils.filter(c => c.isMat).forEach(c => { const col = (m === 'soft' ? PH.s : PH.h)[c.k]; c.mat.color.set(col); c.mat.emissive.set(col); });
-    S.axisLabels = (on) => { for (let k = 0; k < 3; k++) { const a = k * TAU / 3 / p; W.label('ax' + k, ['L1', 'L2', 'L3'][k] + (on === 'axis' ? ' 轴' : ''), [3.7 * Math.cos(a), 3.7 * Math.sin(a), ZF], 'ph' + k); } };
+    S.axisLabels = (on) => { for (let k = 0; k < 3; k++) { const a = k * TAU / 3 / p; W.label('ax' + k, ['L1', 'L2', 'L3'][k] + (on === 'axis' ? $t(' 轴') : ''), [3.7 * Math.cos(a), 3.7 * Math.sin(a), ZF], 'ph' + k); } };
     return S;
   }
   const vec3 = (ia, ib, ic) => { let x = 0, y = 0; [ia, ib, ic].forEach((v, k) => { x += v * Math.cos(k * TAU / 3); y += v * Math.sin(k * TAU / 3); }); return [x, y]; };
@@ -53,7 +53,7 @@
         hard: '定子上两个磁极：左边 N、右边 S。磁感线从 N 极出发，穿过气隙和转子，进入 S 极，再经过外圈的铁轭绕回 N 极，构成闭合回路。流动的小箭头就是磁感线的方向，越密的地方磁场越强。',
         soft: '把磁场想成一股看不见的<b>水流</b>：从 N 极"涌出"，穿过中间的空腔，流进 S 极，再从外圈的铁壳绕回来，永远是一个闭合的圈。小水珠流得越密，"水压"（磁场）越大。',
         mis: '磁感线不是真实存在的线，是用来表示磁场方向和强弱的画法；也不会在 S 极"终止"，而是在铁里继续绕回来。' },
-      { t: '通电导线在磁场里受力', cam: { r: 9.5, th: 0.05, ph: 0.08 }, ctl: [{ k: 'I', label: '导线电流 I', min: -1, max: 1, step: 0.05, v: 0.8, fmt: v => (v > 0 ? '朝你 ⊙ ' : v < 0 ? '离开你 ⊗ ' : '') + Math.abs(v).toFixed(2) }],
+      { t: '通电导线在磁场里受力', cam: { r: 9.5, th: 0.05, ph: 0.08 }, ctl: [{ k: 'I', label: '导线电流 I', min: -1, max: 1, step: 0.05, v: 0.8, fmt: v => (v > 0 ? $t('朝你 ⊙ ') : v < 0 ? $t('离开你 ⊗ ') : '') + Math.abs(v).toFixed(2) }],
         hard: '中间放一根导线，电流朝向你（⊙）。导线自己的磁场是一圈圈的同心圆，和定子磁场叠加：上方两者反向、变稀，下方同向、变密。磁感线像被拉紧的橡皮筋，会把导线从密的一边推向稀的一边：<b>F = B·I·l</b>，方向由左手定则（或 F = I·l × B）给出。把电流拖到反方向，力也反向。',
         soft: '导线通电后，自己周围会转起一个小<b>漩涡</b>。漩涡和大水流同向的那一侧（这里是下方）水流更急、更挤，反向的那一侧（上方）水流变缓。挤的一侧把导线推向松的一侧：导线就被往上推了。电流反过来，漩涡反着转，推力也反过来。',
         mis: '力的方向既不沿磁感线，也不沿电流，而是同时垂直于两者。' },
@@ -136,19 +136,19 @@
         if (i === 3 || i === 4) { st.w = Math.max(st.w, 0.3); }
         if (i === 5) { st.w = 0; }
         lastI = null;
-        W.label('N', lbl('N 极', 'N 极（水流出口）'), [-2.6, 0, ZF + 0.1], 'red');
-        W.label('S', lbl('S 极', 'S 极（水流入口）'), [2.6, 0, ZF + 0.1], 'blue');
-        if (i === 0) { W.label('B', lbl('磁感线 B', '磁力"水流"'), [0, 1.2, ZF + 0.1], 'fl'); W.label('yk', lbl('铁轭（磁路）', '铁壳：水流回去的管道'), [0, 3.35, ZF + 0.1], 'dim'); }
-        if (i === 1) { W.label('w', lbl('导线 ⊙', '导线（电流朝你）'), [0.55, -0.35, ZF + 0.1], 'cur'); W.label('F', lbl('力 F', '推力'), [0.25, 1.25, ZF + 0.1], 'force'); W.label('d', lbl('密：同向叠加', '挤：水流更急'), [-1.1, -1.05, ZF + 0.1], 'dim'); W.label('u', lbl('稀：反向抵消', '松：水流变缓'), [-1.1, 1.05, ZF + 0.1], 'dim'); }
-        if (i >= 3) W.label('cm', lbl('换向器 + 电刷', '自动换向开关'), [0, -0.9, -L / 2 - 0.6], 'dim');
-        if (i >= 2) W.label('ar', lbl('电枢线圈', '线圈'), [0, 1.9, L / 2 + 0.5], 'dim');
+        W.label('N', lbl($t('N 极'), $t('N 极（水流出口）')), [-2.6, 0, ZF + 0.1], 'red');
+        W.label('S', lbl($t('S 极'), $t('S 极（水流入口）')), [2.6, 0, ZF + 0.1], 'blue');
+        if (i === 0) { W.label('B', lbl($t('磁感线 B'), $t('磁力"水流"')), [0, 1.2, ZF + 0.1], 'fl'); W.label('yk', lbl($t('铁轭（磁路）'), $t('铁壳：水流回去的管道')), [0, 3.35, ZF + 0.1], 'dim'); }
+        if (i === 1) { W.label('w', lbl($t('导线 ⊙'), $t('导线（电流朝你）')), [0.55, -0.35, ZF + 0.1], 'cur'); W.label('F', lbl($t('力 F'), $t('推力')), [0.25, 1.25, ZF + 0.1], 'force'); W.label('d', lbl($t('密：同向叠加'), $t('挤：水流更急')), [-1.1, -1.05, ZF + 0.1], 'dim'); W.label('u', lbl($t('稀：反向抵消'), $t('松：水流变缓')), [-1.1, 1.05, ZF + 0.1], 'dim'); }
+        if (i >= 3) W.label('cm', lbl($t('换向器 + 电刷'), $t('自动换向开关')), [0, -0.9, -L / 2 - 0.6], 'dim');
+        if (i >= 2) W.label('ar', lbl($t('电枢线圈'), $t('线圈')), [0, 1.9, L / 2 + 0.5], 'dim');
       };
       S.update = (dt, P) => {
         if (wire.visible) {
           const I = P.I != null ? P.I : 0.8;
           if (I !== lastI) { traceWire(I); lastI = I; traced.skin(W.mode); }
           wflow.amp(I * 1.2); W.setArrow(fA, [0, 0, ZF + 0.05], [0, 1.3 * I, 0], 0.05);
-          W.hud(hudRows([['电流 I', U.f(I, 2)], ['力 F = B·I·l', (I > 0 ? '向上 ' : I < 0 ? '向下 ' : '') + Math.abs(I).toFixed(2)]]));
+          W.hud(hudRows([[$t('电流 I'), U.f(I, 2)], [$t('力 F = B·I·l'), (I > 0 ? $t('向上 ') : I < 0 ? $t('向下 ') : '') + Math.abs(I).toFixed(2)]]));
           return;
         }
         if (!arm.visible) { field.amp(1); W.hud(''); return; }
@@ -158,7 +158,7 @@
           const J = st.n > 1 ? 0.55 * st.n : 0.55, damp = st.comm ? 0.45 * st.n : 0.25;
           st.w += (tau * 1.0 - damp * st.w) / J * dt * 1.0; st.th += st.w * dt;
           const rip = st.n === 1 && st.comm ? 100 : st.n > 1 ? 8 : null;
-          W.hud(hudRows([['力矩 τ', tau.toFixed(2), Math.abs(tau) / (st.n > 1 ? 3 : 1.1)], ['转速', (st.w * 60 / TAU).toFixed(1) + ' r/min（动画）'], st.comm ? ['力矩脉动', rip + ' %'] : ['换向器', '没有']]));
+          W.hud(hudRows([[$t('力矩 τ'), tau.toFixed(2), Math.abs(tau) / (st.n > 1 ? 3 : 1.1)], [$t('转速'), $t`${(st.w * 60 / TAU).toFixed(1)} r/min（动画）`], st.comm ? [$t('力矩脉动'), rip + ' %'] : [$t('换向器'), $t('没有', 's3d')]]));
           field.amp(1);
         } else {
           const U_ = P.U != null ? P.U : 220, ML = P.ML != null ? P.ML : 10, phi = P.phi != null ? P.phi : 1, k = 1.4 * phi, R = 1, Jr = 2.9;
@@ -168,7 +168,7 @@
           st.w = st.wr / 40 + 1e-9; st.th += st.w * dt;
           for (let k2 = 0; k2 < st.n; k2++) cur.push(Math.sign(Math.cos(st.th + k2 * PI / 4)) * I / 15);
           field.amp(phi);
-          W.hud(hudRows([['电压 U', U_.toFixed(0) + ' V', U_ / 220], ['反电动势 E', E.toFixed(0) + ' V', E / 220], ['电流 I', I.toFixed(1) + ' A', Math.abs(I) / 30], ['转速 n', (st.wr * 60 / TAU).toFixed(0) + ' r/min', st.wr * 60 / TAU / 3000], ['转矩 M', M.toFixed(1) + ' N·m', Math.abs(M) / 40]]));
+          W.hud(hudRows([[$t('电压 U'), U_.toFixed(0) + ' V', U_ / 220], [$t('反电动势 E'), E.toFixed(0) + ' V', E / 220], [$t('电流 I'), I.toFixed(1) + ' A', Math.abs(I) / 30], [$t('转速 n'), (st.wr * 60 / TAU).toFixed(0) + ' r/min', st.wr * 60 / TAU / 3000], [$t('转矩 M'), M.toFixed(1) + ' N·m', Math.abs(M) / 40]]));
         }
         arm.rotation.z = 0;
         loops.forEach((l, k) => { l.g.rotation.z = st.th + k * PI / 4; l.flow.amp(cur[k] != null ? cur[k] * 1.1 : 0); });
@@ -226,8 +226,8 @@
         else { field.visible(mode !== 'off'); if (field2) field2.visible(false); }
         ng.visible = p === 1;
         st.axisLabels(i === 3 ? 'axis' : '');
-        if (i === 0) { W.label('st', lbl('定子铁芯', '定子（外壳）'), [0, 3.5, ZF], 'dim'); }
-        W.label('nd', lbl('小磁针', '小磁针（冲浪板）'), [0, -0.55, ZF + 0.3], 'dim');
+        if (i === 0) { W.label('st', lbl($t('定子铁芯'), $t('定子（外壳）')), [0, 3.5, ZF], 'dim'); }
+        W.label('nd', lbl($t('小磁针'), $t('小磁针（冲浪板）')), [0, -0.55, ZF + 0.3], 'dim');
         if (p === 2) W.labels.nd.on = false;
       };
       S.update = (dt, P) => {
@@ -248,7 +248,7 @@
         arrows.forEach((a, k) => { if (!show) { a.visible = false; return; } const ax = k * TAU / 3; W.setArrow(a, [0, 0, ZF + 0.25], [1.4 * i[k] * Math.cos(ax), 1.4 * i[k] * Math.sin(ax), 0], 0.05); });
         if (show) W.setArrow(res, [0, 0, ZF + 0.3], [1.4 * v[0], 1.4 * v[1], 0]); else res.visible = false;
         const rpm = p === 1 ? 3000 : 1500;
-        W.hud(hudRows(mode === 'off' ? [['电流', '无']] : [['i<sub>L1</sub>', U.f(i[0], 2), Math.abs(i[0])], ['i<sub>L2</sub>', U.f(i[1], 2), Math.abs(i[1])], ['i<sub>L3</sub>', U.f(i[2], 2), Math.abs(i[2])], ['合成幅值', (mode === 'one' ? Math.abs(i[0]) : mag).toFixed(2)], mode === 'one' ? ['磁场', '脉振，不转'] : ['同步转速（50 Hz）', rpm + ' r/min' + (rev ? '，反转' : '')]]));
+        W.hud(hudRows(mode === 'off' ? [[$t('电流'), $t('无')]] : [['i<sub>L1</sub>', U.f(i[0], 2), Math.abs(i[0])], ['i<sub>L2</sub>', U.f(i[1], 2), Math.abs(i[1])], ['i<sub>L3</sub>', U.f(i[2], 2), Math.abs(i[2])], [$t('合成幅值'), (mode === 'one' ? Math.abs(i[0]) : mag).toFixed(2)], mode === 'one' ? [$t('磁场'), $t('脉振，不转')] : [$t('同步转速（50 Hz）'), `${rpm} r/min${rev ? $t('，反转') : ''}`]]));
       };
       S.skin = m => st.skin(m);
       return S;
@@ -294,12 +294,12 @@
         field.visible(mode !== 'off');
         if (mode === 'locked') { wr = 0; }
         if (mode === 'sync') wr = ws; if (mode === 'gen') wr = ws * 1.12;
-        W.label('bar', lbl('导条', '"帆"：铝条'), [1.95, 0.2, L / 2 + 0.3], 'dim'); W.labels.bar.obj = rot;
-        W.label('ring', lbl('端环（短路环）', '端环'), [0, -1.72, L / 2 + 0.35], 'dim'); W.labels.ring.obj = rot;
-        if (mode !== 'off') W.label('fl', lbl('旋转磁场', '旋转的"风"'), [0, 2.0, ZF + 0.2], 'fl');
+        W.label('bar', lbl($t('导条'), $t('"帆"：铝条')), [1.95, 0.2, L / 2 + 0.3], 'dim'); W.labels.bar.obj = rot;
+        W.label('ring', lbl($t('端环（短路环）'), $t('端环')), [0, -1.72, L / 2 + 0.35], 'dim'); W.labels.ring.obj = rot;
+        if (mode !== 'off') W.label('fl', lbl($t('旋转磁场'), $t('旋转的"风"')), [0, 2.0, ZF + 0.2], 'fl');
       };
       S.update = (dt, P) => {
-        if (mode === 'off') { st.set([0, 0, 0]); bars.forEach((b, k) => { b.m.emissive.set(0); bflow[k].amp(0); }); W.hud(hudRows([['转子', '没有外接电源']])); thr += 0; rot.rotation.z = thr; return; }
+        if (mode === 'off') { st.set([0, 0, 0]); bars.forEach((b, k) => { b.m.emissive.set(0); bflow[k].amp(0); }); W.hud(hudRows([[$t('转子'), $t('没有外接电源')]])); thr += 0; rot.rotation.z = thr; return; }
         ths += ws * dt;
         st.set([Math.cos(ths), Math.cos(ths - TAU / 3), Math.cos(ths + TAU / 3)]);
         field.orient(ths); field.amp(1);
@@ -318,7 +318,7 @@
         });
         const Mnow = kl(s);
         const stall = mode === 'load' && wr < ws * 0.02 && ML > MK;
-        W.hud(hudRows([['磁场转速 n<sub>s</sub>', '1500 r/min'], ['转子转速 n', (1500 * wr / ws).toFixed(0) + ' r/min', wr / ws / 1.2], ['转差率 s', (s * 100).toFixed(1) + ' %', Math.abs(s)], ['转矩 M / M<sub>N</sub>', U.f(Mnow, 2), Math.abs(Mnow) / 2.6], ['状态', stall ? '失速（Kippen）' : s < -0.001 ? '发电' : Math.abs(s) < 0.001 ? '同步：无转矩' : s > 0.999 ? '堵转起动' : '电动']]));
+        W.hud(hudRows([[$t('磁场转速 n<sub>s</sub>'), '1500 r/min'], [$t('转子转速 n'), (1500 * wr / ws).toFixed(0) + ' r/min', wr / ws / 1.2], [$t('转差率 s'), (s * 100).toFixed(1) + ' %', Math.abs(s)], [$t('转矩 M / M<sub>N</sub>'), U.f(Mnow, 2), Math.abs(Mnow) / 2.6], [$t('状态'), stall ? $t('失速（Kippen）') : s < -0.001 ? $t('发电') : Math.abs(s) < 0.001 ? $t('同步：无转矩') : s > 0.999 ? $t('堵转起动') : $t('电动')]]));
       };
       S.skin = m => st.skin(m);
       return S;
@@ -369,7 +369,7 @@
       S.update = (dt, P) => {
         let is = [0, 0];  /* stator current vector (stationary frame) normalized, |1| = full */
         let info = [];
-        if (mode === 'mag') { thr += 0.25 * dt; st.set([0, 0, 0]); info = [['定子电流', '无'], ['气隙磁场', '只有转子磁铁']]; aS.visible = false; }
+        if (mode === 'mag') { thr += 0.25 * dt; st.set([0, 0, 0]); info = [[$t('定子电流'), $t('无')], [$t('气隙磁场'), $t('只有转子磁铁')]]; aS.visible = false; }
         else if (mode === 'sync' || mode === 'load') {
           ths += ws * dt;
           const ML = mode === 'load' ? (P.ML != null ? P.ML : 0.5) : 0;
@@ -378,14 +378,14 @@
           is = [Math.cos(ths), Math.sin(ths)];
           const delta = ((d % TAU) + TAU) % TAU, dd = delta > PI ? delta - TAU : delta;
           const slip = Math.abs(wr - ws) > 0.05;
-          info = [['定子磁场转速', '同步'], ['转子', slip ? '失步，在滑脱！' : '同步'], ['负载角 δ', slip ? '—' : (dd * 180 / PI).toFixed(0) + '°', Math.abs(dd) / (PI / 2)], ['转矩 / 最大转矩', U.f(M, 2), Math.abs(M)]];
+          info = [[$t('定子磁场转速'), $t('同步')], [$t('转子'), slip ? $t('失步，在滑脱！') : $t('同步')], [$t('负载角 δ'), slip ? '—' : (dd * 180 / PI).toFixed(0) + '°', Math.abs(dd) / (PI / 2)], [$t('转矩 / 最大转矩'), U.f(M, 2), Math.abs(M)]];
           W.setArrow(aS, [0, 0, ZF + 0.3], [2.1 * Math.cos(ths), 2.1 * Math.sin(ths), 0]);
         } else {
           wr = ws; thr += wr * dt;
           const iq = P.iq != null ? P.iq : 0.7, id = mode === 'fw' ? (P.id != null ? P.id : -0.6) : 0;
           is = [id * Math.cos(thr) - iq * Math.sin(thr), id * Math.sin(thr) + iq * Math.cos(thr)];
           const psi = Math.hypot(1 + kL * id, kL * iq);
-          info = [['i<sub>d</sub>', U.f(id, 2), Math.abs(id)], ['i<sub>q</sub>', U.f(iq, 2), Math.abs(iq)], ['转矩 ∝ ψ<sub>PM</sub>·i<sub>q</sub>', U.f(iq, 2), Math.abs(iq)], ['气隙磁链 |ψ| / ψ<sub>PM</sub>', psi.toFixed(2), psi / 1.2], ['电流幅值', Math.hypot(id, iq).toFixed(2), Math.hypot(id, iq)]];
+          info = [['i<sub>d</sub>', U.f(id, 2), Math.abs(id)], ['i<sub>q</sub>', U.f(iq, 2), Math.abs(iq)], [$t('转矩 ∝ ψ<sub>PM</sub>·i<sub>q</sub>'), U.f(iq, 2), Math.abs(iq)], [$t('气隙磁链 |ψ| / ψ<sub>PM</sub>'), psi.toFixed(2), psi / 1.2], [$t('电流幅值'), Math.hypot(id, iq).toFixed(2), Math.hypot(id, iq)]];
           W.setArrow(aS, [0, 0, ZF + 0.3], [2.1 * is[0], 2.1 * is[1], 0], 0.05);
           if (mode === 'fw') W.setArrow(aQ, [0, 0, ZF + 0.32], [2.1 * id * Math.cos(thr), 2.1 * id * Math.sin(thr), 0], 0.05); else aQ.visible = false;
         }

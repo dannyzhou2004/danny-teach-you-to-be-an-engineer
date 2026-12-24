@@ -201,7 +201,7 @@ Object.assign(window.Practice = window.Practice || {}, {
   },
 
   8: {
-    t: '集成运放',
+    t: $t('集成运放', 'practice-a'),
     src: '数字来自第 8 章第 1 步（镜像电流源，R_REF = 11.3 kΩ，R_L 从 1 kΩ 拖到 11 kΩ：I_R = 1.004 mA，I_C1 = 1.084 mA → 0.989 mA）；第 2、3 题在该步里把 R_REF 改成 22.6 kΩ（I_C1 = 546 µA → 520 µA）和 5.65 kΩ（R_L 拖到 8 kΩ 时 I_C1 = 1.49 mA）重新量得。V_CC = 12 V，β = 100，U_BE 取 0.7 V（页面约 0.69 V），厄利电压 V_A = 100 V。手算的 I_C1 比页面小约 5–10%：页面里 T1 的 U_CE 远大于 T0 的 0.7 V，厄利效应让电流略大（这正是 r_o 的来源）。',
     items: [
       {

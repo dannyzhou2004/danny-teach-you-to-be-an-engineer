@@ -6,7 +6,7 @@
 
 **See the circuit standing up.** An interactive, visual introduction to electrical engineering
 
-Two interactive tutorials and an old lab: start at a single PN junction and follow the current all the way to amplifiers, power electronics and motor drives — drag things, poke things, try every step for yourself.
+Four interactive tutorials and an old lab: start at Ohm’s law and a single PN junction and follow the current all the way to amplifiers, digital systems, power electronics and motor drives — drag things, poke things, try every step for yourself.
 
 [![Deploy static site to GitHub Pages](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml/badge.svg)](https://github.com/dannyzhou2004/danny-teach-you-to-be-an-engineer/actions/workflows/pages.yml)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-1f5fe0?style=flat-square)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/)
@@ -22,35 +22,40 @@ Two interactive tutorials and an old lab: start at a single PN junction and foll
 
 ## Promo film
 
-[![Watch the promo film "See the Circuit Standing Up" (English, captioned)](docs/promo/poster-en.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film)
+[![Watch the promo film "The car that won’t start" (English, captioned)](docs/promo/poster-en.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film)
 
-About 91 seconds, starting with a real engineering question: **Where does the energy go when a motor brakes?** Guess first, then test: the current goes negative, energy returns to the DC link — and the excess becomes heat in the braking resistor. Eleven shots, from the H-bridge bench to 3D circuits, soft-core and hard-core explanations, and three languages.
+About 102 seconds, starting on a winter morning: **the battery still reads 12 V, but the car won’t start.** One car ties four hands-on courses together: battery internal resistance in Introduction to Circuits, starter current on the LE-EA H-bridge bench, the door alarm in Introduction to Digital Electronics, and the freewheeling diode in Game Analog Electronics. Thirteen shots and 24 lines — ending back at the battery with an open question.
 
 [▶ Watch online (English · captioned)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film) · [中文版](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film) · [Deutscher Film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film) · [Transcript](docs/promo/transcript-en.md) · [Production notes](docs/promo/README.md)
 
-> **Translations:** this README, the landing page, both interactive tutorials (Game Analog Electronics — 19 chapters; LE-EA — 11 chapters + lab) and the lecture notes (20) and answer sheets (11) are available in English and German. The Chinese originals remain at the repository root. Links below point to the English editions; the Chinese originals are linked from the language chooser.
+> **Translations:** this README, the landing page, all four interactive courses with their exercises (Game Analog Electronics — 19 chapters; Circuits — 14; Digital Electronics — 14; LE-EA — 11 chapters + lab) and the lecture notes (20) and answer sheets (11) are available in English and German. The Chinese originals remain at the repository root. Links below point to the English editions; the Chinese originals are linked from the language chooser.
 
 ## What is this?
 
-**Danny teach you to be an engineer** is a collection of static, interactive tutorials for getting started in electrical engineering. Two main tutorials and an old lab run entirely in your browser: **soft-core** explains intuition with analogies, **hard-core** gives you derivations and worked examples, and the 3D scenes and plots are computed live in code. All scripts and fonts live in this repository — no external CDN, so it even works offline.
+**Danny teach you to be an engineer** is a collection of static, interactive tutorials for getting started in electrical engineering. Four main tutorials and an old lab run entirely in your browser: **soft-core** explains intuition with analogies, **hard-core** gives you derivations and worked examples, and the 3D scenes and plots are computed live in code. All scripts and fonts live in this repository — no external CDN, so it even works offline.
 
 ## Try it online
 
 | Site | Subject | What's inside | Open |
 |:--|:--|:--|:--:|
-| **Game Analog Electronics** | Analog electronics | 19 chapters of step-by-step 3D explanations: inside the device → amplifiers → feedback → op-amps → power supply → MOS common source → real-world op-amp use → debugging and measurement → signal conditioning and ADC. Every chapter has interactive figures; the "Lab" button in the top bar opens the common-emitter bench | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
-| **Introduction to Power Electronics and Electrical Drives (LE-EA)** | Power electronics + electrical drives | 11 chapters (0–10) + an H-bridge DC motor four-quadrant drive bench + extra modules (PFC, complete converter systems, gate drive and protection, encoders, V/f and FOC, nameplate duty cycles, …) | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
-| **Analog Electronics Visual Lab (classic)** | Analog electronics · interactive figures | A graphical revision lab keyed to Tong Shibai's *Fundamentals of Analog Electronic Technology* (童诗白《模拟电子技术基础》): common-emitter bench, oscilloscope, load line and Q-point, plus 10 chapters of interactive figures. The new version lives inside "Lab" in Game Analog Electronics | [Open classic](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/lab/index.html) |
+| **Game Analog Electronics** | Analog electronics | 19 chapters of step-by-step 3D explanations: inside the device → amplifiers → feedback → op-amps → power supply → MOS common source → real-world op-amp use → debugging and measurement → signal conditioning and ADC. Every chapter has interactive figures; the "Lab" button in the top bar opens the common-emitter bench | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html?lang=en) |
+| **Introduction to Power Electronics and Electrical Drives (LE-EA)** | Power electronics + electrical drives | 11 chapters (0–10) + an H-bridge DC motor four-quadrant drive bench + extra modules (PFC, complete converter systems, gate drive and protection, encoders, V/f and FOC, nameplate duty cycles, …) | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html?lang=en) |
+| **Introduction to Circuits** | Circuit analysis | 14 step-by-step chapters: reference directions and Ohm’s law → KCL / KVL → equivalents and theorems → transients → phasors and AC power → resonance → three-phase → mutual inductance and transformers → non-sinusoidal signals → Laplace, plus a circuit bench | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E8%B7%AF%E5%85%A5%E9%97%A8/index.html?lang=en) |
+| **Introduction to Digital Electronics** | Digital electronics | 14 step-by-step chapters: number systems and codes → gates → minimisation → CMOS / TTL → combinational logic → flip-flops → counters → state machines → 555 → memories → HDL / FPGA → ADC / DAC → timing design → from gates to a CPU, plus a digital bench | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%95%B0%E7%94%B5%E5%85%A5%E9%97%A8/index.html?lang=en) |
+| **Analog Electronics Visual Lab (classic)** | Analog electronics · interactive figures | A graphical revision lab keyed to Tong Shibai's *Fundamentals of Analog Electronic Technology* (童诗白《模拟电子技术基础》): common-emitter bench, oscilloscope, load line and Q-point, plus 10 chapters of interactive figures. The new version lives inside "Lab" in Game Analog Electronics | [Open classic](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/lab/index.html?lang=en) |
 
 > Language chooser: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> — 中文: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/> · English: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/> · Deutsch: <https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/> ; for local preview see [Quick start](#quick-start).
 
 ## Highlights
 
-- **Why first, then how** — every new concept starts by answering "why do we need it / what does it do / where is it used in engineering", tying the idea back to everyday life and industrial practice.
+- **Every idea comes with its use** — each card opens with its topic and explanation and closes with "why do we need it / what does it do / where is it used in engineering", tying the idea back to everyday life and industrial practice.
 - **Switch between soft-core and hard-core at any time** — soft-core uses analogies with no long derivations; hard-core adds formulas, derivations and worked examples, and compares how textbooks in different countries write things.
 - **Guess first, then watch** — at key moments you first guess (the options are the classic misconceptions); once you pick an answer, the animation continues by itself.
 - **19 chapters of step-by-step 3D** — Game Analog Electronics stands the circuit board up with "voltage = height", with an oscilloscope, a small schematic window and a draggable sandbox.
 - **11 chapters of LE-EA + the H-bridge bench** — the energy chain from grid to wheel; drag the duty cycle and the load to watch four-quadrant operation and regenerative braking.
+- **14 chapters of circuits + 14 chapters of digital electronics** — schematics and logic diagrams really solve: change a component or flip an input and the result follows at once.
+- **Graded problems in every chapter** — basic, intermediate and combined; most can be redone with new numbers, and solutions unfold step by step while the figure changes with them. The problems for Game Analog Electronics live in a separate [exercise book](网页源码/电子过山车/drill/index.html?lang=en).
+- **One code base, three languages** — each course exists once; Chinese, English and German are language packs, and switching keeps your chapter and step.
 - **Lecture notes and answers** — 20 analog-electronics lecture notes + 11 answer sheets (Markdown; [notes index](en/模电讲义/README.md), [answers index](en/模电答案/README.md)).
 - **Offline-ready and self-hostable** — three.js 0.160.0 and the Libre Franklin / Archivo fonts all live in `assets/`; a single `docker compose up` gets it running on your own server.
 
@@ -97,17 +102,22 @@ More (GitHub Pages publishing, nginx config, known issues) in [PUBLISHING.md](PU
 ├── index.html                      # GitHub Pages entry (language chooser: / → zh/ en/ de/)
 ├── 网页源码/
 │   ├── 电子过山车/                  # Game Analog Electronics, 19 chapters (step-by-step 3D)
+│   │   ├── drill/                  # exercise book for Game Analog Electronics
 │   │   └── lab/                    # embedded Analog Electronics Visual Lab
+│   ├── 电路入门/                    # Circuits: 14 chapters + bench
+│   ├── 数电入门/                    # Digital electronics: 14 chapters + bench
 │   ├── 电力电子与电气传动入门/       # LE-EA: 11 chapters + H-bridge bench + extra modules
-│   └── 模电图解实验室/               # classic lab entry
+│   └── 模电图解实验室/               # old address, redirects to lab/ above
 ├── 模电讲义/                        # 20 lecture notes (Markdown) + index README
 ├── 模电答案/                        # 11 answer sheets (Markdown) + index README
+├── course-catalog.json             # registry of the extra course cards on the landing pages
 ├── assets/
+│   ├── kit/                        # shared course framework: layout, circuit solver, drawing, problems, language packs
 │   ├── vendor/three.min.js         # self-hosted three.js 0.160.0 (MIT)
 │   └── fonts/                      # Libre Franklin / Archivo (OFL) + fonts.css
 ├── docs/images/                    # screenshots for README / landing (zh, en/, de/) & social preview
 ├── docs/promo/                     # trilingual promo film (mp4), posters, WebVTT tracks, transcripts and script
-├── zh/ · en/ · de/                  # three-language landings (zh landing in zh/; en/ and de/ hold the full localized mirrors)
+├── zh/ · en/ · de/                  # three landing pages; en/ and de/ also hold the translated notes and answers (old course addresses redirect)
 ├── docs/i18n/glossary.md           # Chinese–English–German terminology glossary
 ├── deploy/nginx.conf               # nginx config for a private server
 ├── Dockerfile · compose.yaml       # one-command self-hosting

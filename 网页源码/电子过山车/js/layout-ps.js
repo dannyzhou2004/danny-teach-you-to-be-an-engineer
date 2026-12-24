@@ -93,7 +93,7 @@
       { node: 'gnd', pts: [[7.6, 0.8], [7.6, 2.6]], cur: n => n.by.RL.i }
     ],
     comps: [
-      { id: 'U2', sym: 'u_2', sub: '变压器次级 50 Hz', kind: 'S', coil: true, na: 'b', pa: [-2.4, 0], nb: 'a', pb: [-4.1, 0], label: () => '变压器次级 u_2（峰值 ' + (P.U2 * P.mains).toFixed(1) + ' V，50 Hz）', soft: '变压器次级：来回推水的盘管 u_2', lp: [-3.25, 0.7], lnode: 'a', ldx: 0 },
+      { id: 'U2', sym: 'u_2', sub: '变压器次级 50 Hz', kind: 'S', coil: true, na: 'b', pa: [-2.4, 0], nb: 'a', pb: [-4.1, 0], label: () => $t`变压器次级 u_2（峰值 ${(P.U2 * P.mains).toFixed(1)} V，50 Hz）`, soft: '变压器次级：来回推水的盘管 u_2', lp: [-3.25, 0.7], lnode: 'a', ldx: 0 },
       { id: 'D1', sym: 'D_1', sside: -1, kind: 'D', na: 'a', pa: [-5, -0.6], nb: 'p', pb: [-5, -2.0], label: 'D_1', soft: '单向阀 D_1', lp: [-5, -1.3], lnode: 'p', ldx: -0.5, lcls: 'left', cond: () => P.mode !== 'tr' },
       { id: 'D2', sym: 'D_2', kind: 'D', na: 'b', pa: [-1.5, -0.6], nb: 'p', pb: [-1.5, -2.0], label: 'D_2', soft: '单向阀 D_2', lp: [-1.5, -1.3], lnode: 'p', ldx: 0.5, cond: bridge },
       { id: 'D3', sym: 'D_3', sside: -1, kind: 'D', na: 'gnd', pa: [-5, 2.0], nb: 'a', pb: [-5, 0.6], label: 'D_3', soft: '单向阀 D_3', lp: [-5, 1.3], lnode: 'a', ldx: -0.5, lcls: 'left', cond: bridge },
@@ -109,7 +109,7 @@
       { id: 'OA', kind: 'A', sym: '', np: 'ref', pp: [2.4, -0.9], nn: 'fb', pn: [2.4, 0.1], no: 'qb', po: [4.6, -0.4], pos: [3.4, -0.4], label: '运放（误差放大）', soft: '超级阀门（比较）', lnode: 'qb', ldx: 0.4, ldz: 0.8, cond: oa },
       { id: 'RA', sym: 'R_1', kind: 'R', na: 'out', pa: [6.8, 0.2], nb: 'fb', pb: [6.8, 1.2], label: 'R_1（5 kΩ）', soft: '细管 R_1', lp: [6.8, 0.7], lnode: 'fb', ldx: 0.5, cond: oa },
       { id: 'RB', sym: 'R_2', kind: 'R', na: 'fb', pa: [6.8, 1.4], nb: 'gnd', pb: [6.8, 2.4], label: 'R_2（10 kΩ）', soft: '细管 R_2', lp: [6.8, 1.9], lnode: 'fb', ldx: 0.5, cond: oa },
-      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [7.6, -0.8], nb: 'gnd', pb: [7.6, 0.8], label: () => '负载 R_L = ' + P.RL + ' Ω', soft: '用水的负载', lp: [7.6, 0], lnode: 'out', ldx: 0.5 }
+      { id: 'RL', sym: 'R_L', kind: 'R', na: 'out', pa: [7.6, -0.8], nb: 'gnd', pb: [7.6, 0.8], label: () => $t`负载 R_L = ${P.RL} Ω`, soft: '用水的负载', lp: [7.6, 0], lnode: 'out', ldx: 0.5 }
     ],
     grounds: [[0.4, 2.6]],
     schemText: [{ t: 'U_O', at: [8.2, -1.1], c: '#c2410c' }],
@@ -117,8 +117,8 @@
       { node: 'out', pt: [8.4, -0.8], label: 'U_O', soft: '输出水位', dz: 0 },
       { node: 'p', pt: [0.9, -2.6], label: '整流后', soft: '整流后水位', dz: -0.35, cond: () => P.mode === 'zr' || srq() }
     ],
-    inLabel: () => 'u_2（变压器）', outLabel: () => 'U_O（负载上）',
-    thirdLabel: () => P.mode === 'zr' || srq() ? '整流滤波后' : '',
+    inLabel: () => $t('u_2（变压器）'), outLabel: () => $t('U_O（负载上）'),
+    thirdLabel: () => P.mode === 'zr' || srq() ? $t('整流滤波后') : '',
     probe(net, W) { return [W.t, net.v('a') - net.v('b'), net.v('out'), net.v('p')]; }
   };
   CircuitLayouts.ps.full = { mode: 'oa' };   // 电路图"完全体"：这一章最后长成的电路

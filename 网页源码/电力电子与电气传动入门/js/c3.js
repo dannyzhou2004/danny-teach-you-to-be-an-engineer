@@ -71,7 +71,7 @@ App.def('ch3', root => {
       { v: r.ccm ? '连续 CCM' : '断续 DCM', l: '导通模式', cls: r.ccm ? 'ok' : 'hot' },
       { v: (r.Ua > 999 ? '> 999' : r.Ua.toFixed(1)) + ' V', l: '输出电压 Ua', cls: r.ccm ? '' : 'hot' },
       { v: ideal.toFixed(1) + ' V', l: '连续导通公式值' },
-      { v: r.dI.toFixed(2) + ' A', l: '电感电流纹波 ΔI_L'.replace('_L', 'L') },
+      { v: r.dI.toFixed(2) + ' A', l: '电感电流纹波 ΔI_L' },
       { v: r.Icrit.toFixed(2) + ' A', l: '临界负载电流（低于它就断续）' }
     ]);
   }
@@ -93,34 +93,34 @@ App.def('ch3', root => {
       <path d="M${x + 19} ${y + 8} h16 l-8 -14 z M${x + 19} ${y - 6} h16 M${x + 27} ${y - 6} v-14 M${x + 27} ${y + 8} v12" fill="none" stroke="${d ? 'var(--red)' : 'var(--ink)'}" stroke-width="${d ? 3.5 : 2}"/><text x="${x + 40}" y="${y + 2}" font-size="11" fill="var(--mut)">D${n}</text>`;
     };
     const back = key === 'p-' || key === 'n+';
-    return `<svg viewBox="0 0 360 262" role="img" aria-label="H 桥导通状态"><path d="M40 30 H270 M40 230 H270 M90 30 V112 M90 148 V230 M270 30 V112 M270 148 V230 M90 112 V148 M270 112 V148 M90 130 H158 M202 130 H270 M40 30 V112 M40 148 V230 M26 112 H54 M32 148 H48" stroke="var(--ink)" stroke-width="2" fill="none"/>
+    return $t`<svg viewBox="0 0 360 262" role="img" aria-label="H 桥导通状态"><path d="M40 30 H270 M40 230 H270 M90 30 V112 M90 148 V230 M270 30 V112 M270 148 V230 M90 112 V148 M270 112 V148 M90 130 H158 M202 130 H270 M40 30 V112 M40 148 V230 M26 112 H54 M32 148 H48" stroke="var(--ink)" stroke-width="2" fill="none"/>
       <path d="M${P[key].map(p => p.join(' ')).join(' L')}" fill="none" stroke="var(--red)" stroke-width="5" stroke-dasharray="9 10" stroke-linecap="round" opacity=".85"/>
       ${dev(1, 90, 72)}${dev(2, 90, 190)}${dev(3, 270, 72)}${dev(4, 270, 190)}
       <circle cx="180" cy="130" r="22" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><text x="180" y="136" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">M</text>
       <text x="12" y="104" font-size="13" fill="var(--ink)">+</text><text x="8" y="134" font-size="12" fill="var(--mut)">Ud</text>
-      <text x="180" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="${back ? 'var(--red)' : 'var(--blue)'}">${back ? '能量：电机 → 母线' : '能量：母线 → 电机'}</text></svg>`;
+      <text x="180" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="${back ? 'var(--red)' : 'var(--blue)'}">${back ? $t('能量：电机 → 母线') : $t('能量：母线 → 电机')}</text></svg>`;
   }
   const Q = {
-    I: { s: '+', d: 0.8, t: '第 I 象限：ū &gt; 0，i &gt; 0，正向电动。' },
-    II: { s: '-', d: 0.7, t: '第 II 象限：ū &gt; 0，i &lt; 0，正向制动（回馈）。' },
-    III: { s: '-', d: 0.2, t: '第 III 象限：ū &lt; 0，i &lt; 0，反向电动。' },
-    IV: { s: '+', d: 0.3, t: '第 IV 象限：ū &lt; 0，i &gt; 0，反向制动（如下放重物）。' }
+    I: { s: '+', d: 0.8, t: $t('第 I 象限：ū &gt; 0，i &gt; 0，正向电动。') },
+    II: { s: '-', d: 0.7, t: $t('第 II 象限：ū &gt; 0，i &lt; 0，正向制动（回馈）。') },
+    III: { s: '-', d: 0.2, t: $t('第 III 象限：ū &lt; 0，i &lt; 0，反向电动。') },
+    IV: { s: '+', d: 0.3, t: $t('第 IV 象限：ū &lt; 0，i &gt; 0，反向制动（如下放重物）。') }
   };
   function quad(q) {
     const c = Q[q], sg = c.s === '+' ? 'p' : 'n';
     document.getElementById('p3c1').innerHTML = hb(sg + '+');
     document.getElementById('p3c2').innerHTML = hb(sg + '-');
-    document.getElementById('cap3c1').innerHTML = `状态 +U<sub>d</sub>（T1、T4 有开通信号），时间占比 D = ${c.d}`;
-    document.getElementById('cap3c2').innerHTML = `状态 −U<sub>d</sub>（T2、T3 有开通信号），时间占比 1 − D = ${(1 - c.d).toFixed(1)}`;
+    document.getElementById('cap3c1').innerHTML = $t`状态 +U<sub>d</sub>（T1、T4 有开通信号），时间占比 D = ${c.d}`;
+    document.getElementById('cap3c2').innerHTML = $t`状态 −U<sub>d</sub>（T2、T3 有开通信号），时间占比 1 − D = ${(1 - c.d).toFixed(1)}`;
     const ub = (2 * c.d - 1);
-    document.getElementById('t3c').innerHTML = `${c.t}这里 D = ${c.d}，平均电压 ū = (2D − 1)·U<sub>d</sub> = ${U.f(ub, 1)}·U<sub>d</sub>。电流方向由电机的反电动势和负载决定，开关只管加 +U<sub>d</sub> 还是 −U<sub>d</sub>：同一个开关状态下，电流为正时走开关管，为负时就走与之反并联的二极管。一个周期里两种状态的能量方向相反，净功率的方向由 ū·i 的符号决定。`;
+    document.getElementById('t3c').innerHTML = $t`${c.t}这里 D = ${c.d}，平均电压 ū = (2D − 1)·U<sub>d</sub> = ${U.f(ub, 1)}·U<sub>d</sub>。电流方向由电机的反电动势和负载决定，开关只管加 +U<sub>d</sub> 还是 −U<sub>d</sub>：同一个开关状态下，电流为正时走开关管，为负时就走与之反并联的二极管。一个周期里两种状态的能量方向相反，净功率的方向由 ū·i 的符号决定。`;
   }
-  U.chips(document.getElementById('k3c'), ['I', 'II', 'III', 'IV'].map(k => ({ k, label: '第 ' + k + ' 象限' })), quad, 'I');
+  U.chips(document.getElementById('k3c'), ['I', 'II', 'III', 'IV'].map(k => ({ k, label: $t`第 ${k} 象限` })), quad, 'I');
   quad('I');
 
   U.quiz(document.getElementById('q3'), [
     { q: '降压斩波，U_e = 48 V，D = 0.25，电感电流连续。输出电压是多少？', o: ['12 V', '24 V', '36 V', '64 V'], a: 0, why: 'U_a = D·U_e = 0.25 × 48 V = 12 V。' },
     { q: '升压斩波，U_e = 24 V，D = 0.5，电感电流连续。输出电压是多少？', o: ['12 V', '24 V', '48 V', '96 V'], a: 2, why: 'U_a = U_e/(1 − D) = 24 V / 0.5 = 48 V。D 越接近 1，理论输出越高，实际上会被损耗限制。' },
-    { q: '降压斩波的负载电流降到临界值以下进入断续导通后，输出电压会怎样？', o: ['高于 D·U_e', '低于 D·U_e', '保持 D·U_e 不变', '变为零'], a: 0, why: '断续时电感电流在一部分时间里为零，二极管不导通，开关节点电压浮到 U_a 而不是 0，伏秒平衡被打破，输出电压升高。所以轻载时斩波器的输出不再只由 D 决定。' }
+    { q: '降压斩波的负载电流降到临界值以下进入断续导通后，输出电压会怎样？', o: ['高于 D·U_e', '低于 D·U_e', '保持 D·U_e 不变', $t('变为零', 'c3')], a: 0, why: '断续时电感电流在一部分时间里为零，二极管不导通，开关节点电压浮到 U_a 而不是 0，伏秒平衡被打破，输出电压升高。所以轻载时斩波器的输出不再只由 D 决定。' }
   ]);
 });

@@ -53,11 +53,11 @@
     const LBL = () => W.labelIds();
     const swing = () => P.Vs;                                                   // 输出能摆的幅度（围绕中点）
     const clipTheory = () => 1 - 2 / Math.PI * Math.asin(Math.min(1, swing() / (P.A * 11)));   // 正弦幅度 A·11 超过摆幅时被削的时间比例
-    const cdName = { none: '没有去耦电容', near: '0.1 µF 贴着电源脚', far: '0.1 µF 离电源脚 3 cm', entry: '0.1 µF 放在电源入口' };
-    const decLine = () => { const k = P.cdBroken ? 'none' : P.cd; return `现在：<b>${cdName[k]}</b> → 电源脚电压峰峰值 <b>${fmV(MEAS.dec[k])}</b><br>对比：没有 ${fmV(MEAS.dec.none)} · 贴着 ${fmV(MEAS.dec.near)} · 3 cm 远 ${fmV(MEAS.dec.far)} · 电源入口 ${fmV(MEAS.dec.entry)}`; };
-    const capLine = () => { const m = capOf(P.cl, P.riso, P.gain); return `C_L = <b>${+(P.cl * 1e9).toPrecision(3)} nF</b>，R_iso = <b>${P.riso} Ω</b>，增益 ${P.gain}：阶跃过冲（在负载端 C_L 两端测）<b>${m.os.toFixed(1)} %</b>（峰值 ${m.peak.toFixed(2)} V，终值 ${m.fin.toFixed(2)} V）· 穿越频率 ${(m.fc / 1e3).toFixed(0)} kHz · 相位裕度 <b>${m.pm.toFixed(0)}°</b>`; };
-    const protLine = () => { const p = W.pc; return `误接 +30 V：输入脚被夹在 <b>${p.hi.vinp.toFixed(1)} V</b>，二极管电流 <b>${fI(p.hi.d1)}</b> · 误接 −30 V：<b>${p.lo.vinp.toFixed(1)} V</b>，<b>${fI(p.lo.d2)}</b>`; };
-    const sinLine = a => a ? `输出 <b>${a.oMin.toFixed(2)} ~ ${a.oMax.toFixed(2)} V</b> · 中点 ${a.mid.toFixed(2)} V · 被削在上下限的时间约 <b>${(a.clip * 100).toFixed(0)}%</b>` : '正在测量…';
+    const cdName = { none: $t('没有去耦电容'), near: $t('0.1 µF 贴着电源脚'), far: $t('0.1 µF 离电源脚 3 cm'), entry: $t('0.1 µF 放在电源入口') };
+    const decLine = () => { const k = P.cdBroken ? 'none' : P.cd; return $t`现在：<b>${cdName[k]}</b> → 电源脚电压峰峰值 <b>${fmV(MEAS.dec[k])}</b><br>对比：没有 ${fmV(MEAS.dec.none)} · 贴着 ${fmV(MEAS.dec.near)} · 3 cm 远 ${fmV(MEAS.dec.far)} · 电源入口 ${fmV(MEAS.dec.entry)}`; };
+    const capLine = () => { const m = capOf(P.cl, P.riso, P.gain); return $t`C_L = <b>${+(P.cl * 1e9).toPrecision(3)} nF</b>，R_iso = <b>${P.riso} Ω</b>，增益 ${P.gain}：阶跃过冲（在负载端 C_L 两端测）<b>${m.os.toFixed(1)} %</b>（峰值 ${m.peak.toFixed(2)} V，终值 ${m.fin.toFixed(2)} V）· 穿越频率 ${(m.fc / 1e3).toFixed(0)} kHz · 相位裕度 <b>${m.pm.toFixed(0)}°</b>`; };
+    const protLine = () => { const p = W.pc; return $t`误接 +30 V：输入脚被夹在 <b>${p.hi.vinp.toFixed(1)} V</b>，二极管电流 <b>${fI(p.hi.d1)}</b> · 误接 −30 V：<b>${p.lo.vinp.toFixed(1)} V</b>，<b>${fI(p.lo.d2)}</b>`; };
+    const sinLine = a => a ? $t`输出 <b>${a.oMin.toFixed(2)} ~ ${a.oMax.toFixed(2)} V</b> · 中点 ${a.mid.toFixed(2)} V · 被削在上下限的时间约 <b>${(a.clip * 100).toFixed(0)}%</b>` : $t('正在测量…', 'story-opuse');
     const leakNums = () => { const s = Math.abs(P.Iph * P.RFleak) * 1e3, i1 = P.Vtr / P.Rleak, i2 = P.Vgd / P.Rleak; return { s, i1, i2, e1: i1 * P.RFleak * 1e3, e2: i2 * P.RFleak * 1e3 }; };
     const S = [];
 
@@ -76,7 +76,7 @@
       next: '先从最容易被忽视的开始：电源线本身是不是理想的？',
       hard: 'A = 1 + R_f/R_1 = 11；U_om = 11 × 0.2 V = 2.2 V；f_H ≈ GBW/A = 1 MHz/11 ≈ 91 kHz。<br>怎么来的：同相放大器的反馈系数 F = R_1/(R_1 + R_f) = 1/11，闭环增益 ≈ 1/F；GBW 不变，所以闭环带宽 = GBW × F。',
       labels: LBL(), enter() { setup({ P: { isNew: 'OA' }, view: { scope: 1 } }); },
-      tick() { sync(); const a = amp(), s = W.stat; W.info = (a ? `输入峰值 <b>${a.i.toFixed(2)} V</b>（示波器上放大 5 倍画）· 输出峰值 <b>${a.o.toFixed(2)} V</b> · 增益 ≈ <b>${(a.o / a.i).toFixed(1)}</b><br>` : '正在测量…<br>') + `交流分析：1 kHz 增益 <b>${s.g1k.toFixed(2)}</b> · 闭环带宽（−3 dB）<b>${(s.bw / 1e3).toFixed(1)} kHz</b>（手算 GBW/11 = 90.9 kHz）`; }
+      tick() { sync(); const a = amp(), s = W.stat; W.info = $t`${(a ? $t`输入峰值 <b>${a.i.toFixed(2)} V</b>（示波器上放大 5 倍画）· 输出峰值 <b>${a.o.toFixed(2)} V</b> · 增益 ≈ <b>${(a.o / a.i).toFixed(1)}</b><br>` : $t('正在测量…<br>'))}交流分析：1 kHz 增益 <b>${s.g1k.toFixed(2)}</b> · 闭环带宽（−3 dB）<b>${(s.bw / 1e3).toFixed(1)} kHz</b>（手算 GBW/11 = 90.9 kHz）`; }
     });
 
     /* ================= B 电源去耦 ================= */
@@ -96,7 +96,7 @@
       next: '怎么把这个抖压住？在运放旁边放一个“小水箱”。',
       hard: 'ΔU ≈ L·ΔI/Δt + R·ΔI = 100 nH × 20 mA/10 ns + 0.5 Ω × 20 mA = 0.2 V + 10 mV ≈ 0.21 V。<br>怎么来的：电感的电压 u = L·di/dt；电流在 10 ns 里从 0 升到 20 mA，di/dt = 2×10⁶ A/s；电阻上是普通的 IR 压降。页面里按 L_s、R_s 解微分方程（RK4，步长 0.05 ns），量出的峰峰值是 210 mV，和手算一致。',
       labels: LBL(), enter() { setup({ P: { mode: 'dec', dec: true, cd: 'none', isNew: 'LS' }, view: { scope: 1, scopeMode: 'load' } }); },
-      tick() { sync(); W.info = decLine() + '<br>画面：一个周期 1.5 µs，放慢约 10⁶ 倍（1 µs = 画面 1 秒）· 手算 0.2 V + 10 mV = 0.21 V'; }
+      tick() { sync(); W.info = $t`${decLine()}<br>画面：一个周期 1.5 µs，放慢约 10⁶ 倍（1 µs = 画面 1 秒）· 手算 0.2 V + 10 mV = 0.21 V`; }
     });
     S.push({
       sec: 'B 电源去耦', title: '去耦电容：在电源脚旁放一只“小水箱”', cam: cams.scope,
@@ -115,7 +115,7 @@
       hard: '贴近（L_c = 1 nH）：ΔU_pp ≈ 22.3 mV；3 cm（30 nH）≈ 47.3 mV；入口（100 nH）≈ 103 mV；无电容 210 mV。<br>怎么来的：C_d 与连线电感 L_c 串成一条支路并在电源脚上，突然的电流先由 C_d 提供，只有 L_c·di/dt 这一小段电感还顶在电源脚上；L_c 越大，电容“隔”得越远。页面里按 L_s、R_s、C_d、L_c 解微分方程（RK4，步长 0.05 ns）。',
       knobs: [{ type: 'chips', label: '去耦电容', opts: [['none', '没有'], ['near', '贴着电源脚'], ['far', '离 3 cm'], ['entry', '放在电源入口']], cur: () => P.cd, on: v => { P.cd = v; P.isNew = v === 'none' ? 'LS' : 'CD'; sync(); } }],
       labels: LBL(), enter() { setup({ P: { mode: 'dec', dec: true, cd: 'near', isNew: 'CD' }, view: { scope: 1, scopeMode: 'load' } }); },
-      tick() { sync(); W.info = decLine() + '<br>手算：贴着 ≈ 22 mV，3 cm ≈ 47 mV，没有 ≈ 210 mV（画面放慢约 10⁶ 倍）'; }
+      tick() { sync(); W.info = $t`${decLine()}<br>手算：贴着 ≈ 22 mV，3 cm ≈ 47 mV，没有 ≈ 210 mV（画面放慢约 10⁶ 倍）`; }
     });
 
     /* ================= C 输入保护 ================= */
@@ -136,7 +136,7 @@
       tick(t) {
         if (t > 3 && !this.done) { this.done = true; P.prot = true; P.isNew = 'RIN'; } sync();
         const p = W.pc;
-        W.info = this.done ? `已加保护 · ` + protLine() + `<br>手算：(30 − 12.7)/10 kΩ = 1.73 mA（页面 ${(p.hi.i * 1e3).toFixed(2)} mA）` : `没有保护：输入脚直接到 <b>30 V</b>，超过绝对最大额定 12.3 V 达 <b>${(30 - 12.3).toFixed(1)} V</b>`;
+        W.info = this.done ? $t`已加保护 · ${protLine()}<br>手算：(30 − 12.7)/10 kΩ = 1.73 mA（页面 ${(p.hi.i * 1e3).toFixed(2)} mA）` : $t`没有保护：输入脚直接到 <b>30 V</b>，超过绝对最大额定 12.3 V 达 <b>${(30 - 12.3).toFixed(1)} V</b>`;
       }
     });
 
@@ -158,7 +158,7 @@
       hard: 'L(s) = F·ω_t/(s(1 + sR_oC_L))，F = 1/11：Fω_t = 2π × 91 kHz ≈ 5.7×10⁵ rad/s，R_oC_L = 5 µs，所以 ζ = 1/(2√(Fω_t·R_oC_L)) ≈ 0.30，过冲 = exp(−πζ/√(1−ζ²)) ≈ 38%（页面时域仿真 37.8%）。<br>怎么来的：环路增益是积分器乘一个低通，闭环是标准二阶系统，ω_n² = Fω_t/(R_oC_L)，2ζω_n = 1/(R_oC_L)；C_L 越大，R_oC_L 越大，ζ 越小，过冲越大。1 nF 时 ζ ≈ 2.8，过阻尼，不过冲。',
       knobs: [{ type: 'chips', label: '电缆 C_L', opts: [[1e-9, '1 nF'], [10e-9, '10 nF'], [100e-9, '100 nF'], [470e-9, '470 nF']], cur: () => P.cl, on: v => { P.cl = +v; sync(); } }],
       labels: LBL(), enter() { setup({ P: { mode: 'capl', cl: 100e-9, riso: 0, isNew: 'CLN' }, view: { scope: 1, scopeMode: 'load' } }); },
-      tick() { sync(); W.info = capLine() + `<br>对比：1 nF 时过冲 ${capOf(1e-9, 0, 11).os.toFixed(1)} %（相位裕度 ${capOf(1e-9, 0, 11).pm.toFixed(0)}°）· 画面 1 秒 = 电路里 50 µs`; }
+      tick() { sync(); W.info = $t`${capLine()}<br>对比：1 nF 时过冲 ${capOf(1e-9, 0, 11).os.toFixed(1)} %（相位裕度 ${capOf(1e-9, 0, 11).pm.toFixed(0)}°）· 画面 1 秒 = 电路里 50 µs`; }
     });
     S.push({
       sec: 'D 容性负载', title: '隔离电阻 R_iso：输出串一只 47 Ω', cam: cams.scope,
@@ -180,7 +180,7 @@
       tick(t) {
         if (t > 4 && !this.done) { this.done = true; P.riso = 47; P.isNew = 'RISO'; } sync();
         const fc = 1 / (2 * Math.PI * Math.max(1, P.riso) * P.cl), att = 1 - 1 / Math.sqrt(1 + (1000 / fc) * (1000 / fc));
-        W.info = capLine() + (P.riso > 0 ? `<br>R_iso 与 C_L 的低通转折 ${(fc / 1e3).toFixed(1)} kHz · 1 kHz 衰减 ${(att * 100).toFixed(2)}% · 若并 10 kΩ 负载，直流损失 ${(P.riso / (1e4 + P.riso) * 100).toFixed(2)}%` : '<br>还没有隔离电阻：4 秒后自动接上 47 Ω');
+        W.info = capLine() + (P.riso > 0 ? $t`<br>R_iso 与 C_L 的低通转折 ${(fc / 1e3).toFixed(1)} kHz · 1 kHz 衰减 ${(att * 100).toFixed(2)}% · 若并 10 kΩ 负载，直流损失 ${(P.riso / (1e4 + P.riso) * 100).toFixed(2)}%` : $t('<br>还没有隔离电阻：4 秒后自动接上 47 Ω'));
       }
     });
 
@@ -199,7 +199,7 @@
       next: '怎么让负半周也有地方去？把信号抬到电源中点。',
       hard: '输出下限 ≈ 0.05 V（轨到轨运放离轨 0.05 V），上限 ≈ 4.95 V；理想输出 11 × 0.2 V = ±2.2 V（以 0 V 为中心），负半周全部落在下限以下。<br>怎么来的：运放的输出级只能在两根电源轨之间摆动；单电源时下轨是 0 V，以 0 V 为中心的信号一半在轨外。页面里用“摆动中心抬到 2.5 V、摆幅 ±2.45 V”的方式模拟这个输出限制。',
       labels: LBL(), enter() { setup({ P: Object.assign({}, SINGLE, { rail: 'r2r', isNew: 'VCC' }), view: { scope: 1 } }); },
-      tick() { sync(); W.info = '+5 V 单电源 · 轨到轨运放 · 无偏置<br>' + sinLine(amp()) + '<br>手算：输出下限 0.05 V，负半周全部削掉，约一半时间被削'; }
+      tick() { sync(); W.info = $t`+5 V 单电源 · 轨到轨运放 · 无偏置<br>${sinLine(amp())}<br>手算：输出下限 0.05 V，负半周全部削掉，约一半时间被削`; }
     });
     S.push({
       sec: 'E 单电源', title: '偏置网络：把信号抬到电源中点 2.5 V', cam: cams.scope,
@@ -218,7 +218,7 @@
       tick(t) {
         if (t > 3 && !this.done) { this.done = true; P.bias = true; P.isNew = 'RB1'; } sync();
         const a = amp(), rin = 1 / (1 / 10e3 + 1 / 10e3), f1 = 1 / (2 * Math.PI * rin * 1e-6), f2 = 1 / (2 * Math.PI * 1e3 * 10e-6);
-        W.info = (this.done ? `已加偏置：直流点 U_inp = <b>${fV(net.v('inp'))}</b>（手算 5 V × 10/(10 + 10) = 2.50 V）<br>` + sinLine(a) + `<br>手算：2.5 ± 2.2 V = 0.3 ~ 4.7 V · 输入电阻 ${(rin / 1e3).toFixed(0)} kΩ · 转折频率 ${f1.toFixed(1)} Hz、${f2.toFixed(1)} Hz` : '还没加偏置（3 秒后自动加上）<br>' + sinLine(a));
+        W.info = (this.done ? $t`已加偏置：直流点 U_inp = <b>${fV(net.v('inp'))}</b>（手算 5 V × 10/(10 + 10) = 2.50 V）<br>${sinLine(a)}<br>手算：2.5 ± 2.2 V = 0.3 ~ 4.7 V · 输入电阻 ${(rin / 1e3).toFixed(0)} kΩ · 转折频率 ${f1.toFixed(1)} Hz、${f2.toFixed(1)} Hz` : $t`还没加偏置（3 秒后自动加上）<br>${sinLine(a)}`);
       }
     });
     S.push({
@@ -238,7 +238,7 @@
       hard: '普通：U_swing = 2.5 − 1.5 = 1.0 V；A·U_i = 11 × 0.2 = 2.2 V > 1.0 V；被削的时间比例 = 1 − (2/π)·arcsin(1.0/2.2) ≈ 70%；最大不削顶输入 = 1.0/11 = 90.9 mV。轨到轨：U_swing = 2.45 V；最大 = 2.45/11 = 223 mV。<br>怎么来的：正弦波幅度超过输出摆幅的那一段会被削平；|sin θ| < a 的时间占比为 (2/π)·arcsin a，剩下的就是被削的比例。页面里的“实测”是从示波器样本里数出来的。',
       knobs: [{ type: 'chips', label: '运放', opts: [['gen', '普通（离轨 1.5 V）'], ['r2r', '轨到轨（离轨 0.05 V）']], cur: () => P.rail, on: v => { P.rail = v; sync(); } }],
       labels: LBL(), enter() { setup({ P: Object.assign({}, SINGLE, { rail: 'gen', bias: true, isNew: 'OA' }), view: { scope: 1 } }); },
-      tick() { sync(); const a = amp(); W.info = (P.rail === 'gen' ? '普通运放（离轨 1.5 V）' : '轨到轨运放（离轨 0.05 V）') + ` · 输出摆幅 ±${swing().toFixed(2)} V（中点 2.5 V）<br>` + sinLine(a) + `<br>手算：削顶时间 ${(clipTheory() * 100).toFixed(0)}% · 最大不削顶输入幅度 = ${swing().toFixed(2)}/11 = <b>${(swing() / 11 * 1e3).toFixed(0)} mV</b>（现在输入 ${(P.A * 1e3).toFixed(0)} mV）`; }
+      tick() { sync(); const a = amp(); W.info = $t`${(P.rail === 'gen' ? $t('普通运放（离轨 1.5 V）') : $t('轨到轨运放（离轨 0.05 V）'))} · 输出摆幅 ±${swing().toFixed(2)} V（中点 2.5 V）<br>${sinLine(a)}<br>手算：削顶时间 ${(clipTheory() * 100).toFixed(0)}% · 最大不削顶输入幅度 = ${swing().toFixed(2)}/11 = <b>${(swing() / 11 * 1e3).toFixed(0)} mV</b>（现在输入 ${(P.A * 1e3).toFixed(0)} mV）`; }
     });
 
     /* ================= F 选讲：高阻漏电 ================= */
@@ -259,7 +259,7 @@
       labels: LBL(), enter() { setup({ P: { mode: 'leak', leak: true, sigOn: false, isNew: 'RLK' }, view: { scope: 1, scopeMode: 'load' } }); this.done = false; },
       tick(t) {
         if (t > 4 && !this.done) { this.done = true; P.guard = true; P.isNew = 'RLG'; } sync(); const n = leakNums();
-        W.info = `想要的信号 = I_ph·R_f = <b>${n.s.toFixed(0)} mV</b><br>没有保护环：漏电 <b>${(n.i1 * 1e12).toFixed(0)} pA</b> → 误差 <b>${n.e1.toFixed(0)} mV</b>（信号的 ${(n.e1 / n.s).toFixed(0)} 倍）<br>围上保护环：漏电 <b>${(n.i2 * 1e15).toFixed(0)} fA</b> → 误差 <b>${(n.e2 * 1e3).toFixed(0)} µV</b> · 现在：${P.guard ? '有保护环' : '没有保护环（4 秒后自动围上）'}`;
+        W.info = $t`想要的信号 = I_ph·R_f = <b>${n.s.toFixed(0)} mV</b><br>没有保护环：漏电 <b>${(n.i1 * 1e12).toFixed(0)} pA</b> → 误差 <b>${n.e1.toFixed(0)} mV</b>（信号的 ${(n.e1 / n.s).toFixed(0)} 倍）<br>围上保护环：漏电 <b>${(n.i2 * 1e15).toFixed(0)} fA</b> → 误差 <b>${(n.e2 * 1e3).toFixed(0)} µV</b> · 现在：${P.guard ? $t('有保护环') : $t('没有保护环（4 秒后自动围上）')}`;
       }
     });
 
@@ -280,10 +280,10 @@
       set(k) { setup(SCEN[k]); },
       tick() { sync(); },
       read: () => {
-        if (P.mode === 'dec') return `电源脚峰峰值 <b>${fmV(MEAS.dec.none)}</b>（1.5 µs 一个周期，放慢约 10⁶ 倍）· 输入脚、输出脚直流正常`;
-        if (P.mode === 'prot') { const p = W.pc; return `平时 0.2 V 的信号一切正常；误接 +30 V：输入脚 <b>${p.hi.vinp.toFixed(1)} V</b>，二极管电流 <b>${fI(p.hi.d1)}</b>`; }
-        if (P.mode === 'capl') { const m = capOf(P.cl, P.riso, P.gain); return `阶跃响应：过冲 <b>${m.os.toFixed(1)} %</b>，相位裕度 <b>${m.pm.toFixed(0)}°</b> · 直流输出正常`; }
-        const a = amp(); return a ? `偏置点（+ 口直流）<b>${fV(net.v('inp'))}</b> · 输出 <b>${a.oMin.toFixed(2)} ~ ${a.oMax.toFixed(2)} V</b> · 被削在上下限的时间约 ${(a.clip * 100).toFixed(0)}%` : '正在测量…';
+        if (P.mode === 'dec') return $t`电源脚峰峰值 <b>${fmV(MEAS.dec.none)}</b>（1.5 µs 一个周期，放慢约 10⁶ 倍）· 输入脚、输出脚直流正常`;
+        if (P.mode === 'prot') { const p = W.pc; return $t`平时 0.2 V 的信号一切正常；误接 +30 V：输入脚 <b>${p.hi.vinp.toFixed(1)} V</b>，二极管电流 <b>${fI(p.hi.d1)}</b>`; }
+        if (P.mode === 'capl') { const m = capOf(P.cl, P.riso, P.gain); return $t`阶跃响应：过冲 <b>${m.os.toFixed(1)} %</b>，相位裕度 <b>${m.pm.toFixed(0)}°</b> · 直流输出正常`; }
+        const a = amp(); return a ? $t`偏置点（+ 口直流）<b>${fV(net.v('inp'))}</b> · 输出 <b>${a.oMin.toFixed(2)} ~ ${a.oMax.toFixed(2)} V</b> · 被削在上下限的时间约 ${(a.clip * 100).toFixed(0)}%` : $t('正在测量…', 'story-opuse');
       },
       card: {
         sec: 'G 找故障', title: '找故障：这块板子哪里坏了？', cam: cams.board, play: 'G',
@@ -303,7 +303,7 @@
       bodyS: '可以换电缆橡皮膜 C_L、拖隔离细管 R_iso、选放大倍数。试试：<br>① C_L = 100 nF、不串细管：冲过头约 38%；串 22 Ω 约 12%，串 47 Ω 约 1.9%。<br>② 串到 100 Ω：几乎不冲过头，但快晃动被削弱得更多。<br>③ 放大倍数改成 1（跟随器），C_L = 10 nF 就冲过头约 40%：放大倍数越低、橡皮膜越大，越危险。',
       one: 'C_L 越大、增益越低，相位裕度越小；R_iso 能把相位裕度救回来，代价是高频衰减。', oneS: '橡皮膜越大、放大倍数越低，越容易冲过头；隔离细管能救回来，代价是快晃动被削弱。', next: '回放整章。',
       labels: LBL(), enter() { setup({ P: { mode: 'capl', cl: 100e-9, riso: 0, isNew: 'CLN' }, view: { scope: 1, scopeMode: 'load' } }); },
-      tick() { sync(); const fc = 1 / (2 * Math.PI * Math.max(1, P.riso) * P.cl); W.info = capLine() + (P.riso > 0 ? `<br>R_iso 与 C_L 的低通转折 <b>${(fc / 1e3).toFixed(1)} kHz</b>` : ''); },
+      tick() { sync(); const fc = 1 / (2 * Math.PI * Math.max(1, P.riso) * P.cl); W.info = capLine() + (P.riso > 0 ? $t`<br>R_iso 与 C_L 的低通转折 <b>${(fc / 1e3).toFixed(1)} kHz</b>` : ''); },
       knobs: [
         { type: 'chips', label: '电缆 C_L', opts: [[1e-9, '1 nF'], [10e-9, '10 nF'], [100e-9, '100 nF'], [470e-9, '470 nF']], cur: () => P.cl, on: v => { P.cl = +v; sync(); } },
         { type: 'chips', label: '增益', opts: [[1, '1（跟随器）'], [11, '11']], cur: () => P.gain, on: v => { P.gain = +v; sync(); } },
@@ -332,7 +332,7 @@
         while (this.s < plan.length && t > plan[this.s][0]) { plan[this.s][1](); this.s++; sync(); }
         sync();
         const i = this.s;
-        W.info = i < 1 ? '同相放大器：增益 11' : i < 3 ? decLine() : i < 4 ? protLine() : i < 6 ? capLine() : sinLine(amp());
+        W.info = i < 1 ? $t('同相放大器：增益 11') : i < 3 ? decLine() : i < 4 ? protLine() : i < 6 ? capLine() : sinLine(amp());
       }
     });
     return S;

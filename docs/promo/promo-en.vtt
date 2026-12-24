@@ -1,106 +1,120 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:02.436
-Where does the energy go
-when a motor brakes?
+00:00:00.000 --> 00:00:03.564
+The battery still reads twelve volts,
+so why won’t the car start?
 
 2
-00:00:02.606 --> 00:00:06.652
-If you’re new to electrical engineering,
-start by asking why.
+00:00:03.964 --> 00:00:07.635
+Take a guess: is the battery dead,
+or is the starter broken?
 
 3
-00:00:06.822 --> 00:00:09.683
-How can the same motor
-drive a wheel and brake it?
+00:00:08.835 --> 00:00:11.819
+The multimeter is right:
+it really is twelve volts.
 
 4
-00:00:09.853 --> 00:00:13.072
-When we brake, do you think
-the current will reverse?
+00:00:12.219 --> 00:00:15.484
+But turn the key,
+and the voltage drops to six volts.
 
 5
-00:00:14.442 --> 00:00:18.467
-The speed is still positive,
-but the current has gone negative.
+00:00:15.884 --> 00:00:19.860
+Internal resistance has gone up,
+eating half the battery’s voltage.
 
 6
-00:00:18.637 --> 00:00:23.535
-The motor acts as a generator,
-feeding energy back into the DC link.
+00:00:20.560 --> 00:00:23.929
+The new Introduction to Circuits
+really solves its circuits.
 
 7
-00:00:23.705 --> 00:00:27.199
-Arrows show current flow,
-but how do you show voltage?
+00:00:24.229 --> 00:00:27.614
+Change a value, and the readings
+and curve follow instantly.
 
 8
-00:00:27.369 --> 00:00:31.704
-On this 3D board, the higher the voltage,
-the higher the wire.
+00:00:28.114 --> 00:00:30.726
+So why does the starter
+need so much current?
 
 9
-00:00:31.874 --> 00:00:36.213
-In soft-core mode,
-the two transistors become water valves.
+00:00:31.026 --> 00:00:34.289
+On the bench, remove the current limit
+and start a motor.
 
 10
-00:00:36.383 --> 00:00:40.851
-Hard-core mode shows the math
-behind those nearly identical currents.
+00:00:34.889 --> 00:00:38.481
+For a moment, the current hits
+eight times its rated value.
 
 11
-00:00:41.021 --> 00:00:45.206
-Back at the bench, lowering the duty cycle
-slows the motor down.
+00:00:39.081 --> 00:00:42.647
+Now the doors: if one isn’t shut,
+the light has to come on.
 
 12
-00:00:45.376 --> 00:00:49.627
-Now drag the load torque slider
-and watch the operating point move.
+00:00:43.047 --> 00:00:46.865
+Build it yourself in the new
+Introduction to Digital Electronics.
 
 13
-00:00:50.997 --> 00:00:55.757
-If the DC link voltage gets too high,
-the braking chopper switches on.
+00:00:47.265 --> 00:00:51.413
+Start with one NAND gate and work up,
+level by level, to an adder.
 
 14
-00:00:55.927 --> 00:01:00.256
-The braking resistor turns
-the excess electrical energy into heat.
+00:00:51.913 --> 00:00:55.938
+Now the relay: switch it off, and it
+can spike to one thousand volts.
 
 15
-00:01:00.426 --> 00:01:04.647
-Both courses are available
-in Chinese, English and German.
+00:00:56.338 --> 00:01:00.118
+Add a diode across the coil, and it
+stays below thirteen volts.
 
 16
-00:01:04.817 --> 00:01:08.016
-Switch languages and you’ll stay
-in the same chapter.
+00:01:00.618 --> 00:01:03.666
+But why does a diode let current
+flow only one way?
 
 17
-00:01:08.186 --> 00:01:12.819
-Scripts and fonts are included,
-so there’s no external CDN.
+00:01:03.966 --> 00:01:06.738
+Game Analog Electronics takes you inside.
 
 18
-00:01:12.989 --> 00:01:17.707
-Run the tutorials locally to study offline,
-or host them yourself.
+00:01:07.538 --> 00:01:10.495
+One car, four courses,
+and it all connects.
 
 19
-00:01:17.877 --> 00:01:22.307
-One license covers the code and another
-covers the lessons and this film.
+00:01:11.495 --> 00:01:16.136
+New to this? Start with soft-core
+and think in water pipes.
 
 20
-00:01:23.677 --> 00:01:27.102
-What if we brake this motor
-without a braking resistor?
+00:01:16.436 --> 00:01:21.583
+Want the numbers? Switch to hard-core
+for formulas and derivations.
 
 21
-00:01:27.272 --> 00:01:30.323
-Try this motor yourself
-on the virtual bench.
+00:01:21.983 --> 00:01:25.846
+Then try a problem: get the sign wrong,
+and it tells you right away.
+
+22
+00:01:27.246 --> 00:01:30.259
+Switch languages and you stay
+right in the same chapter.
+
+23
+00:01:30.759 --> 00:01:34.739
+One for you: at what internal resistance
+does the dashboard cut out?
+
+24
+00:01:35.639 --> 00:01:39.141
+Try it yourself in chapter three
+of Introduction to Circuits.
