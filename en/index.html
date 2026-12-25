@@ -48,6 +48,14 @@ h1 em{font-style:normal;color:var(--blue)}
 .lede{max-width:46em;margin:0;font-size:clamp(17px,2.1vw,21px);color:#453f39;line-height:1.7}
 .lede b{color:var(--ink)}
 
+/* ---------- city entry ---------- */
+.city{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:clamp(24px,4vw,38px);padding:clamp(20px,3vw,30px) clamp(20px,3vw,34px);border-radius:20px;background:#141a24;color:#f3efe6;text-decoration:none;box-shadow:var(--shadow)}
+.city div{flex:1 1 420px}
+.city h2{margin:0 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;color:#ffd36b}
+.city p{margin:0;font-size:16px;color:#cfd4dc;max-width:44em}
+.city .in{flex:none;padding:12px 24px;border-radius:999px;background:#ffd36b;color:#1d1b19;font-weight:800;font-size:16.5px}
+.city:hover .in{background:#ffe19a}
+
 /* ---------- cards ---------- */
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:clamp(30px,5vw,52px)}
 .card{
@@ -163,6 +171,11 @@ footer a{color:var(--mut)}
     <p class="pilot"><b>English edition — complete.</b> This landing page, the README, all four courses with their exercises (Game Analog Electronics, Circuits, Digital Electronics, LE-EA), the 20 lecture notes and the 11 answer sheets are available in English. The Chinese originals remain available from the language chooser.</p>
   </header>
 
+  <a class="city" href="../网页源码/知识地图/index.html?lang=en">
+    <div><h2>Lights On</h2><p>A city with no power: four districts are four courses, and every building is a chapter. Pick a course and walk in, or get your hands on the broken circuits and fix them.</p></div>
+    <span class="in">Enter the city →</span>
+  </a>
+
     <section class="film" id="film" aria-labelledby="film-title">
     <p class="film-kicker">Promo film · about 102 seconds</p>
     <h2 id="film-title">The car that <em>won’t</em> start.</h2>
@@ -242,7 +255,7 @@ footer a{color:var(--mut)}
     </div>
   </section>
 
-  <section class="docs" aria-label="Lecture notes and answers">
+  <section class="docs" id="notes" aria-label="Lecture notes and answers">
     <h2>Lecture notes &amp; answers</h2>
     <p>20 lecture notes · 11 answer sheets — available in English (<code>en/模电讲义/</code>, <code>en/模电答案/</code>), German (<code>de/…</code>) and Chinese (originals at the repository root). The trilingual glossary is in <a href="../docs/i18n/glossary.md">docs/i18n/glossary.md</a>.</p>
     <p class="docs-links" id="docsLinks">

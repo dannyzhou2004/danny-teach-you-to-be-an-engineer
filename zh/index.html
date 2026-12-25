@@ -48,6 +48,14 @@ h1 em{font-style:normal;color:var(--blue)}
 .lede{max-width:46em;margin:0;font-size:clamp(17px,2.1vw,21px);color:#453f39;line-height:1.7}
 .lede b{color:var(--ink)}
 
+/* ---------- city entry ---------- */
+.city{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:clamp(24px,4vw,38px);padding:clamp(20px,3vw,30px) clamp(20px,3vw,34px);border-radius:20px;background:#141a24;color:#f3efe6;text-decoration:none;box-shadow:var(--shadow)}
+.city div{flex:1 1 420px}
+.city h2{margin:0 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;color:#ffd36b}
+.city p{margin:0;font-size:16px;color:#cfd4dc;max-width:44em}
+.city .in{flex:none;padding:12px 24px;border-radius:999px;background:#ffd36b;color:#1d1b19;font-weight:800;font-size:16.5px}
+.city:hover .in{background:#ffe19a}
+
 /* ---------- cards ---------- */
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:clamp(30px,5vw,52px)}
 .card{
@@ -162,6 +170,11 @@ footer a{color:var(--mut)}
     <p class="lede">四套交互式教程，加一间旧实验室：从欧姆定律和一颗 PN 结出发，一路走到放大电路、数字系统、电力电子和电机驱动。<b>每一步都能亲手拖一拖、点一点。</b></p>
   </header>
 
+  <a class="city" href="../网页源码/知识地图/index.html?lang=zh">
+    <div><h2>全城来电</h2><p>一座停电的城市：四个街区是四门课，一栋楼是一章。挑一门课进去学，或者动手把坏了的电路修好。</p></div>
+    <span class="in">进城选课 →</span>
+  </a>
+
     <section class="film" id="film" aria-labelledby="film-title">
     <p class="film-kicker">宣传片 · 约 99 秒</p>
     <h2 id="film-title">一辆<em>打不着</em>的车。</h2>
@@ -241,7 +254,7 @@ footer a{color:var(--mut)}
     </div>
   </section>
 
-  <section class="docs" aria-label="讲义与答案">
+  <section class="docs" id="notes" aria-label="讲义与答案">
     <h2>讲义与答案</h2>
     <p><code>模电讲义/</code> 20 篇 · <code>模电答案/</code> 11 篇。仓库里的 Markdown 原件可以直接在 GitHub 上读。</p>
     <p class="docs-links" id="docsLinks">

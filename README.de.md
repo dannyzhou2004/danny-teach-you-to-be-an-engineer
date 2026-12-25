@@ -14,7 +14,7 @@ Vier interaktive Tutorials und ein altes Labor: vom ohmschen Gesetz und einem ei
 [![content license: Danny Educational Content 1.0](https://img.shields.io/badge/content%20license-Danny%20Educational%201.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
-**[🌐 Live ansehen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/)** · [🎬 Promofilm](#promofilm) · [📖 Skript](de/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Schnellstart](#schnellstart) · [🐳 Selbst hosten](#privater-server--docker) · [📜 Lizenz](#lizenz-und-copyright)
+**[🌐 Live ansehen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%9F%A5%E8%AF%86%E5%9C%B0%E5%9B%BE/index.html?lang=de)** · [🎬 Promofilm](#promofilm) · [📖 Skript](de/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Schnellstart](#schnellstart) · [🐳 Selbst hosten](#privater-server--docker) · [📜 Lizenz](#lizenz-und-copyright)
 
 </div>
 
@@ -38,6 +38,7 @@ Rund 105 Sekunden, beginnend an einem Wintermorgen: **Die Batterie hat noch 12 V
 
 | Webseite | Thema | Inhalt | Öffnen |
 |:--|:--|:--|:--:|
+| **Die Stadt geht an (Startseite)** | Karte aller vier Kurse + kleines Spiel | Eine Stadt ohne Strom: Vier Viertel sind vier Kurse, jedes Haus ist ein Kapitel, und ein Klick auf ein Viertel zeigt alle seine Kapitel. Drei defekte Schaltungen warten darauf, dass du sie reparierst, und in der Werkstatt stehen 15 gängige Schaltungen zum freien Umbauen | [Öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%9F%A5%E8%AF%86%E5%9C%B0%E5%9B%BE/index.html?lang=de) |
 | **Analog-Elektronik zum Spielen** | Analogelektronik | 19 Kapitel Schritt für Schritt in 3D: Inneres des Bauelements → Verstärker → Rückkopplung → Operationsverstärker → Netzteil → MOS-Sourceschaltung → OPV in der Praxis → Fehlersuche und Messung → Signalaufbereitung und ADC. Jedes Kapitel hat interaktive Bilder; über „Labor“ in der Kopfzeile öffnest du den Messplatz für die Emitterschaltung | [Öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html?lang=de) |
 | **Einführung in Leistungselektronik und Elektrische Antriebe (LE-EA)** | Leistungselektronik + Antriebstechnik | 11 Kapitel (0–10) + ein Vierquadranten-Prüfstand für den H-Brücken-Gleichstromantrieb + Zusatzmodule (PFC, komplette Umrichter, Ansteuerung und Schutz, Geber, U/f- und FOC-Regelung, Betriebsarten laut Typenschild, …) | [Öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html?lang=de) |
 | **Einführung in elektrische Netzwerke** | Netzwerkanalyse | 14 Kapitel Schritt für Schritt: Zählpfeile und ohmsches Gesetz → Knoten- und Maschensatz → Ersatzschaltungen und Sätze → Ausgleichsvorgänge → Zeiger und Wechselstromleistung → Resonanz → Drehstrom → Gegeninduktivität und Transformator → nichtsinusförmige Größen → Laplace, dazu ein Messplatz | [Öffnen](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E8%B7%AF%E5%85%A5%E9%97%A8/index.html?lang=de) |
@@ -99,8 +100,9 @@ Mehr dazu (GitHub Pages, nginx-Konfiguration, bekannte Hinweise) in [PUBLISHING.
 
 ```text
 .
-├── index.html                      # Einstieg für GitHub Pages (Sprachauswahl: / → zh/ en/ de/)
+├── index.html                      # Einstieg für GitHub Pages (Sprachauswahl, führt zu „Die Stadt geht an“)
 ├── 网页源码/
+│   ├── 知识地图/                    # Startseite „Die Stadt geht an“: Stadtkarte, Level, Schaltungswerkstatt
 │   ├── 电子过山车/                  # Analog-Elektronik zum Spielen, 19 Kapitel (3D Schritt für Schritt)
 │   │   ├── drill/                  # Übungsbuch zu Analog-Elektronik zum Spielen
 │   │   └── lab/                    # eingebettetes Analog-Elektronik-Labor

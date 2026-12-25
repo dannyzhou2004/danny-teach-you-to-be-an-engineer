@@ -179,7 +179,8 @@
     else if (e.key === 'ArrowLeft') $('bPrev').click();
   });
   tog('bHard', hard); tog('bSkin', ctx.skin === 'doc');
-  function shift() { const w = innerWidth, h = innerHeight; ctx.setShift(w > 1000 ? Math.min(130, w * 0.09) : 0, w > 1000 ? h * 0.05 : h * 0.18); }
+  /* 宽屏时左边一整栏是文字，3D 画面只占右边（#stage 的 left），各步的镜头原来都给左边的卡片让了位置，这里挪回正中；手机上卡片在下面，画面往上挪 */
+  function shift() { const w = innerWidth, h = innerHeight; ctx.setShift(w > 760 ? -0.12 * $('stage').clientWidth : 0, w > 760 ? -h * (CIRC ? 0.12 : 0.03) : h * 0.18); }
   addEventListener('resize', shift); shift();
 
   /* ---------- 主循环 ---------- */

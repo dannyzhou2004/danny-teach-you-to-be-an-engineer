@@ -333,6 +333,8 @@ def keys_js(src, where):
                 if prev and prev.k == 'op' and prev.v in ('{', ',') and i + 1 < len(toks) and toks[i + 1].v == ':':
                     continue                              # 对象的键按中文原文匹配，不用译
                 fn, prop, br = owner(toks, i)
+                if fn == 'I18N.link' or (fn == 'District.add' and prev.v == ':' and toks[i - 2].v == 'dir'):
+                    continue                              # 站内网址和课程文件夹名，不是给人看的文字
                 if fn == 'U.stats' and prev.v == ':' and toks[i - 2].v == 'k':
                     continue                              # 读数的 k 只用来找软核说法
                 if fn == 'Course.setup' and prop == 'terms':

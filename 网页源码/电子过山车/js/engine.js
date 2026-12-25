@@ -29,7 +29,7 @@
     const cam = ctx.cam = { target: new THREE.Vector3(0, 0, 0), r: 24, th: 0.18, ph: 0.32, goal: null, user: false, fp: false };
     function applyCam() {
       /* 竖屏（手机）时画面变窄：自动把镜头拉远一些，让整块板子放得下 */
-      const asp = innerWidth / Math.max(1, innerHeight), k = Math.min(2.2, Math.max(1, 1.3 / asp)), R = cam.r * k;
+      const asp = host.clientWidth / Math.max(1, host.clientHeight), k = Math.min(2.2, Math.max(1, (innerWidth > 760 ? 1.2 : 1.3) / asp)), R = cam.r * k;
       const c = cam, x = c.target.x + R * Math.sin(c.th) * Math.cos(c.ph), y = c.target.y + R * Math.sin(c.ph), z = c.target.z + R * Math.cos(c.th) * Math.cos(c.ph);
       camera.position.set(x, y, z); camera.lookAt(c.target);
     }

@@ -1,0 +1,113 @@
+/* 关卡和工坊的页面。#c1 = 某一关；#lab、#lab/mirror = 工坊（某个模板）。
+   过关记录只存在本机：localStorage 'city.v1' = { c1: [1, 1, 0], … }，三个数是三颗星。 */
+(function () {
+  'use strict';
+  const KEY = 'city.v1', main = document.getElementById('main'), title = document.getElementById('title');
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let live = null, timers = [], tick = 0;
+  const wait = (f, ms) => timers.push(setTimeout(f, ms));
+
+  /* ---------- 关卡 ---------- */
+  function level(L) {
+    title.textContent = L.t; document.title = L.t + ' · ' + $t('全城来电'); document.getElementById('back').href = I18N.link('index.html#2/' + L.id.replace(/\d+$/, '')); document.body.className = 'level';
+    let v = 0, hints = 0, goal = 1, set = null, busy = false, fresh = true, tried = false, idle = 0; const got = (read()[L.id] || [0, 0, 0]).slice(), now = [0, 0, 0];
+    main.innerHTML = `<section class="goal" id="goal" aria-live="polite"></section><div class="hint" id="hint" hidden></div><div id="bench"></div>`;
+    const $ = id => document.getElementById(id);
+    const save = n => { now[n - 1] = got[n - 1] = 1; try { const a = read(); a[L.id] = got; localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { } };
+    const bench = live = Bench.mount($('bench'), { circuit: LevelKit.start(L, 0), size: L.size, edit: L.edit, swap: L.swap, sound: L.sound, float: true, rough: L.rough, on: judge, touch: lead }), fx = bench.fx;
+    window.PLAY = { bench, L, skip: () => fx.skip(), state: () => ({ v, goal, got, now, busy }) };
+
+    /* 手：指着下一步该动的地方。人一动手就让开，停一阵子再出来 */
+    let key = null, mute = 0, step = 0; const act = () => { mute = Date.now() + 7000; lead(); };
+    function lead() {
+      if (!live || live !== bench || busy || fx.busy()) return; const won1 = now[0] || goal > 1, q = won1 ? null : L.guide({ c: bench.circuit(), sel: bench.sel, wire: bench.wire, n: step }), k = q && q[1] + (/\./.test(q[0]) ? q[0] : '');
+      if (k !== key) { key = k; mute = 0; } fx.point(q && Date.now() >= mute ? q[0] : null, q && q[1]);
+    }
+    tick = setInterval(() => { step++; lead(); }, 1600); $('bench').addEventListener('input', act); $('bench').addEventListener('click', act);
+    if (got[0]) lead(); else { busy = 'intro'; fx.play(L.intro.map(q => ({ at: q.at, t: esc(q.t) })), () => { if (busy === 'intro') busy = false; lead(); }); }
+
+    function judge(r, c) {
+      if (busy === 'demo' || busy === 'after') return; const s = goal < 3 ? L['star' + goal] : null; let ok = false, why = '';
+      if (s) { ok = r.ok && !r.msg.some(m => m.lv === 'err') && s.ok(r, c); if (!ok && r.ok) why = s.why(r, c); }
+      if (ok && !now[goal - 1] && live) { bench.fx.win(L.lamp); bench.fx.point(null); }
+      if (ok) { save(goal); if (goal === 1 && L.star2.ok(r, c)) { save(2); show('win', 2); } else show('win', goal); } else show('go', goal, why);
+      fresh = false; nag();
+    }
+    /* 一阵子没过关，提示按钮闪一下；不自己弹出来 */
+    function nag() { clearTimeout(idle); idle = setTimeout(() => { const b = $('goal') && $('goal').querySelector('[data-a=hint]'); if (b) b.classList.add('nudge'); }, 40000); timers.push(idle); }
+
+    function show(what, n, why) {
+      const g = $('goal'); if (!g) return; g.className = 'goal' + (what === 'win' ? ' win' : '');
+      if (what === 'win') {
+        const more = n === 1 ? 2 : n === 2 ? 3 : 0;
+        g.innerHTML = `<div><b>${n === 3 ? $t('算得准，一次就亮。') : $t('修好了！')}</b><p>${esc(L.win)}</p>${more ? `<p>${$t`还可以试试：${esc(L['star' + more].t)}。`}</p>` : ''}</div><div class="acts">${nextOf(L)}${more ? `<button type="button" class="btn" data-a="more" data-n="${more}">${$t('试试看')}</button>` : ''}</div>`;
+      } else g.innerHTML = `<div><b>${esc(L['star' + n].t)}</b><p>${esc(fresh ? L.story : why || '')}</p></div><div class="acts"><button type="button" class="btn" data-a="hint">${hints >= L.hints.length ? $t('看演示') : hints ? $t('再给一点提示') : $t('给个提示')}</button><button type="button" class="btn" data-a="reset">${$t('从头来')}</button></div>`;
+    }
+    function ask() {
+      goal = 3; const S = L.star3; set = S.sets[(ask.i = (ask.i == null ? Math.floor(Math.random() * S.sets.length) : ask.i + 1)) % S.sets.length];
+      busy = 'demo'; const c = LevelKit.solved(L, 0); LevelKit.put(c, set.set); c.parts.forEach(p => { if (S.put.includes(p.id)) p.hold = p.lock = 1; }); bench.load(c); busy = false; tried = false; $('hint').hidden = true;
+      form('');
+    }
+    function form(why) {
+      const S = L.star3, g = $('goal'); g.className = 'goal';
+      g.innerHTML = `<div><b>${esc(S.ask(set.set))}</b>${why ? `<p>${esc(why)}</p>` : ''}<form class="calc">${S.put.map(id => `<label>${id} =<input name="${id}" autocomplete="off" inputmode="text" placeholder="${Bench.K[bench.circuit().parts.find(p => p.id === id).k].u === 'F' ? $t('例如 470u') : $t('例如 1.5k')}"></label>`).join('')}<button class="btn main">${$t('通电')}</button></form></div><div class="acts"><button type="button" class="btn" data-a="other">${$t('换一组数')}</button>${nextOf(L)}</div>`;
+      g.querySelector('form').addEventListener('submit', e => {
+        e.preventDefault(); const val = {}; for (const id of S.put) { const x = Sim.parse(e.target[id].value); if (!(x > 0)) { form($t`${id} 没看懂。写成 680、1.5k 或 470u 这样。`); return; } val[id] = x; }
+        busy = 'demo'; const c = LevelKit.put(bench.circuit(), val); c.parts.forEach(p => { delete p.hold; }); bench.load(c); busy = false; const r = bench.result(), typed = S.put.map(id => e.target[id].value);
+        if (r.ok && S.ok(r, c, set.set)) { if (tried) form($t('这组对了。换一组数，一次算对，就拿到了。')); else { save(3); show('win', 3); } } else { tried = true; form(S.why(r, c)); S.put.forEach((id, i) => { $('goal').querySelector(`[name=${id}]`).value = typed[i]; }); }
+      });
+      g.querySelector('input').focus({ preventScroll: true });
+    }
+    function hint() {
+      const h = $('hint'); if (hints < L.hints.length) { hints++; h.hidden = false; h.innerHTML = L.hints.slice(0, hints).map(q => typeof q === 'string' ? `<p>${esc(q)}</p>` : `<p>${esc(q.t)} <a href="${esc(q.go)}" target="_blank" rel="noopener">${$t('打开教程')}</a></p>`).join(''); show('go', goal, ''); judge(bench.result(), bench.circuit()); return; }
+      demo();
+    }
+    /* 演示：手从头做一遍给他看，然后换一组数让他自己来 */
+    function demo() {
+      busy = 'demo'; bench.load(LevelKit.start(L, v)); const h = $('hint'), g = $('goal'), list = L.demo(v % L.variants.length); h.hidden = false; h.innerHTML = '';
+      g.className = 'goal'; g.innerHTML = `<div><b>${$t('看我做一遍')}</b></div><div class="acts"></div>`; let t = 700; const at = (ms, f) => { t += ms; wait(f, t); }, show = (q, s) => () => fx.point(q, s, { doing: 1 });
+      list.forEach(([s, a, x, y], i) => {
+        wait(() => { h.innerHTML += `<p>${i + 1}. ${esc(s)}</p>`; }, t);
+        if (a === 'sel') { at(0, show(x, s)); at(1500, fx.tap); at(200, () => bench.do('sel', x)); at(900, () => { }); }
+        if (a === 'swap') { at(0, () => { if (bench.sel !== x) bench.do('sel', x); fx.point('.b-info [data-do=swap]', s, { doing: 1 }); }); at(1500, fx.tap); at(200, () => bench.do('swap', x)); at(700, () => { }); }
+        if (a === 'val') {      /* 滑块一档一档走过去，灯跟着变 */
+          at(0, () => { if (bench.sel !== x) bench.do('sel', x); fx.point('.b-info [type=range]', s, { doing: 1 }); }); t += 1200;
+          const all = Sim.OHM, from = bench.circuit().parts.find(p => p.id === x).v, A = all.findIndex(q => q >= from), B = all.findIndex(q => q >= y), n = Math.min(14, Math.abs(B - A)); for (let k = 1; k <= n; k++) at(110, () => bench.do('val', x, k === n ? y : all[Math.round(A + (B - A) * k / n)])); at(700, () => { });
+        }
+        if (a === 'wire') {
+          at(0, show(x, s)); at(1300, fx.tap); at(150, () => { const p = bench.pinAt(x); bench.do('ghost', x, p); });
+          for (let k = 1; k <= 16; k++) at(45, () => { const p = bench.pinAt(x), q = bench.pinAt(y), u = k / 16, z = { x: p.x + (q.x - p.x) * u, y: p.y + (q.y - p.y) * u }; bench.do('ghost', x, z); fx.point(z, s, { doing: 1 }); });
+          at(150, fx.tap); at(150, () => { bench.do('ghost', null, null); bench.do('wire', x, y); }); at(700, () => { });
+        }
+      });
+      at(300, () => { fx.point(null); fx.win(L.lamp); busy = 'after'; g.innerHTML = `<div><b>${$t('这样就好了。换一组数，你来一遍，灯就亮。')}</b></div><div class="acts"><button type="button" class="btn main" data-a="mine">${$t('我来')}</button></div>`; });
+    }
+    main.onclick = e => {
+      const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+      if (a === 'hint') hint(); else if (a === 'reset') { fresh = true; bench.load(LevelKit.start(L, v)); }
+      else if (a === 'more') { goal = +b.dataset.n; $('hint').hidden = true; if (goal === 3) ask(); else judge(bench.result(), bench.circuit()); }
+      else if (a === 'other') ask(); else if (a === 'mine') { busy = false; v++; hints = 0; goal = 1; fresh = true; $('hint').hidden = true; bench.load(LevelKit.start(L, v)); }
+    };
+  }
+  const nextOf = L => `<a class="btn main" href="${I18N.link('index.html#lit/' + L.id)}">${$t('回城里看灯亮')}</a>`;
+
+  /* ---------- 工坊 ---------- */
+  const ALL = ['R', 'C', 'D', 'LED', 'ZD', 'NPN', 'PNP', 'NMOS', 'OA', 'PWR', 'GND', 'V', 'S', 'SPK', 'A'];
+  function lab(id) {
+    document.body.className = 'free-lab'; title.textContent = $t('工坊'); document.title = $t('工坊') + ' · ' + $t('全城来电'); document.getElementById('back').href = I18N.link('index.html');
+    const won = read(), extra = LEVELS.filter(l => (won[l.id] || [])[0]).map(l => ({ id: 'g-' + l.id, kind: $t('修好的'), name: l.t, why: l.win, tries: [], ...LevelKit.solved(l, 0) })), all = [...TEMPLATES, ...extra, { id: 'blank', name: $t('空白板'), why: $t('从上面的元件栏里挑。每个电路都要有一个“地”。'), tries: [], parts: [], wires: [] }];
+    let mine = null; try { mine = JSON.parse(localStorage.getItem('city.lab')); } catch (e) { } if (mine) all.push({ id: 'mine', name: $t('我上次搭的'), why: $t('自动存下来的，只在这台电脑上。'), tries: [], ...mine });
+    const T = all.find(t => t.id === id) || all[0];
+    main.innerHTML = `<div class="shelf" role="group" aria-label="${$t('选一个电路')}">${all.map((t, i) => `${t.kind !== (all[i - 1] || {}).kind ? `<span>${t.kind || $t('自己来')}</span>` : ''}<button type="button" class="btn" data-t="${t.id}" aria-pressed="${t === T}">${esc(t.name)}</button>`).join('')}</div>
+      <section class="about"><p>${esc(T.why)}</p>${T.tries.length ? `<dl>${T.tries.map(q => `<dt>${esc(q[0])}</dt><dd>${esc(q[1])}</dd>`).join('')}</dl>` : ''}</section><div id="bench" class="free"></div>`;
+    const c = { parts: T.parts.map(p => ({ ...p, lock: 0 })), wires: T.wires.map(w => [w[0], w[1]]), probes: T.probes }; let first = true;
+    const bench = live = Bench.mount(document.getElementById('bench'), { circuit: c, palette: ALL, sound: true, tip: $t('点元件改数值，拖着走能挪动；点一个脚再点另一个脚就接上线。'), on: (r, k) => { if (first) { first = false; return; } try { localStorage.setItem('city.lab', JSON.stringify(k)); } catch (e) { } } });
+    const now = main.querySelector('.shelf [aria-pressed=true]'), row = now.parentNode; row.scrollLeft = now.offsetLeft - row.offsetLeft - (row.clientWidth - now.offsetWidth) / 2;
+    window.PLAY = { bench, T };
+    main.onclick = e => { const b = e.target.closest('[data-t]'); if (b) location.hash = 'lab/' + b.dataset.t; };
+  }
+
+  function go() { timers.forEach(clearTimeout); timers = []; clearInterval(tick); if (live) live.end(); live = null; const [a, b] = location.hash.slice(1).split('/'), L = LevelKit.by(a); L ? level(L) : lab(b); scrollTo(0, 0); }
+  addEventListener('hashchange', go); go();
+})();

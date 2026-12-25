@@ -251,6 +251,37 @@ html:not([data-lang=zh]){--schw:360px}
 html:not([data-lang=zh]) #schem .shint{display:none}
 @media (min-width:761px){html:not([data-lang=zh]) .top .secs{flex:1 1 700px;min-width:0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin}html:not([data-lang=zh]) .top .secs button{flex:0 0 auto;white-space:nowrap}}
 </style>
+<style>
+/* 宽屏分两栏：左边整栏是文字（电路章节上面多一张电路图），右边是 3D 画面，互不遮挡 */
+@media (min-width:761px){
+  :root{--col:clamp(360px,40vw,660px);--schw:min(var(--col),50vh)}
+  html:not([data-lang=zh]){--schw:min(var(--col),50vh)}
+  #stage{left:calc(var(--col) + 28px)}
+  #card,body.circ #card{top:calc(var(--topbar,58px) + 6px);bottom:14px;width:var(--col);max-height:none;padding:20px 26px 14px;display:flex;flex-direction:column;
+    background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none}
+  body.circ #card{top:calc(var(--topbar,58px) + var(--schh,44px) + 16px)}
+  #card>*{flex:none}
+  #card{overflow:hidden auto}
+  #card .nav{margin:auto -26px -14px;padding:12px 26px 14px;bottom:-14px;background:linear-gradient(var(--panel),var(--panel)),linear-gradient(var(--panel),var(--panel)),var(--panel)}
+  #card .nav::before{content:none}
+  #schem:not(.big){width:var(--col);cursor:zoom-in}
+  #schem:not(.big) canvas{width:var(--schw);margin:0 auto}
+  @media (max-height:800px){:root,html:not([data-lang=zh]){--schw:min(var(--col),32vh)}}
+  #resume{left:calc(var(--col) + 28px + (100vw - var(--col) - 28px)/2);max-width:calc(100vw - var(--col) - 56px)}#resume .btn{flex:0 0 auto;white-space:nowrap}      /* 提示条放在右栏，不压文字 */
+  /* 字放大一号半，离远一点也看得清 */
+  #card .k{font-size:14px}
+  #card h2{font-size:clamp(23px,2vw,30px);margin:6px 0 10px}
+  #card .q{font-size:17px;margin:6px 0 8px}
+  #card .txt{font-size:clamp(16.5px,1.28vw,20px);line-height:1.72}
+  #card .one{font-size:clamp(16.5px,1.28vw,20px);padding:12px 16px;margin:14px 0 10px}
+  #card .nxt,#card .info,#card .hardtxt,#card .guess,#card .ctl span,#card .chipsrow span{font-size:16.5px}
+  #card .why,#card .intro,#card details{font-size:16px;line-height:1.65}
+  #card .guess .gs,#card .stair th,#card .speed{font-size:14px}
+  #card .btn{font-size:16px;padding:10px 16px;min-height:44px}
+  #card .ctl{grid-template-columns:96px minmax(0,1fr) 96px}
+  #card .blocks span{font-size:15px}#card .blocks small{font-size:13.5px}
+}
+</style>
 <div id="spdBox" role="group" aria-label="动画速度和暂停"><span class="sl">速度</span><button type="button" id="spdPause" title="暂停 / 继续动画">⏸ 暂停</button><button type="button" data-v="0.1" aria-pressed="false">0.1×</button><button type="button" data-v="0.25" aria-pressed="false">0.25×</button><button type="button" data-v="0.5" aria-pressed="false">0.5×</button><button type="button" data-v="1" aria-pressed="false">1×</button><button type="button" data-v="2" aria-pressed="false">2×</button></div>
 <section id="card" aria-live="polite">
   <div class="k"><span id="cSec"></span><span id="cStep"></span></div>
@@ -281,7 +312,10 @@ html:not([data-lang=zh]) #schem .shint{display:none}
 <!-- 先翻译上面的静态正文，再让下面的脚本往里加内容 -->
 <script>I18N.page(); document.getElementById('langHome').href = '../../' + I18N.lang + '/';
 /* 顶栏有多高（英德版可能折成两行），电路图和提示条就从哪里开始 */
-{ const t = document.querySelector('header.top'), f = () => document.documentElement.style.setProperty('--topbar', t.getBoundingClientRect().height + 'px'); f(); new ResizeObserver(f).observe(t); }</script>
+{ const t = document.querySelector('header.top'), f = () => document.documentElement.style.setProperty('--topbar', t.getBoundingClientRect().height + 'px'); f(); new ResizeObserver(f).observe(t);
+  /* 电路图小窗有多高，下面的卡片就从哪里开始（放大看的时候不算） */
+  const g = new ResizeObserver(([e]) => { if (!e.target.classList.contains('big')) document.documentElement.style.setProperty('--schh', e.target.offsetHeight + 'px'); });
+  new MutationObserver((m, o) => { const s = document.getElementById('schem'); if (s) { g.observe(s); o.disconnect(); } }).observe(document.body, { childList: true }); }</script>
 <script src="../../assets/vendor/three.min.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/engine.js"></script>

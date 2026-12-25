@@ -14,7 +14,7 @@ Four interactive tutorials and an old lab: start at Ohm’s law and a single PN 
 [![content license: Danny Educational Content 1.0](https://img.shields.io/badge/content%20license-Danny%20Educational%201.0-b3263f?style=flat-square)](LICENSE-CONTENT)
 ![no external CDN](https://img.shields.io/badge/CDN-none%20at%20runtime-2f855a?style=flat-square)
 
-**[🌐 Live demo](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/)** · [🎬 Promo film](#promo-film) · [📖 Lecture notes](en/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Quick start](#quick-start) · [🐳 Self-hosting](#private-server--docker) · [📜 License](#license-and-copyright)
+**[🌐 Live demo](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%9F%A5%E8%AF%86%E5%9C%B0%E5%9B%BE/index.html?lang=en)** · [🎬 Promo film](#promo-film) · [📖 Lecture notes](en/模电讲义/README.md) · [💡 Highlights](#highlights) · [🚀 Quick start](#quick-start) · [🐳 Self-hosting](#private-server--docker) · [📜 License](#license-and-copyright)
 
 </div>
 
@@ -38,6 +38,7 @@ About 102 seconds, starting on a winter morning: **the battery still reads 12 V,
 
 | Site | Subject | What's inside | Open |
 |:--|:--|:--|:--:|
+| **Lights On (home page)** | Map of all four courses + a small game | A city with no power: four districts are four courses, every building is a chapter, and clicking a district shows all its chapters. Three broken circuits are waiting for you to fix them, and the workshop has 15 common circuits to change as you like | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%9F%A5%E8%AF%86%E5%9C%B0%E5%9B%BE/index.html?lang=en) |
 | **Game Analog Electronics** | Analog electronics | 19 chapters of step-by-step 3D explanations: inside the device → amplifiers → feedback → op-amps → power supply → MOS common source → real-world op-amp use → debugging and measurement → signal conditioning and ADC. Every chapter has interactive figures; the "Lab" button in the top bar opens the common-emitter bench | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html?lang=en) |
 | **Introduction to Power Electronics and Electrical Drives (LE-EA)** | Power electronics + electrical drives | 11 chapters (0–10) + an H-bridge DC motor four-quadrant drive bench + extra modules (PFC, complete converter systems, gate drive and protection, encoders, V/f and FOC, nameplate duty cycles, …) | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html?lang=en) |
 | **Introduction to Circuits** | Circuit analysis | 14 step-by-step chapters: reference directions and Ohm’s law → KCL / KVL → equivalents and theorems → transients → phasors and AC power → resonance → three-phase → mutual inductance and transformers → non-sinusoidal signals → Laplace, plus a circuit bench | [Open](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E8%B7%AF%E5%85%A5%E9%97%A8/index.html?lang=en) |
@@ -99,8 +100,9 @@ More (GitHub Pages publishing, nginx config, known issues) in [PUBLISHING.md](PU
 
 ```text
 .
-├── index.html                      # GitHub Pages entry (language chooser: / → zh/ en/ de/)
+├── index.html                      # GitHub Pages entry (language chooser, leads into “Lights On”)
 ├── 网页源码/
+│   ├── 知识地图/                    # home page “Lights On”: city map, levels, circuit workshop
 │   ├── 电子过山车/                  # Game Analog Electronics, 19 chapters (step-by-step 3D)
 │   │   ├── drill/                  # exercise book for Game Analog Electronics
 │   │   └── lab/                    # embedded Analog Electronics Visual Lab

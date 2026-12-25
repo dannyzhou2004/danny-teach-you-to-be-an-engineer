@@ -1,0 +1,116 @@
+/* 工作台上面的一层动画：电流光点、灯光、声波、指着该点哪里的手、开场镜头、修好时的光。
+   板子每次改动都会整块重画，所以会动的东西都放在这一层，不会被打断。
+   Flow(电路, 结果) → { wires: [每根线的电流], parts: { 元件: 电流 } }，每个电流是一个周期里的 N 个值，正 = 从第一个脚流向第二个脚
+   const fx = FX.mount(bench)
+     fx.point(目标, 话)      手移到那里。目标：'R1' 元件、'RF.1' 脚、'.选择器' 网页上的东西；null = 收起
+     fx.tap()                手点一下
+     fx.play([{ at, t }], 完了)  开场：镜头依次推到几个地方，配一句话；fx.skip() 跳过
+     fx.win(元件)            修好了：从它身上爆出光
+     fx.g(灯)                灯现在显示的亮度（慢慢变，不跳） */
+(function () {
+  'use strict';
+  const N = 60, { pin, GEO } = Sim, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  /* ---------- 每根线里的电流 ----------
+     求解器只知道“这几根线是同一个点”，不管电流走哪一根。这里把每根线当成一样的小电阻，按节点电流分一遍。 */
+  function Flow(C, R) {
+    const out = { wires: [], parts: {}, peak: 0 }; if (!R || !R.ok) return out;
+    const one = a => { const o = new Float64Array(N); for (let i = 0; i < N; i++) o[i] = a.length > 1 ? a[Math.floor(i / N * 200)] : a[0] || 0; return o; };
+    const up = {}, at = {}, find = k => { while (up[k] !== k) k = up[k]; return k; }, inj = {}, free = new Set();
+    C.parts.forEach(p => Object.keys(GEO[p.k]).forEach(n => { const k = p.id + '.' + n, q = pin(p, n), s = q.x + ',' + q.y; up[k] = k; if (at[s]) up[k] = find(at[s]); else at[s] = k; }));
+    let gnd = null; C.parts.forEach(p => { if (p.k !== 'GND') return; const k = find(p.id + '.1'); if (gnd == null) gnd = k; else if (k !== find(gnd)) up[k] = find(gnd); }); if (gnd) free.add(find(gnd));
+    const put = (k, I, s) => { const r = find(k), a = inj[r] = inj[r] || new Float64Array(N); for (let i = 0; i < N; i++) a[i] += s * I[i]; };
+    C.parts.forEach(p => {
+      if (p.k === 'J' || p.k === 'GND') return; const I = out.parts[p.id] = one(R.waveI(p.id)); if (p.bad || p.hold) I.fill(0); if (p.k === 'V' || p.k === 'S') I.forEach((v, i) => { I[i] = -v; });      /* 求解器记的是电源往外送的电流 */
+      if (p.k === 'OA') { free.add(find(p.id + '.o')); return; } if (p.k === 'PWR') { put(p.id + '.1', I, 1); return; }
+      const [a, b] = p.k === 'NMOS' ? ['d', 's'] : p.k === 'NPN' || p.k === 'PNP' ? ['c', 'e'] : ['1', '2']; put(p.id + '.' + a, I, -1); put(p.id + '.' + b, I, 1);
+    });
+    /* 每一片连在一起的线单独解 */
+    const V = [...new Set(C.wires.flatMap(w => [find(w[0]), find(w[1])]))], seen = new Set(); C.wires.forEach((w, i) => { out.wires[i] = new Float64Array(N); });
+    V.forEach(s => {
+      if (seen.has(s)) return; const set = [s]; seen.add(s); for (let i = 0; i < set.length; i++) C.wires.forEach(w => { const a = find(w[0]), b = find(w[1]), o = a === set[i] ? b : b === set[i] ? a : null; if (o && !seen.has(o)) { seen.add(o); set.push(o); } });
+      const m = set.length, ix = {}; set.forEach((k, i) => { ix[k] = i; }); const A = set.map(() => new Float64Array(m)), B = set.map(k => inj[k] ? inj[k].slice() : new Float64Array(N)), sink = set.filter(k => free.has(k));
+      for (let t = 0; t < N; t++) { let r = 0; B.forEach(b => { r += b[t]; }); const to = sink.length ? sink : set; to.forEach(k => { B[ix[k]][t] -= r / to.length; }); }
+      C.wires.forEach(w => { const a = ix[find(w[0])], b = ix[find(w[1])]; if (a == null || a === b) return; A[a][a]++; A[b][b]++; A[a][b]--; A[b][a]--; }); A[0].fill(0); A[0][0] = 1; B[0].fill(0);
+      for (let c = 0; c < m; c++) { let p = c; for (let r = c + 1; r < m; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]]; [B[c], B[p]] = [B[p], B[c]]; for (let r = 0; r < m; r++) { const f = r === c ? 0 : A[r][c] / A[c][c]; if (!f) continue; for (let k = c; k < m; k++) A[r][k] -= f * A[c][k]; for (let t = 0; t < N; t++) B[r][t] -= f * B[c][t]; } }
+      C.wires.forEach((w, i) => { const a = ix[find(w[0])], b = ix[find(w[1])]; if (a == null || a === b) return; for (let t = 0; t < N; t++) out.wires[i][t] = B[a][t] / A[a][a] - B[b][t] / A[b][b]; });
+    });
+    [...out.wires, ...Object.values(out.parts)].forEach(I => I.forEach(x => { out.peak = Math.max(out.peak, Math.abs(x)); }));
+    return out;
+  }
+
+  const HAND = '<svg viewBox="0 0 48 56" width="48" height="56" aria-hidden="true"><path d="M17 4c3 0 5 2 5 5v14l14 3c4 1 6 4 5 8l-3 12c-1 4-4 6-8 6H20c-3 0-5-1-7-4L4 34c-2-3 1-7 5-5l3 3V9c0-3 2-5 5-5z" fill="#fff" stroke="#0b1424" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+
+  function mount(b) {
+    const { wrap, svg } = b, cv = document.createElement('canvas'), cap = document.createElement('div'), hand = document.createElement('div'), x = cv.getContext('2d');
+    cv.className = 'fx'; cap.className = 'fx-cap'; cap.hidden = true; hand.className = 'fx-hand'; hand.hidden = true; hand.innerHTML = `<i class="ring"></i><i class="ring two"></i><span class="finger">${HAND}</span><b></b>`; svg.after(cv); wrap.append(cap); document.body.append(hand);
+    const say = hand.querySelector('b'); let W = 1, H = 1, dp = 1, ver = -1, flow = null, lines = [], T = 0, dead = false, last = 0;
+    const size = () => { W = wrap.clientWidth || 1; H = wrap.clientHeight || 1; dp = Math.min(2, devicePixelRatio || 1); cv.width = W * dp; cv.height = H * dp; }; const ro = new ResizeObserver(size); ro.observe(wrap); size();
+
+    /* ---------- 镜头 ---------- */
+    let cam = null, intro = null, eat = 0; const ease = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    const move = (to, ms) => { if (calm || !ms) { b.setView(to); cam = null; return; } cam = { from: b.state().view, to, t: performance.now(), ms }; };
+    function play(list, done) {
+      const all = b.full(), end = () => { if (!intro) return; clearTimeout(intro.t); intro = null; cap.hidden = true; wrap.classList.remove('watch'); focus = null; move(all, 900); done(); };
+      intro = { end }; wrap.classList.add('watch'); let i = 0; const near = q => { const p = b.at(q), w = Math.min(all.w, 13), h = w * all.h / all.w; return { x: p.x - w / 2, y: p.y - h / 2, w, h }; };
+      b.setView(near(list[0].at)); const step = () => { const q = list[i++]; if (!q) return end(); if (i > 1) move(near(q.at), 1100); focus = q.at; cap.innerHTML = `<p>${q.t}</p><small>${$t('点一下跳过')}</small>`; cap.hidden = false; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in'); intro.t = setTimeout(step, i > 1 ? 3400 : 2900); }; step();
+    }
+    wrap.addEventListener('pointerdown', e => { if (intro) { e.stopPropagation(); e.preventDefault(); intro.end(); eat = Date.now(); } }, true);
+    wrap.addEventListener('click', e => { if (Date.now() - eat < 600) { eat = 0; e.stopPropagation(); } }, true);      /* 跳过的那一下不算动手 */
+
+    /* ---------- 手 ---------- */
+    let aim = null, hx = null, hy = 0, focus = null, dim = 0;
+    function where(q) { if (typeof q === 'object') { const p = b.client(q.x, q.y); return { x: p[0], y: p[1], r: 16 }; } if (q[0] === '.') { const e = document.querySelector(q); if (!e || !e.offsetParent) return null; const r = e.getBoundingClientRect(); let px = r.left + r.width / 2; if (e.type === 'range') px = r.left + 9 + (r.width - 18) * (e.value - e.min) / (e.max - e.min || 1); return { x: px, y: r.top + r.height / 2, r: e.type === 'range' ? 16 : Math.min(40, r.width / 2) }; } const p = b.at(q); if (!p) return null; const c = b.client(p.x, p.y); return { x: c[0], y: c[1], r: q.includes('.') ? 15 : 34 }; }
+    function point(q, t, o) { aim = q; hand.hidden = !q; hand.classList.toggle('doing', !!(o && o.doing)); if (!q) return; say.textContent = t || ''; say.hidden = !t; const p = where(q); if (p && hx == null) { hx = p.x; hy = p.y - 60; } place(1); }
+    function place(a) { if (!aim) return; const p = where(aim); if (!p || p.y < 0 || p.y > innerHeight) { hand.style.visibility = 'hidden'; return; } hand.style.visibility = ''; hx += (p.x - hx) * a; hy += (p.y - hy) * a; hand.style.transform = `translate(${hx.toFixed(1)}px,${hy.toFixed(1)}px)`; hand.style.setProperty('--r', p.r + 'px'); hand.classList.toggle('left', hx > innerWidth - 270); hand.classList.toggle('over', aim[0] === '.');
+      /* 字框伸出屏幕就挪回来，同时放低一点，不压住手指 */
+      if (say.hidden) return; const w = say.offsetWidth, l = hand.classList.contains('left') ? hx - 30 - w : hx + (hand.classList.contains('over') ? -20 : 46), d = Math.max(8 - l, Math.min(0, innerWidth - 8 - l - w)); say.style.transform = Math.abs(d) > 1 ? `translate(${d.toFixed(1)}px,${hand.classList.contains('over') ? 0 : 50}px)` : ''; }
+    const tap = () => { hand.classList.remove('tap'); void hand.offsetWidth; hand.classList.add('tap'); };
+
+    /* ---------- 光 ---------- */
+    const glow = {}, bits = []; let win = null;
+    const lampOf = p => { const s = b.state(); return p.k !== 'LED' ? 0 : clamp(Math.pow(Math.max(0, s.R && s.R.ok ? s.R.i(p.id) : 0) / 0.012, 0.6), 0, 1); };
+    function burst(px, py, n, c) { if (calm) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 80 + Math.random() * 340; bits.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0.6 + Math.random() * 0.8, c }); } }
+
+    function draw(dt) {
+      const s = b.state(), m = b.map(); if (!m) return; T += dt; const X = q => q.x * m.k + m.x, Y = q => q.y * m.k + m.y;
+      if (cam) { const u = ease(clamp((performance.now() - cam.t) / cam.ms, 0, 1)), v = {}; for (const k of ['x', 'y', 'w', 'h']) v[k] = cam.from[k] + (cam.to[k] - cam.from[k]) * u; b.setView(v); if (u >= 1) cam = null; }
+      if (s.ver !== ver) {      /* 电路变了：电流重算，光点的位置接着用，不跳 */
+        ver = s.ver; flow = Flow(s.C, s.R); const old = {}; lines.forEach(l => { old[l.key] = l.u; });
+        lines = s.C.wires.map((w, i) => ({ key: w[0] + w[1], pts: s.paths[i], I: flow.wires[i] })).concat(s.C.parts.filter(p => p.k !== 'J' && p.k !== 'GND' && p.k !== 'PWR' && p.k !== 'OA').map(p => { const [a, c] = p.k === 'NMOS' ? ['d', 's'] : /NPN|PNP/.test(p.k) ? ['c', 'e'] : ['1', '2']; return { key: p.id, pts: [pin(p, a), pin(p, c)], I: flow.parts[p.id], body: 1 }; })).filter(l => l.I && l.pts);
+        lines.forEach(l => { l.len = 0; for (let i = 1; i < l.pts.length; i++) l.len += Math.hypot(l.pts[i].x - l.pts[i - 1].x, l.pts[i].y - l.pts[i - 1].y); l.u = old[l.key] || 0; });
+      }
+      x.setTransform(dp, 0, 0, dp, 0, 0); x.clearRect(0, 0, W, H);
+
+      /* 灯：亮度慢慢追上去，照亮周围一片 */
+      x.globalCompositeOperation = 'lighter';
+      s.C.parts.forEach(p => { if (p.k !== 'LED') return; const g = lampOf(p), o = glow[p.id] == null ? g : glow[p.id]; glow[p.id] = o + (g - o) * Math.min(1, dt * 5); let v = glow[p.id]; if (v < 0.35 && v > 0.02 && !calm) v *= 0.72 + 0.28 * Math.sin(T * 9) * Math.sin(T * 23); const hot = s.R && s.R.hot && s.R.hot[p.id]; if (hot && !calm) v *= 0.8 + 0.2 * Math.sin(T * 40); const e = svg.querySelector(`[data-p="${p.id}"]`); if (e) e.style.setProperty('--g', v.toFixed(3)); const r = (2 + 9 * v) * m.k, G = x.createRadialGradient(X(p), Y(p), 0, X(p), Y(p), r); G.addColorStop(0, hot ? `rgba(255,120,70,${0.5 * v})` : `rgba(255,205,90,${0.42 * v})`); G.addColorStop(1, 'rgba(255,190,70,0)'); x.fillStyle = G; x.fillRect(X(p) - r, Y(p) - r, 2 * r, 2 * r); });
+
+      /* 电流：光点的速度跟着算出来的电流走；交流慢放成 3 秒一个周期 */
+      const ac = !!(s.R && s.R.ok && s.R.f), ph = ac ? (T / 3) % 3 : 0, idx = Math.floor((ph % 1) * N), ref = ac ? flow.peak || 1 : Math.max(0.012, flow.peak); if (b.head) b.head(ac ? ph / 3 : null);
+      lines.forEach(l => {
+        const I = l.I[idx], big = Math.max(...l.I.map(Math.abs)); if (big < ref * 0.0012 || big < 2e-7) return; const v = Math.sign(I) * Math.sqrt(Math.abs(I) / ref) * (calm ? 0 : 7.5), gap = 1.5; l.u = (((l.u + v * dt) % gap) + gap) % gap;
+        const near = 0.35 + 0.65 * Math.sqrt(Math.abs(I) / ref); x.fillStyle = `rgba(255,232,150,${near.toFixed(2)})`; let d = l.u, i = 1, base = 0; const r = clamp(m.k * 0.15, 2, 4.4);
+        for (; d < l.len; d += gap) { let a = l.pts[i - 1], c = l.pts[i], L = Math.hypot(c.x - a.x, c.y - a.y); while (d > base + L && i < l.pts.length - 1) { base += L; i++; a = l.pts[i - 1]; c = l.pts[i]; L = Math.hypot(c.x - a.x, c.y - a.y); } const f = L ? (d - base) / L : 0, px = (a.x + (c.x - a.x) * f) * m.k + m.x, py = (a.y + (c.y - a.y) * f) * m.k + m.y; x.globalAlpha = 0.28; x.beginPath(); x.arc(px, py, r * 2.3, 0, 7); x.fill(); x.globalAlpha = 1; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); }
+      });
+      x.globalCompositeOperation = 'source-over';
+
+      /* 喇叭：干净的声音是圆弧，刺耳的是锯齿 */
+      s.C.parts.forEach(p => { if (p.k !== 'SPK' || !ac) return; const q = s.R.stat(s.R.waveU(p.id)), A = clamp(q.pp / 8, 0, 1), rough = b.rough ? b.rough(s.R, s.C) : q.thd > 0.03; if (A < 0.03) return; x.strokeStyle = rough ? '#ff7b6b' : '#ffd36b'; x.lineWidth = 2.6; for (let i = 0; i < 3; i++) { const u = calm ? (i + 1) / 4 : (T * (rough ? 1.5 : 0.7) + i / 3) % 1, r = (1.5 + u * 3.4) * m.k; x.globalAlpha = (1 - u) * (0.35 + 0.65 * A); x.beginPath(); for (let k = 0; k <= 26; k++) { const a = -0.75 + k / 26 * 1.5, z = rough ? r + (k % 2 ? 1 : -1) * m.k * 0.24 : r, px = X(p) + Math.cos(a) * z, py = Y(p) + Math.sin(a) * z; k ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } x.globalAlpha = 1; });
+
+      /* 聚光：开场时别处压暗 */
+      dim += ((focus ? 0.72 : 0) - dim) * Math.min(1, dt * 4); if (dim > 0.01) { const p = focus && b.at(focus); if (p) draw.c = p; const c = draw.c || { x: 0, y: 0 }, r = 4.6 * m.k, G = x.createRadialGradient(X(c), Y(c), r * 0.65, X(c), Y(c), r * 1.7); G.addColorStop(0, 'rgba(6,12,24,0)'); G.addColorStop(1, `rgba(6,12,24,${dim.toFixed(3)})`); x.fillStyle = G; x.fillRect(0, 0, W, H); }
+
+      if (win) { win.t += dt; const p = b.at(win.at), r = win.t * Math.max(W, H) * 0.9, k = clamp(1 - win.t / 1.5, 0, 1); if (p) { const G = x.createRadialGradient(X(p), Y(p), r * 0.6, X(p), Y(p), r + 1); G.addColorStop(0, 'rgba(255,205,90,0)'); G.addColorStop(0.75, `rgba(255,205,90,${0.5 * k})`); G.addColorStop(1, 'rgba(255,240,190,0)'); x.fillStyle = G; x.fillRect(0, 0, W, H); } if (win.t > 1.6) win = null; }
+      for (let i = bits.length; i--;) { const q = bits[i]; q.t -= dt; if (q.t <= 0) { bits.splice(i, 1); continue; } q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; x.globalAlpha = clamp(q.t * 2, 0, 1); x.fillStyle = q.c; x.beginPath(); x.arc(q.x, q.y, 2.6, 0, 7); x.fill(); } x.globalAlpha = 1;
+      place(Math.min(1, dt * 7));
+    }
+    function loop(t) { if (dead) return; const dt = clamp((t - last) / 1000, 0, 0.1); last = t; if (!document.hidden) draw(dt); requestAnimationFrame(loop); } requestAnimationFrame(loop);
+    return {
+      point, tap, play, draw, skip: () => { if (intro) { intro.end(); cam = null; b.setView(b.full()); } }, busy: () => !!intro, g: id => glow[id], flow: () => flow,
+      win: at => { const p = b.at(at), m = b.map(); win = calm ? null : { at, t: 0 }; if (p && m) burst(p.x * m.k + m.x, p.y * m.k + m.y, 70, '#ffd36b'); },
+      end: () => { dead = true; ro.disconnect(); if (intro) clearTimeout(intro.t); hand.remove(); cv.remove(); cap.remove(); }
+    };
+  }
+  window.FX = { mount, Flow };
+})();

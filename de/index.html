@@ -48,6 +48,14 @@ h1 em{font-style:normal;color:var(--blue)}
 .lede{max-width:46em;margin:0;font-size:clamp(17px,2.1vw,21px);color:#453f39;line-height:1.7}
 .lede b{color:var(--ink)}
 
+/* ---------- city entry ---------- */
+.city{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:clamp(24px,4vw,38px);padding:clamp(20px,3vw,30px) clamp(20px,3vw,34px);border-radius:20px;background:#141a24;color:#f3efe6;text-decoration:none;box-shadow:var(--shadow)}
+.city div{flex:1 1 420px}
+.city h2{margin:0 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;color:#ffd36b}
+.city p{margin:0;font-size:16px;color:#cfd4dc;max-width:44em}
+.city .in{flex:none;padding:12px 24px;border-radius:999px;background:#ffd36b;color:#1d1b19;font-weight:800;font-size:16.5px}
+.city:hover .in{background:#ffe19a}
+
 /* ---------- cards ---------- */
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:clamp(30px,5vw,52px)}
 .card{
@@ -163,6 +171,11 @@ footer a{color:var(--mut)}
     <p class="pilot"><b>Deutsche Ausgabe — vollständig.</b> Diese Startseite, die README, alle vier Kurse mit ihren Aufgaben (Analog-Elektronik zum Spielen, Netzwerke, Digitaltechnik, LE-EA), die 20 Skriptkapitel und die 11 Lösungskapitel gibt es auf Deutsch. Die chinesischen Originale bleiben über die Sprachauswahl erreichbar.</p>
   </header>
 
+  <a class="city" href="../网页源码/知识地图/index.html?lang=de">
+    <div><h2>Die Stadt geht an</h2><p>Eine Stadt ohne Strom: Vier Viertel sind vier Kurse, jedes Haus ist ein Kapitel. Such dir einen Kurs aus oder repariere selbst die kaputten Schaltungen.</p></div>
+    <span class="in">In die Stadt →</span>
+  </a>
+
     <section class="film" id="film" aria-labelledby="film-title">
     <p class="film-kicker">Promofilm · ca. 105 Sekunden</p>
     <h2 id="film-title">Das Auto, das <em>nicht</em> anspringt.</h2>
@@ -242,7 +255,7 @@ footer a{color:var(--mut)}
     </div>
   </section>
 
-  <section class="docs" aria-label="Skript und Lösungen">
+  <section class="docs" id="notes" aria-label="Skript und Lösungen">
     <h2>Skript &amp; Lösungen</h2>
     <p>20 Skriptkapitel · 11 Lösungskapitel – auf Deutsch (<code>de/模电讲义/</code>, <code>de/模电答案/</code>), Englisch (<code>en/…</code>) und Chinesisch (Originale im Repository-Stamm). Das dreisprachige Glossar findest du in <a href="../docs/i18n/glossary.md">docs/i18n/glossary.md</a>.</p>
     <p class="docs-links" id="docsLinks">

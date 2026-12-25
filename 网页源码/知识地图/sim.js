@@ -1,0 +1,286 @@
+/* 工作台的仿真。上半部分（到"以下是工作台用的外壳"为止）原样取自 网页源码/电子过山车/js/circuit.js 的电路仿真，
+   改了两处：this.fine 记下这一步有没有收敛，收敛的门槛从 0.1 µV 放到 1 µV；消元改成原地算，快一些，结果一样。下半部分是工作台自己的：认接线、诊断、读数。
+   电路写成 { parts: [{ id, k, x, y, r, f, v, … }], wires: [['R1.2', 'Q1.b'], …] }；r = 顺时针转几个 90°，f = 镜像。 */
+(function (root) {
+  const UT0 = 0.02585;
+  /* ---------------- 电路仿真 ---------------- */
+  /* 二极管：i = I_S(e^{v/nU_T} − 1)，电流特别大以后改成直线（防止指数爆掉）；BV：稳压管的反向击穿电压 */
+  function dio(e, v, UT) {
+    const nut = (e.nd || 1) * UT, Is = e.Is || 1e-14, vl = nut * Math.log(20 / Math.max(Is, 1e-14));
+    const f = vv => { if (vv <= vl) { const ex = Math.exp(vv / nut); return [Is * (ex - 1), Is * ex / nut]; } const ex = Math.exp(vl / nut); return [Is * (ex - 1) + Is * ex / nut * (vv - vl), Is * ex / nut]; };
+    let [i, g] = f(Math.max(v, -50));
+    if (e.BV) { const z = (-v - e.BV) / UT, zl = Math.log(2e4), ez = Math.exp(Math.min(z, zl)), ib = 1e-3 * ez * (1 + Math.max(0, z - zl)), gb = 1e-3 * ez / UT; i -= ib; g += gb; }   // 反向电压到 BV 时约 1 mA，之后每多 60 mV 电流大 10 倍
+    return [i, g + 1e-12];
+  }
+  /* NMOS（增强型，平方律）：截止 / 可变电阻区 / 恒流区。返回从漏极流向源极的电流 id 和小信号 gm、gds；
+     漏源电压为负时漏极和源极对调（sw = true，电流反向）。K = I_D/(U_GS−U_th)²，Vth = 开启电压，lam = 沟道长度调制（默认 0） */
+  function mos(e, vg, vd, vs) {
+    const sw = vd < vs, vS = sw ? vd : vs, vD = sw ? vs : vd, vgs = vg - vS, vds = vD - vS, vov = vgs - (e.Vth == null ? 2 : e.Vth), K = e.K, lam = e.lam || 0;
+    let id = 0, gm = 0, gds = 0;
+    if (vov > 0) {
+      if (vds >= vov) { const cl = 1 + lam * vds; id = K * vov * vov * cl; gm = 2 * K * vov * cl; gds = K * vov * vov * lam; }
+      else { id = K * vds * (2 * vov - vds); gm = 2 * K * vds; gds = 2 * K * (vov - vds); }
+    }
+    id += 1e-9 * vds; gds += 1e-9;   // 极小的漏电导：避免截止时矩阵奇异
+    return { id, gm, gds, sw, vgs, vds, vov };
+  }
+  function Net() { this.nodes = { gnd: 0 }; this.n = 1; this.els = []; this.V = [0]; this.Tc = 27; }
+  Net.prototype.node = function (k) { if (!(k in this.nodes)) { this.nodes[k] = this.n++; this.V.push(0); } return this.nodes[k]; };
+  Net.prototype.add = function (e) { ['a', 'b', 'c', 'e', 'p', 'n', 'o', 'd', 'g', 's'].forEach(t => { if (e[t] != null) e[t + 'i'] = this.node(e[t]); }); e.i = 0; this.els.push(e); this.by = this.by || {}; this.by[e.id] = e; return e; };
+  Net.prototype.v = function (k) { return this.V[this.nodes[k]] || 0; };
+  Net.prototype.solve = function (dt, t) {
+    const N = this.n, T = this.Tc + 273.15, UT = UT0 * T / 298.15;
+    let x = this.V.slice();
+    for (let it = 0; it < 150; it++) {
+      const G = Array.from({ length: N }, () => new Float64Array(N)), I = new Float64Array(N);
+      const gc = (a, b, g) => { G[a][a] += g; G[b][b] += g; G[a][b] -= g; G[b][a] -= g; };
+      const is = (a, b, i) => { I[a] -= i; I[b] += i; };   // 电流 i 从 a 经元件流到 b
+      for (let k = 1; k < N; k++) G[k][k] += 1e-12;
+      for (const e of this.els) {
+        if (e.type === 'R') gc(e.ai, e.bi, 1 / e.R);
+        else if (e.type === 'I') is(e.ai, e.bi, typeof e.I === 'function' ? e.I(t) : e.I);
+        else if (e.type === 'OA') {   // 运放（行为模型）：v_out = V_sat·tanh(A·(u_P − u_N)/V_sat)，再经过几级一阶低通（极点 fp），经 R_o 输出
+          /* 极点放在饱和之前（内部状态限幅 ±3V_s，防止"积分饱和"），这样输出能很快地翻转 */
+          const u = x[e.pi] - x[e.ni] + (e.vos || 0), g = 1 / e.Ro;
+          let c0 = 0, K = 1;
+          if (e.fp && e.fp.length && dt > 0) { e.st = e.st || e.fp.map(() => 0); for (let j = 0; j < e.fp.length; j++) { const al = dt * 2 * Math.PI * e.fp[j]; c0 = (e.st[j] + al * c0) / (1 + al); K = al * K / (1 + al); } }
+          const z = (c0 + K * e.A * u) / e.Vs, th = Math.tanh(Math.max(-20, Math.min(20, z))), v0 = e.Vs * th, k = K * e.A * (1 - th * th);
+          G[e.oi][e.oi] += g; G[e.oi][e.pi] -= g * k; G[e.oi][e.ni] += g * k; I[e.oi] += g * (v0 - k * u);
+        }
+        else if (e.type === 'D') { const v = x[e.ai] - x[e.bi], [i, gd] = dio(e, v, UT); gc(e.ai, e.bi, gd); is(e.ai, e.bi, i - gd * v); }
+        else if (e.type === 'V') { const g = 1 / e.Rs, v = typeof e.v === 'function' ? e.v(t) : e.v; gc(e.ai, e.bi, g); is(e.bi, e.ai, v * g); }
+        else if (e.type === 'C') { if (dt > 0) { const g = e.C / dt; gc(e.ai, e.bi, g); is(e.bi, e.ai, g * e.vp); } else gc(e.ai, e.bi, 1e-12); }
+        else if (e.type === 'M') {   // NMOS：线性化 i_d ≈ i0 + gm·(u_gs − u_gs0) + gds·(u_ds − u_ds0)，电流从 nd 流向 ns
+          const m = mos(e, x[e.gi], x[e.di], x[e.si]), nd = m.sw ? e.si : e.di, ns = m.sw ? e.di : e.si, ieq = m.id - m.gm * m.vgs - m.gds * m.vds;
+          G[nd][e.gi] += m.gm; G[nd][ns] -= m.gm + m.gds; G[nd][nd] += m.gds; G[ns][e.gi] -= m.gm; G[ns][ns] += m.gm + m.gds; G[ns][nd] -= m.gds; I[nd] -= ieq; I[ns] += ieq;
+        }
+        else if (e.type === 'Q') {
+          const Is = e.Is * Math.pow(T / 300.15, 3) * Math.exp(1.12 / (8.617e-5) * (1 / 300.15 - 1 / T)), bf = e.bf * Math.pow(T / 300.15, 1.5), br = e.br;
+          /* NPN：s = +1；PNP：s = −1（电压、电流都反号，导数不变）。VA：厄利电压（有源负载要靠它才有有限的增益） */
+          const sg = e.pnp ? -1 : 1, VA = e.VA || Infinity;
+          let vbe = sg * (x[e.bi] - x[e.ei]), vbc = sg * (x[e.bi] - x[e.ci]);
+          vbe = Math.min(vbe, 0.95); vbc = Math.min(vbc, 0.95);
+          const ef = Math.exp(vbe / UT), er = Math.exp(vbc / UT), fe = Math.max(0.05, 1 + (vbe - vbc) / VA), it = Is * (ef - er);
+          const ic0 = it * fe - Is / br * (er - 1), ib0 = Is / bf * (ef - 1) + Is / br * (er - 1);
+          const dic_be = Is * ef / UT * fe + it / VA, dic_bc = -Is * er / UT * fe - it / VA - Is / br * er / UT, dib_be = Is / bf * ef / UT, dib_bc = Is / br * er / UT;
+          const ic = sg * ic0, ib = sg * ib0;
+          // 线性化：i ≈ i0 + ∂i/∂vbe·(vbe − vbe0) + ∂i/∂vbc·(vbc − vbc0)，vbe = Vb − Ve，vbc = Vb − Vc
+          const stamp = (n, i0, dbe, dbc, sgn) => {
+            const gb = (dbe + dbc) * sgn, ge = -dbe * sgn, gcc = -dbc * sgn, i00 = sgn * i0 - (gb * x[e.bi] + ge * x[e.ei] + gcc * x[e.ci]);
+            G[n][e.bi] += gb; G[n][e.ei] += ge; G[n][e.ci] += gcc; I[n] -= i00;
+          };
+          stamp(e.ci, ic, dic_be, dic_bc, 1); stamp(e.bi, ib, dib_be, dib_bc, 1); stamp(e.ei, ic + ib, dic_be + dib_be, dic_bc + dib_bc, -1);
+          e.ic = ic; e.ib = ib;
+        }
+      }
+      // 高斯消元（去掉地节点）
+      const y = new Array(N - 1).fill(0);
+      for (let c = 1; c < N; c++) {
+        let p = c; for (let r = c + 1; r < N; r++) if (Math.abs(G[r][c]) > Math.abs(G[p][c])) p = r;
+        if (p !== c) { const g = G[c]; G[c] = G[p]; G[p] = g; const i = I[c]; I[c] = I[p]; I[p] = i; }
+        const top = G[c], d = top[c];
+        for (let r = c + 1; r < N; r++) { const row = G[r]; if (row[c] === 0) continue; const f = row[c] / d; for (let k = c; k < N; k++) row[k] -= f * top[k]; I[r] -= f * I[c]; }
+      }
+      for (let r = N - 1; r > 0; r--) { const row = G[r]; let s = I[r]; for (let k = r + 1; k < N; k++) s -= row[k] * y[k - 1]; y[r - 1] = s / row[r]; }
+      let dmax = 0; const xn = [0].concat(y);
+      for (let k = 1; k < N; k++) { let d = xn[k] - x[k]; d = Math.max(-0.3, Math.min(0.3, d)); dmax = Math.max(dmax, Math.abs(d)); x[k] += d; }
+      this.fine = dmax < 1e-4; if (dmax < 1e-6) break;
+    }
+    this.V = x;
+    for (const e of this.els) {
+      const va = x[e.ai] || 0, vb = x[e.bi] || 0;
+      if (e.type === 'R') e.i = (va - vb) / e.R;
+      else if (e.type === 'I') e.i = typeof e.I === 'function' ? e.I(t) : e.I;
+      else if (e.type === 'OA') {
+        const u = x[e.pi] - x[e.ni] + (e.vos || 0), cl = v => Math.max(-3 * e.Vs, Math.min(3 * e.Vs, v)); let z = e.A * u;
+        if (e.fp && e.fp.length) { e.st = e.st || e.fp.map(() => 0); for (let j = 0; j < e.fp.length; j++) { if (dt > 0) { const al = dt * 2 * Math.PI * e.fp[j]; e.st[j] = cl((e.st[j] + al * z) / (1 + al)); } else e.st[j] = cl(z); z = e.st[j]; } }
+        e.vint = e.Vs * Math.tanh(Math.max(-20, Math.min(20, z / e.Vs))); e.i = (e.vint - x[e.oi]) / e.Ro;
+      }
+      else if (e.type === 'D') { e.i = dio(e, va - vb, UT)[0]; }
+      else if (e.type === 'V') { const v = typeof e.v === 'function' ? e.v(t) : e.v; e.i = (v - (va - vb)) / e.Rs; e.vnow = v; }
+      else if (e.type === 'C') { e.i = dt > 0 ? e.C / dt * ((va - vb) - e.vp) : 0; e.vp = va - vb; }
+      else if (e.type === 'Q') { e.ie = e.ic + e.ib; }
+      else if (e.type === 'M') { const m = mos(e, x[e.gi], x[e.di], x[e.si]); e.Id = m.sw ? -m.id : m.id; e.i = e.Id; e.gm = m.gm; e.vgs = m.vgs; e.vds = m.vds; e.mode = m.vov <= 0 ? 'cut' : m.vds >= m.vov ? 'sat' : 'tri'; }
+    }
+  };
+  /* 直流工作点：电容当开路，再把电容两端的电压设成当前值 */
+  Net.prototype.op = function (t) { for (const e of this.els) if (e.type === 'C') e.vp = 0; this.V = this.V.map(() => 0); for (let k = 0; k < 4; k++) this.solve(0, t || 0); for (const e of this.els) if (e.type === 'C') e.vp = this.V[e.ai] - this.V[e.bi]; };
+  /* 交流小信号分析：在当前工作点线性化，电容 = jωC，运放增益带上极点；V 元件的 ac 字段 = 交流幅度 */
+  Net.prototype.ac = function (f) {
+    const N = this.n, x = this.V, T = this.Tc + 273.15, UT = UT0 * T / 298.15, w = 2 * Math.PI * f;
+    const Gr = Array.from({ length: N }, () => new Float64Array(N)), Gi = Array.from({ length: N }, () => new Float64Array(N)), Ir = new Float64Array(N), Ii = new Float64Array(N);
+    const gc = (a, b, gr, gi) => { Gr[a][a] += gr; Gr[b][b] += gr; Gr[a][b] -= gr; Gr[b][a] -= gr; Gi[a][a] += gi; Gi[b][b] += gi; Gi[a][b] -= gi; Gi[b][a] -= gi; };
+    for (let k = 1; k < N; k++) Gr[k][k] += 1e-12;
+    for (const e of this.els) {
+      if (e.type === 'R') gc(e.ai, e.bi, 1 / e.R, 0);
+      else if (e.type === 'V') { const g = 1 / e.Rs; gc(e.ai, e.bi, g, 0); if (e.ac) { Ir[e.ai] += e.ac * g; Ir[e.bi] -= e.ac * g; } }
+      else if (e.type === 'C') gc(e.ai, e.bi, 0, w * e.C);
+      else if (e.type === 'D') gc(e.ai, e.bi, dio(e, x[e.ai] - x[e.bi], UT)[1], 0);
+      else if (e.type === 'OA') {
+        const u = x[e.pi] - x[e.ni] + (e.vos || 0), th = Math.tanh(Math.max(-20, Math.min(20, e.A * u / e.Vs))), g = 1 / e.Ro; let kr = e.A * (1 - th * th), ki = 0;
+        (e.fp || []).forEach(fp => { const dr = 1, di = f / fp, m = dr * dr + di * di, nr = (kr * dr + ki * di) / m, ni = (ki * dr - kr * di) / m; kr = nr; ki = ni; });
+        Gr[e.oi][e.oi] += g; Gr[e.oi][e.pi] -= g * kr; Gi[e.oi][e.pi] -= g * ki; Gr[e.oi][e.ni] += g * kr; Gi[e.oi][e.ni] += g * ki;
+      }
+      else if (e.type === 'M') {   // NMOS 小信号：受控源 i_d = g_m·u_gs + g_ds·u_ds（g_m、g_ds 取当前工作点）
+        const m = mos(e, x[e.gi], x[e.di], x[e.si]), nd = m.sw ? e.si : e.di, ns = m.sw ? e.di : e.si;
+        Gr[nd][e.gi] += m.gm; Gr[nd][ns] -= m.gm + m.gds; Gr[nd][nd] += m.gds; Gr[ns][e.gi] -= m.gm; Gr[ns][ns] += m.gm + m.gds; Gr[ns][nd] -= m.gds;
+      }
+      else if (e.type === 'Q') {
+        const Is = e.Is * Math.pow(T / 300.15, 3) * Math.exp(1.12 / (8.617e-5) * (1 / 300.15 - 1 / T)), bf = e.bf * Math.pow(T / 300.15, 1.5), br = e.br, sg = e.pnp ? -1 : 1, VA = e.VA || Infinity;
+        const vbe = Math.min(0.95, sg * (x[e.bi] - x[e.ei])), vbc = Math.min(0.95, sg * (x[e.bi] - x[e.ci])), ef = Math.exp(vbe / UT), er = Math.exp(vbc / UT), fe = Math.max(0.05, 1 + (vbe - vbc) / VA), it = Is * (ef - er);
+        const dic_be = Is * ef / UT * fe + it / VA, dic_bc = -Is * er / UT * fe - it / VA - Is / br * er / UT, dib_be = Is / bf * ef / UT, dib_bc = Is / br * er / UT;
+        const st = (n, dbe, dbc, sgn) => { Gr[n][e.bi] += (dbe + dbc) * sgn; Gr[n][e.ei] += -dbe * sgn; Gr[n][e.ci] += -dbc * sgn; };
+        st(e.ci, dic_be, dic_bc, 1); st(e.bi, dib_be, dib_bc, 1); st(e.ei, dic_be + dib_be, dic_bc + dib_bc, -1);
+      }
+    }
+    // 复数高斯消元
+    const n = N - 1, Ar = [], Ai = [], br = [], bi = [];
+    for (let r = 1; r < N; r++) { Ar.push(Array.from(Gr[r]).slice(1)); Ai.push(Array.from(Gi[r]).slice(1)); br.push(Ir[r]); bi.push(Ii[r]); }
+    for (let c = 0; c < n; c++) {
+      let p = c, best = -1; for (let r = c; r < n; r++) { const m = Ar[r][c] ** 2 + Ai[r][c] ** 2; if (m > best) { best = m; p = r; } }
+      [Ar[c], Ar[p]] = [Ar[p], Ar[c]]; [Ai[c], Ai[p]] = [Ai[p], Ai[c]]; [br[c], br[p]] = [br[p], br[c]]; [bi[c], bi[p]] = [bi[p], bi[c]];
+      const pr = Ar[c][c], pi = Ai[c][c], pm = pr * pr + pi * pi;
+      for (let r = c + 1; r < n; r++) {
+        const fr = (Ar[r][c] * pr + Ai[r][c] * pi) / pm, fi = (Ai[r][c] * pr - Ar[r][c] * pi) / pm; if (!fr && !fi) continue;
+        for (let k = c; k < n; k++) { const xr = Ar[c][k], xi = Ai[c][k]; Ar[r][k] -= fr * xr - fi * xi; Ai[r][k] -= fr * xi + fi * xr; }
+        const yr = br[c], yi = bi[c]; br[r] -= fr * yr - fi * yi; bi[r] -= fr * yi + fi * yr;
+      }
+    }
+    const yr = new Array(n), yi = new Array(n);
+    for (let r = n - 1; r >= 0; r--) { let sr = br[r], si = bi[r]; for (let k = r + 1; k < n; k++) { sr -= Ar[r][k] * yr[k] - Ai[r][k] * yi[k]; si -= Ar[r][k] * yi[k] + Ai[r][k] * yr[k]; } const pr = Ar[r][r], pi = Ai[r][r], pm = pr * pr + pi * pi; yr[r] = (sr * pr + si * pi) / pm; yi[r] = (si * pr - sr * pi) / pm; }
+    this.ACr = [0].concat(yr); this.ACi = [0].concat(yi); return this;
+  };
+  Net.prototype.acv = function (k) { const i = this.nodes[k] || 0, r = this.ACr[i] || 0, im = this.ACi[i] || 0; return { re: r, im, m: Math.hypot(r, im), ph: Math.atan2(im, r) }; };
+  /* 扫频：在直流工作点上，对每个频率算 out（相对 inp，不给 inp 就相对 1 V 的源）的幅度和相位；算完把电路状态原样放回去 */
+  Net.prototype.sweep = function (fs, out, inp) {
+    const V = this.V.slice(), cs = this.els.map(e => e.vp), sts = this.els.map(e => e.st && e.st.slice());
+    this.op(0);
+    const r = fs.map(f => { this.ac(f); const o = this.acv(out), i = inp ? this.acv(inp) : { re: 1, im: 0, m: 1 }, m = i.m || 1e-30; const gr = (o.re * i.re + o.im * i.im) / (m * m), gi = (o.im * i.re - o.re * i.im) / (m * m); return { f, m: Math.hypot(gr, gi), ph: Math.atan2(gi, gr) }; });
+    this.V = V; this.els.forEach((e, k) => { e.vp = cs[k]; if (sts[k]) e.st = sts[k]; });
+    return r;
+  };
+  /* ================= 以下是工作台用的外壳 ================= */
+  /* 元件的脚（格子坐标，没旋转时）：[x, y, 朝外的方向 x, y] */
+  const TWO = { 1: [-2, 0, -1, 0], 2: [2, 0, 1, 0] };
+  const GEO = {
+    R: TWO, C: TWO, D: TWO, LED: TWO, ZD: TWO, V: TWO, S: TWO, SPK: TWO, A: TWO,
+    GND: { 1: [0, 0, 0, -1] }, PWR: { 1: [0, 0, 0, 1] }, J: { 1: [0, 0, 0, 0] },
+    NPN: { b: [-2, 0, -1, 0], c: [1, -2, 0, -1], e: [1, 2, 0, 1] }, PNP: { b: [-2, 0, -1, 0], e: [1, -2, 0, -1], c: [1, 2, 0, 1] },
+    NMOS: { g: [-2, 0, -1, 0], d: [1, -2, 0, -1], s: [1, 2, 0, 1] },
+    OA: { n: [-3, -1, -1, 0], p: [-3, 1, -1, 0], o: [3, 0, 1, 0] }
+  };
+  /* 局部坐标 → 板上坐标：先镜像（运放上下翻，其他左右翻），再转 r × 90° */
+  function local(p, x, y) {
+    if (p.f) { if (p.k === 'OA') y = -y; else x = -x; }
+    for (let i = 0; i < (p.r || 0); i++) [x, y] = [-y, x];
+    return [x, y];
+  }
+  function pin(p, n) { const g = GEO[p.k][n], a = local(p, g[0], g[1]), d = local(p, g[2], g[3]); return { x: p.x + a[0], y: p.y + a[1], dx: d[0], dy: d[1] }; }
+
+  /* 哪些脚连在一起：导线两端，或者两个脚正好叠在一起 */
+  function nets(c) {
+    const up = {}, find = k => { while (up[k] !== k) k = up[k] = up[up[k]]; return k; }, join = (a, b) => { if (a in up && b in up) up[find(a)] = find(b); }, at = {};
+    c.parts.forEach(p => Object.keys(GEO[p.k]).forEach(n => { const k = p.id + '.' + n, q = pin(p, n), s = q.x + ',' + q.y; up[k] = k; if (at[s]) join(k, at[s]); else at[s] = k; }));
+    c.wires.forEach(w => join(w[0], w[1]));
+    const g = c.parts.filter(p => p.k === 'GND').map(p => p.id + '.1'); g.slice(1).forEach(k => join(k, g[0]));
+    const root = g.length ? find(g[0]) : null, of = {}, count = {};
+    for (const k in up) { const r = find(k); of[k] = r === root ? 'gnd' : r; count[of[k]] = (count[of[k]] || 0) + (/^J\d/.test(k) ? 0 : 1); }
+    return { of, count, grounded: !!root };
+  }
+
+  const UT27 = UT0 * 300.15 / 298.15, LEDN = 2 / (Math.log(0.01 / 1e-14) * UT27);      /* 发光二极管：10 mA 时正好 2.0 V */
+  const STEPS = 200, SETTLE = 6, KEEP = 3;
+  const freq = c => { const f = c.parts.filter(p => p.k === 'S').map(p => p.f0 || 1000); return f.length ? Math.min(...f) : 0; };
+
+  const save = n => ({ V: n.V.slice(), e: n.els.map(e => [e.vp, e.st && e.st.slice(), e.vint]) }), load = (n, s) => { n.V = s.V.slice(); n.els.forEach((e, i) => { [e.vp, , e.vint] = s.e[i]; e.st = s.e[i][1] && s.e[i][1].slice(); }); };
+
+  /* 算一遍：{ ok, msg: [{ lv: 'err' | 'warn', t, id }], v(脚), i(元件), u(元件), wave(脚), waveI(元件), t, f, nets } */
+  function run(c) {
+    const W = nets(c), msg = [], of = W.of, net = new Net(), f = freq(c), P = {};
+    c.parts.forEach(p => { P[p.id] = p; });
+    const bad = t => ({ ok: false, msg: [{ lv: 'err', t }], nets: W, f });
+    if (!c.parts.some(p => p.k !== 'J')) return bad($t('板子是空的。从元件栏里放一个上来。'));
+    if (!W.grounded) return bad($t('还没有接地。电压要有一个 0 V 的起点，放一个“地”，接到电源的负极。'));
+    /* 没有连到地的一整块：算出来的电压没有意义，先说清楚 */
+    const near = {}; c.parts.forEach(p => { const ks = Object.keys(GEO[p.k]).map(n => of[p.id + '.' + n]); if (p.k === 'PWR') ks.push('gnd'); ks.forEach(a => ks.forEach(b => { (near[a] = near[a] || new Set()).add(b); })); });
+    if (c.parts.some(p => p.k === 'OA')) c.parts.filter(p => p.k === 'OA').forEach(p => near[of[p.id + '.o']].add('gnd') && (near.gnd = near.gnd || new Set()).add(of[p.id + '.o']));
+    const seen = new Set(['gnd']), st = ['gnd']; while (st.length) (near[st.pop()] || []).forEach(k => { if (!seen.has(k)) { seen.add(k); st.push(k); } });
+    const isle = c.parts.filter(p => p.k !== 'J' && !Object.keys(GEO[p.k]).some(n => seen.has(of[p.id + '.' + n])));
+    c.parts.forEach(p => {
+      const N = n => of[p.id + '.' + n], e = { id: p.id }, two = (o) => net.add(Object.assign(e, { a: N(1), b: N(2) }, o));
+      if (!/^(V|S|PWR|GND|J)$/.test(p.k) && Object.keys(GEO[p.k]).every(n => W.count[N(n)] < 2 && N(n) !== 'gnd')) return;      /* 一只脚都没接的，读数都是 0，不用算 */
+      if (p.bad || p.hold) { if (p.k in { R: 1, C: 1, D: 1, LED: 1, ZD: 1, SPK: 1 }) two({ type: 'R', R: 1e10 }); return; }      /* 坏件、还没填数值的元件，一律按断路算 */
+      switch (p.k) {
+        case 'R': case 'SPK': two({ type: 'R', R: Math.max(1e-3, p.v) }); break;
+        case 'A': two({ type: 'R', R: 0.01 }); break;
+        case 'C': two({ type: 'C', C: p.v, vp: 0 }); break;
+        case 'D': two({ type: 'D', Is: 1e-14 }); break;
+        case 'LED': two({ type: 'D', Is: 1e-14, nd: LEDN }); break;
+        case 'ZD': two({ type: 'D', Is: 1e-14, BV: p.v }); break;
+        case 'V': two({ type: 'V', v: p.v, Rs: 0.05 }); break;
+        case 'S': { const w = 2 * Math.PI * (p.f0 || 1000), A = p.v, o = p.off || 0; two({ type: 'V', v: t => o + A * Math.sin(w * t), Rs: p.rs || 1 }); break; }
+        case 'PWR': net.add({ id: p.id, type: 'V', a: N(1), b: 'gnd', v: p.v, Rs: 0.05 }); break;
+        case 'NPN': case 'PNP': net.add({ id: p.id, type: 'Q', b: N('b'), c: N('c'), e: N('e'), Is: p.is || 1e-14, bf: p.v || 100, br: 1, VA: p.va || 100, pnp: p.k === 'PNP' }); break;
+        case 'NMOS': net.add({ id: p.id, type: 'M', g: N('g'), d: N('d'), s: N('s'), K: 0.5e-3, Vth: p.v || 2, lam: 0.01 }); break;
+        case 'OA': net.add({ id: p.id, type: 'OA', p: N('p'), n: N('n'), o: N('o'), A: 1e5, Vs: p.v || 11, Ro: 75, fp: [10] }); break;
+      }
+    });
+    /* 每个点对地漏一点点（1 GΩ）：二极管全截止时，变压器两端也有确定的电位 */
+    [...new Set(Object.values(of))].forEach((k, i) => { if (k !== 'gnd' && k in net.nodes) net.add({ id: '~' + i, type: 'R', a: k, b: 'gnd', R: 1e9 }); });
+    const V = {}, I = {}, names = Object.keys(net.nodes); let t = [], miss = 0, all = 1;
+    names.forEach(k => { V[k] = []; }); net.els.forEach(e => { I[e.id] = []; });
+    const cur = e => e.type === 'Q' ? e.ic : e.type === 'M' ? e.Id : e.i;
+    const keep = x => { t.push(x); names.forEach(k => V[k].push(net.v(k))); net.els.forEach(e => I[e.id].push(cur(e))); };
+    net.op(0); if (!net.fine) miss++;
+    /* 正反馈的运放有三个解，中间那个是立着的铅笔，真的电路待不住。推它一把，松手后还顶在头上，就从那里开始 */
+    net.els.filter(e => e.type === 'OA' && Math.abs(e.vint) < e.Vs / 2).forEach(e => { const s0 = save(net); e.vos = 1; net.solve(0, 0); net.solve(0, 0); e.vos = 0; net.solve(0, 0); net.solve(0, 0); if (!(net.fine && Math.abs(e.vint) > e.Vs * 0.9)) load(net, s0); });
+    /* 走一步；翻转的那一瞬间算不稳，就退回去，切成 64 小步重走 */
+    const step = (h, t1) => { const s0 = net.els.some(e => e.type === 'OA') && save(net); net.solve(h, t1); if (net.fine || !s0) return net.fine; load(net, s0); let ok = true; for (let j = 1; j <= 64; j++) { net.solve(h / 64, t1 - h + j * h / 64); ok = ok && net.fine; } return ok; };
+    if (!f) keep(0);
+    else { const h = 1 / f / STEPS, n0 = SETTLE * STEPS, n = (SETTLE + KEEP) * STEPS; miss = 0; all = n; const t0 = Date.now(); for (let k = 1; k <= n; k++) { if (!step(h, k * h) && ++miss > all * 0.02) break; if (!(k % 50) && Date.now() - t0 > 900) { miss = n; break; }      /* 算不稳、算太久都早点停，页面不能卡住 */ if (k > n0) keep((k - n0) * h); } }
+    if (names.some(k => V[k].some(x => !isFinite(x))) || miss > all * 0.02) return bad($t('这样接算不出稳定的结果。撤销上一步，或者检查有没有电源直接顶着电源。'));
+
+    /* 看得懂的提醒 */
+    const mx = a => a.reduce((s, x) => Math.max(s, Math.abs(x)), 0), rms = a => Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length);
+    const U = id => { const e = net.by[id]; if (!e) return [0]; const [a, b] = e.type === 'Q' ? [e.c, e.e] : e.type === 'M' ? [e.d, e.s] : e.type === 'OA' ? [e.o, 'gnd'] : [e.a, e.b]; return V[a].map((x, i) => x - V[b][i]); };
+    const hot = {};
+    c.parts.forEach(p => {
+      if (!I[p.id] || p.bad) return; const i = mx(I[p.id]);
+      if ((p.k === 'V' || p.k === 'PWR' || p.k === 'S') && i > 5) { msg.push({ lv: 'err', t: $t`${p.name || p.id} 被短路了，电流约 ${fmt(i, 'A')}。找找有没有一根线把它的两头直接连上。`, id: p.id }); hot[p.id] = 9; }
+      if (p.k === 'LED' && i > 0.03) { msg.push({ lv: 'warn', t: $t`${p.name || p.id} 的电流有 ${fmt(i, 'A')}，太亮了，真的灯会烧坏。`, id: p.id }); hot[p.id] = i / 0.03; }
+      if (p.k === 'R') { const w = rms(U(p.id)) * rms(I[p.id]); if (w > 0.25) { msg.push({ lv: 'warn', t: $t`${p.name || p.id} 发热 ${fmt(w, 'W')}，超过小电阻的 1/4 W，摸着烫手。`, id: p.id }); hot[p.id] = w / 0.25; } }
+    });
+    const fs = c.parts.filter(p => p.k === 'S').map(p => p.f0 || 1000); if (Math.max(0, ...fs) > 20 * f) msg.push({ lv: 'warn', t: $t('两个信号的频率差了 20 倍以上，快的那个在这里画不准。把它们调近一点。') });
+    if (isle.length) msg.push({ lv: 'warn', t: $t`${isle.map(p => p.name || p.id).join($t('、'))} 还没有和电路连上。`, id: isle[0].id });
+    const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+    return {
+      ok: true, msg, hot, nets: W, t, f, net,
+      v: k => mean(V[of[k]] || [0]), i: id => mean(I[id] || [0]), u: id => mean(U(id)),
+      wave: k => V[of[k]] || [0], waveI: id => I[id] || [0], waveU: U, stat: a => stat(a)
+    };
+  }
+  /* 一段波形（整数个周期）的读数：平均、峰峰、基波幅度、失真 */
+  function stat(a) {
+    const n = a.length, avg = a.reduce((s, x) => s + x, 0) / n, max = Math.max(...a), min = Math.min(...a); let re = 0, im = 0, sq = 0;
+    if (n < STEPS) return { avg, max, min, pp: 0, amp: 0, thd: 0 };
+    a.forEach((x, i) => { const w = 2 * Math.PI * (i + 1) / STEPS; re += (x - avg) * Math.sin(w); im += (x - avg) * Math.cos(w); sq += (x - avg) ** 2; });
+    re *= 2 / n; im *= 2 / n; const amp = Math.hypot(re, im), rest = Math.max(0, sq / n - amp * amp / 2);
+    return { avg, max, min, pp: max - min, amp, sign: re < 0 ? -1 : 1, thd: amp > 1e-9 ? Math.sqrt(rest / (amp * amp / 2)) : 0 };
+  }
+  /* 数字写成人看的样子：0.0103 A → 10.3 mA */
+  function fmt(x, u, d) {
+    if (!isFinite(x)) return '—'; const s = x < 0 ? '−' : '', a = Math.abs(x); if (a < 1e-12) return '0 ' + u;
+    const P = [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']]; let [m, p] = P.find(q => a >= q[0] * 0.9995) || P[6];
+    if (u === 'F' && m > 1e-6 && a < 0.1) { m = 1e-6; p = 'µ'; }
+    return s + String(+(a / m).toPrecision(d || 3)) + ' ' + p + u;
+  }
+  /* "4.7k" "4k7" "1000u" → 数 */
+  function parse(s) {
+    s = String(s).trim().replace(/[ΩFVAHz\s]/g, '').replace(',', '.').replace(/[μ]/g, 'µ'); const M = { M: 1e6, k: 1e3, K: 1e3, m: 1e-3, u: 1e-6, 'µ': 1e-6, n: 1e-9, p: 1e-12 };
+    let m = /^(\d+)([kKMmuµnp])(\d+)$/.exec(s); if (m) return +(m[1] + '.' + m[3]) * M[m[2]];
+    m = /^(\d*\.?\d+(?:e-?\d+)?)([kKMmuµnp]?)$/.exec(s); return m ? +m[1] * (M[m[2]] || 1) : NaN;
+  }
+  const E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91], E6 = [10, 15, 22, 33, 47, 68];
+  const series = (E, lo, hi) => { const o = []; for (let d = lo; d < hi; d++) E.forEach(x => o.push(+(x * Math.pow(10, d - 1)).toPrecision(2))); o.push(+Math.pow(10, hi).toPrecision(2)); return o; };
+  root.Sim = { run, nets, pin, local, GEO, stat, fmt, parse, CNet: Net, OHM: series(E24, 1, 7), FARAD: series(E6, -10, -2) };
+})(typeof window === 'undefined' ? globalThis : window);
