@@ -49,6 +49,7 @@ Gloss.add([
         soft: '<p>干活的画横边，来回搬的画竖边，斜边就是线路实际要扛的份量。</p>',
         ctl: [{ k: 'c', label: '补偿电容电流', min: 0, max: 4, step: 0.5, v: 0, fmt: v => +v.toFixed(1) + ' A' }],
         k: 'S² = P² + Q²。', ks: '横是干活，竖是搬运，斜是总份量。', hl: 'S',
+        cam: { target: [0, 2.1, -1.4], r: 16.5, th: 0.1, ph: 0.3 },
         yt: '功率三角形', y: { w: '设备容量按 S 选，电费按 P 计。', d: '一张图把三者联系起来。', u: '日常：UPS 同时标 VA 和 W。工厂：变压器容量用 kVA 表示。' } }
     ],
     build(W, P) {
@@ -62,23 +63,32 @@ Gloss.add([
           { id: 'C', type: 'C', a: 'a', b: 'o', pa: [4.4, -1.2], pb: [4.4, 1.2], lbl: { h: 'C', s: '缓冲水箱' } }
         ],
         flows: [
-          { id: 'line', pts: [[-4, 1.6, 'o'], [-4, 0, 'o'], [-4, 0, 's'], [-4, -2, 's'], [-2.4, -2, 'a'], [0, -2, 'a']] },
-          { id: 'ir', pts: [[0, -2, 'a'], [0, -1.2, 'a'], [0, 1.2, 'o'], [0, 1.6, 'o'], [-4, 1.6, 'o']] },
-          { id: 'il', pts: [[0, -2, 'a'], [2.2, -2, 'a'], [2.2, -1.2, 'a'], [2.2, 1.2, 'o'], [2.2, 1.6, 'o'], [0, 1.6, 'o']] },
+          { id: 'line', pts: [[0, 1.6, 'o'], [-4, 1.6, 'o'], [-4, 0, 'o'], [-4, 0, 's'], [-4, -2, 's'], [-2.4, -2, 'a'], [0, -2, 'a']] },
+          { id: 'top', pts: [[0, -2, 'a'], [2.2, -2, 'a']] },
+          { id: 'bot', pts: [[2.2, 1.6, 'o'], [0, 1.6, 'o']] },
+          { id: 'ir', pts: [[0, -2, 'a'], [0, -1.2, 'a'], [0, 1.2, 'o'], [0, 1.6, 'o']] },
+          { id: 'il', pts: [[2.2, -2, 'a'], [2.2, -1.2, 'a'], [2.2, 1.2, 'o'], [2.2, 1.6, 'o']] },
           { id: 'ic', pts: [[2.2, -2, 'a'], [4.4, -2, 'a'], [4.4, -1.2, 'a'], [4.4, 1.2, 'o'], [4.4, 1.6, 'o'], [2.2, 1.6, 'o']] }
         ],
         nodeLabels: [{ n: 'a', at: [-1.2, -2.8], h: 'u =', s: '水位', fmt: v => +v.toFixed(1) + ' V' }]
       });
-      let step = 0, tt = 0;
+      /* 第 5 步的功率三角形：立在电路后上方；横 P、竖 Q（感性向上）、斜 S，1 长度单位 ≈ 8.3 W */
+      const O = [-0.8, 3.6, -4.2], KS = 0.12, tri = [W.arrow(0x2e9e5b), W.arrow(0xd9480f), W.arrow(0x1c5fd4)];
+      let tips = [], step = 0, tt = 0;
       return {
-        step(i) { step = i; tt = 0; B.labels(); B.show(['s', 'a', 'o', 'U', 'line'].concat(i === 0 ? ['R', 'ir'] : i === 1 ? ['L', 'il'] : i === 2 ? ['R', 'L', 'ir', 'il'] : ['R', 'L', 'C', 'ir', 'il', 'ic'])); },
+        step(i) { step = i; tt = 0; tri.forEach(a => a.visible = false); tips = i === 4 ? [W.label('P', { h: 'P', s: '干活' }, O), W.label('Q', { h: 'Q', s: '搬运' }, O, 'red'), W.label('S', { h: 'S', s: '总份量' }, O)] : []; B.labels(); B.show(['s', 'a', 'o', 'U', 'line'].concat(i === 0 ? ['R', 'ir'] : i === 1 ? ['L', 'il', 'top', 'bot'] : i === 2 ? ['R', 'L', 'ir', 'il', 'top', 'bot'] : ['R', 'L', 'C', 'ir', 'il', 'ic', 'top', 'bot'])); },
         update(dt) {
           tt += dt;
           const th = tt * 2 * Math.PI / 4, u = 10 * RT2 * Math.sin(th);
           const Ir = step === 1 ? 0 : 1, Il = step === 0 ? 0 : 2, Ic = step >= 3 ? (P.c != null ? P.c : 0) : 0;
           const ir = Ir * RT2 * Math.sin(th), il = Il * RT2 * Math.sin(th - Math.PI / 2), ic = Ic * RT2 * Math.sin(th + Math.PI / 2), line = ir + il + ic;
-          B.set({ s: u, a: u, o: 0 }, { line: line / 3, ir: ir / 3, il: il / 3, ic: ic / 3 });
+          B.set({ s: u, a: u, o: 0 }, { line: line / 3, ir: ir / 3, il: il / 3, ic: ic / 3, top: (il + ic) / 3, bot: (il + ic) / 3 });
           const Pw = 10 * Ir, Q = 10 * (Il - Ic), S = Math.hypot(Pw, Q), I = Math.hypot(Ir, Il - Ic), p = u * line;
+          if (step === 4) {
+            const x = Pw * KS, y = Q * KS;
+            W.setArrow(tri[0], O, [x, 0, 0]); W.setArrow(tri[1], [O[0] + x, O[1], O[2]], [0, y, 0]); W.setArrow(tri[2], O, [x, y, 0]);
+            if (tips.length) { tips[0].pos.set(O[0] + x / 2, O[1] - (y >= 0 ? 0.3 : -0.3), O[2]); tips[1].pos.set(O[0] + x + 0.4, O[1] + y / 2, O[2]); tips[2].pos.set(O[0] + x / 2 - 0.35, O[1] + y / 2 + (y >= 0 ? 0.25 : -0.25), O[2]); }
+          }
           const W_ = x => U.f(x, 1, 'W');
           W.hud(M3D.rows(step <= 1 ? [['瞬时功率 p', W_(p), Math.abs(p) / 40], ['有功功率 P', W_(Pw), Pw / 40], ['无功功率 Q', U.f(Q, 1, 'var'), Math.abs(Q) / 40]]
             : step < 4 ? [['线路电流', U.f(I, 2, 'A'), I / 3], ['功率因数', (S ? Pw / S : 1).toFixed(2), S ? Pw / S : 1], ['线路损耗（0.5 Ω）', U.f(0.5 * I * I, 2, 'W'), 0.5 * I * I / 5]]

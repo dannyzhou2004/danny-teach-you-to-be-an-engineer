@@ -18,7 +18,7 @@
       { t: '换成风机：负载跟着转速变', ctl: [{ k: 'U', label: '电枢电压 U', min: -220, max: 220, step: 1, v: 150, fmt: v => v + ' V' }],
         hard: '把重物换成风扇。风扇的负载转矩随转速的平方增大（M<sub>L</sub> ∝ n²），而且总是和转动方向相反：正转时阻碍正转，反转时阻碍反转。所以风机负载不会拖着电机反转，只会出现第 I、III 象限的电动运行。', soft: '辘轳换成风车。摇得越快，风的阻力越大；不管往哪个方向摇，风都挡着你，它不会自己把辘轳往回拽。' },
       { t: '自己调：走遍四个象限', ctl: [{ k: 'U', label: '电枢电压 U', min: -220, max: 220, step: 1, v: 120, fmt: v => v + ' V' }, { k: 'ML', label: '负载大小', min: 0, max: 30, step: 0.5, v: 15, fmt: v => v + ' N·m' }, { k: 'fan', label: '负载类型', min: 0, max: 1, step: 1, v: 0, fmt: v => v ? '风机' : '重物' }],
-        hard: '自己组合电压和负载。判断象限只要看两个符号：转速（往哪转）和电机转矩（往哪使劲）。同号是电动，异号是制动。右上角会告诉你现在在第几象限。', soft: '自己试：什么时候是人摇着辘轳（电动），什么时候是水桶带着人（制动）？' }
+        hard: '自己组合电压和负载。判断象限只要看两个符号：转速（往哪转）和电机转矩（往哪使劲）。同号是电动，异号是制动。读数表会告诉你现在在第几象限。', soft: '自己试：什么时候是人摇着辘轳（电动），什么时候是水桶带着人（制动）？' }
     ],
     build(W) {
       const T = W.T, S = {}, Y = 1.2;
@@ -94,11 +94,12 @@
         W.setArrow(vArrow, [2.25, weight.position.y, 0.5], [0, Math.max(-1.4, Math.min(1.4, w / 80)), 0], 0.06);
         if (fanMode) vArrow.visible = false;
         aM.set(MM); aL.set(-(fanMode ? ML : ML));
-        const Pm = MM * w;
-        W.setArrow(pArrow, Pm >= 0 ? [-4.1, Y + 0.25, 0.75] : [-3.6, Y + 0.25, 0.75], [Pm >= 0 ? 0.5 : -0.5, 0, 0], 0.05); pArrow.visible = Math.abs(Pm) > 30;
+        /* 电功率 = 机械功率 + 铜耗 I²R。重物拖着电机转，但电源还在往里送电时，两边的能量都变成热 */
+        const Pm = MM * w, Im = MM / k, Pe = cfg.mode === 'dc' ? Pm + Im * Im * R : Pm, burn = Pm < 0 && Pe >= 0;
+        W.setArrow(pArrow, Pe >= 0 ? [-4.1, Y + 0.25, 0.75] : [-3.6, Y + 0.25, 0.75], [Pe >= 0 ? 0.5 : -0.5, 0, 0], 0.05); pArrow.visible = Math.abs(Pm) > 30;
         const nn = w * 60 / TAU, acc = (MM - ML);
         const q = Math.abs(nn) < 3 ? $t('静止') : nn > 0 ? (MM >= 0 ? $t('I：正转电动') : $t('II：正转制动')) : (MM <= 0 ? $t('III：反转电动') : $t('IV：反转制动'));
-        W.hud(rows([[$t('电机转矩 M<sub>M</sub>'), MM.toFixed(1) + ' N·m', Math.abs(MM) / 42], [$t('负载转矩 M<sub>L</sub>'), ML.toFixed(1) + ' N·m', Math.abs(ML) / 42], ['M<sub>M</sub> − M<sub>L</sub>', `${acc.toFixed(1)} → ${Math.abs(acc) < 0.3 ? $t('匀速') : Math.abs(w) < 0.5 ? $t('开始转动') : (acc > 0) === (w > 0) ? $t('越转越快') : $t('越转越慢')}`], [$t('转速 n'), nn.toFixed(0) + ' r/min', Math.abs(nn) / 1500], [$t('象限'), q], [$t('能量'), Math.abs(Pm) < 30 ? '—' : Pm > 0 ? $t('电源 → 负载') : $t('负载 → 电源（回馈）')]]));
+        W.hud(rows([[$t('电机转矩 M<sub>M</sub>'), MM.toFixed(1) + ' N·m', Math.abs(MM) / 42], [$t('负载转矩 M<sub>L</sub>'), ML.toFixed(1) + ' N·m', Math.abs(ML) / 42], ['M<sub>M</sub> − M<sub>L</sub>', `${acc.toFixed(1)} → ${Math.abs(acc) < 0.3 ? $t('匀速') : Math.abs(w) < 0.5 ? $t('开始转动') : (acc > 0) === (w > 0) ? $t('越转越快') : $t('越转越慢')}`], [$t('转速 n'), nn.toFixed(0) + ' r/min', Math.abs(nn) / 1500], [$t('象限'), q], [$t('能量'), Math.abs(Pm) < 30 ? '—' : Pm > 0 ? $t('电源 → 负载') : burn ? $t('都变成电阻发热') : $t('负载 → 电源（回馈）')]]));
       };
       return S;
     }

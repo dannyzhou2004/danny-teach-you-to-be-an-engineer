@@ -514,4 +514,6 @@ I18N.add({
 });
 I18N.add({
   '有些话里带着废话："有会员卡，或者有会员卡又有优惠券，就打折。"其实只看会员卡就够了。写成 A + A·B（+ 读"或"，· 读"并且"），化简下来就是 A。': 'Some sentences carry dead weight: "You get a discount with a member card, or with a member card and a voucher." In fact the member card alone decides it. Written as A + A·B (+ reads "or", · reads "and"), it simplifies to A.',
+  '指示灯': 'Indicator lamp',
+  '水位指示灯': 'Level lamp',
 });

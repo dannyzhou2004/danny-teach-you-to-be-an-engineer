@@ -511,5 +511,7 @@ I18N.add({
   '16K 用 14 根地址线，片内 12 根，剩下 A_{13}、A_{12} 两根接 2-4 译码器。': '16K brauchen 14 Adressleitungen, 12 im Chip; die übrigen A_{13} und A_{12} gehen an einen 1-aus-4-Decoder.',
   '第 ${0} 组从 ${1} × 4096 = ${2} 开始，到 ${3} 结束。': 'Gruppe ${0} beginnt bei ${1} × 4096 = ${2} und endet bei ${3}.',
   '先分组，再让高位地址选组。': 'Erst gruppieren, dann wählen die oberen Adressbits die Gruppe.',
-  '把每片都单独给一个译码输出。': 'Jedem Chip einen eigenen Decoderausgang geben.'
+  '把每片都单独给一个译码输出。': 'Jedem Chip einen eigenen Decoderausgang geben.',
+  '擦除': 'Löschen',
+  '高压把电子赶出去': 'Hochspannung treibt die Elektronen hinaus',
 });

@@ -31,7 +31,7 @@ I18N.add({
   '有效值 10 V 的正弦电压，最高瞬时值是多少？': 'What is the highest instantaneous value of a sine voltage with an RMS value of 10 V?',
   '约 14.1 V': 'About 14.1 V',
   '幅值是有效值的 √2 倍。': 'The amplitude is √2 times the RMS value.',
-  '<p>左端节点的高度按正弦规律上下起伏：u_s = 10√2·sin ωt V。画面放慢成 4 s 一个周期。</p>': '<p>The height of the left node rises and falls sinusoidally: u_s = 10√2·sin ωt V. The picture is slowed down to one period every 4 s.</p>',
+  '<p>左端节点的高度按正弦规律上下起伏：u_s = 10√2·sin(ωt − 53°) V（以电流为 0° 参考）。画面放慢成 4 s 一个周期。</p>': '<p>The height of the left node rises and falls sinusoidally: u_s = 10√2·sin(ωt − 53°) V (with the current as the 0° reference). The picture is slowed down to one period every 4 s.</p>',
   '<p>水泵在来回推拉，出水口水位一会儿高一会儿低。说"10 伏"指的是做功效果相当于 10 伏直流。</p>': '<p>The pump pushes and pulls, so the water level at the outlet is high one moment and low the next. "10 volts" means it does as much work as 10 volts DC.</p>',
   '有效值 = 幅值/√2。': 'RMS value = amplitude/√2.',
   '摆动要按做功效果来记大小。': 'A swing is rated by the work it does.',

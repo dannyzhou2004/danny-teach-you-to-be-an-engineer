@@ -484,4 +484,6 @@ I18N.add({
   '101 序列检测器的状态图': 'Zustandsgraph des 101-Folgendetektors',
   '按 0 或 1 给机器喂一位。状态图里红圈是现状态，红箭头是刚走过的转移，箭头上写"输入 / 输出"；下表是同一件事。试试 10101。': 'Gib der Maschine Bit für Bit eine 0 oder 1. Im Zustandsgraphen ist der rote Kreis der aktuelle Zustand und der rote Pfeil der gerade genommene Übergang, beschriftet mit „Eingang / Ausgang“; die Tabelle darunter sagt dasselbe. Probier 10101.',
   '圈是走到哪一步，箭头是听到什么往哪走。红圈是现在在的地方，红箭头是刚走过的路，上面写着"听到几 / 报不报"。': 'Die Kreise zeigen, wie weit du bist; die Pfeile, wohin es je nach Gehörtem geht. Der rote Kreis ist dein Standort, der rote Pfeil der eben gegangene Weg, beschriftet mit „was gehört / melden oder nicht“.',
+  '复位：回到 S0': 'Reset: zurück zu S0',
+  '复位：从头再来': 'Reset: von vorn',
 });

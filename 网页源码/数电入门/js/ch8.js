@@ -85,21 +85,23 @@
           t += dt;
           const str = SEQ[step], P = 1.8, k = Math.floor(t / P) % (str.length + 1), ph = (t % P) / P;
           const tr = run(str), cur = k < str.length ? tr[k] : null;
-          const from = cur ? cur.s : tr[str.length - 1].n, to = cur ? (ph > 0.35 ? cur.n : cur.s) : from;
-          const u = cur && ph > 0.35 ? Math.min(1, (ph - 0.35) / 0.4) : 0;
-          const a = POS[from], b = POS[cur ? cur.n : from];
+          /* 读完一串后多走一拍"复位"，球跳回 S0 */
+          const last = tr[str.length - 1].n, from = cur ? cur.s : last, dest = cur ? cur.n : 0;
+          const u = ph > 0.35 && (cur || from !== 0) ? Math.min(1, (ph - 0.35) / 0.4) : 0;
+          const now = u >= 1 ? dest : from;                                  /* 台子、标签、读数用同一个状态 */
+          const a = POS[from], b = POS[dest];
           const x = a[0] + (b[0] - a[0]) * u, z = a[2] + (b[2] - a[2]) * u;
-          ball.position.set(x, 0.3 + Math.sin(u * Math.PI) * 2.2 + (from === (cur ? cur.n : from) && u > 0 && u < 1 ? Math.sin(u * Math.PI) * 0.6 : 0), z);
-          const hit = !!(cur && cur.z && ph > 0.35);
+          ball.position.set(x, 0.3 + Math.sin(u * Math.PI) * 2.2 + (from === dest && u > 0 && u < 1 ? Math.sin(u * Math.PI) * 0.6 : 0), z);
+          const hit = !!(cur && OUT[now][cur.x]);                            /* Mealy：当前状态 + 当前输入 */
           lamp.material.color.setHex(hit ? 0xffd166 : 0x333a55);
-          const code = ph > 0.75 && cur ? cur.n : from;
-          bitsG.forEach((m, i) => { m.visible = step === 4; m.material.color.setHex(code >> (1 - i) & 1 ? 0xffd166 : 0x333a55); });
-          pads.forEach((p, i) => p.material.color.setHex(i === (u >= 1 ? to : from) ? 0x4f7cff : 0x5a6478));
+          bitsG.forEach((m, i) => { m.visible = step === 4; m.material.color.setHex(now >> (1 - i) & 1 ? 0xffd166 : 0x333a55); });
+          pads.forEach((p, i) => p.material.color.setHex(i === now ? 0x4f7cff : 0x5a6478));
           const DESC = [{ h: 'S0：还没匹配', s: 'S0：还没开头' }, { h: 'S1：已收到 1', s: 'S1：对上第一个' }, { h: 'S2：已收到 10', s: 'S2：对上两个' }];
-          POS.forEach((p, i) => W.label('p' + i, DESC[i], [p[0], -1.55, p[2]], i === from ? 'volt' : 'dim'));
+          POS.forEach((p, i) => W.label('p' + i, DESC[i], [p[0], -1.55, p[2]], i === now ? 'volt' : 'dim'));
           W.label('z', hit ? 'Z = 1' : 'Z = 0', [0, 3.6, 1.5], hit ? 'cur' : 'dim');
-          W.label('code', 'Q_1 Q_0 = ' + SD.bin(code, 2), [0, -1.4, 3.4], 'blue'); if (W.labels.code) W.labels.code.on = step === 4;
-          W.hud(M3D.rows([['输入串', str], ['现在读', cur ? String(cur.x) : '—'], ['状态', NAME[u >= 1 ? to : from]]]));
+          W.label('code', 'Q_1 Q_0 = ' + SD.bin(now, 2), [0, -1.4, 3.4], 'blue'); if (W.labels.code) W.labels.code.on = step === 4;
+          W.label('rst', { h: '复位：回到 S0', s: '复位：从头再来' }, [0, 1.3, 1], 'cur'); if (W.labels.rst) W.labels.rst.on = !cur && last !== 0;
+          W.hud(M3D.rows([['输入串', str], ['现在读', cur ? String(cur.x) : '—'], ['状态', NAME[now]]]));
         },
         skin() { }
       };

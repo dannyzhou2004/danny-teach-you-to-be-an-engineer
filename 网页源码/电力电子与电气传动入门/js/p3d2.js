@@ -14,13 +14,13 @@
       { t: '真实开关：导通时有压降', hard: '真实的 IGBT 导通时两端还有约 1–2 V 的压降（这里放大成 8 V，才看得出开关那一段有个小斜坡）。电流乘这个压降就是<b>导通损耗</b>，开关发出红光，越亮越热。', soft: '真实的阀门全开时，水流过还是有一点阻力，阀门前后有一点压差。流量越大，阀门越"累"、越热（红光）。' },
       { t: '开关的那一瞬间：最热', hard: '把开关过程放慢。开通时电流先上来、电压后下去；关断时电压先上去、电流后下来。这一小段时间里<b>电压和电流同时不为零</b>，瞬时功率很大，开关闪一下强烈的红光：这就是<b>开关损耗</b>。', soft: '阀门正在开、关的那一瞬间，既有很大的压差，又有水在冲，阀门被冲得最厉害。每开关一次，就被冲一下。' },
       { t: '开得越频繁，越热', ctl: [{ k: 'f', label: '开关频率（动画）', min: 0.2, max: 4, step: 0.1, v: 1, fmt: v => $t`${v.toFixed(1)} 次/秒` }],
-        hard: '拖动开关频率。导通损耗几乎不变，开关损耗和频率成正比。右上角的结温由总损耗经散热器热阻决定：频率太高，结温冲过 150 °C 就会烧坏。这就是 IGBT 一般用在 20 kHz 以下的原因。', soft: '阀门开关得越频繁，被冲的次数越多，越来越烫。温度超过红线，阀门就坏了。' },
-      { t: '晶闸管：一触即通，过零才断', cam: { r: 13, th: 0, ph: 0.6, target: [0, 0.4, 4.0] }, ctl: [{ k: 'a', label: '触发角 α', min: 0, max: 175, step: 1, v: 60, fmt: v => v + '°' }],
+        hard: '拖动开关频率。导通损耗几乎不变，开关损耗和频率成正比。读数表里的结温由总损耗经散热器热阻决定：频率太高，结温冲过 150 °C 就会烧坏。这就是 IGBT 一般用在 20 kHz 以下的原因。', soft: '阀门开关得越频繁，被冲的次数越多，越来越烫。温度超过红线，阀门就坏了。' },
+      { t: '晶闸管：一触即通，过零才断', fy: [-4.2, 4.2], fz: [2.9, 5.1], ctl: [{ k: 'a', label: '触发角 α', min: 0, max: 175, step: 1, v: 60, fmt: v => v + '°' }],
         hard: '换一个电路：230 V 交流电源 + 晶闸管 + 灯泡。正半周里，门极在 α 时刻给一个脉冲（黄点闪），晶闸管导通，之后自己保持导通；电流过零时自动关断，负半周一直不通。α 越大，每个周期导通得越短，灯越暗。', soft: '换成交流水泵 + 翻板门 + 水车灯。守门人在每个周期的 α 时刻推一下门，门就一直开着，直到水流停下来才自己合上。推得越晚，水流过的时间越短，灯越暗。' }
     ],
     build(W) {
       const B = M3D.board(W, {
-        hs: 0.032, hMax: 4.2, Vref: 100, box: [-5, 5, -2.2, 5.2], per: 1.3,
+        hs: 0.032, hMax: 4.2, y: [0, 3.4], Vref: 100, box: [-5, 5, -2.2, 5.2], per: 1.3,
         nodes: {
           g: [[-4, 0, -4, 1.5], [-4, 1.5, 4, 1.5], [0, 1.5, 0, 1.0], [4, 1.5, 4, 0.9]],
           v: [[-4, 0, -4, -1.5], [-4, -1.5, -2.6, -1.5]],
@@ -72,8 +72,8 @@
           const on = ph < onEnd + sw * 0.5;
           const iD = I0 - iS;
           /* thermal: average loss model scaled for visual */
-          const Pc = drop * I0 * 0.5, Esw = st >= 2 ? 2 * (Ud * I0 * sw / 6) : 0, Pavg = Pc + Esw / per;
-          Tj += ((40 + Pavg * 1.0) - Tj) * Math.min(1, dt / 1.5);
+          const Pc = drop * I0 * 0.5, Esw = st >= 2 ? Ud * I0 * sw : 0   /* 开、关各一次，每次是两个三角形：½·U·I·t */, Pavg = Pc + Esw / per;
+          Tj += ((40 + Pavg * 0.42) - Tj) * Math.min(1, dt / 1.5);
           const heat = st === 0 ? 0 : Math.min(1.6, p / 260 + (st === 3 ? Math.max(0, (Tj - 60) / 120) : 0));
           B.set({ g: 0, v: Ud, x: Ud - uS, m: 0.5 * (Ud - uS) }, { src: iS / 12, dio: iD / 12, load: I0 / 12 }, { S: { on, heat }, D: { on: iD > 0.5 } });
           W.hud(rows([[$t('开关两端电压'), uS.toFixed(0) + ' V', uS / Ud], [$t('开关电流'), iS.toFixed(1) + ' A', iS / I0], [$t('开关瞬时功率 u·i'), p.toFixed(0) + ' W', p / 500], st === 3 ? [$t('结温（示意）'), Tj.toFixed(0) + ' °C', Tj / 175] : [$t('状态'), st === 0 ? $t('理想：u·i = 0') : ph < sw || (ph > onEnd && ph < onEnd + sw) ? $t('正在切换！') : on ? $t('导通') : $t('关断')], st === 3 && Tj > 150 ? ['⚠', $t('超过 150 °C')] : ['', '']]));
@@ -84,7 +84,7 @@
           if (cond && lastFire !== Math.floor(th / TAU)) { flash = 0.35; lastFire = Math.floor(th / TAU); }
           flash = Math.max(0, flash - dt);
           const iL = cond ? u / 60 : 0, rms = Math.sqrt(Math.max(0, (PI - a + Math.sin(2 * a) / 2) / (2 * PI)));
-          B.set({ g2: 0, ac: u, kk: cond ? u : 0 }, { tl: iL / 4 }, { T: { on: cond, fire: flash > 0 }, X: { glow: Math.abs(iL) / 5.4 * 0.5 + rms * 0.6 } });
+          B.set({ g2: 0, ac: u * 0.4, kk: cond ? u * 0.4 : 0 }, { tl: iL / 4 }, { T: { on: cond, fire: flash > 0 }, X: { glow: Math.abs(iL) / 5.4 * 0.5 + rms * 0.6 } });
           W.hud(rows([[$t('电源电压'), u.toFixed(0) + ' V', Math.abs(u) / 325], [$t('触发角 α'), (a * 180 / PI).toFixed(0) + '°'], [$t('晶闸管'), cond ? $t('导通') : $t('关断')], [$t('灯的有效电压'), (230 * rms).toFixed(0) + ' V', rms / 0.71]]));
         }
       };
@@ -109,7 +109,7 @@
     build(W) {
       const xa = -2, xb = 1.5;
       const B = M3D.board(W, {
-        hs: 3.4 / 240, hMax: 4.2, Vref: 240, box: [-5.5, 4, -2.4, 2.4], per: 1.3,
+        hs: 3.4 / 240, hMax: 4.2, y: [0, 3.6], Vref: 240, box: [-5.5, 4, -2.4, 2.4], per: 1.3,
         nodes: {
           P: [[-5, 0, -5, -2], [-5, -2, 2.1, -2]],
           g: [[-5, 0, -5, 2], [-5, 2, 2.1, 2]],
@@ -140,7 +140,7 @@
       const Ud = 240, R = 1, Lh = 6, k = 1.4, J = 4, Tp = 0.3;
       S.step = kk => {
         st = kk; t = 0;
-        cfg = [{ D: 0.5, ML: 0, pot: 0, w: 0, i: 0 }, { D: 0.85, ML: 8, pot: 0, w: 90, i: 6 }, { D: 0.6, ML: 4, pot: 0, w: 130, i: 0 }, { D: 0.15, ML: 8, pot: 0, w: -90, i: -6 }, { D: 0.4, ML: 15, pot: 1, w: -35, i: 10.7 }, { D: 0.75, ML: 8, pot: 0 }][kk];
+        cfg = [{ D: 0.5, ML: 0, pot: 0, w: 0, i: 0 }, { D: 0.85, ML: 8, pot: 0, w: 90, i: 6 }, { D: 0.6, ML: 4, pot: 0, w: 130, i: 0, J: 10 }, { D: 0.15, ML: 8, pot: 0, w: -90, i: -6 }, { D: 0.4, ML: 15, pot: 1, w: -35, i: 10.7 }, { D: 0.75, ML: 8, pot: 0 }][kk];
         if (cfg.w != null) { w = cfg.w; i = cfg.i; }
         B.labels();
       };
@@ -148,15 +148,16 @@
         t += dt;
         const D = st === 5 ? (P.D != null ? P.D : 0.75) : cfg.D, ML = st === 5 ? (P.ML != null ? P.ML : 8) : cfg.ML, pot = st === 5 ? !!P.pot : !!cfg.pot;
         const on = mod(t, Tp) < D * Tp;
-        const n = 30, h = dt / n;
+        const n = 30, h = dt / n, Jm = cfg.J || J;
+        if (st === 2 && w < 38) { w = 130; i = 0; }   /* 制动结束，回到高速重新刹一次 */
         for (let j = 0; j < n; j++) {
-          const u = on ? Ud : -Ud;
+          const u = mod(t - dt + (j + 0.5) * h, Tp) < D * Tp ? Ud : -Ud;
           let di = (u - R * i - k * w) / Lh * h;
           if ((i >= 30 && di > 0) || (i <= -30 && di < 0)) di = 0;
           i += di;
           const Mm = k * i;
           let Ml = pot ? ML : (Math.abs(w) < 0.5 && Math.abs(Mm) <= ML ? Mm : ML * Math.sign(w || Mm));
-          w += (Mm - Ml) / J * h;
+          w += (Mm - Ml) / Jm * h;
           if (!pot && Math.abs(w) < 0.5 && Math.abs(Mm) <= ML) w = 0;
         }
         const u = on ? Ud : -Ud;
@@ -188,7 +189,7 @@
     build(W) {
       const Bk = (id, a, b, pa, pb, h, s, col) => ({ id, type: 'B', a, b, pa, pb, size: [0.55, 0.8], col, lbl: lbl(h, s) });
       const B = M3D.board(W, {
-        hs: 0.028, hMax: 4.2, Vref: 100, box: [-6.5, 6.5, -2.4, 2.6], per: 0.8, speed: 1.0,
+        hs: 0.028, hMax: 4.2, y: [0, 3.4], Vref: 100, box: [-6.5, 6.5, -2.4, 2.6], per: 0.8, speed: 1.0,
         nodes: {
           ref: [[-6.2, -1.2, -5.0, -1.2]],
           e: [[-4.0, -1.2, -3.2, -1.2]],

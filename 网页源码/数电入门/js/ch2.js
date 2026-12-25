@@ -3,7 +3,7 @@
   /* ---------- 3D：用开关和一个电阻搭出五种门。高处的导线 = 高电平 ---------- */
   const src = { id: 'V', type: 'V', a: 'gnd', b: 'vcc', pa: [-5, 1.8], pb: [-5, 1.8], lbl: { h: '5 V 电源', s: '水泵' } };
   const sw = (id, a, b, pa, pb, name, lo) => ({ id, type: 'S', a, b, pa, pb, lo, col: 0xc9a86a, lbl: { h: $t`开关 ${name}`, s: $t('水闸 ').trim() + ' ' + name } });
-  const lamp = (id, a) => ({ id, type: 'X', a, b: 'gnd', pa: [3.8, -1], pb: [3.8, 1.8], lo: [0.7, 0.4], lbl: { h: '灯', s: '灯' } });
+  const lamp = (id, a, name = '灯', soft = '灯') => ({ id, type: 'X', a, b: 'gnd', pa: [3.8, -1], pb: [3.8, 1.8], lo: [0.7, 0.4], lbl: { h: name, s: soft } });
   const pull = (id, b) => ({ id, type: 'R', a: 'vcc', b, pa: [-3.5, -1], pb: [-0.7, -1], lbl: { h: '上拉电阻', s: '细水管' } });
   const nodes = {
     gnd: [[-5, 1.8, 3.8, 1.8]], vcc: [[-5, 1.8, -5, -1], [-5, -1, -3.5, -1]],
@@ -14,9 +14,9 @@
   const parts = [src,
     sw('a1', 'vcc', 'm1', [-3.5, -1], [-1.5, -1], 'A'), sw('b1', 'm1', 'y1', [0, -1], [2, -1], 'B'), lamp('l1', 'y1'),
     sw('a2', 'v2', 'y2', [-3.5, -1.7], [0, -1.7], 'A'), sw('b2', 'v2', 'y2', [-3.5, 0.3], [0, 0.3], 'B'), lamp('l2', 'y2'),
-    pull('r3', 'y3'), sw('a3', 'y3', 'gnd', [0.8, -1], [0.8, 1.8], 'A'), lamp('l3', 'y3'),
-    pull('r4', 'y4'), sw('a4', 'y4', 'm4', [0.5, -1], [0.5, 0.25], 'A', [-1, 0]), sw('b4', 'm4', 'gnd', [0.5, 0.55], [0.5, 1.8], 'B', [-1, 0.2]), lamp('l4', 'y4'),
-    pull('r5', 'y5'), sw('a5', 'y5', 'gnd', [0.2, -1], [0.2, 1.8], 'A', [-0.7, 0]), sw('b5', 'y5', 'gnd', [1.9, -1], [1.9, 1.8], 'B', [0.4, 0]), lamp('l5', 'y5')];
+    pull('r3', 'y3'), sw('a3', 'y3', 'gnd', [0.8, -1], [0.8, 1.8], 'A'), lamp('l3', 'y3', '指示灯', '水位指示灯'),
+    pull('r4', 'y4'), sw('a4', 'y4', 'm4', [0.5, -1], [0.5, 0.25], 'A', [-1, 0]), sw('b4', 'm4', 'gnd', [0.5, 0.55], [0.5, 1.8], 'B', [-1, 0.2]), lamp('l4', 'y4', '指示灯', '水位指示灯'),
+    pull('r5', 'y5'), sw('a5', 'y5', 'gnd', [0.2, -1], [0.2, 1.8], 'A', [-0.7, 0]), sw('b5', 'y5', 'gnd', [1.9, -1], [1.9, 1.8], 'B', [0.4, 0]), lamp('l5', 'y5', '指示灯', '水位指示灯')];
   const G = (x, z) => [x, z, 'gnd'], back = [G(3.8, 1.8), G(-5, 1.8)], head = n => [[-5, 1.8, 'vcc'], [-5, -1, 'vcc'], [-3.5, -1, n || 'vcc']];
   const viaR = y => head().concat([[-0.7, -1, y]]);
   const flows = [
@@ -92,7 +92,8 @@
           const k = step === 5 ? 3 : step, t = TOPO[k];
           const a = P.a != null ? +P.a : 0, b = t.two ? (P.b != null ? +P.b : 0) : 0, y = t.y(a, b), Vy = y ? 5 : 0;
           const V = { gnd: 0, vcc: 5, v2: 5, m1: a ? 5 : 0, y1: Vy, y2: Vy, y3: Vy, y4: Vy, y5: Vy, m4: b ? 0 : a ? Vy : 0 };
-          const I = { f1: y, f2a: a, f2b: b, f3s: a, f3l: a ? 0 : 0.5, f4s: a & b, f4l: (a & b) ? 0 : 0.5, f5a: a, f5b: b, f5l: (a | b) ? 0 : 0.5 };
+          /* f3l–f5l 通往指示灯：灯只看电平、不取电流 */
+          const I = { f1: y, f2a: a, f2b: b, f3s: a, f3l: 0, f4s: a & b, f4l: 0, f5a: a, f5b: b, f5l: 0 };
           const S = {};
           ['a1', 'a2', 'a3', 'a4', 'a5'].forEach(id => S[id] = { on: !!a }); ['b1', 'b2', 'b4', 'b5'].forEach(id => S[id] = { on: !!b });
           ['l1', 'l2', 'l3', 'l4', 'l5'].forEach(id => S[id] = { glow: y });

@@ -60,10 +60,14 @@
         flows: [{ id: 'i', pts: [[-4, 0, 'o'], [-4, 0, 'u'], [-4, -2, 'u'], [-1.6, -2, 'u'], [1.6, -2, 'm'], [4, -2, 'm'], [4, 0, 'm'], [4, 0, 'o'], [4, 2, 'o'], [-4, 2, 'o'], [-4, 0, 'o']] }],
         nodeLabels: [{ n: 'u', at: [-2.9, -2.7], h: 'V_a =', s: '水位 a' }, { n: 'o', at: [-1.2, 2.6], h: 'V_b =', s: '水位 b' }]
       });
+      /* 第 5 步：R 上方固定的参考箭头（从左到右） */
+      const ref = W.arrow(0xd9480f);
+      W.setArrow(ref, [-1.2, 4.4, -2], [2.4, 0, 0]); ref.visible = false;
       let step = 0, sig = '';
       return {
         step(i) {
-          step = i; sig = ''; B.labels();
+          step = i; sig = ''; B.labels(); ref.visible = i === 4;
+          if (i === 4) W.label('ref', '参考方向', [0, 4.75, -2]);
           B.show(['u', 'o', 'U1'].concat(i > 0 ? ['m', 'R', 'i'] : [], i === 4 ? ['U2'] : []));
         },
         update() {

@@ -87,7 +87,7 @@
       return {
         step(i) { step = i; t = 0; },
         update(dt) {
-          t += Math.min(dt, 0.05);
+          t += dt;
           g0.visible = step <= 1; g2.visible = step === 2 || step === 3; g4.visible = step === 4;
           const a = Math.floor(t / 0.9) % 16;
           cells.forEach((m, i) => m.material.color.setHex(i === a ? 0xffd166 : tbl[i] ? 0x4f7cff : 0x3b4466));

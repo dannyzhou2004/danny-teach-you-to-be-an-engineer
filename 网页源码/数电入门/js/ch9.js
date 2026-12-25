@@ -52,17 +52,18 @@
       const drops = [0, 1, 2, 3].map(() => { const m = new T.Mesh(new T.SphereGeometry(0.14, 12, 8), new T.MeshBasicMaterial({ color: 0x4f7cff })); G.add(m); return m; });
       let step = 0, t = 0, u = 0, fill = true, wait = 0;
       return {
-        step(i) { step = i; t = 0; u = i === 3 ? 1 / 3 : 0; fill = true; wait = 0; },
+        step(i) { step = i; t = 0; u = i === 3 ? 1 / 3 : i === 2 ? 0.5 : 0; fill = true; wait = 0; },
         update(dt) {
-          dt = Math.min(dt, 0.05); t += dt;
+          t += dt;
           let out = 0, drain = false;
           if (step === 0) { u = 1 - Math.exp(-(t % 7) / 1.7); out = 0; }
           else if (step === 4) {
             if (wait < 1.6) { wait += dt; u = 0; fill = false; drain = true; }
             else { fill = true; u += (1 - u) * dt / 2.2; out = 1; if (u >= 2 / 3) { wait = 0; u = 0; } }
           } else {
-            if (fill) { u += (1 - u) * dt / 1.6; if (u >= 2 / 3) fill = false; }
-            else { u -= u * dt / 1.6; if (u <= 1 / 3) fill = true; }
+            /* 取 R_A = R_B：充电经 R_A + R_B，时间常数是放电（只经 R_B）的两倍，占空比 2/3 */
+            if (fill) { u = 1 - (1 - u) * Math.exp(-dt / 2); if (u >= 2 / 3) { u = 2 / 3; fill = false; } }
+            else { u *= Math.exp(-dt / 1); if (u <= 1 / 3) { u = 1 / 3; fill = true; } }
             out = fill ? 1 : 0; drain = !fill;
           }
           const h = Math.max(u, 0.01) * H; water.scale.y = h; water.position.y = Y0 + h / 2;
@@ -76,7 +77,9 @@
           [['lo', '1/3', 1 / 3], ['hi', '2/3', 2 / 3]].forEach(r => { W.label(r[0], r[1], [-2.5, Y0 + H * r[2], 0], 'cur'); if (W.labels[r[0]]) W.labels[r[0]].on = step >= 1; });
           W.label('o', 'OUT = ' + out, [4.9, 2.7, 0], out ? 'cur' : 'dim'); if (W.labels.o) W.labels.o.on = step >= 2;
           W.label('v', { h: drain ? '放电管导通' : '放电管截止', s: drain ? '阀门开' : '阀门关' }, [3.6, Y0 - 0.7, 0], 'dim'); if (W.labels.v) W.labels.v.on = step >= 2;
-          W.hud(M3D.rows([['u_C / U_{CC}', u.toFixed(2)], ['OUT', step >= 2 ? String(out) : '—']]));
+          /* 单稳态：刚开始充电时显示触发脉冲 */
+          W.label('trg', { h: '触发 ↓', s: '按一下 ↓' }, [-3.8, -1.7, 0], 'cur'); if (W.labels.trg) W.labels.trg.on = step === 4 && fill && u < 0.22;
+          W.hud(M3D.rows([['u_C / U_{CC}', u.toFixed(2)], ['OUT', step >= 2 ? String(out) : '—']].concat(step === 3 ? [['R_A : R_B', '1 : 1'], ['占空比', '2/3']] : [])));
         },
         skin() { }
       };

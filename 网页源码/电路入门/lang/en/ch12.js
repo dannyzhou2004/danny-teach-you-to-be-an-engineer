@@ -1,5 +1,6 @@
 /* 语言包 · English（键 = 中文原文，值 = 译文；${0} ${1} 是数值的位置） */
 I18N.add({
+  '0 V（相当于换成导线）': '0 V (as if replaced by a wire)',
   '甲管两端的水位差': 'Level difference, pipe A',
   '乙管两端的水位差': 'Level difference, pipe B',
   '甲管里的水流': 'Flow in pipe A',
@@ -30,8 +31,8 @@ I18N.add({
   '和原边一样': 'The same as the primary',
   '按匝比变换': 'Transformed by the turns ratio',
   '感应电压来自磁通的变化；直流稳定后磁通不变。': 'Induced voltage comes from changing flux; once DC has settled, the flux no longer changes.',
-  '<p>原边接 10 V 直流。电流按 1 − e^{−t/τ} 上升，这段时间副边有一个短暂电压；稳定后 di/dt = 0，副边为 0。</p>': '<p>10 V DC on the primary. The current rises as 1 − e^{−t/τ}, and during that time the secondary has a brief voltage. Once settled, di/dt = 0 and the secondary reads 0.</p>',
-  '<p>两根长水管只靠水轮互相带动：只有甲管水流在变的时候，乙管才被带一下。水流稳了，乙管就静止。</p>': '<p>Two long pipes drive each other only through waterwheels: pipe B only gets a nudge while the flow in pipe A is changing. Once the flow is steady, pipe B stands still.</p>',
+  '<p>原边接 10 V 直流。电流按 1 − e^{−t/τ} 上升，这段时间副边有一个短暂电压；稳定后 di/dt = 0，副边为 0。4 s 时电源降到 0 V（相当于换成导线），电流衰减，副边出现反向电压。</p>': '<p>10 V DC on the primary. The current rises as 1 − e^{−t/τ}, and during that time the secondary has a brief voltage. Once settled, di/dt = 0 and the secondary reads 0. At 4 s the source drops to 0 V (as good as replaced by a wire), the current decays and the secondary shows a reverse voltage.</p>',
+  '<p>两根长水管只靠水轮互相带动：只有甲管水流在变的时候，乙管才被带一下。水流稳了，乙管就静止。后来泵停下换成直管，水流慢下来，乙管又被反向带一下。</p>': '<p>Two long pipes drive each other only through waterwheels: pipe B only gets a nudge while the flow in pipe A is changing. Once the flow is steady, pipe B stands still. Later the pump stops and becomes a straight pipe, the flow slows down, and pipe B gets a nudge the other way.</p>',
   '只有变化的电流才能传过去。': 'Only a changing current gets across.',
   '水流稳住，另一边就停。': 'Steady flow, and the other side stops.',
   '互感': 'Mutual inductance',
@@ -102,8 +103,6 @@ I18N.add({
   '乙管水位差': 'Difference at pipe B',
   '原边电压': 'U prim.',
   '甲管水位差': 'Difference at pipe A',
-  '电源开关': 'Supply switch',
-  '合上': 'Close',
   '断开': 'Open',
   '原边电流': 'Primary current',
   '副边电流': 'Secondary current',

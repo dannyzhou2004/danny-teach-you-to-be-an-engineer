@@ -48,7 +48,7 @@
       ['后面的面板', '水位记录仪 = 示波器：横轴是时间，竖轴是水位。蓝线 = 输入，橙线 = 输出。']]
   };
   let legBox = null, legLevel = 'phys';
-  function legendHTML() { return $t`<button class="lx" type="button" aria-label="关闭">×</button><b class="lh">${legLevel === 'easy' ? $t('图例：这张水路图怎么看') : $t('图例：这张 3D 图怎么看')}</b><dl>${I18N.deep(LEG[legLevel]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><div class="lt">3D 操作：左键拖动 = 转动，滚轮 = 缩放，右键拖动（或 Shift + 拖动）= 平移，双击 = 回到这一步的视角。</div>`; }
+  function legendHTML() { return $t`<button class="lx" type="button" aria-label="关闭">×</button><b class="lh">${legLevel === 'easy' ? $t('图例：这张水路图怎么看') : $t('图例：这张 3D 图怎么看')}</b><dl>${I18N.deep(LEG[legLevel]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><div class="lt">3D 操作：左键拖动 = 转动，滚轮 = 缩放，Shift + 左键拖动 = 平移（右键拖动也行，但 Edge 会把它当成鼠标手势），双击 = 回到这一步的视角。</div>`; }
   function legendShow(on) {
     if (!legBox) return; legBox.hidden = !on; const b = $('bLeg'); if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
     if (on) { legBox.innerHTML = legendHTML(); if (window.Gloss) Gloss.linkify(legBox, new Set()); }
@@ -66,7 +66,7 @@
     return [
       ['#card', $t('讲解卡片'), $t('每一步先提一个<b>问题</b>，再让你看画面找答案。读完点<b>「下一步」</b>，也可以按键盘 ← →。卡片长的话在卡片里滚动，按钮一直在最下面。')],
       ['#cTxt .term', $t('蓝色虚线的词都能点'), $t('点开是大白话解释，解释里的蓝色词还能接着点。<b>不认识的词随时点</b>，不用硬记。')],
-      ['#stage', $t('3D 画面'), $t('左键拖动 = 转动，滚轮 = 缩放，右键拖动 = 平移。看乱了就<b>双击</b>画面，回到这一步的视角。'), 'center'],
+      ['#stage', $t('3D 画面'), $t('左键拖动 = 转动，滚轮 = 缩放，按住 Shift 再拖动 = 平移（右键拖动也行，但 Edge 会把它当成鼠标手势）。看乱了就<b>双击</b>画面，回到这一步的视角。'), 'center'],
       ['#lvl', $t('软核 / 硬核'), circ ? $t('软核把电路换成<b>水管</b>来讲（水位 = 电压，水流 = 电流），硬核是真实的电路。两边是同一个仿真，随时可以切换。第一次学建议先看软核。') : $t('软核用<b>弹珠</b>打比方，先建立直觉；硬核是真实的物理。两边是同一个仿真，一一对应，随时可以切换。第一次学建议先看软核。')],
       circ && ['#schem', $t('电路图小窗'), $t('同一个电路的标准画法，和 3D 一一对应。每一步新加的零件会闪一下。点它放大；右上角可以显示整章最后长成的「完全体」。')],
       circ && ['#legend', $t('图例'), $t('这张 3D 图里的<b>高度、颜色、箭头</b>各代表什么，都写在这里。以后忘了，点顶栏的<b>「图例」</b>就能再打开。')],

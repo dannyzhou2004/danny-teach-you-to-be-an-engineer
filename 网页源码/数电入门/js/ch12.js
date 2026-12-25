@@ -23,7 +23,7 @@
       { t: '量化：归到台阶上', q: '每个样本能取任意值吗？',
         hard: '<p>N 位只有 2^N 个台阶，步长 LSB = V_{ref}/2^N。样本归到台阶上，产生<b>量化误差</b>。位数每加一位，误差减半。</p>',
         soft: '<p>尺子只有刻度，读数只能落在刻度上。刻度越密越准。</p>',
-        k: 'LSB = V_{ref} / 2^N。' },
+        k: 'LSB = V_{ref} / 2^N。', note: '这里归到最近的台阶（四舍五入），最大误差是半个 LSB。只舍不入的 ADC 最大误差接近 1 个 LSB；实际芯片常把台阶错开半个 LSB，来减小它。' },
       { t: 'DAC：二进制砝码', q: '反过来，怎样由数字造出电压？',
         hard: '<p>每一位控制一个权值：V_{ref}/2、V_{ref}/4、V_{ref}/8……位为 1 就加上。R-2R 电阻网络只用两种阻值就能实现这些权。</p>',
         soft: '<p>一套砝码 8、4、2、1。按开关挑几个放上去，重量就是那个数。</p>',
@@ -57,9 +57,9 @@
       let step = 0, t = 0;
       const tag = (id, on, text, pos, cls) => { if (on) W.label(id, text, pos, cls); if (W.labels[id]) W.labels[id].on = on; };
       return {
-        step(i) { step = i; t = 0; },
+        step(i) { step = i; t = 0; W.extent = [[[-6.5, 6.5], [-2.9, 3.4], [-0.4, 0.4]], [[-6.5, 6.5], [-2.9, 3.4], [-0.4, 0.4]], [[1.1, 5.7], [-2.5, 3], [-0.4, 0.4]], [[-4.8, 5.7], [-2.5, 3], [-0.4, 0.4]], [[-2.9, 2.8], [-4.2, 3.6], [-0.5, 0.5]]][i]; },
         update(dt) {
-          t += Math.min(dt, 0.05);
+          t += dt;
           g0.visible = step <= 1; g2.visible = step === 2 || step === 3; g4.visible = step === 4;
           const n = Math.floor(t / 0.4) % 14;
           smp.forEach((s, i) => { const v = sig(s.x), q = step === 1 ? Math.round(v) : v, on = i <= n; s.b.visible = s.d.visible = on; s.d.position.set(s.x, q, 0); s.b.scale.y = Math.abs(q) || 0.01; s.b.position.y = q / 2; stairs[i].visible = on && step === 1; stairs[i].position.y = q; });
@@ -73,12 +73,14 @@
             if (k === 4 || (trial >= 0 && !keep && frac > 0.6)) { if (trial >= 0) shown[trial] = 0; sum = cur; } else if (trial >= 0) sum = cur + (8 >> trial);
           }
           let x = 1.2;
-          ws.forEach((m, i) => { const w = 8 >> i, wd = 0.5 + w * 0.12, h = 0.4 + w * 0.14; if (shown[i]) { m.position.set(x + wd / 2, 0.1 + h / 2, 0); x += wd + 0.15; m.material.color.setHex(i === trial ? 0xffd166 : 0x4f7cff); } else { m.position.set(1.4 + i * 1.3, -2.4 + h / 2, 0); m.material.color.setHex(0x3b4466); } });
-          const tilt = step === 3 ? (sum > 11 ? -0.12 : sum < 11 ? 0.08 : 0) : 0;
-          beam.rotation.z = tilt; unk.visible = step === 3; post.visible = beam.visible = step === 3; unk.position.y = 1 - Math.sin(tilt) * 3.6;
-          const lv = 3.5 + 3.4 * Math.sin(t * 0.9), cnt = Math.max(0, Math.min(7, Math.floor(lv)));
+          const tilt = step === 3 ? (sum > 11 ? -0.12 : sum < 11 ? 0.08 : 0) : 0, cs = Math.cos(tilt), sn = Math.sin(tilt);
+          const onBeam = (m, px, py) => { m.position.set(px * cs - py * sn, px * sn + py * cs, 0); m.rotation.z = tilt; };   /* 盘里的东西随横梁一起转 */
+          ws.forEach((m, i) => { const w = 8 >> i, wd = 0.5 + w * 0.12, h = 0.4 + w * 0.14; if (shown[i]) { onBeam(m, x + wd / 2, 0.1 + h / 2); x += wd + 0.15; m.material.color.setHex(i === trial ? 0xffd166 : 0x4f7cff); } else { m.position.set(1.4 + i * 1.3, -2.4 + h / 2, 0); m.rotation.z = 0; m.material.color.setHex(0x3b4466); } });
+          beam.rotation.z = tilt; unk.visible = step === 3; post.visible = beam.visible = step === 3; onBeam(unk, -3.6, 1);
+          /* 水面高度 lv（单位 LSB，零点在 y = −4），第 i 盏灯在 lv = i + 1 处：水到哪亮到哪（只舍不入） */
+          const lv = 3.85 + 3.7 * Math.sin(t * 0.9), cnt = Math.max(0, Math.min(7, Math.floor(lv)));
           lamps.forEach((l, i) => l.material.color.setHex(i < cnt ? 0xffd166 : 0x333a55));
-          const hh = Math.max(0.1, lv + 0.2); water.scale.y = hh; water.position.y = -3.9 + hh / 2;
+          water.scale.y = lv; water.position.y = -4 + lv / 2;
           tag('smp', step === 0, '样本', [-6, 3.2, 0], 'cur'); tag('qz', step === 1, '台阶 = 1 LSB', [-5, 3.4, 0], 'volt');
           tag('un', step === 3, '待测 11', [-3.6, 2.6, 0], 'volt'); tag('su', step === 2 || step === 3, $t('砝码和 ') + sum, [3.4, 3, 0], 'cur');
           ws.forEach((m, i) => tag('w' + i, step === 2 || step === 3, String(8 >> i), [m.position.x, m.position.y, 0.6], i === trial ? 'cur' : 'dim'));

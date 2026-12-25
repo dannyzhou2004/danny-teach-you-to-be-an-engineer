@@ -1,5 +1,7 @@
 /* 语言包 · English（键 = 中文原文，值 = 译文；${0} ${1} 是数值的位置） */
 I18N.add({
+  '电弧 / 漏电路径（按 10 kΩ 算）': 'Arc / leakage path (taken as 10 kΩ)',
+  '水硬挤过关死的阀门': 'Water forcing its way past the shut valve',
   '现在是第几秒': 'what second it is now',
   '水箱里的水位': 'level in the tank',
   '进水箱的水流': 'flow into the tank',

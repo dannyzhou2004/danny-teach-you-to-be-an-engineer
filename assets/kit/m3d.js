@@ -36,7 +36,7 @@ var M3D = (function () {
     el.classList.add('m3d');
     el.innerHTML = `<div class="m3d-stage"><div class="m3d-lbls"></div><div class="m3d-hud"></div>
       <div class="m3d-tools"><button type="button" data-a="play" title="${$t('暂停 / 继续')}">❚❚</button><button type="button" data-a="cam" title="${$t('复位视角')}">⟲</button>${App.speedHTML()}</div>
-      <div class="m3d-hint">${$t('拖动旋转视角 · 按住 Ctrl 滚轮缩放')}</div><div class="m3d-load">${$t('正在载入 3D…')}</div></div>
+      <div class="m3d-hint">${$t('左键拖动：旋转 · Shift + 左键拖动：平移 · Ctrl + 滚轮：缩放')}</div><div class="m3d-load">${$t('正在载入 3D…')}</div></div>
       <div class="m3d-card"><div class="m3d-kick">${$t('3D 讲解')} · ${sub(def.title)}</div>
       <div class="m3d-nav"><button type="button" data-a="prev" aria-label="${$t('上一步')}">◀</button><div class="m3d-dots"></div><button type="button" data-a="next" aria-label="${$t('下一步')}">▶</button></div>
       <h3 class="m3d-t"></h3><p class="m3d-q"></p><div class="m3d-guess"></div><div class="m3d-body"></div><div class="m3d-ctl ctls"></div><p class="m3d-k"></p><p class="m3d-note"></p><div class="m3d-mis"></div><div class="m3d-why"></div><div class="m3d-recap"></div><button type="button" class="m3d-go" hidden>${$t('接着拖下面的交互图，验证一下 ↓')}</button></div>`;
@@ -50,7 +50,7 @@ var M3D = (function () {
       else if (b.dataset.a === 'prev') go(p, p.step - 1);
       else if (b.dataset.a === 'next') go(p, p.step + 1);
       else if (b.dataset.a === 'play') { p.playing = !p.playing; b.textContent = p.playing ? '❚❚' : '▶'; }
-      else if (b.dataset.a === 'cam' && p.W) p.W.camTo(def.steps[p.step].cam || def.cam, true);
+      else if (b.dataset.a === 'cam' && p.W) p.W.camTo(def.steps[p.step].cam || def.cam);
       else if (b.classList.contains('m3d-go')) { const sec = el.closest('section'), w = sec && sec.querySelector('.w'); if (w) w.scrollIntoView({ behavior: App.reduced ? 'auto' : 'smooth', block: 'start' }); }
     });
     ui.play.textContent = p.playing ? '❚❚' : '▶';
@@ -101,6 +101,7 @@ var M3D = (function () {
     p.ui.dots.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === p.step));
     p.el.querySelector('[data-a=prev]').disabled = p.step === 0;
     p.el.querySelector('[data-a=next]').disabled = p.step === p.def.steps.length - 1;
+    if (fresh) for (const k in p.params) if (!(s.ctl || []).some(d => d.k === k)) delete p.params[k];   /* 上一步的滑块值不带到没有这个滑块的步骤 */
     if (s.ctl) {
       const keep = {}; s.ctl.forEach(d => { const v = p.params[d.k]; keep[d.k] = !fresh && v != null && v >= d.min && v <= d.max ? v : d.v; });
       const st = U.controls(p.ui.ctl, 'm3' + p.id + p.step, s.ctl.map(d => Object.assign({}, d, { v: keep[d.k] })), k => { if (k) p.params[k] = st[k]; });
@@ -114,29 +115,33 @@ var M3D = (function () {
     card(p);
   }
   function go(p, i) {
-    i = Math.max(0, Math.min(p.def.steps.length - 1, i)); if (i === p.step && p.S) return;
-    p.step = i; card(p, true);
+    i = Math.max(0, Math.min(p.def.steps.length - 1, i)); const again = i === p.step && p.S;   /* 点当前这一步 = 从头再放一遍，滑块保持不动 */
+    p.step = i; if (!again) card(p, true);
     if (p.S) {
       p.W.clearLabels();
-      p.S.step(i, p.def.steps[i], p.params);
+      p.S.step(i, p.def.steps[i], p.params); settle(p);
       /* 光圈：步骤里写了 hl（标签文字里的一段），就在那个标签外面套一圈金色脉冲圈，提示"看这里" */
       const hl = p.def.steps[i].hl;
       if (hl) for (const k in p.W.labels) { const l = p.W.labels[k], r = l.raw; let t = r && typeof r === 'object' ? $t(r.h || '') + $t(r.s || '') : $t(String(r || '')); t = t.replace(/<[^>]+>/g, '') + l.el.textContent; if (k === hl || $t(hl).split('|').some(x => x && t.includes(x))) { l.isNew = true; l.el.classList.add('m3d-new'); } }
-      p.W.camTo(p.def.steps[i].cam || p.def.cam);
+      if (!again) p.W.camTo(p.def.steps[i].cam || p.def.cam);
     }
   }
+  /* 切步以后先不走时间算一遍，物体、标签和读数表都就位，取景才量得准 */
+  function settle(p) { p.W.resize(); p.S.update(0, p.params); p.W.fields.forEach(f => f.update(0)); p.W.hudMax = null; }
 
   /* ---------- activation: move the single renderer into the visible panel ---------- */
   function activate(p) {
     if (active === p && p.S) return;
     loadThree(() => {
+      if (active === p && p.S) return;   /* 3D 库载入期间可能排了好几次队：只搭一次，否则旧的标签会留在左上角 */
       if (!R) { R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); requestAnimationFrame(loop); }
       if (active && active !== p && active.W) { active.W.dispose(); active.W = null; active.S = null; }
       active = p;
       p.ui.stage.prepend(R.domElement); p.ui.load.style.display = 'none';
       p.W = world(p); p.S = p.def.build(p.W, p.params);
-      p.S.step(p.step, p.def.steps[p.step], p.params); p.W.camTo(p.def.steps[p.step].cam || p.def.cam, true);
+      p.S.step(p.step, p.def.steps[p.step], p.params);
       p.W.skin(mode()); p.S.skin && p.S.skin(mode());
+      settle(p); p.W.camTo(p.def.steps[p.step].cam || p.def.cam, true);
     });
   }
   addEventListener('hashchange', () => setTimeout(() => { const v = panels.find(q => q.el.offsetParent !== null && q.inView); if (v) activate(v); }, 50));
@@ -144,6 +149,7 @@ var M3D = (function () {
   new MutationObserver(() => panels.forEach(p => { card(p); if (p.W) { p.W.skin(mode()); p.S.skin && p.S.skin(mode()); } })).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
 
   function loop(t) {
+    requestAnimationFrame(loop);   /* 放在最前面：某一帧出错也不会让动画从此停住 */
     const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
     const p = active;
     if (p && p.W && p.inView && !document.hidden && p.el.offsetParent !== null) {
@@ -153,9 +159,8 @@ var M3D = (function () {
       W.time += d;
       p.S.update(d, p.params);
       W.fields.forEach(f => f.update(d));
-      R.render(W.scene, W.camera); W.placeLabels();
+      R.render(W.scene, W.camera); W.placeLabels(); W.watch();
     }
-    requestAnimationFrame(loop);
   }
 
   /* ---------- world: scene, camera, labels, helpers ---------- */
@@ -164,23 +169,123 @@ var M3D = (function () {
     const hemi = new T.HemisphereLight(0xffffff, 0x777777, 1.0); scene.add(hemi);
     const dir = new T.DirectionalLight(0xffffff, 1.5); dir.position.set(5, 9, 12); scene.add(dir);
     const W = { T, scene, camera, time: 0, fields: [], labels: {}, mode: mode() };
-    const cam = { target: new T.Vector3(), r: 14, th: 0.35, ph: 0.3, goal: null };
-    const apply = () => { const r = cam.r * Math.max(1, (p.def.wide || 1.0) / (camera.aspect || 1)); camera.position.set(cam.target.x + r * Math.sin(cam.th) * Math.cos(cam.ph), cam.target.y + r * Math.sin(cam.ph), cam.target.z + r * Math.cos(cam.th) * Math.cos(cam.ph)); camera.lookAt(cam.target); };
-    W.camTo = (g, now) => { g = g || {}; const G = { target: new T.Vector3().fromArray(g.target || [0, 0, 0]), r: g.r || 14, th: g.th != null ? g.th : 0.35, ph: g.ph != null ? g.ph : 0.3 }; if (now) { cam.target.copy(G.target); cam.r = G.r; cam.th = G.th; cam.ph = G.ph; cam.goal = null; apply(); } else cam.goal = G; };
-    W.stepCam = dt => { const g = cam.goal; if (g) { const a = 1 - Math.exp(-dt * 2.5); cam.target.lerp(g.target, a); cam.r += (g.r - cam.r) * a; cam.th += (g.th - cam.th) * a; cam.ph += (g.ph - cam.ph) * a; if (Math.abs(g.r - cam.r) < 0.01) cam.goal = null; } apply(); };
-    const el = R.domElement; let drag = null;
-    const pd = e => { drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); cam.goal = null; };
-    const pm = e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; cam.th -= dx * 0.006; cam.ph = Math.max(-1.2, Math.min(1.35, cam.ph + dy * 0.006)); };
-    const pu = () => drag = null;
-    const wh = e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); cam.goal = null; cam.r = Math.max(4, Math.min(40, cam.r * Math.exp(e.deltaY * 0.002))); };
-    el.addEventListener('pointerdown', pd); el.addEventListener('pointermove', pm); el.addEventListener('pointerup', pu); el.addEventListener('wheel', wh, { passive: false });
-    el.style.touchAction = 'pan-y'; el.style.cursor = 'grab';
+    /* 相机：各步只给观察方向（th、ph）；距离和中心由 fit() 按"看得见的物体 + 画面里没被挡住的空处"算出来。
+       步骤里的 r 明显比"整个装下"近的，当作特写：保留它的放大程度和目标点 */
+    const cam = { target: new T.Vector3(), r: 14, th: 0.35, ph: 0.3, ox: 0, oy: 0, goal: null, user: false, g: {}, fit: null };
+    const HALF = Math.tan(camera.fov * Math.PI / 360), KEYS = ['r', 'th', 'ph', 'ox', 'oy'], X3 = new T.Vector3();
     let lw = 0, lh = 0;
-    W.resize = () => { const w = p.ui.stage.clientWidth, h = p.ui.stage.clientHeight; if (w !== lw || h !== lh) { lw = w; lh = h; R.setSize(w, h, false); el.style.width = w + 'px'; el.style.height = h + 'px'; camera.aspect = w / h; camera.updateProjectionMatrix(); } };
+    const axes = (th, ph) => ({ f: [Math.sin(th) * Math.cos(ph), Math.sin(ph), Math.cos(th) * Math.cos(ph)], x: [Math.cos(th), 0, -Math.sin(th)], y: [-Math.sin(th) * Math.sin(ph), Math.cos(ph), -Math.cos(th) * Math.sin(ph)] });
+    const apply = () => {
+      const f = axes(cam.th, cam.ph).f; camera.position.set(cam.target.x + cam.r * f[0], cam.target.y + cam.r * f[1], cam.target.z + cam.r * f[2]); camera.lookAt(cam.target);
+      if (lw && lh) camera.setViewOffset(lw, lh, cam.ox, cam.oy, lw, lh);
+    };
+    /* 看得见的物体上抽样取点（世界坐标），加上标签指着的点、步骤声明的活动范围 */
+    const points = () => {
+      const out = [], s = p.def.steps[p.step], e = W.extent; scene.updateMatrixWorld(true);
+      const zone = s.fz;   /* 只看 z 在这个范围里的部分 */
+      const push = v3 => { if (!zone || (v3.z >= zone[0] - 0.4 && v3.z <= zone[1] + 0.4)) out.push([v3.x, v3.y, v3.z]); };
+      const walk = o => {
+        if (!o.visible || (o.userData && o.userData.nofit)) return;
+        const at = (o.isMesh || o.isLine) && !o.isInstancedMesh && o.geometry && o.geometry.attributes.position, mm = o.material;
+        if (at && !(mm && mm.transparent && mm.opacity < 0.05)) { const k = Math.max(1, Math.floor(at.count / 48)); for (let i = 0; i < at.count; i += k) push(X3.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld)); }
+        o.children.forEach(walk);
+      };
+      scene.children.forEach(walk);
+      for (const k in W.labels) { const l = W.labels[k]; if (l.on) { X3.copy(l.pos); if (l.obj) l.obj.localToWorld(X3); push(X3); } }
+      if (e) { const y = s.fy || e[1], z = zone || e[2]; [0, 1].forEach(i => [0, 1].forEach(j => [0, 1].forEach(k => out.push([e[0][i], y[j], z[k]])))); }
+      return out;
+    };
+    /* 把点集装进以相机轴为中心、半宽 hx·D、半高 hy·D 的框：每个点给一条直线约束，直接解出最近的距离和中心 */
+    const solve = (P, ax, hx, hy) => {
+      let l = -1e9, rr = -1e9, u = -1e9, d = -1e9, z0 = 1e9, z1 = -1e9;
+      P.forEach(q => { const x = q[0] * ax.x[0] + q[2] * ax.x[2], y = q[0] * ax.y[0] + q[1] * ax.y[1] + q[2] * ax.y[2], z = q[0] * ax.f[0] + q[1] * ax.f[1] + q[2] * ax.f[2]; rr = Math.max(rr, x + hx * z); l = Math.max(l, -x + hx * z); u = Math.max(u, y + hy * z); d = Math.max(d, -y + hy * z); z0 = Math.min(z0, z); z1 = Math.max(z1, z); });
+      const D = Math.max((rr + l) / (2 * hx), (u + d) / (2 * hy)), cx = (rr - l) / 2, cy = (u - d) / 2, zc = (z0 + z1) / 2;
+      return { r: D - zc, target: [0, 1, 2].map(i => ax.x[i] * cx + ax.y[i] * cy + ax.f[i] * zc) };
+    };
+    /* 画面里没被按钮、读数表、提示文字占掉的矩形；读数表可以从旁边绕，也可以从上下绕，返回两种 */
+    const rects = () => {
+      const q = c => p.ui.stage.querySelector(c), m = 16, tb = q('.m3d-tools'), hint = q('.m3d-hint'), h = p.ui.hud, H = W.hudMax || (W.hudMax = [0, 0]);
+      H[0] = Math.max(H[0], h.offsetWidth); H[1] = Math.max(H[1], h.offsetHeight);
+      const y0 = tb ? tb.offsetTop + tb.offsetHeight + 10 : m, y1 = lh - (hint && hint.offsetHeight ? hint.offsetHeight + 16 : m), base = { x0: m, x1: lw - m, y0, y1 };
+      rects.base = base; rects.hud = null;
+      if (!H[1] || !h.firstChild) return [base];
+      const top = h.offsetTop < lh / 2 && getComputedStyle(h).bottom !== '4px' && h.offsetTop < 40;
+      { const rx = h.offsetLeft + h.offsetWidth, by = h.offsetTop + h.offsetHeight; rects.hud = top ? [rx - H[0], h.offsetTop, rx, h.offsetTop + H[1]] : [rx - H[0], by - H[1], rx, by]; }
+      return [Object.assign({}, base, top ? { y0: Math.max(y0, h.offsetTop + H[1] + 8) } : { y1: Math.min(y1, lh - (lh - h.offsetTop - h.offsetHeight) - H[1] - 8) }), Object.assign({}, base, { x1: lw - (lw - h.offsetLeft - h.offsetWidth) - H[0] - 10 })].filter(t => t.x1 - t.x0 > 120 && t.y1 - t.y0 > 100);
+    };
+    /* 手机上读数表可能占掉大半个画面：上下左右都剩不下多少空处时，把画面加高，不硬挤 */
+    const grow = () => {
+      const b = rects.base, h = rects.hud; if (!b || !h || h[0] - b.x0 > 240) return false;
+      const free = Math.max(h[1] - b.y0, b.y1 - h[3]) - 8, need = Math.ceil(190 - free); if (need <= 0 || lh > 900) return false;
+      p.ui.stage.style.minHeight = lh + need + 'px'; return true;
+    };
+    W.fit = g => {
+      const th = g.th != null ? g.th : 0.35, ph = g.ph != null ? g.ph : 0.3, ax = axes(th, ph), P = points(); if (!P.length || !lh) return null;
+      let best = null, list = rects(); if (grow()) { size(); list = rects(); }
+      if (!list.length) list.push({ x0: 8, x1: lw - 8, y0: 8, y1: lh - 8 });
+      list.forEach(t => { const f = solve(P, ax, HALF * (t.x1 - t.x0) / lh, HALF * (t.y1 - t.y0) / lh); if (!best || f.r < best.r) best = Object.assign(f, { rect: t, ox: lw / 2 - (t.x0 + t.x1) / 2, oy: lh / 2 - (t.y0 + t.y1) / 2 }); });
+      /* 读数表只占一个角：距离定了以后，把模型尽量往空处的正中挪，挪到快碰到读数表为止 */
+      const hb = rects.hud, b0 = rects.base;
+      if (hb && b0 && best.rect !== b0) {
+        const k = lh / 2 / HALF, c = best.target, D = best.r, S = P.map(q => { const d = [q[0] - c[0], q[1] - c[1], q[2] - c[2]], w = k / (D - (d[0] * ax.f[0] + d[1] * ax.f[1] + d[2] * ax.f[2])); return [(d[0] * ax.x[0] + d[2] * ax.x[2]) * w, -(d[0] * ax.y[0] + d[1] * ax.y[1] + d[2] * ax.y[2]) * w]; });
+        const o0 = [lw / 2 - (b0.x0 + b0.x1) / 2, lh / 2 - (b0.y0 + b0.y1) / 2], o1 = [best.ox, best.oy];
+        for (let i = 0; i <= 20; i++) {
+          const t = i / 20, ox = o0[0] + (o1[0] - o0[0]) * t, oy = o0[1] + (o1[1] - o0[1]) * t, X = lw / 2 - ox, Y = lh / 2 - oy;
+          if (S.every(q => { const x = X + q[0], y = Y + q[1]; return x > b0.x0 - 2 && x < b0.x1 + 2 && y > b0.y0 - 2 && y < b0.y1 + 2 && !(x > hb[0] - 14 && x < hb[2] + 14 && y > hb[1] - 14 && y < hb[3] + 14); })) { best.ox = ox; best.oy = oy; break; }
+        }
+      }
+      const whole = solve(P, ax, HALF * Math.max(1, p.def.wide || 1), HALF), q = (g.r || 14) / whole.r;
+      if (q < 0.75) { best.r *= q; best.target = g.target || [0, 0, 0]; best.close = true; }
+      best.target = new T.Vector3().fromArray(best.target); best.th = th; best.ph = ph; return best;
+    };
+    W.cam = cam;
+    W.camTo = (g, now) => {
+      g = g || {}; const G = W.fit(g) || { target: new T.Vector3().fromArray(g.target || [0, 0, 0]), r: g.r || 14, th: g.th != null ? g.th : 0.35, ph: g.ph != null ? g.ph : 0.3, ox: 0, oy: 0 };
+      cam.g = g; cam.fit = G; cam.user = false;
+      if (now) { cam.target.copy(G.target); KEYS.forEach(k => cam[k] = G[k]); cam.goal = null; apply(); } else cam.goal = G;
+    };
+    W.stepCam = dt => {
+      const g = cam.goal;
+      if (g) { const a = 1 - Math.exp(-dt * 3.5); cam.target.lerp(g.target, a); KEYS.forEach(k => cam[k] += (g[k] - cam[k]) * a); if (cam.target.distanceTo(g.target) < 0.01 && KEYS.every(k => Math.abs(g[k] - cam[k]) < (k[0] === 'o' ? 0.5 : 0.01))) cam.goal = null; }
+      apply();
+    };
+    /* 画面尺寸变了：没动过视角就重新取景；动过就保留方向和放大程度，只换算距离和中心 */
+    const refit = now => {
+      if (!cam.fit) return;
+      if (!cam.user) { W.camTo(cam.g, now); return; }
+      const k = cam.r / cam.fit.r, f = W.fit(cam.g); if (!f) return; cam.fit = f; cam.r = f.r * k; cam.ox = f.ox; cam.oy = f.oy;
+    };
+    const size = () => { let w = p.ui.stage.clientWidth, h = p.ui.stage.clientHeight; if (w && h && (w !== lw || h !== lh)) { if (w !== lw && p.ui.stage.style.minHeight) { p.ui.stage.style.minHeight = ''; h = p.ui.stage.clientHeight; } lw = w; lh = h; R.setSize(w, h, false); el.style.width = w + 'px'; el.style.height = h + 'px'; camera.aspect = w / h; camera.updateProjectionMatrix(); W.tb = null; W.hudMax = null; return true; } return false; };
+    W.resize = () => { if (size()) refit(true); };
+    /* 每隔一会儿看一眼：读数表变大了、或者东西动到了画面外，就平滑地让开。只往远处让，不来回缩放 */
+    let wn = 0;
+    W.watch = () => {
+      if (++wn % 30 || drag) return;
+      const H = W.hudMax, h = p.ui.hud; if (H && (h.offsetWidth > H[0] + 8 || h.offsetHeight > H[1] + 8)) { refit(false); return; }
+      if (cam.user || cam.goal || !cam.fit || cam.fit.close) return;
+      const f = W.fit(cam.g); if (f && f.r > cam.fit.r * 1.05) { cam.fit = f; cam.goal = f; }
+    };
+    const el = R.domElement; let drag = null;
+    const end = () => { drag = null; el.style.cursor = 'grab'; };
+    /* 左键（或手指）= 旋转；Shift + 左键 = 平移。右键也能平移，但有的浏览器（Edge 的鼠标手势）会把右键拖动截走，网页收不到，所以不能只靠它 */
+    const pd = e => { if (drag || e.button === 1) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }; try { el.setPointerCapture(e.pointerId); } catch (x) { /* 指针已经没了 */ } cam.goal = null; cam.user = true; el.style.cursor = drag.pan ? 'move' : 'grabbing'; };
+    const pm = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (e.pointerType === 'mouse' && !e.buttons) { end(); return; }     // 松开的事件丢了（被浏览器手势截走），不要一直粘着鼠标
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+      if (drag.pan) { const a = axes(cam.th, cam.ph), k = 2 * HALF * cam.r / (lh || 1); cam.target.x += (-dx * a.x[0] + dy * a.y[0]) * k; cam.target.y += dy * a.y[1] * k; cam.target.z += (-dx * a.x[2] + dy * a.y[2]) * k; }
+      else { cam.th -= dx * 0.006; cam.ph = Math.max(-1.2, Math.min(1.35, cam.ph + dy * 0.006)); }
+    };
+    const pu = e => { if (drag && (!e || e.pointerId == null || e.pointerId === drag.id)) end(); };
+    const no = e => e.preventDefault();
+    const wh = e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); cam.goal = null; cam.user = true; const b = cam.fit ? cam.fit.r : 14; cam.r = Math.max(b * 0.25, Math.min(b * 2.5, cam.r * Math.exp(e.deltaY * 0.002))); };
+    const EV = [['pointerdown', pd], ['pointermove', pm], ['pointerup', pu], ['pointercancel', pu], ['lostpointercapture', pu], ['contextmenu', no], ['dragstart', no], ['wheel', wh]];
+    EV.forEach(([n, f]) => el.addEventListener(n, f, { passive: false })); addEventListener('blur', pu);
+    el.style.touchAction = 'pan-y'; el.style.cursor = 'grab';
     /* labels：文字，或 { h: 硬核写法, s: 软核写法 } */
     const lab = (t, m) => KIT.sub($t(t && typeof t === 'object' ? (m === 'soft' ? t.s || t.h : t.h) : String(t)));
     const v = new T.Vector3();
-    W.label = (id, text, pos, cls) => { let l = W.labels[id]; if (!l) { l = W.labels[id] = { el: document.createElement('div'), pos: new T.Vector3(), on: true }; p.ui.lbls.appendChild(l.el); } l.el.className = 'm3d-l ' + (cls || '') + (l.isNew ? ' m3d-new' : ''); if (text != null) { l.el.innerHTML = lab(text, W.mode); const n = l.el.textContent.length + (cls || ''); if (n !== l.key) { l.key = n; l.w = l.age = 0; } } l.raw = text; if (pos) l.pos.fromArray(pos); l.on = true; return l; };
+    W.label = (id, text, pos, cls) => { let l = W.labels[id]; if (!l) { l = W.labels[id] = { el: document.createElement('div'), pos: new T.Vector3(), on: true }; l.el.style.display = 'none'; p.ui.lbls.appendChild(l.el); } l.el.className = 'm3d-l ' + (cls || '') + (l.isNew ? ' m3d-new' : ''); if (text != null) { l.el.innerHTML = lab(text, W.mode); const n = l.el.textContent.length + (cls || ''); if (n !== l.key) { l.key = n; l.w = l.age = 0; } } l.raw = text; if (pos) l.pos.fromArray(pos); l.on = true; return l; };
     W.clearLabels = () => { for (const k in W.labels) { W.labels[k].el.remove(); } W.labels = {}; };
     /* 标签先按三维位置投影；叠在一起时，靠上的那个再往上让，让位平滑过渡，不跳动 */
     W.placeLabels = () => {
@@ -221,7 +326,7 @@ var M3D = (function () {
     W.dispose = () => {
       scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(mm => mm.dispose()); });
       W.clearLabels(); p.ui.hud.innerHTML = '';
-      el.removeEventListener('pointerdown', pd); el.removeEventListener('pointermove', pm); el.removeEventListener('pointerup', pu); el.removeEventListener('wheel', wh);
+      EV.forEach(([n, f]) => el.removeEventListener(n, f)); removeEventListener('blur', pu);
     };
     /* material helpers */
     W.mat = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.1 }, o || {}));
@@ -327,9 +432,11 @@ M3D.board = function (W, spec) {
   const B = { group: g, V: {}, I: {}, S: {}, vis: null, mode: W.mode };
   /* reference plane */
   const bx = spec.box || [-6, 6, -3, 3];
+  W.extent = [[bx[0], bx[1]], spec.y || [0, 0], [bx[2], bx[3]]];     // 取景用：板子的范围，y 是导线会升降到的高度
   const plane = new T.Mesh(new T.PlaneGeometry(bx[1] - bx[0] + 1, bx[3] - bx[2] + 1), new T.MeshBasicMaterial({ color: 0x8899aa, transparent: true, opacity: 0.12, side: T.DoubleSide, depthWrite: false }));
   plane.rotation.x = -Math.PI / 2; plane.position.set((bx[0] + bx[1]) / 2, 0, (bx[2] + bx[3]) / 2); g.add(plane);
   const grid = new T.GridHelper(Math.max(bx[1] - bx[0], bx[3] - bx[2]) + 1, 24, 0x667788, 0x667788); grid.material.transparent = true; grid.material.opacity = 0.18; grid.position.copy(plane.position); g.add(grid);
+  plane.userData.nofit = grid.userData.nofit = true;     // 参考面和网格是背景，取景时不算
   /* wires */
   const wires = [];
   const cPos = new T.Color(0xff5a4a), cNeg = new T.Color(0x4a8cff), cZero = new T.Color(0xf2f2f2), cSoftLo = new T.Color(0x9fd3ff), cSoftHi = new T.Color(0x1f6fd1);

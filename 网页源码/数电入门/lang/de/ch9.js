@@ -392,4 +392,6 @@ I18N.add({
 I18N.add({
   '按一下能亮多久？看电阻和电容：大约是两个数相乘，再乘 1.1。100 kΩ 配 100 µF，差不多 11 秒。': 'Wie lange bleibt es nach einem Druck an? Das hängt vom Widerstand und vom Kondensator ab: ungefähr beide Werte malnehmen und dann mal 1.1. Mit 100 kΩ und 100 µF sind es etwa 11 Sekunden.',
   '这里电源是 9 V。两条线在它的三分之一和三分之二处，也就是 3 V 和 6 V。': 'Die Versorgung ist hier 9 V. Die zwei Linien liegen bei einem Drittel und zwei Dritteln davon, also bei 3 V und 6 V.',
+  '触发 ↓': 'Trigger ↓',
+  '按一下 ↓': 'Drücken ↓',
 });

@@ -195,6 +195,11 @@ M3D.story('div', {
 
 - `W`：`T`（THREE）、`mat(颜色)`、`add(物体)`、`label(id, 文字或{ h, s }, [x, y, z], 'dim|volt|red|blue|cur')`、`hud(M3D.rows([[名称, 数值, 0–1 条形], …]))`、`arrow / setArrow`、`flow({ color, per }).set([[[x, y, z], …], …])`、`time`。
 - `M3D.board(W, { hs: 每伏多高, hMax, Vref, box, nodes: { 名: [[x1, z1, x2, z2], …] }, parts: [{ id, type: 'R|L|C|D|T|S|M|V|B|X|W', a, b, pa: [x, z], pb: [x, z], lbl: { h, s } }], flows: [{ id, pts: [[x, z, 节点], …] }], nodeLabels: [{ n, at: [x, z], h, s, fmt }] })` → `B.set(V, I, S)`、`B.show([…])`、`B.labels()`（放在 `step` 里）、`B.skin(m)`。`I` 约 1 为正常速度。
+- **镜头不用自己调距离**：`cam` 只写方向 `th`、`ph`，框架按画面里看得见的东西和标签自动取景，避开按钮和读数表，窗口变了会重算。`r` 明显比整体近（不到四分之三）才算特写，这时 `target` 也有用。
+  - 会动、会伸缩的东西要预留位置：`M3D.board` 写 `box: [[x0, x1], [z0, z1]]` 和 `y: [最低, 最高]`；自己搭的场景在 `step(i)` 里设 `W.extent = [[x0, x1], [y0, y1], [z0, z1]]`。某一步特别高或只看一段，用步骤的 `fy`、`fz`。
+  - 纯背景（地面、网格）设 `obj.userData.nofit = true`，不参与取景。
+- **`step(i)` 要把这一步的全部状态重置干净**：点当前步 = 从头重放，每次要一样；滑块的值不带到别的步。暂停时 `dt` 为 0，什么都不许动。
+- 拖动：左键旋转，Shift + 左键平移，Ctrl + 滚轮缩放。右键也能平移，但不要写成唯一的办法：Edge 会把右键拖动当成鼠标手势，网页拦不住。
 - 每一步画面只多一样东西；标签不互相遮挡（框架会自动错开叠在一起的标签、避开左上角的按钮，也不让字被左右边缘切掉；离得太近的点还是要自己排开）；倍速 0.1× 也看得清。
 
 ---

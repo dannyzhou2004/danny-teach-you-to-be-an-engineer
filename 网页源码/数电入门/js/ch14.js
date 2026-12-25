@@ -96,16 +96,26 @@ var CPU14 = (function () {
       const names = { PC: 'PC', MEM: '存储器', IR: 'IR', CU: '控制器', A: 'A', ALU: 'ALU', OUT: '输出' };
       const boxes = {};
       for (const k in at) boxes[k] = box(k === 'MEM' ? 2.6 : 1.9, 0.9, k === 'MEM' ? 2.4 : 1.6, 0x3b4466, at[k][0], 0, at[k][1]);
-      const bus = (a, c) => { const [x1, z1] = at[a], [x2, z2] = at[c], len = Math.hypot(x2 - x1, z2 - z1); const m = box(len, 0.06, 0.1, 0x5a6478, (x1 + x2) / 2, -0.3, (z1 + z2) / 2); m.rotation.y = -Math.atan2(z2 - z1, x2 - x1); };
+      const wire = ([x1, z1], [x2, z2]) => { const len = Math.hypot(x2 - x1, z2 - z1); const m = box(len, 0.06, 0.1, 0x5a6478, (x1 + x2) / 2, -0.3, (z1 + z2) / 2); m.rotation.y = -Math.atan2(z2 - z1, x2 - x1); };
+      const bus = (a, c) => wire(at[a], at[c]);
+      /* IR → PC 的跳转线从存储器后面绕过去 */
+      const JUMP = [at.IR, [at.IR[0], -4.4], [at.PC[0], -4.4], at.PC];
+      JUMP.slice(1).forEach((p, i) => wire(JUMP[i], p));
       [['PC', 'MEM'], ['MEM', 'IR'], ['IR', 'CU'], ['MEM', 'ALU'], ['A', 'ALU'], ['ALU', 'OUT']].forEach(p => bus(p[0], p[1]));
       const balls = [0, 1].map(i => { const m = new T.Mesh(new T.SphereGeometry(0.36, 18, 12), new T.MeshBasicMaterial({ color: i ? 0x4f7cff : 0xffd166 })); G.add(m); return m; });
       let step = 0, t = 0;
       const tag = (id, on, text, pos, cls) => { if (on) W.label(id, text, pos, cls); if (W.labels[id]) W.labels[id].on = on; };
       const put = (m, a, c, u) => { const [x1, z1] = at[a], [x2, z2] = at[c]; m.visible = true; m.position.set(x1 + (x2 - x1) * u, 0.9, z1 + (z2 - z1) * u); };
+      const along = (m, pts, u) => {
+        const len = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+        let d = u * len.reduce((s, x) => s + x, 0), i = 0; while (i < len.length - 1 && d > len[i]) d -= len[i++];
+        const [x1, z1] = pts[i], [x2, z2] = pts[i + 1], k = d / len[i];
+        m.visible = true; m.position.set(x1 + (x2 - x1) * k, 0.9, z1 + (z2 - z1) * k);
+      };
       return {
         step(i) { step = i; t = 0; },
         update(dt) {
-          t += Math.min(dt, 0.05);
+          t += dt;
           balls.forEach(m => m.visible = false);
           const u = (t % 2.4) / 2.4, half = u < 0.5 ? u * 2 : (u - 0.5) * 2;
           let lit = [], hud = [];
@@ -113,7 +123,7 @@ var CPU14 = (function () {
           else if (step === 1) { if (u < 0.5) { put(balls[0], 'PC', 'MEM', half); lit = ['PC', 'MEM']; } else { put(balls[0], 'MEM', 'IR', half); lit = ['MEM', 'IR']; } hud = [['PC', u < 0.5 ? '2' : '3'], ['IR', u < 0.5 ? '—' : '0100 1111']]; }
           else if (step === 2) { put(balls[0], 'IR', 'CU', u); lit = u > 0.6 ? ['CU', 'A', 'ALU', 'MEM'] : ['IR', 'CU']; hud = [['操作码', '0100'], ['含义', 'ADD']]; }
           else if (step === 3) { if (u < 0.6) { put(balls[0], 'MEM', 'ALU', u / 0.6); put(balls[1], 'A', 'ALU', u / 0.6); lit = ['MEM', 'A']; } else { put(balls[0], 'ALU', 'A', (u - 0.6) / 0.4); lit = ['ALU', 'A']; } hud = [['A', u < 0.9 ? '3' : '7'], ['存储器[15]', '4']]; }
-          else { put(balls[0], 'IR', 'PC', u); lit = ['IR', 'PC']; hud = [['指令', 'JMP 1'], ['PC', u < 0.9 ? '5' : '1']]; }
+          else { along(balls[0], JUMP, u); lit = ['IR', 'PC']; hud = [['指令', 'JMP 1'], ['PC', u < 0.9 ? '5' : '1']]; }
           for (const k in at) { boxes[k].material.color.setHex(lit.includes(k) ? 0x4f7cff : 0x3b4466); tag(k, true, names[k], [at[k][0], 1.6, at[k][1]], lit.includes(k) ? 'cur' : 'dim'); }
           W.hud(M3D.rows(hud));
         },

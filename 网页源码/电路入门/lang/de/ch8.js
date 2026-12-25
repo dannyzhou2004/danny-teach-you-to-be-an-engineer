@@ -31,7 +31,7 @@ I18N.add({
   '有效值 10 V 的正弦电压，最高瞬时值是多少？': 'Welchen höchsten Augenblickswert hat eine Sinusspannung mit 10 V Effektivwert?',
   '约 14.1 V': 'Etwa 14.1 V',
   '幅值是有效值的 √2 倍。': 'Die Amplitude ist das √2-Fache des Effektivwerts.',
-  '<p>左端节点的高度按正弦规律上下起伏：u_s = 10√2·sin ωt V。画面放慢成 4 s 一个周期。</p>': '<p>Die Höhe des linken Knotens steigt und fällt sinusförmig: u_s = 10√2·sin ωt V. Das Bild ist verlangsamt: eine Periode dauert 4 s.</p>',
+  '<p>左端节点的高度按正弦规律上下起伏：u_s = 10√2·sin(ωt − 53°) V（以电流为 0° 参考）。画面放慢成 4 s 一个周期。</p>': '<p>Die Höhe des linken Knotens steigt und fällt sinusförmig: u_s = 10√2·sin(ωt − 53°) V (mit dem Strom als 0°-Bezug). Das Bild ist verlangsamt: eine Periode dauert 4 s.</p>',
   '<p>水泵在来回推拉，出水口水位一会儿高一会儿低。说"10 伏"指的是做功效果相当于 10 伏直流。</p>': '<p>Die Pumpe schiebt und zieht, also steht das Wasser am Auslass mal hoch und mal tief. "10 Volt" heißt: Es leistet so viel wie 10 Volt Gleichspannung.</p>',
   '有效值 = 幅值/√2。': 'Effektivwert = Amplitude/√2.',
   '摆动要按做功效果来记大小。': 'Eine Schwingung misst man an ihrer Arbeit.',

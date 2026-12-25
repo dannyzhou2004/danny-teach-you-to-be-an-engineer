@@ -87,20 +87,24 @@ Gloss.add([
           { id: 'ia', pts: [[-4, -2, 'N'], [-3, -2, 'N'], [-3, -2, 'A'], [1, -2, 'A'], [3, -2, 'n'], [4, -2, 'n']] },
           { id: 'ib', pts: [[-4, 0, 'N'], [-3, 0, 'N'], [-3, 0, 'B'], [1, 0, 'B'], [3, 0, 'n'], [4, 0, 'n']] },
           { id: 'ic', pts: [[-4, 2, 'N'], [-3, 2, 'N'], [-3, 2, 'C'], [1, 2, 'C'], [3, 2, 'n'], [4, 2, 'n']] },
-          { id: 'in', pts: [[4, -2, 'n'], [4, 3.2, 'n'], [1, 3.2, 'n'], [-1, 3.2, 'N'], [-4, 3.2, 'N'], [-4, -2, 'N']] }
+          { id: 'n1', pts: [[4, -2, 'n'], [4, 0, 'n']] },
+          { id: 'n2', pts: [[4, 0, 'n'], [4, 2, 'n']] },
+          { id: 'in', pts: [[4, 2, 'n'], [4, 3.2, 'n'], [1, 3.2, 'n'], [-1, 3.2, 'N'], [-4, 3.2, 'N'], [-4, 2, 'N']] },
+          { id: 'm2', pts: [[-4, 2, 'N'], [-4, 0, 'N']] },
+          { id: 'm1', pts: [[-4, 0, 'N'], [-4, -2, 'N']] }
         ],
         nodeLabels: [{ n: 'n', at: [4.6, 3.2], h: '负载中性点', s: '汇合点', fmt: v => +v.toFixed(1) + ' V' }]
       });
       let step = 0, tt = 0;
       return {
-        step(i) { step = i; tt = 0; B.labels(); B.show(['N', 'A', 'B', 'C', 'ea', 'eb', 'ec'].concat(i === 0 ? [] : i === 2 ? ['n', 'ra', 'rb', 'rc', 'sn', 'ia', 'ib', 'ic'] : ['n', 'ra', 'rb', 'rc', 'sn', 'ia', 'ib', 'ic', 'in'])); },
+        step(i) { step = i; tt = 0; B.labels(); B.show(['N', 'A', 'B', 'C', 'ea', 'eb', 'ec'].concat(i === 0 ? [] : ['n', 'ra', 'rb', 'rc', 'sn', 'ia', 'ib', 'ic', 'in', 'n1', 'n2', 'm1', 'm2'])); },
         update(dt) {
           tt += dt;
           const th = tt * 2 * Math.PI / 6, ra = step >= 4 && P.r != null ? P.r : 10, neu = step !== 5;
           const q = star(10, [ra, 10, 10], neu), at = z => RT2 * (z.re * Math.sin(th) + z.im * Math.cos(th));
           const va = at(q.e[0]), vb = at(q.e[1]), vc = at(q.e[2]), vn = at(q.un);
           const ia = step ? at(q.i[0]) : 0, ib = step ? at(q.i[1]) : 0, ic = step ? at(q.i[2]) : 0;
-          B.set({ N: 0, A: va, B: vb, C: vc, n: vn }, { ia: ia / 2, ib: ib / 2, ic: ic / 2, in: neu ? (ia + ib + ic) / 2 : 0 }, { sn: { on: neu } });
+          B.set({ N: 0, A: va, B: vb, C: vc, n: vn }, { ia: ia / 2, ib: ib / 2, ic: ic / 2, in: neu ? (ia + ib + ic) / 2 : 0, n1: ia / 2, m1: ia / 2, n2: (ia + ib) / 2, m2: (ia + ib) / 2 }, { sn: { on: neu } });
           const V_ = x => U.f(x, 1, 'V');
           W.hud(M3D.rows(step === 0 ? [['u_A 瞬时值', V_(va), Math.abs(va) / 15], ['u_B 瞬时值', V_(vb), Math.abs(vb) / 15], ['u_C 瞬时值', V_(vc), Math.abs(vc) / 15], ['三者之和', V_(Math.abs(va + vb + vc) < 0.01 ? 0 : va + vb + vc), 0]]
             : step === 2 ? [['相电压', V_(10), 10 / 20], ['线电压', V_(10 * RT3), 10 * RT3 / 20], ['u_{AB} 瞬时值', V_(va - vb), Math.abs(va - vb) / 25]]

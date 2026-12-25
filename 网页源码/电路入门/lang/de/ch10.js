@@ -74,7 +74,7 @@ I18N.add({
   '电源只有 2 V，电容上能有多少伏？': 'Die Quelle hat nur 2 V. Wie viel Volt kann der Kondensator haben?',
   'Q = 5 时，谐振下电容电压有效值？': 'Mit Q = 5: Welchen Effektivwert hat die Kondensatorspannung bei Resonanz?',
   'U_C = Q·U。': 'U_C = Q·U.',
-  '<p>U_C = I·X_0 = (U/R)·X_0 = Q·U，Q = X_0/R = 5。看节点 a、b 的高度：比电源大 5 倍的摆动。</p>': '<p>U_C = I·X_0 = (U/R)·X_0 = Q·U mit Q = X_0/R = 5. Schau auf die Höhen der Knoten a und b: Ausschläge 5-mal so groß wie bei der Quelle.</p>',
+  '<p>U_C = I·X_0 = (U/R)·X_0 = Q·U，Q = X_0/R = 5。看节点 b 的高度：摆动是电源的 5 倍。节点 a 一直停在 0，因为 u_L 和 u_C 相加为零。</p>': '<p>U_C = I·X_0 = (U/R)·X_0 = Q·U mit Q = X_0/R = 5. Schau auf die Höhe des Knotens b: Er schwingt 5-mal so weit wie die Quelle. Knoten a bleibt bei 0, weil sich u_L und u_C zu null addieren.</p>',
   '<p>每一下都推在点子上，秋千越荡越高：水箱两端的水位差远超泵能给的。</p>': '<p>Jeder Schubs trifft genau, die Schaukel schwingt immer höher: Der Höhenunterschied am Behälter ist viel größer als das, was die Pumpe liefert.</p>',
   'U_C = U_L = Q·U。': 'U_C = U_L = Q·U.',
   '合拍能攒出几倍。': 'Wie stark es sich im Takt aufschaukelt.',

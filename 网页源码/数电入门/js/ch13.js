@@ -52,20 +52,24 @@
       return {
         step(i) { step = i; t = 0; },
         update(dt) {
-          t += Math.min(dt, 0.05);
-          const P = 3, ph = (t % P) / P, run = step === 1 ? 1.45 : step === 2 ? 0.12 : 0.8, skew = step === 3 ? 0.18 : 0;
+          t += dt;
+          /* 流水线：周期由最长一段决定，按正文 12 ns 逻辑的例子从 13 ns 缩到 7 ns */
+          const P = step === 4 ? 3 * 7 / 13 : 3, ph = (t % P) / P, run = step === 1 ? 1.45 : step === 2 ? 0.12 : 0.8, skew = step === 3 ? 0.18 : 0;
           const at = u => -5.2 + 10.4 * Math.min(1, u);
           mid.visible = step === 4; gates[1].position.x = step === 4 ? -1.7 : -1.4; gates[2].position.x = step === 4 ? 1.7 : 1.4;
-          if (step === 4) { data.position.set(-5.2 + 5 * Math.min(1, ph / 0.75), 0.3, 0); data2.position.set(0.2 + 5 * Math.min(1, ph / 0.75), 0.3, 0); }
+          if (step === 4) { data.position.set(-5.2 + 5 * Math.min(1, ph / 0.8), 0.3, 0); data2.position.set(0.2 + 5 * Math.min(1, ph / 0.8), 0.3, 0); }
           else data.position.set(at(ph / run), 0.3, 0);
-          data2.visible = step === 4;
-          const late = step === 1 && t > P && ph < 0.3, hold = step === 2 && ph > 0.12 && ph < 0.4;
+          /* 拍子太快：上一拍的球还在路上（走完为止），新球已经出发 */
+          const old = step === 1 && t >= P && ph <= run - 1;
+          if (old) data2.position.set(at((1 + ph) / run), 0.3, 0);
+          data2.visible = step === 4 || old;
+          const late = old, hold = step === 2 && ph > 0.12 && ph < 0.4;
           f2.material.color.setHex(late || hold ? 0xff5a4a : 0x4f7cff);
           c1.material.color.setHex(ph < 0.15 ? 0xffd166 : 0x333a55); c2.material.color.setHex(ph >= skew && ph < skew + 0.15 ? 0xffd166 : 0x333a55);
           tag('a', true, '发送触发器', [-6, -2, 0], 'volt'); tag('b', true, late ? '采错了' : hold ? '旧值被冲掉' : '接收触发器', [6, -2, 0], late || hold ? 'cur' : 'volt');
           tag('g', step < 4, '组合逻辑', [0, -1.8, 0], 'dim'); tag('m', step === 4, '插入的寄存器', [0, 2, 0], 'cur');
           tag('k', step === 3, '时钟晚到', [6, 3, 0], 'cur');
-          W.hud(M3D.rows(step === 0 ? [['路径延迟', '0.8 T'], ['结果', '按时']] : step === 1 ? [['路径延迟', '1.45 T'], ['结果', late ? '违例' : '在路上']] : step === 2 ? [['最短路径', '很短'], ['结果', hold ? '保持违例' : '—']] : step === 3 ? [['时钟偏移', '+0.18 T']] : [['级数', '2'], ['每拍', '进一个、出一个']]));
+          W.hud(M3D.rows(step === 0 ? [['路径延迟', '0.8 T'], ['结果', '按时']] : step === 1 ? [['路径延迟', '1.45 T'], ['结果', late ? '违例' : '在路上']] : step === 2 ? [['最短路径', '很短'], ['结果', hold ? '保持违例' : '—']] : step === 3 ? [['时钟偏移', '+0.18 T']] : [['级数', '2'], ['时钟周期', '13 ns → 7 ns'], ['每拍', '进一个、出一个']]));
         },
         skin() { }
       };

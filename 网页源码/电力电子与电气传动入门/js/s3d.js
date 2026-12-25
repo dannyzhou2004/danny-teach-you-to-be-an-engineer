@@ -66,11 +66,11 @@
         soft: '换向器是一个会自己"换脚"的开关：每转半圈，把电流方向调个头。这样左右两只脚轮流踩下去，踏板就能一直往一个方向转。黄色小点是电流，注意它们每半圈就倒着走一次。',
         mis: '换向器改变的是线圈里的电流方向，电源送进来的仍然是直流。' },
       { t: '多个线圈：力矩变平稳', cam: { r: 11.5, th: 0.7, ph: 0.35 },
-        hard: '只有一个线圈时，力矩在 0 和最大值之间大幅波动。实际电枢有很多个线圈，均匀分布在转子上，各自通过换向器的不同铜片供电，合成力矩几乎恒定。右上角可以看到力矩脉动从 100% 降到了约 8%。',
+        hard: '只有一个线圈时，力矩在 0 和最大值之间大幅波动。实际电枢有很多个线圈，均匀分布在转子上，分别接到换向器的不同铜片上，轮流换向，合成力矩几乎恒定。读数表里可以看到力矩脉动从 100% 降到了约 8%。',
         soft: '一个人蹬车，力气一顿一顿的；四个人轮流蹬同一根轴，总有人正在用力，车就转得很平稳。',
         mis: '线圈多了，总力矩变大主要是因为导体多了；"平稳"则是因为它们错开了角度。' },
       { t: '反电动势：转得越快，电流越小', cam: { r: 12, th: 0.6, ph: 0.3 },
-        hard: '转起来以后，导体切割磁感线，在线圈里感应出电动势 <b>E = kΦ·ω</b>，方向和外加电压相反。电枢电流 I = (U − E)/R：刚起动时 E = 0，电流最大；转速越高，E 越大，电流和力矩越小，直到力矩和摩擦、负载平衡。看右上角的读数和黄色电流粒子越流越慢。',
+        hard: '转起来以后，导体切割磁感线，在线圈里感应出电动势 <b>E = kΦ·ω</b>，方向和外加电压相反。电枢电流 I = (U − E)/R：刚起动时 E = 0，电流最大；转速越高，E 越大，电流和力矩越小，直到力矩和摩擦、负载平衡。看读数表里的电流越来越小，黄色电流粒子越流越慢。',
         soft: '骑得越快，踏板就越往回顶你的脚（反电动势）。刚起步时踏板很轻，一脚就踩出很大的力；越骑越快，能"踩进去"的力越小，最后力气刚好抵住阻力，速度就稳定了。',
         mis: '反电动势不是坏事：正是它让电机自动限流，并把电能变成机械能（P = E·I）。' },
       { t: '自己调：电压、负载、磁通', cam: { r: 13, th: 0.55, ph: 0.32 },
@@ -90,7 +90,8 @@
       const shaft = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, L + 2.6, 16), W.mat(0xaab2bd, { metalness: 0.7, roughness: 0.3 })); shaft.rotation.x = PI / 2; shaft.position.z = -0.6; arm.add(shaft);
       const copper = W.mat(0xd08a3c, { metalness: 0.5, roughness: 0.35, emissive: 0x000000 });
       const loops = [];
-      function makeLoop(phase, withComm) {
+      function makeLoop(phase, withComm, n) {
+        const hw = PI / 2 / n, gp = n > 1 ? 0.05 : 0.12;   /* 每个线圈两片铜瓦；n 个线圈就是 2n 片，正好排满一圈 */
         const g = new T.Group(); g.rotation.z = phase; arm.add(g);
         const a = 1.45, pts = [[a, 0, -L / 2 - 0.25], [a, 0, L / 2], [a * 0.7, 0, L / 2 + 0.35], [-a * 0.7, 0, L / 2 + 0.35], [-a, 0, L / 2], [-a, 0, -L / 2 - 0.25]];
         const curve = new T.CatmullRomCurve3(pts.map(q => new T.Vector3(...q)), false, 'catmullrom', 0.1);
@@ -101,7 +102,7 @@
         const lp = { g, flow, phase };
         if (withComm) {
           const cm = new T.Group(); cm.position.z = -L / 2 - 0.55; g.add(cm);
-          [0, PI].forEach(a0 => { const s = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.5, 24, 1, false, a0 + 0.12, PI - 0.24), W.mat(0xc8873a, { metalness: 0.7, roughness: 0.3 })); s.rotation.x = PI / 2; cm.add(s); });
+          [0, PI].forEach(a0 => { const s = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.5, 24, 1, false, a0 + PI / 2 - hw + gp, 2 * (hw - gp)), W.mat(0xc8873a, { metalness: 0.7, roughness: 0.3 })); s.rotation.x = PI / 2; cm.add(s); });
           lp.comm = cm;
         }
         loops.push(lp); return lp;
@@ -125,8 +126,8 @@
       }
       S.step = (i, sd, P) => {
         const want = i >= 4 ? 4 : i >= 2 ? 1 : 0;
-        while (loops.length > want) { const l = loops.pop(); arm.remove(l.g); W.fields.splice(W.fields.indexOf(l.flow), 1); }
-        while (loops.length < want) makeLoop(loops.length * PI / 4, true);
+        if (loops.length !== want) while (loops.length) { const l = loops.pop(); arm.remove(l.g); W.fields.splice(W.fields.indexOf(l.flow), 1); }
+        while (loops.length < want) makeLoop(loops.length * PI / 4, true, want);
         loops.forEach(l => l.comm && (l.comm.visible = i >= 3));
         brushes.visible = i >= 3;
         wire.visible = i === 1; traced.visible(i === 1); field.visible(i !== 1);
@@ -164,9 +165,10 @@
           const U_ = P.U != null ? P.U : 220, ML = P.ML != null ? P.ML : 10, phi = P.phi != null ? P.phi : 1, k = 1.4 * phi, R = 1, Jr = 2.9;
           st.wr = st.wr || 0; if (st.w === 0) st.wr = 0;
           const E = k * st.wr, I = (U_ - E) / R, M = k * I, Ml = Math.abs(st.wr) < 0.5 && Math.abs(M) < ML ? M : ML * Math.sign(st.wr || M || 1);
-          st.wr += (M - Ml - 0.01 * st.wr) / Jr * dt; if (st.wr < 0 && U_ >= 0 && M < ML) st.wr = Math.max(st.wr, 0);
+          st.wr += (M - Ml - 0.01 * st.wr) / Jr * dt; if (st.wr < 0 && U_ >= 0 && M < ML) st.wr = 0;
+          if (Math.abs(st.wr) < 0.5 && Math.abs(M) < ML) st.wr = 0;   /* 静摩擦：带不动就停住，不许慢慢爬 */
           st.w = st.wr / 40 + 1e-9; st.th += st.w * dt;
-          for (let k2 = 0; k2 < st.n; k2++) cur.push(Math.sign(Math.cos(st.th + k2 * PI / 4)) * I / 15);
+          for (let k2 = 0; k2 < st.n; k2++) cur.push(Math.sign(Math.cos(st.th + k2 * PI / 4)) * 3 * Math.tanh(I / 45));   /* 起动电流很大，粒子速度要压一压，否则每帧跳过一个间距，看着像倒流 */
           field.amp(phi);
           W.hud(hudRows([[$t('电压 U'), U_.toFixed(0) + ' V', U_ / 220], [$t('反电动势 E'), E.toFixed(0) + ' V', E / 220], [$t('电流 I'), I.toFixed(1) + ' A', Math.abs(I) / 30], [$t('转速 n'), (st.wr * 60 / TAU).toFixed(0) + ' r/min', st.wr * 60 / TAU / 3000], [$t('转矩 M'), M.toFixed(1) + ' N·m', Math.abs(M) / 40]]));
         }
@@ -193,7 +195,7 @@
     steps: [
       { t: '定子上的三相绕组', hard: '定子铁芯（半透明灰色）里嵌着三组线圈 L1、L2、L3（棕、黑、灰，德国导线色），在空间上相隔 120°。每组线圈有两条边：一条电流向外、一条向里，在端部用弧形连起来。现在还没通电。', soft: '外面的圆环是电机的"外壳"（定子），里面嵌着三组线圈，就像体育场里分成三个区的三排观众，每排相隔三分之一圈坐着。' },
       { t: '只给 L1 通交流电：磁场在"呼吸"', ctl: [{ k: 'sp', label: '速度', min: 0.05, max: 1, step: 0.05, v: 0.35, fmt: v => v.toFixed(2) }],
-        hard: '只有 L1 通 50 Hz 交流电（动画放慢）。磁感线始终沿 L1 的轴线方向，只是强弱和方向随电流一正一负地变化：这叫<b>脉振磁场</b>。中间的小磁针只会被来回拽，转不起来。',
+        hard: '只有 L1 通 50 Hz 交流电（动画放慢）。磁感线始终沿 L1 的轴线方向，只是强弱和方向随电流一正一负地变化：这叫<b>脉振磁场</b>。磁场每反向一次，中间的小磁针就掉一次头，再掉回来：来回摆，转不起来。',
         soft: '只有一排观众在站起、坐下。"浪"只在原地一涨一落，不会绕着体育场跑。中间的小磁针被拽过来、拽过去，就是转不起来。', mis: '脉振磁场可以看成两个大小相同、反向旋转的磁场之和，所以单相电机没有起动转矩。' },
       { t: '三相一起通电：磁场转起来了', ctl: [{ k: 'sp', label: '速度', min: 0.05, max: 1, step: 0.05, v: 0.35, fmt: v => v.toFixed(2) }],
         hard: '三组线圈通入相位依次落后 120° 的三相电流。每组线圈自己的磁场仍然只是脉振，但三者叠加后，磁感线的整体形状保持不变，绕着轴线匀速旋转：这就是<b>旋转磁场</b>，幅值为单相的 1.5 倍。小磁针被它牵着转。',
@@ -220,6 +222,7 @@
       const arrows = [0, 1, 2].map(k => W.arrow(PH.h[k])), res = W.arrow(0xff4040);
       S.step = (i, sd) => {
         mode = ['off', 'one', 'three', 'arrows', 'rev', 'p2'][i]; rev = i === 4;
+        th = needle = nw = 0;   /* 每步都从磁场和磁针对齐的位置开始 */
         const pp = i === 5 ? 2 : 1;
         if (pp !== p) { p = pp; st.setP(p); if (field2) { field2.visible(false); } }
         if (p === 2) { if (!field2) field2 = W.field({ p: 2, Rb: 2.18, R1: 2.55, R2: 3.15, n: 4, z: [ZF], color: 0x7cc4ff, soft: 0x2f8fe8, speed: 0.9 }); field2.skin(W.mode); field2.visible(true); field.visible(false); }
@@ -238,12 +241,17 @@
         if (mode === 'one') i = [Math.cos(th), 0, 0];
         else if (mode !== 'off') i = [Math.cos(th), Math.cos(th - sg * TAU / 3), Math.cos(th + sg * TAU / 3)];
         st.set(i);
-        const v = vec3(...i), mag = Math.hypot(v[0], v[1]), ang = Math.atan2(v[1], v[0]);
+        const v = vec3(...i), mag = Math.hypot(v[0], v[1]);
         const f = p === 2 ? field2 : field;
         if (mode === 'one') { f.orient(0); f.amp(i[0]); }
-        else if (mode !== 'off') { f.orient(ang / p); f.amp(mag / 1.5); }
-        /* needle follows field torque */
-        if (p === 1) { const tq = mode === 'off' ? 0 : mag * Math.sin(ang - needle) * 6 - 2.2 * nw; nw += tq * dt; needle += nw * dt; ng.rotation.z = needle; }
+        else if (mode !== 'off') { f.orient(sg * th / p); f.amp(mag / 1.5);   /* 用连续的角度：atan2 每圈回绕，除以 2 就会跳半圈 */ }
+        /* 小磁针：力矩 = 磁矩 × 磁场，加阻尼。单相时磁场正好反向，磁针停在不稳定的平衡点上，
+           加一点固定的横向偏磁（10 %，好比地磁），它才会翻身，而且来回都走同一侧，不会被带着转圈 */
+        if (p === 1 && mode !== 'off' && dt > 0) {
+          const bx = v[0], by = v[1] + (mode === 'one' ? 0.1 : 0), n = Math.ceil(dt / 0.002), h = dt / n;
+          for (let j = 0; j < n; j++) { nw += (600 * (by * Math.cos(needle) - bx * Math.sin(needle)) - 34 * nw) * h; needle += nw * h; }
+        }
+        ng.rotation.z = needle;
         const show = mode === 'arrows';
         arrows.forEach((a, k) => { if (!show) { a.visible = false; return; } const ax = k * TAU / 3; W.setArrow(a, [0, 0, ZF + 0.25], [1.4 * i[k] * Math.cos(ax), 1.4 * i[k] * Math.sin(ax), 0], 0.05); });
         if (show) W.setArrow(res, [0, 0, ZF + 0.3], [1.4 * v[0], 1.4 * v[1], 0]); else res.visible = false;
@@ -264,7 +272,7 @@
     steps: [
       { t: '鼠笼转子', hard: '转子由叠片铁芯和嵌在里面的<b>导条</b>组成，两端用<b>端环</b>把所有导条短接起来，样子像个松鼠笼。转子上没有任何外接电源，也没有电刷。', soft: '转子像一个"松鼠笼"：一圈铝条，两头焊在两个圆环上。它没有接任何电线，全靠外面的旋转磁场"吹"动它，就像风吹帆船。' },
       { t: '磁场转起来，先把转子卡住', hard: '定子产生旋转磁场，转子被卡住不动（s = 1）。磁感线扫过导条，在导条里感应出很大的电流（红：朝你，蓝：离开你，亮度表示大小）。电流在磁场里受力，产生起动转矩。看导条上的电流分布跟着磁场一起转。', soft: '风（旋转磁场）呼呼地吹，帆船（转子）被拴着不动。风和船的速度差最大，帆上的"风力"（导条电流）最猛。红蓝两种颜色是电流的方向。', mis: '起动时电流最大，但转矩不一定最大：转子电流此时大部分是无功的。' },
-      { t: '松开：转子加速，转差变小', hard: '松开后转子加速，但永远追不上磁场：转速越接近同步转速，磁感线扫过导条越慢，感应电流越小，转矩越小。空载时转子停在略低于同步转速的地方。看右上角的转差率 s。', soft: '解开缆绳，船被风推着越来越快。可船越快，和风的速度差越小，帆上的风力越弱，所以船永远比风慢一点点。', mis: '异步电机空载转速接近、但不等于同步转速。' },
+      { t: '松开：转子加速，转差变小', hard: '松开后转子加速，但永远追不上磁场：转速越接近同步转速，磁感线扫过导条越慢，感应电流越小，转矩越小。空载时转子停在略低于同步转速的地方。看读数表里的转差率 s。', soft: '解开缆绳，船被风推着越来越快。可船越快，和风的速度差越小，帆上的风力越弱，所以船永远比风慢一点点。', mis: '异步电机空载转速接近、但不等于同步转速。' },
       { t: '加负载：转差变大、电流变大', ctl: [{ k: 'ML', label: '负载转矩（相对额定）', min: 0, max: 3, step: 0.05, v: 1, fmt: v => (v * 100).toFixed(0) + ' %' }],
         hard: '加负载后转子减速，转差变大，导条电流和转矩随之变大，直到电磁转矩等于负载转矩。转差率在额定负载时只有百分之几。负载超过最大转矩（这里约 2.5 倍额定）后，转矩反而下降，转子一路减速到停：<b>失速（Kippen）</b>。',
         soft: '船上装货越重，船就越慢，和风的差越大，帆上的力越大，刚好拉得动。装得太重（超过最大推力），船就被"压翻"，停下来了。' },
@@ -292,7 +300,8 @@
       S.step = (i) => {
         mode = ['off', 'locked', 'free', 'load', 'sync', 'gen'][i];
         field.visible(mode !== 'off');
-        if (mode === 'locked') { wr = 0; }
+        if (mode === 'locked' || mode === 'free') wr = 0;
+        if (mode === 'load') wr = ws * 0.998;   /* 从空载转速开始加负载；从静止起动的话，额定负载大于起动转矩，永远转不起来 */
         if (mode === 'sync') wr = ws; if (mode === 'gen') wr = ws * 1.12;
         W.label('bar', lbl($t('导条'), $t('"帆"：铝条')), [1.95, 0.2, L / 2 + 0.3], 'dim'); W.labels.bar.obj = rot;
         W.label('ring', lbl($t('端环（短路环）'), $t('端环')), [0, -1.72, L / 2 + 0.35], 'dim'); W.labels.ring.obj = rot;
@@ -310,14 +319,15 @@
         if (mode === 'sync') wr = ws; if (mode === 'gen') wr = ws * 1.12;
         s = (ws - wr) / ws;
         thr += wr * dt; rot.rotation.z = thr;
-        const lag = Math.atan(s / sK) * 0.5, amp = Math.abs(s) < 1e-4 ? 0 : (s / sK) / Math.sqrt(1 + (s / sK) ** 2);
+        /* 导条电流落后感应电动势 φ = atan(s/s_K)：电流分布在空间上落后磁场 φ 角，i·cosφ 正好是 Kloss 公式 */
+        const lag = Math.atan(s / sK), amp = Math.abs(s) < 1e-4 ? 0 : (s / sK) / Math.sqrt(1 + (s / sK) ** 2);
         bars.forEach((b, k) => {
-          const ang = b.a + thr, i = amp * Math.cos(ang - ths - lag);
+          const ang = b.a + thr, i = amp * Math.cos(ang - ths + lag);
           b.m.emissive.set(i > 0 ? 0xff3030 : 0x3070ff); b.m.emissiveIntensity = Math.min(1, Math.abs(i) * 1.3);
           bflow[k].amp(i * 1.4);
         });
         const Mnow = kl(s);
-        const stall = mode === 'load' && wr < ws * 0.02 && ML > MK;
+        const stall = mode === 'load' && wr < ws * 0.02 && ML > kl(s);
         W.hud(hudRows([[$t('磁场转速 n<sub>s</sub>'), '1500 r/min'], [$t('转子转速 n'), (1500 * wr / ws).toFixed(0) + ' r/min', wr / ws / 1.2], [$t('转差率 s'), (s * 100).toFixed(1) + ' %', Math.abs(s)], [$t('转矩 M / M<sub>N</sub>'), U.f(Mnow, 2), Math.abs(Mnow) / 2.6], [$t('状态'), stall ? $t('失速（Kippen）') : s < -0.001 ? $t('发电') : Math.abs(s) < 0.001 ? $t('同步：无转矩') : s > 0.999 ? $t('堵转起动') : $t('电动')]]));
       };
       S.skin = m => st.skin(m);
@@ -374,7 +384,7 @@
           ths += ws * dt;
           const ML = mode === 'load' ? (P.ML != null ? P.ML : 0.5) : 0;
           const d = ths - thr, M = Math.sin(d);
-          wr += (M - ML - 0.9 * (wr - ws)) / 0.8 * dt; thr += wr * dt;
+          wr += (M - ML - 0.9 * (wr - ws)) / 0.8 * dt; if (wr < 0) wr = 0; thr += wr * dt;
           is = [Math.cos(ths), Math.sin(ths)];
           const delta = ((d % TAU) + TAU) % TAU, dd = delta > PI ? delta - TAU : delta;
           const slip = Math.abs(wr - ws) > 0.05;

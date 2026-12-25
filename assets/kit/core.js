@@ -215,7 +215,8 @@ var U = (function () {
     const st = {}, ins = {}, outs = {};
     el.innerHTML = defsArr.map(d => `<label class="ctl" for="${pre}-${d.k}"><span>${KIT.sub($t(d.label))}</span><input type="range" id="${pre}-${d.k}" min="0" max="1000" step="1"><output id="${pre}-${d.k}-o"></output></label>`).join('');
     const toPos = (d, v) => d.log ? 1000 * Math.log(v / d.min) / Math.log(d.max / d.min) : 1000 * (v - d.min) / (d.max - d.min);
-    const fromPos = (d, p) => { let v = d.log ? d.min * Math.pow(d.max / d.min, p / 1000) : d.min + (d.max - d.min) * p / 1000; if (d.step) v = Math.round(v / d.step) * d.step; return +v.toPrecision(6); };
+    const fromPos = (d, p) => { let v = d.log ? d.min * Math.pow(d.max / d.min, p / 1000) : d.min + (d.max - d.min) * p / 1000; if (d.step) { const n = (d.max - d.min) / d.step, b = !d.log && Math.abs(n - Math.round(n)) < 1e-6 ? d.min : 0; v = b + Math.round((v - b) / d.step) * d.step; }     // 从最小值起一格一格数，1、3、5 这样的滑块才不会变成 2、4、6
+      return +v.toPrecision(6); };
     defsArr.forEach(d => {
       ins[d.k] = document.getElementById(pre + '-' + d.k); outs[d.k] = document.getElementById(pre + '-' + d.k + '-o');
       st[d.k] = d.v; ins[d.k].value = toPos(d, d.v); outs[d.k].textContent = d.fmt ? d.fmt(d.v) : d.v;

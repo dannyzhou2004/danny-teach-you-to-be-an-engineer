@@ -47,28 +47,30 @@
         return { set(v) { const h = 0.2 + 2.8 * v; w.scale.y = h; w.position.y = -1.55 + h / 2; }, mesh: w };
       };
       const tD = tank(-4.8), tM = tank(0), tQ = tank(4.8);
-      const gate = x => { const m = new T.Mesh(new T.BoxGeometry(0.3, 2.6, 1.9), W.mat(0xd9822b)); m.position.set(x, 0, 0); G.add(m); const p = new T.Mesh(new T.BoxGeometry(2.4, 0.25, 0.6), W.mat(0x5a6478)); p.position.set(x, -1.45, 0); G.add(p); return { m, o: 0, set(open, dt) { this.o += ((open ? 1 : 0) - this.o) * Math.min(1, dt * 8); m.position.y = 0.1 + this.o * 2.4; } }; };
+      const gate = x => { const m = new T.Mesh(new T.BoxGeometry(0.3, 2.6, 1.9), W.mat(0xd9822b)); m.position.set(x, 0, 0); G.add(m); const p = new T.Mesh(new T.BoxGeometry(2.4, 0.25, 0.6), W.mat(0x5a6478)); p.position.set(x, -1.45, 0); G.add(p); return { m, o: 0, set(open, dt) { const to = open ? 1 : 0; this.o = dt > 0 ? this.o + (to - this.o) * Math.min(1, dt * 8) : to; m.position.y = 0.1 + this.o * 2.4; } }; };
       const g1 = gate(-2.4), g2 = gate(2.4);
       const L = new T.Group(); W.add(L);
       const inv = x => { const m = new T.Mesh(new T.ConeGeometry(0.9, 1.7, 3), W.mat(0x7a5ad0)); m.rotation.z = x < 0 ? -Math.PI / 2 : Math.PI / 2; m.position.set(x, x < 0 ? 1.3 : -1.3, 0); L.add(m); };
       inv(-0.2); inv(0.2);
+      const push = W.arrow(0xffd166, L);                                   /* 外力写入的箭头，指向节点 A */
       [[0, 1.3, 5.6, 0.12], [0, -1.3, 5.6, 0.12], [-2.8, 0, 0.12, 2.7], [2.8, 0, 0.12, 2.7]].forEach(r => { const m = new T.Mesh(new T.BoxGeometry(r[2], r[3], 0.12), W.mat(0x8b97b5)); m.position.set(r[0], r[1], 0); L.add(m); });
       const nA = new T.Mesh(new T.SphereGeometry(0.45, 24, 16), new T.MeshBasicMaterial({ color: 0x333a55 })), nB = nA.clone(); nB.material = nA.material.clone(); nA.position.set(2.8, 0, 0.2); nB.position.set(-2.8, 0, 0.2); L.add(nA, nB);
       let step = 0, t = 0, m = 0, q = 0;
       const lab = (id, text, pos, cls, on) => { W.label(id, text, pos, cls); if (W.labels[id]) W.labels[id].on = on; };
       return {
-        step(i) { step = i; t = 0; m = 0; q = i === 3 ? 1 : 0; if (i === 3) m = 1; },
+        step(i) { W.extent = i === 0 ? [[-3.8, 5.2], [-1.8, 2], [0, 0.6]] : null; step = i; t = 0; m = 0; q = i === 3 ? 1 : 0; if (i === 3) m = 1; },
         update(dt) {
           t += dt;
           const loop = step === 0;
           L.visible = loop; G.visible = !loop;
-          const a = Math.floor(t / 3) % 2;
+          /* 第 1 步：平时一直保持；出现"外力写入"之后才翻到另一个稳态 */
+          const wk = Math.floor(t / 5), wp = t % 5, write = wp >= 3.8, a = wp >= 4.4 ? 1 - wk % 2 : wk % 2;
           if (loop) { nA.material.color.setHex(a ? 0xff5a4a : 0x333a55); nB.material.color.setHex(a ? 0x333a55 : 0xff5a4a); }
           let D = 0, clk = 0, meta = false;
           if (step === 1) { D = Math.floor(t / 1.3) % 2; clk = 0; m = D; q = 0; }
           if (step === 2) { const k = Math.floor(t / 4), ph = t % 4; D = k % 2 ? 0 : 1; clk = ph >= 2 ? 1 : 0; if (!clk) { m = D; } else q = m; }
           if (step === 3) { D = Math.floor(t / 0.9) % 2; clk = 1; m = 1; q = 1; }
-          if (step === 4) { const k = Math.floor(t / 6), ph = t % 6; D = ph >= 1.5 ? 1 : 0; clk = ph >= 1.5 ? 1 : 0; if (ph < 1.5) { m = 0; } else if (ph < 4.2) { m = 0.5 + 0.06 * Math.sin(t * 23) * (1 + (ph - 1.5)); meta = true; } else m = k % 2 ? 0 : 1; q = ph < 1.5 ? 0 : m; }
+          if (step === 4) { const k = Math.floor(t / 6), ph = t % 6; D = ph >= 1.5 ? 1 : 0; clk = ph >= 1.5 ? 1 : 0; const held = k ? ((k - 1) % 2 ? 0 : 1) : 0; if (ph < 1.5) { m = 0; } else if (ph < 4.2) { m = 0.5 + 0.06 * Math.sin(t * 23) * (1 + (ph - 1.5)); meta = true; } else m = k % 2 ? 0 : 1; q = ph < 1.5 ? held : m; }
           tD.set(D); tM.set(m); tQ.set(q);
           tM.mesh.material.color.setHex(meta ? 0xff5a4a : 0x4f7cff); tQ.mesh.material.color.setHex(meta ? 0xff5a4a : 0x4f7cff);
           g1.set(!clk, dt); g2.set(clk, dt);
@@ -79,6 +81,8 @@
           lab('g2', { h: clk ? '从锁存器开' : '从锁存器关', s: clk ? '后门开' : '后门关' }, [2.4, -3.2, 0], 'dim', !loop);
           lab('na', 'A = ' + a, [3.7, 0, 0], a ? 'volt' : 'dim', loop);
           lab('nb', 'B = ' + (1 - a), [-3.7, 0, 0], a ? 'dim' : 'volt', loop);
+          W.setArrow(push, [4.7, 1.1, 0.6], loop && write ? [-1.55, -0.85, -0.3] : [0, 0, 0]);
+          lab('wr', { h: $t`外力写入 A = ${1 - wk % 2}`, s: $t`外面推一把：A = ${1 - wk % 2}` }, [4.6, 1.7, 0.6], 'cur', loop && write);
           if (loop) W.hud(M3D.rows([['A', String(a)], ['B', String(1 - a)]]));
           else W.hud(M3D.rows([['CLK', String(clk)], ['D', String(D)], ['Q', meta ? '?' : String(Math.round(q))]]));
         },

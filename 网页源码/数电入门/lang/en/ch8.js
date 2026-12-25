@@ -484,4 +484,6 @@ I18N.add({
   '101 序列检测器的状态图': 'State diagram of the 101 sequence detector',
   '按 0 或 1 给机器喂一位。状态图里红圈是现状态，红箭头是刚走过的转移，箭头上写"输入 / 输出"；下表是同一件事。试试 10101。': 'Feed the machine one bit at a time with 0 or 1. In the state diagram the red circle is the present state and the red arrow the transition just taken, labelled "input / output"; the table below says the same thing. Try 10101.',
   '圈是走到哪一步，箭头是听到什么往哪走。红圈是现在在的地方，红箭头是刚走过的路，上面写着"听到几 / 报不报"。': 'The circles show how far you have got; the arrows say where to go for what you hear. The red circle is where you are now, the red arrow the way you have just taken, marked "what was heard / report or not".',
+  '复位：回到 S0': 'Reset: back to S0',
+  '复位：从头再来': 'Reset: start over',
 });

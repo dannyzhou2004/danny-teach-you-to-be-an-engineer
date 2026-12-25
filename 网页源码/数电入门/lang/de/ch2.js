@@ -514,4 +514,6 @@ I18N.add({
 });
 I18N.add({
   '有些话里带着废话："有会员卡，或者有会员卡又有优惠券，就打折。"其实只看会员卡就够了。写成 A + A·B（+ 读"或"，· 读"并且"），化简下来就是 A。': 'Manche Sätze schleppen Ballast mit: „Rabatt gibt es mit Mitgliedskarte, oder mit Mitgliedskarte und Gutschein.“ In Wahrheit entscheidet allein die Mitgliedskarte. Als A + A·B geschrieben (+ liest du „oder“, · liest du „und“) bleibt nach dem Vereinfachen nur A.',
+  '指示灯': 'Anzeigelampe',
+  '水位指示灯': 'Pegellampe',
 });

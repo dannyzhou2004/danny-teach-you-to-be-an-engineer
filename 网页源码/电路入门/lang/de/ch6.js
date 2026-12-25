@@ -1,5 +1,7 @@
 /* 语言包 · Deutsch（键 = 中文原文，值 = 译文；${0} ${1} 是数值的位置） */
 I18N.add({
+  '电弧 / 漏电路径（按 10 kΩ 算）': 'Lichtbogen / Leckpfad (mit 10 kΩ gerechnet)',
+  '水硬挤过关死的阀门': 'Wasser zwängt sich durchs geschlossene Ventil',
   '现在是第几秒': 'welche Sekunde gerade ist',
   '水箱里的水位': 'Wasserstand im Tank',
   '进水箱的水流': 'Zufluss in den Tank',

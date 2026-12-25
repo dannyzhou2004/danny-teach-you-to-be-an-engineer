@@ -1,5 +1,8 @@
 /* 语言包 · Deutsch（键 = 中文原文，值 = 译文；${0} ${1} 是数值的位置） */
 I18N.add({
+  '搬运': 'Hin und her',
+  '总份量': 'Gesamtlast',
+  '干活': 'Arbeit',
   '真正干活的部分': 'Was wirklich arbeitet',
   '来回搬运的部分': 'Was hin und her wandert',
   '线路要扛的总份量': 'Gesamtlast der Leitung',

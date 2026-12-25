@@ -74,7 +74,7 @@ I18N.add({
   '电源只有 2 V，电容上能有多少伏？': 'The source is only 2 V. How many volts can appear across the capacitor?',
   'Q = 5 时，谐振下电容电压有效值？': 'With Q = 5, what is the RMS capacitor voltage at resonance?',
   'U_C = Q·U。': 'U_C = Q·U.',
-  '<p>U_C = I·X_0 = (U/R)·X_0 = Q·U，Q = X_0/R = 5。看节点 a、b 的高度：比电源大 5 倍的摆动。</p>': '<p>U_C = I·X_0 = (U/R)·X_0 = Q·U with Q = X_0/R = 5. Look at the heights of nodes a and b: swings 5 times larger than the source.</p>',
+  '<p>U_C = I·X_0 = (U/R)·X_0 = Q·U，Q = X_0/R = 5。看节点 b 的高度：摆动是电源的 5 倍。节点 a 一直停在 0，因为 u_L 和 u_C 相加为零。</p>': '<p>U_C = I·X_0 = (U/R)·X_0 = Q·U with Q = X_0/R = 5. Look at the height of node b: it swings 5 times as far as the source. Node a stays at 0, because u_L and u_C add up to zero.</p>',
   '<p>每一下都推在点子上，秋千越荡越高：水箱两端的水位差远超泵能给的。</p>': '<p>Every push lands at just the right moment and the swing goes higher and higher: the level difference at the tank far exceeds what the pump can give.</p>',
   'U_C = U_L = Q·U。': 'U_C = U_L = Q·U.',
   '合拍能攒出几倍。': 'How many times it builds up when in tune.',

@@ -58,7 +58,8 @@
           const [a, bRaw, sub] = CASE[step], b = sub ? bRaw ^ 15 : bRaw;
           const c = [sub]; for (let i = 0; i < 4; i++) c.push((bit(a, i) & bit(b, i)) | (c[i] & (bit(a, i) ^ bit(b, i))));
           const n = step === 0 ? 1 : 4, T0 = 0.9, period = T0 * 7;
-          const arrived = step === 4 ? (t % 4 > 1 ? 4 : 0) : Math.min(4, Math.floor((t % period) / T0));       /* 已经有多少级的进位到位 */
+          /* 暂停着切到这一步：直接显示进位走完后的结果 */
+          const arrived = dt === 0 && t === 0 ? 4 : step === 4 ? (t % 4 > 1 ? 4 : 0) : Math.min(4, Math.floor((t % period) / T0));       /* 已经有多少级的进位到位 */
           const seen = i => i === 0 || i <= arrived ? c[i] : 0;
           const on = 0xffd166, off = 0x333a55;
           for (let i = 0; i < 4; i++) {
@@ -78,10 +79,12 @@
           c4.visible = n === 4; c4.material.color.setHex(seen(4) ? on : off);
           W.label('c4', 'C_4=' + seen(4), [X(3) - 1.55, -0.65, 0], seen(4) ? 'volt' : 'dim'); if (W.labels.c4) W.labels.c4.on = n === 4;
           run.visible = step >= 1 && step <= 3 && arrived < 4 && c[arrived + 1] === 1;
-          if (run.visible) run.position.set(X(arrived) - ((t % T0) / T0) * 2.7, 0, 0.7);
+          const to = arrived < 3 ? X(arrived + 1) : X(3) - 1.55;      /* 最后一段停在 C_4 灯上 */
+          if (run.visible) run.position.set(X(arrived) + (to - X(arrived)) * ((t % T0) / T0), 0, 0.7);
+          const reach = c.reduce((h, v, i) => v && i >= 1 && i <= arrived ? i : h, 0);   /* 实际出现的最高进位 */
           const res = [0, 1, 2, 3].reduce((s, i) => s | ((bit(a, i) ^ bit(b, i) ^ seen(i)) << i), 0);
           if (step === 0) W.hud(M3D.rows([['A_0 + B_0 + C_0', bit(a, 0) + ' + ' + bit(b, 0) + ' + ' + sub], ['S_0', String(bit(a, 0) ^ bit(b, 0) ^ sub)], ['C_1', String(c[1])]]));
-          else W.hud(M3D.rows([[sub ? 'A − B' : 'A + B', SD.bin(a, 4) + (sub ? ' − ' : ' + ') + SD.bin(bRaw, 4)], ['现在的输出', SD.bin(res, 4)], ['进位到了第几级', String(arrived)]]));
+          else W.hud(M3D.rows([[sub ? 'A − B' : 'A + B', SD.bin(a, 4) + (sub ? ' − ' : ' + ') + SD.bin(bRaw, 4)], ['现在的输出', SD.bin(res, 4)], ['进位到了第几级', String(reach)]]));
         },
         skin() { }
       };

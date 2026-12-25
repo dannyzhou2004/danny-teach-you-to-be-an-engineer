@@ -56,7 +56,7 @@ Gloss.add([
         g: { q: '12 V 继电器线圈断电瞬间，开关两端电压最高可能是多少？', o: ['远高于 12 V', '正好 12 V', '0 V'], a: 0, why: '电流不能突变，仍是 0.1 A，只能硬挤过断开处很大的电阻，产生很高的电压。' },
         hard: '<p>线圈 L = 0.1 H、R = 120 Ω。开关断开按 10 kΩ 漏电通路算，开关处瞬间跳到约 1000 V。接上续流二极管后，电流改走二极管，开关处只到约 12.7 V。（慢动作演示）</p>',
         soft: '<p>长水管里的水在流，猛地关阀门，水冲在阀门上"砰"的一声。给它一条绕回去的旁路，水就慢慢自己停下。</p>',
-        ctl: [{ k: 'd', label: '续流二极管', min: 0, max: 1, step: 1, v: 0, fmt: v => v ? '接上' : '不接' }],
+        ctl: [{ k: 'd', label: '续流二极管', min: 0, max: 1, step: 1, v: 0, fmt: v => $t(v ? '接上' : '不接') }],
         k: '电感电流不能突变；断电要给它回路。', ks: '流动的水不能说停就停。', hl: '续流二极管',
         mis: '"开关断开了，线圈里立刻没有电流。" 电流要经过一段时间才能降到零，期间一定要有路可走。',
         yt: '电感的续流', y: { w: '切断电感电流时的高压会击穿开关管。', d: '二极管把电压钳在安全范围。', u: '日常：拔掉正在运转的吸尘器插头时有火花。工厂：继电器、电磁阀驱动电路必须并续流二极管或吸收回路。' } }
@@ -84,12 +84,15 @@ Gloss.add([
           { id: 'coil', pts: [[-4, 2, 'o'], [-4, 0, 'o'], [-4, 0, 's'], [-4, -2, 's'], [-2.6, -2, 's'], [0.2, -2, 'k'], [3, -2, 'k'], [3, -1.2, 'k'], [3, 1.2, 'o'], [3, 2, 'o'], [-4, 2, 'o']] },
           { id: 'fw', pts: [[-2.6, -2, 's'], [0.2, -2, 'k'], [0.2, -2.8, 'k'], [-2.6, -2.8, 's'], [-2.6, -2, 's']] }
         ],
-        nodeLabels: [{ n: 'c', at: [3.4, -2.7], h: 'u_C =', s: '水箱水位', fmt: v => +v.toFixed(1) + ' V' }, { n: 'k', at: [3.4, -2.7], h: '开关处', s: '阀门前', fmt: v => Math.round(v) + ' V' }, { n: 'o', at: [-2, 2.7], h: '0 V 参考', s: '地面', fmt: () => '' }]
+        nodeLabels: [{ n: 'c', at: [3.4, -2.7], h: 'u_C =', s: '水箱水位', fmt: v => +v.toFixed(1) + ' V' }, { n: 'k', at: [3.4, -2.7], h: '开关处', s: '阀门前', fmt: v => v.toFixed(v < 100 ? 1 : 0) + ' V' }, { n: 'o', at: [-2, 2.7], h: '0 V 参考', s: '地面', fmt: () => '' }]
       });
+      /* 第 6 步不接二极管时，电流硬挤过断开处：沿小球路径画一段发亮的电弧 */
+      const arc = W.add(new W.T.Mesh(new W.T.CylinderGeometry(0.05, 0.05, 1, 8), new W.T.MeshBasicMaterial({ color: 0x8fe8ff }))), up = new W.T.Vector3(0, 1, 0), gap = new W.T.Vector3();
+      arc.visible = false;
       let step = 0, tt = 0, sig = '';
       return {
         step(i) {
-          step = i; tt = 0; sig = ''; B.labels();
+          step = i; tt = 0; sig = ''; arc.visible = false; B.labels();
           B.show(i === 5 ? ['s', 'k', 'o', 'U', 'Lc', 'K3', 'D', 'coil', 'fw'] : i === 4 ? ['s', 'm', 'c', 'o', 'U', 'K', 'K2', 'R', 'C', 'dis'] : ['s', 'm', 'c', 'o', 'U', 'K', 'K2', 'R', 'C', 'ch']);
         },
         update(dt) {
@@ -102,6 +105,12 @@ Gloss.add([
             if (!open) { i = 0.1; vk = 0; } else if (d) { i = Math.max(0, (0.1 + 0.7 / 120) * Math.exp(-x / 1.1) - 0.7 / 120); vk = i > 0 ? 12.7 : 12; } else { const inf = 12 / 10120; i = inf + (0.1 - inf) * Math.exp(-x / 0.45); vk = i * 10000; }
             B.set({ s: 12, k: vk, o: 0 }, { coil: open && d ? 0 : i / 0.1, fw: open && d ? i / 0.1 : 0 }, { K3: { on: !open }, D: { on: open && d && i > 0 } });
             B.show(d ? ['s', 'k', 'o', 'U', 'Lc', 'K3', 'D', 'coil', 'fw'] : ['s', 'k', 'o', 'U', 'Lc', 'K3', 'coil']);
+            arc.visible = open && !d && i / 0.1 > 0.02;
+            if (arc.visible) {
+              const top = Math.max(-3.2, Math.min(3.2, vk * 0.22)) + 0.15, len = Math.hypot(top - 0.15, 2.4), w = 1 + 0.35 * Math.sin(W.time * 45);
+              gap.set(0, 0.15 - top, 2.4).normalize(); arc.quaternion.setFromUnitVectors(up, gap); arc.position.set(3, (top + 0.15) / 2, 0); arc.scale.set(w, len, w);
+              W.label('arc', { h: '电弧 / 漏电路径（按 10 kΩ 算）', s: '水硬挤过关死的阀门' }, [3.3, (top + 0.15) / 2 + 0.35, 0], 'red');
+            } else if (W.labels.arc) W.labels.arc.on = false;
             W.hud(M3D.rows([['开关', open ? '断开' : '闭合'], ['线圈电流', A(i), i / 0.1], ['开关处电压', U.f(vk, vk > 100 ? 0 : 1, 'V'), Math.min(1, vk / 1000)]]));
             return;
           }

@@ -1,5 +1,6 @@
 /* 语言包 · Deutsch（键 = 中文原文，值 = 译文；${0} ${1} 是数值的位置） */
 I18N.add({
+  '0 V（相当于换成导线）': '0 V (wie durch einen Draht ersetzt)',
   '甲管两端的水位差': 'Höhenunterschied, Rohr A',
   '乙管两端的水位差': 'Höhenunterschied, Rohr B',
   '甲管里的水流': 'Strom in Rohr A',
@@ -30,8 +31,8 @@ I18N.add({
   '和原边一样': 'Wie primär',
   '按匝比变换': 'Nach dem Übersetzungsverhältnis umgesetzt',
   '感应电压来自磁通的变化；直流稳定后磁通不变。': 'Induzierte Spannung entsteht durch Flussänderung; im stationären Gleichstrom ändert sich der Fluss nicht.',
-  '<p>原边接 10 V 直流。电流按 1 − e^{−t/τ} 上升，这段时间副边有一个短暂电压；稳定后 di/dt = 0，副边为 0。</p>': '<p>10 V Gleichspannung primär. Der Strom steigt mit 1 − e^{−t/τ}, solange liegt sekundär kurz eine Spannung. Im Beharrungszustand ist di/dt = 0, sekundär 0.</p>',
-  '<p>两根长水管只靠水轮互相带动：只有甲管水流在变的时候，乙管才被带一下。水流稳了，乙管就静止。</p>': '<p>Zwei lange Rohre treiben sich nur über Wasserräder: Rohr B bekommt nur einen Stoß, solange sich der Strom in Rohr A ändert. Ist er konstant, steht Rohr B still.</p>',
+  '<p>原边接 10 V 直流。电流按 1 − e^{−t/τ} 上升，这段时间副边有一个短暂电压；稳定后 di/dt = 0，副边为 0。4 s 时电源降到 0 V（相当于换成导线），电流衰减，副边出现反向电压。</p>': '<p>10 V Gleichspannung primär. Der Strom steigt mit 1 − e^{−t/τ}, solange liegt sekundär kurz eine Spannung. Im Beharrungszustand ist di/dt = 0, sekundär 0. Bei 4 s fällt die Quelle auf 0 V (so gut wie durch einen Draht ersetzt), der Strom klingt ab und sekundär erscheint eine umgekehrte Spannung.</p>',
+  '<p>两根长水管只靠水轮互相带动：只有甲管水流在变的时候，乙管才被带一下。水流稳了，乙管就静止。后来泵停下换成直管，水流慢下来，乙管又被反向带一下。</p>': '<p>Zwei lange Rohre treiben sich nur über Wasserräder: Rohr B bekommt nur einen Stoß, solange sich der Strom in Rohr A ändert. Ist er konstant, steht Rohr B still. Später stoppt die Pumpe und wird zum geraden Rohr, das Wasser wird langsamer, und Rohr B bekommt einen Stoß in die andere Richtung.</p>',
   '只有变化的电流才能传过去。': 'Nur ein sich ändernder Strom kommt rüber.',
   '水流稳住，另一边就停。': 'Fließt es gleichmäßig, steht die andere Seite.',
   '互感': 'Gegeninduktivität',
@@ -102,8 +103,6 @@ I18N.add({
   '乙管水位差': 'Höhenunterschied B',
   '原边电压': 'U prim.',
   '甲管水位差': 'Höhenunterschied A',
-  '电源开关': 'Netzschalter',
-  '合上': 'Ein',
   '断开': 'Aus',
   '原边电流': 'Primärstrom',
   '副边电流': 'Sekundärstrom',

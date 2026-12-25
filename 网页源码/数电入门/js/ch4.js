@@ -72,15 +72,15 @@
       const lever = mk(0.6, 0.3, 0.4, 0xffd166, -2.6, 0);
       const flow = y0 => Array.from({ length: 7 }, () => { const m = new T.Mesh(new T.SphereGeometry(0.11, 12, 8), new T.MeshBasicMaterial({ color: 0xffd166 })); m.position.y = y0; G.add(m); return m; });
       const up = flow(1.5), dn = flow(-1.5), mid = flow(0);
-      let step = 0, t = 0, v = 0, ph = [0, 0, 0], lv = 0;
-      const run = (balls, i, dt, rate, path) => { ph[i] += dt * rate; balls.forEach((b, k) => { const s = (k / balls.length + ph[i]) % 1; path(b.position, s); b.visible = Math.abs(rate) > 0.04; }); };
+      let step = 0, v = 0, ph = [0, 0, 0], cyc = 0;
+      const run = (balls, i, dt, rate, path) => { ph[i] += dt * rate; balls.forEach((b, k) => { const s = ((k / balls.length + ph[i]) % 1 + 1) % 1; path(b.position, s); b.visible = Math.abs(rate) > 0.04; }); };
       return {
-        step(i) { step = i; t = 0; if (i === 1) v = 0; if (i === 2) v = VDD; },
+        step(i) { step = i; cyc = 0; if (i === 1) v = 0; if (i === 2) v = VDD; },
         update(dt) {
-          t += dt;
-          let vin = step === 0 ? 0 : step === 1 ? 0 : step === 2 ? VDD : step === 3 ? (P.vin != null ? +P.vin : 2.5) : (Math.floor(t * (P.f != null ? +P.f : 0.6)) % 2 ? VDD : 0);
+          cyc += dt * (step === 4 ? (P.f != null ? +P.f : 0.6) : 0);
+          let vin = step === 0 ? 0 : step === 1 ? 0 : step === 2 ? VDD : step === 3 ? (P.vin != null ? +P.vin : 2.5) : (Math.floor(cyc) % 2 ? VDD : 0);
           const r = vtc(vin), prev = v;
-          v += (r.v - v) * Math.min(1, dt * (step === 4 ? 6 : 2.5));
+          v = dt > 0 ? v + (r.v - v) * Math.min(1, dt * (step === 4 ? 6 : 2.5)) : r.v;   /* 暂停时直接给稳态值 */
           const dv = dt > 0 ? (v - prev) / dt : 0;
           const onP = VDD - vin - VT > 0, onN = vin - VT > 0;
           gateP.position.x = onP ? 0.75 : 0; gateN.position.x = onN ? 0.75 : 0;
@@ -98,7 +98,7 @@
           W.label('out', { h: $t`输出 ${v.toFixed(1)} V`, s: $t('出水水位') }, [3.3, 1.55, 0], 'blue');
           const rows = [[$t('输入'), vin.toFixed(1) + ' V'], [$t('输出'), v.toFixed(1) + ' V']];
           if (step === 3) rows.push([$t('直通电流'), r.i.toFixed(2) + ' mA']);
-          if (step === 4) rows.push([$t('翻转次数'), String(Math.floor(t * (P.f != null ? +P.f : 0.6)))]);
+          if (step === 4) rows.push([$t('翻转次数'), String(Math.floor(cyc))]);
           W.hud(M3D.rows(rows));
         },
         skin() { }

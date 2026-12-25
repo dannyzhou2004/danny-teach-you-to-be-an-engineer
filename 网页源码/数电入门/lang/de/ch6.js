@@ -493,4 +493,6 @@ I18N.add({
   '照片糊了：数据在不许变的时间里改了，记下 0 还是 1 说不准。': 'Verwackelt: Die Daten haben sich in der verbotenen Zeit geändert – ob 0 oder 1 gemerkt wird, ist nicht sicher.',
   '照片很清楚：拍到的是新值 1。': 'Das Foto ist scharf: Es zeigt den neuen Wert 1.',
   '照片很清楚：拍到的是旧值 0。': 'Das Foto ist scharf: Es zeigt den alten Wert 0.',
+  '外力写入 A = ${0}': 'Von außen schreiben: A = ${0}',
+  '外面推一把：A = ${0}': 'Stoß von außen: A = ${0}',
 });

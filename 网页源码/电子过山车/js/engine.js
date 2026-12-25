@@ -37,16 +37,19 @@
     ctx.goCam = function (g, dur) { cam.goal = { target: new THREE.Vector3().fromArray(g.target || cam.target.toArray()), r: g.r || cam.r, th: g.th != null ? g.th : cam.th, ph: g.ph != null ? g.ph : cam.ph, k: dur ? 1 / dur : 1 }; cam.user = false; };
     let drag = null;
     const el = renderer.domElement;
-    el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, b: e.button, sh: e.shiftKey }; el.setPointerCapture(e.pointerId); cam.goal = null; cam.user = true; });
+    const end = e => { if (drag && (!e || e.pointerId == null || e.pointerId === drag.id)) drag = null; };
+    el.addEventListener('pointerdown', e => { if (drag || e.button === 1) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, b: e.button, sh: e.shiftKey }; el.setPointerCapture(e.pointerId); cam.goal = null; cam.user = true; });
     el.addEventListener('pointermove', e => {
-      if (!drag || cam.fp) return;
+      if (!drag || cam.fp || e.pointerId !== drag.id) return;
+      if (e.pointerType === 'mouse' && !e.buttons) { drag = null; return; }   // 松开的事件被浏览器的鼠标手势截走了，不要一直粘着
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
       if (drag.b === 2 || drag.sh) {
         const s = cam.r / 600, right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
         cam.target.addScaledVector(right, -dx * s).addScaledVector(up, dy * s);
       } else { cam.th -= dx * 0.005; cam.ph = Math.max(-0.2, Math.min(1.35, cam.ph + dy * 0.005)); }
     });
-    el.addEventListener('pointerup', () => drag = null);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => el.addEventListener(n, end)); addEventListener('blur', end);
+    el.addEventListener('dragstart', e => e.preventDefault());
     el.addEventListener('contextmenu', e => e.preventDefault());
     el.addEventListener('wheel', e => { e.preventDefault(); cam.goal = null; cam.r = Math.max(4, Math.min(60, cam.r * Math.exp(e.deltaY * 0.001))); }, { passive: false });
     ctx.stepCam = function (dt) {

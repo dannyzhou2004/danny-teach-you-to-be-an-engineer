@@ -83,7 +83,8 @@
           let r23 = par(r2, r3);
           if (step === 5) { r1 = P.ri || 1; rl = P.rl || 5; r23 = rl; }
           const i = 12 / (r1 + r23), va = i * r23, i2 = va / r2, i3 = va / r3, merged = step === 1 || step === 3 || step === 5;
-          B.set({ u: 12, a: va, a3: va, uq: 12, o: 0, o3: 0 }, { i1: i / 1.5, i2: (merged ? i : i2) / 1.5, i3: i3 / 1.5, iq: i / 1.5, i0: i / 1.5 });
+          const amp = x => Math.min(4, x / 1.5);   /* 只限小球显示速度，读数不限 */
+          B.set({ u: 12, a: va, a3: va, uq: 12, o: 0, o3: 0 }, { i1: amp(i), i2: amp(merged ? i : i2), i3: amp(i3), iq: amp(i), i0: amp(i) });
           const key = [step, r1, r3, rl].join();
           if (key !== sig) {
             sig = key;

@@ -110,7 +110,10 @@
           paint(); labels(); if (App.reduced) { ({ a, b, du, dv } = goal()); shape(); }
         },
         update(dt) {
-          const g = goal(), move = (x, to) => x < to ? Math.min(to, x + dt * 0.8) : Math.max(to, x - dt * 0.8);
+          const g = goal(), l0 = W.labels.r0;
+          /* 暂停时直接到目标形状；"先猜再看"还没猜时不动，免得提前露答案 */
+          if (dt === 0 && !(l0 && l0.el.closest('.guessing'))) ({ a, b, du, dv } = g);
+          const move = (x, to) => x < to ? Math.min(to, x + dt * 0.8) : Math.max(to, x - dt * 0.8);
           a = move(a, g.a); b = a >= 0.999 || g.b === 0 ? move(b, g.b) : b; du = move(du, g.du); dv = move(dv, g.dv);
           if (paintKey() !== shown) paint();
           shape(); labels();

@@ -76,21 +76,23 @@
       return {
         step(i) { step = i; t = 0; },
         update(dt) {
-          t += Math.min(dt, 0.05);
+          t += dt;
           gs.forEach((g, i) => g.visible = i === step);
           const a = Math.floor(t / 1.1) % 16, r = a >> 2, c = a & 3;
           cells.forEach((m, i) => m.material.color.setHex(i === a ? 0xffd166 : (i >> 2) === r || (i & 3) === c ? 0x6272a8 : 0x3b4466));
           rows.forEach((m, i) => m.material.color.setHex(i === r ? 0xff5a4a : 0x5a6478)); cols.forEach((m, i) => m.material.color.setHex(i === c ? 0x4f7cff : 0x5a6478));
           tag('row', step === 0, $t('字线 ') + r, [-5, 0.6, (r - 1.5) * 1.8], 'cur'); tag('col', step === 0, $t('位线 ') + c, [(c - 1.5) * 1.8, -0.4, 4.8], 'volt');
           tag('q', step === 1, 'Q = 1', [3.8, 0.4, 0], 'cur'); tag('nq', step === 1, 'Q̅ = 0', [-3.8, 0.4, 0], 'dim');
-          const u = step === 2 ? Math.exp(-(t % 2.6) / 3) : 1, h = u * 3.8;
+          const u = step === 2 ? Math.exp(-(t % 2.6) / 6.5) : 1, h = u * 3.8;
           water.scale.y = Math.max(h, 0.05); water.position.y = -2 + h / 2;
           leak.forEach((d, i) => d.position.set(1.7, -1.8 - ((t * 1.5 + i * 0.5) % 1.5), 0));
           tag('lv', step === 2, t % 2.6 < 0.35 && t > 1 ? '刷新：补满' : '漏电中', [0, 2.7, 0], 'volt'); tag('th', step === 2, '判决线', [-2.6, 0, 0], 'cur');
-          const p = step === 3 ? Math.min(1, (t % 6) / 2.2) : 0, held = step === 3 && t % 6 > 3.4;
+          /* 一轮 8 秒：编程 → 断电保持 → 擦除。暂停着切到这一步时停在"断电仍保持" */
+          const fp = dt === 0 && t === 0 ? 4 : t % 8, erase = step === 3 && fp >= 6;
+          const p = step !== 3 ? 0 : erase ? Math.max(0, 1 - (fp - 6) / 1.6) : Math.min(1, fp / 2.2), held = step === 3 && !erase && fp > 3.4;
           els.forEach((e, i) => { const q = Math.min(1, Math.max(0, p * 2 - i / 8)); e.position.set(-1.4 + (i % 4) * 0.93, -2 + 1.38 * q, i < 4 ? -0.7 : 0.7); });
           tag('cg', step === 3, '控制栅', [2.9, 0.65, 0], 'cur'); tag('fg', step === 3, '浮栅', [2.9, -0.6, 0], 'volt'); tag('ox', step === 3, '绝缘层', [-3.1, -0.4, 0], 'dim');
-          tag('pw', step === 3, held ? { h: '断电', s: '电子仍在' } : { h: '编程', s: '电子被推进浮栅' }, [0, 2.2, 0], 'cur');
+          tag('pw', step === 3, erase ? { h: '擦除', s: '高压把电子赶出去' } : held ? { h: '断电', s: '电子仍在' } : { h: '编程', s: '电子被推进浮栅' }, [0, 2.2, 0], 'cur');
           const hi = Math.floor(t / 1.6) % 2;
           chips.forEach((m, i) => m.material.color.setHex(i === hi ? 0x4f7cff : 0x3b4466));
           sel.position.set(hi ? 2.6 : -2.6, 1.1, 0);
