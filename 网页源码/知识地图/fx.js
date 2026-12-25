@@ -22,7 +22,7 @@
     let gnd = null; C.parts.forEach(p => { if (p.k !== 'GND') return; const k = find(p.id + '.1'); if (gnd == null) gnd = k; else if (k !== find(gnd)) up[k] = find(gnd); }); if (gnd) free.add(find(gnd));
     const put = (k, I, s) => { const r = find(k), a = inj[r] = inj[r] || new Float64Array(N); for (let i = 0; i < N; i++) a[i] += s * I[i]; };
     C.parts.forEach(p => {
-      if (p.k === 'J' || p.k === 'GND') return; const I = out.parts[p.id] = one(R.waveI(p.id)); if (p.bad || p.hold) I.fill(0); if (p.k === 'V' || p.k === 'S') I.forEach((v, i) => { I[i] = -v; });      /* 求解器记的是电源往外送的电流 */
+      if (p.k === 'J' || p.k === 'GND') return; if (p.k in Sim.DIG) { Sim.OUTS[p.k].forEach(n => free.add(find(p.id + '.' + n))); return; } const I = out.parts[p.id] = one(R.waveI(p.id)); if (p.bad || p.hold) I.fill(0); if (p.k === 'V' || p.k === 'S') I.forEach((v, i) => { I[i] = -v; });      /* 求解器记的是电源往外送的电流 */
       if (p.k === 'OA') { free.add(find(p.id + '.o')); return; } if (p.k === 'PWR') { put(p.id + '.1', I, 1); return; }
       if (p.k === 'TR') { const q = out.parts[p.id + '~'] = one(R.waveI(p.id + '~')); put(p.id + '.1', q, -1); put(p.id + '.2', q, 1); put(p.id + '.3', I, 1); put(p.id + '.4', I, -1); return; }
       const [a, b] = p.k === 'NMOS' ? ['d', 's'] : p.k === 'NPN' || p.k === 'PNP' ? ['c', 'e'] : ['1', '2']; put(p.id + '.' + a, I, -1); put(p.id + '.' + b, I, 1); if (/NPN|PNP/.test(p.k)) { const B = one(R.waveB(p.id)); put(p.id + '.b', B, -1); put(p.id + '.e', B, 1); }
@@ -80,7 +80,7 @@
       if (cam) { const u = ease(clamp((performance.now() - cam.t) / cam.ms, 0, 1)), v = {}; for (const k of ['x', 'y', 'w', 'h']) v[k] = cam.from[k] + (cam.to[k] - cam.from[k]) * u; b.setView(v); if (u >= 1) cam = null; }
       if (s.ver !== ver) {      /* 电路变了：电流重算，光点的位置接着用，不跳 */
         ver = s.ver; flow = Flow(s.C, s.R); const sig = s.C.parts.map(p => p.id + p.v + p.on).join() + s.C.wires.length; if (sig !== draw.sig) { draw.sig = sig; tp = 0; } const old = {}; lines.forEach(l => { old[l.key] = l.u; });
-        lines = s.C.wires.map((w, i) => ({ key: w[0] + w[1], pts: s.paths[i], I: flow.wires[i] })).concat(s.C.parts.filter(p => p.k !== 'J' && p.k !== 'GND' && p.k !== 'PWR' && p.k !== 'OA' && p.k !== 'TR').map(p => { const [a, c] = p.k === 'NMOS' ? ['d', 's'] : /NPN|PNP/.test(p.k) ? ['c', 'e'] : ['1', '2']; return { key: p.id, pts: [pin(p, a), pin(p, c)], I: flow.parts[p.id], body: 1 }; })).filter(l => l.I && l.pts);
+        lines = s.C.wires.map((w, i) => ({ key: w[0] + w[1], pts: s.paths[i], I: flow.wires[i] })).concat(s.C.parts.filter(p => p.k !== 'J' && p.k !== 'GND' && p.k !== 'PWR' && p.k !== 'OA' && p.k !== 'TR' && !(p.k in Sim.DIG)).map(p => { const [a, c] = p.k === 'NMOS' ? ['d', 's'] : /NPN|PNP/.test(p.k) ? ['c', 'e'] : ['1', '2']; return { key: p.id, pts: [pin(p, a), pin(p, c)], I: flow.parts[p.id], body: 1 }; })).filter(l => l.I && l.pts);
         lines.forEach(l => { l.len = 0; for (let i = 1; i < l.pts.length; i++) l.len += Math.hypot(l.pts[i].x - l.pts[i - 1].x, l.pts[i].y - l.pts[i - 1].y); l.u = old[l.key] || 0; l.big = l.I.reduce((m, q) => Math.max(m, Math.abs(q)), 0); });
       }
       x.setTransform(dp, 0, 0, dp, 0, 0); x.clearRect(0, 0, W, H);

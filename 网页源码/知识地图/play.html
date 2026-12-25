@@ -101,6 +101,12 @@ html:not([lang^=zh]) .b-pal button{width:auto;min-width:70px;padding-left:6px;pa
 .b-val [type=range]{grid-column:1/-1;width:100%;accent-color:var(--blue)}
 .b-v dl{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:6px 0}
 .b-v dt{color:var(--mut)}.b-v dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.bench svg .dg{fill:var(--s);text-anchor:middle;dominant-baseline:central;font-weight:700}.bench svg .dg.no{fill:#93a9c4}
+.bench svg .knob{fill:#31404f}.bench svg .knob.v1{fill:#ffb347}
+.bench svg .seg line{stroke:#22324a;stroke-width:5;stroke-linecap:round}.bench svg .seg line.v1{stroke:#ffb347}
+.bench svg .cell{fill:#16243b;stroke:#3a4d69;stroke-width:1.5}.bench svg .cell.v1{fill:#6b4a16}.bench svg .cell.now{stroke:#fff;stroke-width:2.5;stroke-dasharray:5 4}.bench svg .div{stroke:#3a4d69;stroke-width:1.5}.bench svg .loop{fill:none;stroke-width:2.6}
+.b-gates button{min-width:5.2em}.b-gates [aria-pressed=true],.b-cells [aria-pressed=true]{background:#6b4a16;border-color:var(--lamp)}
+.b-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.b-cells button{border:1.5px solid var(--line);background:var(--card);border-radius:8px;min-height:40px;font-weight:700}
 .b-act{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .b-scopew{position:relative;margin-top:12px}
 .b-head{position:absolute;top:0;height:150px;width:2px;background:rgba(255,232,150,.8)}

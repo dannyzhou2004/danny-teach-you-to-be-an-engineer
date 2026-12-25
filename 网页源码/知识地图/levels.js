@@ -7,12 +7,14 @@
      star1, star2 { t 要求, ok(结果, 电路) → true / false, why(结果, 电路) → 还差什么 },
      star3 { ask(set) 题目, put [要填的元件], sets [{ set, good: [一组正确答案] }], ok }
      boss 街区大关（id 用街区字母加 X，城里另起一栋楼）, 元件的 tie：成对的变压器一起改, S 的 ph 相位 / sq 方波,
+     数字关：flick 能拨的开关, gates { 门: [能换成哪几种] }, map 能点格子的卡诺图, tip 平时的提示（写了就不放探头）, variants 里 cut: [脚] = 这些脚上的线松了,
+       demo2 二星还要做的动作, star3 { bits: { t, n, eg }, hold 锁住的元件, apply(电路, 那串 0/1, set) 填进去, sets: [{ set, good: '0110' }] },
      lamp 修好时发光的元件, rough(结果, 电路) 声音刺不刺耳, tight 灯挨得近：光晕收小、亮暗拉开,
      intro 开场镜头 [{ at, t }], guide({ c, sel, wire, n }) → [指着哪, 一句话]：只指看哪里、点哪里，不说答案；n 每 1.6 秒加一
      hints [三条，最后一条可以带 go：教程的链接], demo(第几个) → [[一句话, 动作, …参数]], win 学到的一句话
    } */
 (function () {
-  const near = (x, want, tol) => Math.abs(x / want - 1) <= tol, fmt = Sim.fmt, A = I18N.link('../电子过山车/index.html'), C1 = I18N.link('../电路入门/index.html');
+  const near = (x, want, tol) => Math.abs(x / want - 1) <= tol, fmt = Sim.fmt, A = I18N.link('../电子过山车/index.html'), C1 = I18N.link('../电路入门/index.html'), D = I18N.link('../数电入门/index.html');
   const gain = r => { const i = r.stat(r.wave('S1.1')), o = r.stat(r.wave('U1.o')); return { k: o.amp / i.amp, thd: o.thd, pp: o.pp }; };
   const ripple = r => r.stat(r.waveU('LS1')).pp;
   /* 听筒拿到了最大功率的几成。r0 = R1 ∥ R2，是从听筒往回看到的电阻；负载 = r0 时是 1。电阻值从电流和电压反推，不用看电路 */
@@ -58,6 +60,20 @@
   const fix = (r, c, max) => { const L = [], mid = r.v('Q1.c') / r.v('CF.1'); if (c.parts.some(p => p.bad)) L.push($t('电源里还有一个坏元件')); else if (dip(r) > max) L.push($t`电源的起伏有 ${fmt(dip(r), 'V')}`); if (mid < 0.4 || mid > 0.7) L.push($t`前级的集电极停在 ${fmt(r.v('Q1.c'), 'V')}，太偏了`); if (sing(r) < 0.8) L.push($t`喇叭上的声音只有 ${fmt(sing(r), 'V')}，要到 0.8 V`); return L; };
   /* 大关：还有哪几处没修好 */
   const todo = (r, c, tol, want) => { const L = [], vn = c.parts.find(p => p.id === 'EL3').vn, z = lighter(c, 'EL1'); if (!(near(eff(r, 'EL1'), 230, 0.08) && z.ok && near(eff(z, 'EL1'), 230, 0.08))) L.push($t('零线没接好')); if (!near(eff(r, 'EL3'), vn, tol)) L.push($t`应急灯有 ${fmt(eff(r, 'EL3'), 'V')}，要 ${vn} V`); if (pf(r) < want) L.push($t`电缆里有 ${fmt(line(r), 'A')}，干活只要 ${fmt(r.p('M1') / eff(r, 'M1'), 'A')}`); return L; };
+  /* 数字电路：把开关的每一种拨法都算一遍（开关现在停在哪里不算数）。返回 [{ on: [0, 1, …], n: 当成二进制数, r }]，第一个开关是高位 */
+  let tk = '', tv; const table = (c, ids) => {
+    const d = JSON.parse(JSON.stringify(c)), K = ids.map(id => d.parts.find(p => p.id === id)); K.forEach(p => { p.on = 0; }); const key = ids.join() + JSON.stringify([d.parts, d.wires]); if (key === tk) return tv; tk = key;
+    return tv = Array.from({ length: 1 << ids.length }, (_, n) => { const on = ids.map((_, i) => n >> (ids.length - 1 - i) & 1); K.forEach((p, i) => { p.on = on[i]; }); const r = Sim.run(d); return { on, n, r, bit: k => r.ok ? r.bit(k) : 0, v: k => r.ok ? r.v(k) : 0 }; });
+  };
+  const show4 = q => ['d3', 'd2', 'd1', 'd0'].reduce((s, n) => 2 * s + q.bit('DS1.' + n), 0), show3 = q => ['d2', 'd1', 'd0'].reduce((s, n) => 2 * s + q.bit('DS1.' + n), 0);
+  const flat = (c, ids, w) => { ids.forEach((id, i) => { c.parts.find(p => p.id === id).on = +w[i]; }); return c; }, bin = (n, k) => n.toString(2).padStart(k, '0'), LIFT = ['K8', 'K4', 'K2', 'K1'], HANDS = ['K1', 'K2'], WET = ['K1', 'K2', 'K3'], ADD = ['A2', 'A1', 'B2', 'B1'];
+  /* 现在这一种拨法不对就先说它，不然说第一个不对的：说的和眼前看到的是同一件事 */
+  const first = (T, c, ids, wrong) => { const now = ids.map(id => c.parts.find(p => p.id === id).on ? 1 : 0).join(''); return T.find(q => q.on.join('') === now && wrong(q)) || T.find(wrong); };
+  /* 现在的水位对应哪一格：手指着它 */
+  const spot = c => { const on = WET.map(id => c.parts.find(p => p.id === id).on ? 1 : 0), i = Sim.cell(...on), p = c.parts.find(p => p.id === 'KM1'); return { x: p.x - 2.3 + ((i & 3) + 0.5) * 1.75, y: p.y - 1.3 + ((i >> 2) + 0.5) * 1.9 }; };
+  const REAL = [0, 4, 6, 7], pump = q => q.bit('KM1.o') === (q.on[1] ? 0 : 1);      /* 水位只可能从下往上湿 */
+  const score = q => (2 * q.on[0] + q.on[1]) + (2 * q.on[2] + q.on[3]), GATES = ['AND', 'OR', 'NAND', 'NOR', 'XOR', 'XNOR'];
+  const gateName = $t.in ? g => $t({ AND: '与门', OR: '或门', NAND: '与非门', NOR: '或非门', XOR: '异或门', XNOR: '同或门' }[g]) : g => g;
   const LEVELS = I18N.deep([
     {
       id: 'c1', t: '第一盏路灯',
@@ -925,18 +941,158 @@
       hints: ['一处一处来，先修电源。电源一鼓一鼓的，后面的读数都不准。点开元件看电流，断了的那个一点电流都没有。', '前级的集电极要停在电源的一半上下，上下才都有地方晃。R2 选 10 kΩ 左右。C3 的空脚接到第二只三极管的发射极，那里推得动喇叭。', { t: '教程里讲直流电源的那一章。前级看第 5 章，推喇叭那一级看第 6 章。', go: A + '#ch15' }],
       demo: v => [v ? [$t('D2 断了，换上新的。'), 'swap', 'D2'] : [$t('滤波电容断了，换上新的。'), 'swap', 'CF'], [$t('R2 选 10 kΩ，前级的集电极就停在中间了。'), 'val', 'R2', 10000], [$t('把去喇叭的线接回第二只三极管的下面。'), 'wire', 'C3.1', 'J12.1']],
       win: '电源供得平，前级站得稳，后级推得动。一台小音响就是这三样连起来的，整条街都听得见了。'
+    },
+    {
+      id: 'd1', t: '报错楼层的电梯',
+      story: '电梯用四根线报楼层，四根线各代表 8、4、2、1，通电的加起来就是楼层。现在有两根线头松了：电梯停在 9 楼，牌子上却是 0。',
+      size: [25, 20], edit: [], flick: ['K8', 'K4', 'K2', 'K1'], tip: '点开关，它就拨过去；点一个线头再点另一个，就接上了。', lamp: 'DS1',
+      intro: [{ at: 'DS1', t: '电梯停在 9 楼，牌子上却是 0。' }, { at: 'K8', t: '四根线各代表 8、4、2、1。有两根线头松了。' }],
+      guide: ({ c, wire, n }) => { const L = [['K8', 'd3'], ['K4', 'd2'], ['K2', 'd1'], ['K1', 'd0']].filter(([k, d]) => loose(c, k + '.o') || loose(c, 'DS1.' + d)); return !L.length ? ['K1', $t('拨开关，看牌子')] : wire ? ['DS1.' + L[n % L.length][1], $t('接到牌子左边松着的脚。看清数字')] : [L[0][0] + '.o', $t('点这个松开的线头')]; },
+      base: {
+        parts: [{ id: 'K8', k: 'IN', x: 5, y: 4, on: 1, name: '8' }, { id: 'K4', k: 'IN', x: 5, y: 8, name: '4' }, { id: 'K2', k: 'IN', x: 5, y: 12, name: '2' }, { id: 'K1', k: 'IN', x: 5, y: 16, on: 1, name: '1' }, { id: 'DS1', k: 'DSP', x: 18, y: 10, name: '楼层牌', lock: 1 }],
+        wires: [['K8.o', 'DS1.d3', 1], ['K4.o', 'DS1.d2', 1], ['K2.o', 'DS1.d1', 1], ['K1.o', 'DS1.d0', 1]]
+      },
+      variants: [{ set: {}, cut: ['K8.o', 'K1.o'] }, { set: { K8: { on: 0 }, K4: { on: 1 }, K2: { on: 1 }, K1: { on: 0 } }, cut: ['K4.o', 'K2.o'] }],
+      star1: { t: '接好线，每一层都报对', ok: (r, c) => table(c, LIFT).every(q => show4(q) === q.n), why: (r, c) => { const q = first(table(c, LIFT), c, LIFT, q => show4(q) !== q.n); return $t`电梯在 ${q.n} 楼时，牌子上是 ${show4(q)}。`; } },
+      star2: { t: '拨开关，让牌子显示 13', ok: r => show4(r) === 13, why: r => $t`现在是 ${show4(r)}。用 8、4、2、1 凑出 13。` },
+      demo2: v => (v ? ['K8', 'K2', 'K1'] : ['K4']).map(k => ['', 'flick', k]),
+      star3: {
+        t: '先写出四根线，再通电',
+        ask: s => $t`电梯要去 ${s.n} 楼。8、4、2、1 四根线，通电写 1，不通电写 0，该怎么写？`, bits: { t: '8 4 2 1', n: 4, eg: '0011' }, hold: LIFT, clear: c => flat(c, LIFT, '0000'), apply: (c, w) => flat(c, LIFT, w),
+        sets: [6, 11, 14, 7, 10].map(n => ({ set: { n }, good: bin(n, 4) })), ok: (r, c, s) => show4(r) === s.n, why: (r, c, s) => $t`通电以后牌子上是 ${show4(r)}，要的是 ${s.n}。从大的开始：够减 8 就写 1，剩下的再看 4，一路往下。`
+      },
+      hints: ['看牌子左边的四个脚，旁边写着 8、4、2、1。每个脚要接到写着同一个数字的开关。', '一根线通电，就把它代表的数加上去。9 = 8 + 1，所以 9 楼要“8”和“1”两根线都通。', { t: '教程里讲二进制的那一章，看完关掉那一页就能接着修。', go: D + '#ch1' }],
+      demo: v => v ? [[$t('“4”的线头接到牌子上的 4。'), 'wire', 'K4.o', 'DS1.d2'], [$t('“2”的线头接到牌子上的 2。4 + 2 = 6 楼。'), 'wire', 'K2.o', 'DS1.d1']] : [[$t('“8”的线头接到牌子上的 8。'), 'wire', 'K8.o', 'DS1.d3'], [$t('“1”的线头接到牌子上的 1。8 + 1 = 9 楼。'), 'wire', 'K1.o', 'DS1.d0']],
+      win: '每根线只有通和不通，也就是 1 和 0。给每根线定一个分量，四根线就能表示 0 到 15。'
+    },
+    {
+      id: 'd2', t: '一只手也能开的冲床',
+      story: '冲床要两只手都按住才许动，这样手就不会伸到下面去。现在只按一只手它也动，因为里面的门装错了。',
+      size: [33, 22], edit: [], flick: ['K1', 'K2'], gates: { U1: GATES, U2: GATES }, tip: '点开关，它就拨过去；点中间的门，可以换一种。', lamp: 'EL1',
+      intro: [{ at: 'EL1', t: '只按一只手，冲床就动了，太危险。' }, { at: 'U1', t: '两只手的信号都进了这个门。是它装错了。' }],
+      guide: ({ c, sel, n }) => sel === 'U1' ? ['.b-gates', $t('换一种，再拨开关试试')] : n % 6 < 3 ? ['U1', $t('点这个门')] : ['K2', $t('拨一下，看冲床')],
+      base: {
+        parts: [{ id: 'K1', k: 'IN', x: 5, y: 5, on: 1, name: '左手' }, { id: 'K2', k: 'IN', x: 5, y: 13, name: '右手' }, { id: 'J1', k: 'J', x: 9, y: 5 }, { id: 'J2', k: 'J', x: 12, y: 13 }, { id: 'U1', k: 'GT', x: 18, y: 6, g: 'OR' }, { id: 'U2', k: 'GT', x: 18, y: 14, g: 'OR' },
+          { id: 'EL1', k: 'BULB', x: 25, y: 8, r: 1, v: 1000, vn: 4.8, name: '冲床', lock: 1 }, { id: 'G1', k: 'GND', x: 25, y: 10 }, { id: 'EL2', k: 'BULB', x: 25, y: 16, r: 1, v: 1000, vn: 4.8, name: '提醒灯', lock: 1 }, { id: 'G2', k: 'GND', x: 25, y: 18 }],
+        wires: [['K1.o', 'J1.1', 1], ['J1.1', 'U1.a', 1], ['J1.1', 'U2.b', 1], ['K2.o', 'J2.1', 1], ['J2.1', 'U1.b', 1], ['J2.1', 'U2.a', 1], ['U1.o', 'EL1.1', 1], ['EL1.2', 'G1.1', 1], ['U2.o', 'EL2.1', 1], ['EL2.2', 'G2.1', 1]]
+      },
+      variants: [{ set: {} }, { set: { U1: { g: 'XOR' }, U2: { g: 'NAND' } } }],
+      star1: {
+        t: '两只手都按下，冲床才动', ok: (r, c) => table(c, HANDS).every(q => q.bit('EL1.1') === (q.on[0] & q.on[1])),
+        why: (r, c) => { const q = first(table(c, HANDS), c, HANDS, q => q.bit('EL1.1') !== (q.on[0] & q.on[1])), n = q.on[0] + q.on[1]; return n === 2 ? $t('两只手都按下了，冲床却不动。') : n ? $t`只按${q.on[0] ? $t('左手') : $t('右手')}，冲床就动了。` : $t('一只手都没按，冲床自己就动了。'); }
+      },
+      star2: {
+        t: '再让提醒灯只在“只按了一只手”的时候亮', ok: (r, c) => table(c, HANDS).every(q => q.bit('EL1.1') === (q.on[0] & q.on[1]) && q.bit('EL2.1') === (q.on[0] ^ q.on[1])),
+        why: (r, c) => { const q = first(table(c, HANDS), c, HANDS, q => q.bit('EL2.1') !== (q.on[0] ^ q.on[1])); if (!q) return $t('提醒灯对了，冲床又不对了。上面的门要保持“两只手都按下才动”。'); const n = q.on[0] + q.on[1]; return n === 1 ? $t`只按${q.on[0] ? $t('左手') : $t('右手')}，提醒灯没亮。` : n ? $t('两只手都按下了，提醒灯还亮着。') : $t('一只手都没按，提醒灯就亮了。'); }
+      },
+      demo2: [['', 'gate', 'U2', 'XOR']],
+      star3: {
+        t: '先写出结果，再换上新的门',
+        ask: s => $t`把冲床的门换成${gateName(s.g)}。两只手依次是 00、01、10、11（0 松开，1 按下），冲床动写 1，不动写 0，该怎么写？`, bits: { t: '00 01 10 11', n: 4, eg: '0111' }, hold: ['K1', 'K2', 'U1', 'U2'], clear: c => flat(c, HANDS, '00'), apply: (c, w, s) => { c.parts.find(p => p.id === 'U1').g = s.g; },
+        sets: [['NAND', '1110'], ['NOR', '1000'], ['XNOR', '1001'], ['XOR', '0110']].map(([g, good]) => ({ set: { g }, good })), ok: (r, c, s, w) => table(c, HANDS).map(q => q.bit('EL1.1')).join('') === w,
+        why: (r, c, s, w) => { const q = table(c, HANDS).find(q => q.bit('EL1.1') !== +w[q.n]); return $t`两只手是 ${q.on.join('')} 的时候，${gateName(s.g)}给的是 ${q.bit('EL1.1')}，你写的是 ${w[q.n]}。`; }
+      },
+      hints: ['上面的门只管冲床。门上写着 ≥1，意思是有一个 1 就够了，所以一只手也能开。', '要“两个都是 1”才给 1 的，是与门，门上写着 &。提醒灯要的是“两个不一样”，那是异或门，写着 =1。', { t: '教程里讲逻辑门的那一章，看完关掉那一页就能接着修。', go: D + '#ch2' }],
+      demo: () => [[$t('点一下上面的门。'), 'sel', 'U1'], [$t('换成与门：两个输入都是 1，才给 1。'), 'gate', 'U1', 'AND']],
+      win: '与门要两个都是 1，或门有一个 1 就行，异或门要两个不一样。装哪种门，机器就守哪条规矩。'
+    },
+    {
+      id: 'd3', t: '空了也不抽水的水塔',
+      story: '水塔里有低、中、高三只探头，泡在水里就给 1。水没到中间，水泵就该抽水。现在水塔全空了，水泵却停着：规则表里有一格填错了。',
+      size: [28, 18], edit: [], flick: ['K1', 'K2', 'K3'], map: ['KM1'], tip: '点探头，水就到那里；点图上的格子，0 和 1 就对调。', lamp: 'EL1',
+      intro: [{ at: 'EL1', t: '水塔全空了，水泵却停着。' }, { at: 'KM1', t: '规则都写在这张图里，每一格管一种水位。有一格填错了。' }],
+      guide: ({ c, n }) => n % 6 < 3 ? [spot(c), $t('虚线框是现在的水位对应的那一格')] : ['K1', $t('拨一下')],
+      base: {
+        parts: [{ id: 'K1', k: 'IN', x: 3, y: 4, name: '低' }, { id: 'K2', k: 'IN', x: 3, y: 9, name: '中' }, { id: 'K3', k: 'IN', x: 3, y: 14, name: '高' }, { id: 'KM1', k: 'KM', x: 14, y: 9, m: '00001000', dc: [1, 2, 3, 5], names: ['低', '中', '高'], name: '规则表' },
+          { id: 'EL1', k: 'BULB', x: 23, y: 11, r: 1, v: 1000, vn: 4.8, name: '水泵', lock: 1 }, { id: 'G1', k: 'GND', x: 23, y: 13 }],
+        wires: [['K1.o', 'KM1.a', 1], ['K2.o', 'KM1.b', 1], ['K3.o', 'KM1.c', 1], ['KM1.o', 'EL1.1', 1], ['EL1.2', 'G1.1', 1]]
+      },
+      variants: [{ set: {} }, { set: { KM1: { m: '10000000' }, K1: { on: 1 } } }],
+      star1: {
+        t: '水没到中间就抽，到了就停', ok: (r, c) => table(c, WET).every(q => !REAL.includes(q.n) || pump(q)),
+        why: (r, c) => { const q = first(table(c, WET), c, WET, q => REAL.includes(q.n) && !pump(q)), at = [$t('水塔全空'), $t('水刚到低的探头'), $t('水到了中间'), $t('水到了最高')][q.on[0] + q.on[1] + q.on[2]]; return q.on[1] ? $t`${at}，水泵还在抽。` : $t`${at}，水泵却没有抽。`; }
+      },
+      star2: {
+        t: '把圈画到最大：只看一只探头就够', ok: (r, c) => { const q = Sim.loops(c.parts.find(p => p.id === 'KM1').m); return table(c, WET).every(z => !REAL.includes(z.n) || pump(z)) && q.n === 1 && q.lits === 1; },
+        why: (r, c) => { if (!table(c, WET).every(z => !REAL.includes(z.n) || pump(z))) return $t('没打 × 的四格是真的水位，规则不能改坏。'); const q = Sim.loops(c.parts.find(p => p.id === 'KM1').m); return q.n > 1 ? $t`现在要画 ${q.n} 个圈。挨着的 1 才能圈到一起。` : $t`这个圈要看 ${q.lits} 只探头。打 × 的格子不可能出现，填 0 填 1 都行，可以借来把圈画大。`; }
+      },
+      demo2: [['', 'cell', 'KM1', 1], ['', 'cell', 'KM1', 5]],
+      star3: {
+        t: '先写出八个格子，再通电',
+        ask: s => $t`换一条规则：${s.rule}，水泵才转。八个格子该怎么填？先写上面一排，再写下面一排，从左到右。`, bits: { t: '八个格子', n: 8, eg: '00010001' }, hold: ['K1', 'K2', 'K3', 'KM1'], clear: c => { const p = c.parts.find(p => p.id === 'KM1'); p.m = '00000000'; p.dc = []; flat(c, WET, '000'); }, apply: (c, w) => { c.parts.find(p => p.id === 'KM1').m = w; },
+        sets: [{ set: { rule: '三只探头里至少有两只是 1' }, good: '00100111' }, { set: { rule: '三只探头里正好有一只是 1' }, good: '01011000' }, { set: { rule: '“中”和“高”都是 1' }, good: '00100010' }, { set: { rule: '“低”是 1，“高”是 0' }, good: '00001001' }],
+        ok: (r, c, s, w) => { const g = LEVELS.find(l => l.id === 'd3').star3.sets.find(q => q.set.rule === s.rule).good; return table(c, WET).every(q => q.bit('KM1.o') === +g[Sim.cell(...q.on)]); },
+        why: (r, c, s, w) => { const g = LEVELS.find(l => l.id === 'd3').star3.sets.find(q => q.set.rule === s.rule).good, k = [...g].filter((x, i) => x !== w[i]).length; return $t`有 ${k} 个格子不对。一格一格代进去看。小心：上面的列是 00、01、11、10，11 排在 10 前面。`; }
+      },
+      hints: ['拨一拨三只探头，虚线框会搬家。它停在哪一格，现在就照哪一格办事。', '打 × 的格子不可能出现：低的没湿，中间的不会先湿。真的水位只有四种，先把这四格填对。', { t: '教程里讲卡诺图的那一章，看完关掉那一页就能接着修。', go: D + '#ch3' }],
+      demo: v => v ? [[$t('水刚到低的探头，还没到中间，也该抽水。把这一格改成 1。'), 'cell', 'KM1', 4]] : [[$t('水塔全空，是左上角这一格。把它改成 1。'), 'cell', 'KM1', 0]],
+      win: '挨着的格子只差一个条件，圈在一起，那个条件就不用看了。圈越大，要看的东西越少，电路也越省。'
+    },
+    {
+      id: 'd4', t: '一直响的仓库警报',
+      story: '前门、后门各有一只门磁，门一开就把长线拉到 0 V，警报就响。现在门都关着，警报也一直响：电缆受潮漏电，把线上的电压拖低了。',
+      size: [37, 21], edit: ['R1'], flick: ['K1', 'K2'], tip: '点开关，门就打开或关上；点黄色的元件改数值。', lamp: 'U1',
+      intro: [{ at: 'EL1', t: '门都关着，警报却一直响。' }, { at: 'RX', t: '电缆受潮，在这里漏电，线上的电压被拖低了。' }, { at: 'R1', t: '把线拉到 5 V 的，只有这一只电阻。' }],
+      guide: ({ sel }) => sel === 'R1' ? ['.b-info [type=range]', $t('左右拖，看警报灯')] : ['R1', $t('点这只电阻')],
+      base: {
+        parts: [{ id: 'VCC1', k: 'PWR', x: 9, y: 3, v: 5, name: '电源', lock: 1 }, { id: 'R1', k: 'R', x: 9, y: 5, r: 1, v: 1e6 }, { id: 'J1', k: 'J', x: 9, y: 8 }, { id: 'J2', k: 'J', x: 18, y: 8 }, { id: 'J3', k: 'J', x: 22, y: 8 },
+          { id: 'K1', k: 'IN', x: 3, y: 12, name: '前门' }, { id: 'M1', k: 'NMOS', x: 8, y: 12, v: 2, kk: 2e-3, name: '门磁 1', lock: 1 }, { id: 'G1', k: 'GND', x: 9, y: 15 }, { id: 'K2', k: 'IN', x: 13, y: 16, name: '后门' }, { id: 'M2', k: 'NMOS', x: 17, y: 12, v: 2, kk: 2e-3, name: '门磁 2', lock: 1 }, { id: 'G2', k: 'GND', x: 18, y: 15 },
+          { id: 'RX', k: 'R', x: 22, y: 12, r: 1, v: 220000, name: '漏电', lock: 1 }, { id: 'G3', k: 'GND', x: 22, y: 15 }, { id: 'U1', k: 'INV', x: 26, y: 8, lock: 1 }, { id: 'EL1', k: 'BULB', x: 31, y: 11, r: 1, v: 1000, vn: 4.8, name: '警报', lock: 1 }, { id: 'G4', k: 'GND', x: 31, y: 15 }],
+        wires: [['VCC1.1', 'R1.1', 1], ['R1.2', 'J1.1', 1], ['J1.1', 'J2.1', 1], ['J2.1', 'J3.1', 1], ['J3.1', 'U1.a', 1], ['J3.1', 'RX.1', 1], ['RX.2', 'G3.1', 1], ['K1.o', 'M1.g', 1], ['K2.o', 'M2.g', 1], ['M1.d', 'J1.1', 1], ['M1.s', 'G1.1', 1], ['M2.d', 'J2.1', 1], ['M2.s', 'G2.1', 1], ['U1.o', 'EL1.1', 1], ['EL1.2', 'G4.1', 1]]
+      },
+      variants: [{ set: {} }, { set: { R1: 680000, RX: 100000 } }],
+      star1: {
+        t: '门都关着不响，有门开着就响', ok: (r, c) => { const V = table(c, HANDS).map(q => q.v('J3.1')); return V[0] >= 3.5 && V.slice(1).every(x => x <= 1.5); },
+        why: (r, c) => { const V = table(c, HANDS).map(q => q.v('J3.1')); return V[0] < 3.5 ? $t`门都关着，线上只有 ${fmt(V[0], 'V')}，不到 3.5 V，门电路不肯认作 1。` : $t`门开着，线上还有 ${fmt(Math.max(V[1], V[2]), 'V')}，没有压到 1.5 V 以下，门电路不肯认作 0。`; }
+      },
+      star2: {
+        t: '留足余量：高的不低于 4.9 V，低的不高于 0.4 V', ok: (r, c) => { const V = table(c, HANDS).map(q => q.v('J3.1')); return V[0] >= 4.9 && V.slice(1).every(x => x <= 0.4); },
+        why: (r, c) => { const V = table(c, HANDS).map(q => q.v('J3.1')); return V[0] < 4.9 ? $t`门都关着时是 ${fmt(V[0], 'V')}，还差一点。` : $t`门开着时是 ${fmt(Math.max(V[1], V[2]), 'V')}，太高了。电阻太小，门磁拉不动。`; }
+      },
+      star3: {
+        t: '先算电阻，再通电',
+        ask: s => $t`换了一批门磁，门开着时，每只要流过 ${s.mA} mA，这时线上约 0.4 V。电源是 5 V，R1 该选多大？`, put: ['R1'],
+        sets: [{ set: { mA: 4, K1: { on: 1 } }, good: [1150] }, { set: { mA: 2, K1: { on: 1 } }, good: [2300] }, { set: { mA: 3, K1: { on: 1 } }, good: [1530] }, { set: { mA: 1, K1: { on: 1 } }, good: [4600] }],
+        ok: (r, c, s) => near(r.i('R1'), s.mA / 1000, 0.12), why: r => $t`通电以后是 ${fmt(r.i('R1'), 'A')}。电阻两端的电压是 5 V 减去 0.4 V，再除以电流。`
+      },
+      hints: ['门磁只会把线拉低，不会把线推高。门都关着的时候，全靠 R1 把线拉到 5 V。', 'R1 和漏电的地方在分 5 V。R1 是 1 MΩ，漏电那边是 220 kΩ，线上只分到不到 1 V。R1 小很多才行，但也别小到门磁拉不动。', { t: '教程里讲门电路电压的那一章，看完关掉那一页就能接着修。', go: D + '#ch4' }],
+      demo: v => [[$t('点一下电阻 R1。'), 'sel', 'R1'], [$t('把它调到 2 kΩ：拉得动漏电的线，门磁也压得住它。'), 'val', 'R1', v ? 1500 : 2000]],
+      win: '0 和 1 在线上是真的电压。高的要够高，低的要够低，中间那一段门电路是不认的。'
+    },
+    {
+      id: 'd5', t: '1 加 1 得 0 的计分牌',
+      story: '计分牌把甲队和乙队的分加起来。低位的加法器满了 2，要往高位进一。现在进位的线松了，1 加 1 就成了 0。',
+      size: [33, 23], edit: [], flick: ['A2', 'A1', 'B2', 'B1'], tip: '点开关，它就拨过去；点一个线头再点另一个，就接上了。', lamp: 'DS1',
+      intro: [{ at: 'DS1', t: '甲队 1 分，乙队 1 分，牌子上却是 0。' }, { at: 'FA1', t: '低位在这里相加。满了 2，就该往上进一。' }, { at: 'FA1.co', t: '可是进位的线松了。' }],
+      guide: ({ c, wire }) => loose(c, 'FA2.ci') ? wire ? ['FA2.ci', $t('接到上面那只加法器的下面')] : ['FA1.co', $t('点这个松开的线头')] : loose(c, 'FA2.s') ? wire ? ['DS1.d1', $t('接到牌子上的 2')] : ['FA2.s', $t('这里还松着一根')] : null,
+      base: {
+        parts: [{ id: 'A2', k: 'IN', x: 4, y: 4, name: '甲 2' }, { id: 'B2', k: 'IN', x: 4, y: 8, name: '乙 2' }, { id: 'A1', k: 'IN', x: 4, y: 14, on: 1, name: '甲 1' }, { id: 'B1', k: 'IN', x: 4, y: 18, on: 1, name: '乙 1' }, { id: 'FA2', k: 'FA', x: 14, y: 6, name: '高位', lock: 1 }, { id: 'FA1', k: 'FA', x: 14, y: 16, name: '低位', lock: 1 }, { id: 'G1', k: 'GND', x: 14, y: 20 }, { id: 'DS1', k: 'DS3', x: 28, y: 9, name: '总分', lock: 1 }],
+        wires: [['A2.o', 'FA2.a', 1], ['B2.o', 'FA2.b', 1], ['A1.o', 'FA1.a', 1], ['B1.o', 'FA1.b', 1], ['FA1.ci', 'G1.1', 1], ['FA1.co', 'FA2.ci', 1], ['FA1.s', 'DS1.d0', 1], ['FA2.s', 'DS1.d1', 1], ['FA2.co', 'DS1.d2', 1]]
+      },
+      variants: [{ set: {}, cut: ['FA1.co', 'FA2.co'] }, { set: {}, cut: ['FA1.co', 'FA2.s', 'FA2.co'] }],
+      star1: { t: '总分不超过 3 的，都要加对', ok: (r, c) => table(c, ADD).every(q => score(q) > 3 || show3(q) === score(q)), why: (r, c) => { const q = first(table(c, ADD), c, ADD, q => score(q) <= 3 && show3(q) !== score(q)); return $t`甲队 ${2 * q.on[0] + q.on[1]} 分，乙队 ${2 * q.on[2] + q.on[3]} 分，牌子上是 ${show3(q)}。`; } },
+      star2: { t: '再往上也要对：3 加 3 得 6', ok: (r, c) => table(c, ADD).every(q => show3(q) === score(q)), why: (r, c) => { const q = first(table(c, ADD), c, ADD, q => show3(q) !== score(q)); return $t`甲队 ${2 * q.on[0] + q.on[1]} 分，乙队 ${2 * q.on[2] + q.on[3]} 分，牌子上是 ${show3(q)}。`; } },
+      demo2: [['', 'wire', 'FA2.co', 'DS1.d2']],
+      star3: {
+        t: '先写出三根线，再通电',
+        ask: s => $t`甲队 ${s.a} 分，乙队 ${s.b} 分。总分牌的 4、2、1 三根线上，该是什么？`, bits: { t: '4 2 1', n: 3, eg: '010' }, hold: ADD, clear: c => { flat(c, ADD, '0000'); if (!c.wires.some(w => w.includes('FA2.co'))) c.wires.push(['FA2.co', 'DS1.d2']); }, apply: (c, w, s) => flat(c, ADD, bin(s.a, 2) + bin(s.b, 2)),
+        sets: [[3, 1], [2, 3], [3, 3], [1, 2]].map(([a, b]) => ({ set: { a, b }, good: bin(a + b, 3) })), ok: (r, c, s, w) => bin(show3(r), 3) === w, why: r => $t`牌子上是 ${show3(r)}，三根线是 ${bin(show3(r), 3)}。从低位加起，满 2 写 0，往前进一。`
+      },
+      hints: ['看加法器上下两头的 CO 和 CI。CO 是“往前进的一”，CI 是“后面进来的一”。', '低位满了 2，自己写 0，从 CO 送出一个 1，交给高位的 CI。这根线松了，那个 1 就丢了。', { t: '教程里讲加法器的那一章，看完关掉那一页就能接着修。', go: D + '#ch5' }],
+      demo: v => [[$t('低位的 CO 接到高位的 CI：满 2 就进一。'), 'wire', 'FA1.co', 'FA2.ci'], ...(v ? [[$t('高位的和接到牌子上的 2。'), 'wire', 'FA2.s', 'DS1.d1']] : [])],
+      win: '二进制满 2 进一。一位一只加法器，进位一只接一只往前传，多大的数都能加。'
     }
   ]);
   /* 开局的电路：第 v 个版本 */
-  function start(L, v) { const c = JSON.parse(JSON.stringify(L.base)), q = L.variants[v % L.variants.length]; put(c, q.set); if (q.bad) c.parts.find(p => p.id === q.bad).bad = 1; return c; }
+  function start(L, v) { const c = JSON.parse(JSON.stringify(L.base)), q = L.variants[v % L.variants.length]; put(c, q.set); if (q.cut) c.wires = c.wires.filter(w => !q.cut.includes(w[0]) && !q.cut.includes(w[1])); if (q.bad) c.parts.find(p => p.id === q.bad).bad = 1; return c; }
   const put = (c, set) => { for (const id in set) { if (id === 'rev') { set.rev.forEach(q => { c.parts.find(x => x.id === q).rev = 1; }); continue; } const p = c.parts.find(x => x.id === id); if (p) typeof set[id] === 'object' ? Object.assign(p, set[id]) : p.v = set[id]; if (p && p.tie) c.parts.find(x => x.id === p.tie).v = p.v; } return c; };
   /* 修好的电路：把演示的动作直接做一遍 */
-  function solved(L, v) { const c = start(L, v); L.demo(v).forEach(([, a, x, y]) => { if (a === 'val') put(c, { [x]: y }); if (a === 'wire') c.wires.push([x, y]); if (a === 'swap') delete c.parts.find(p => p.id === x).bad; if (a === 'turn') delete c.parts.find(p => p.id === x).rev; }); return c; }
+  function solved(L, v, two) { const c = start(L, v), P = id => c.parts.find(p => p.id === id); [...L.demo(v), ...(two && L.demo2 ? [].concat(typeof L.demo2 === 'function' ? L.demo2(v) : L.demo2) : [])].forEach(([, a, x, y]) => { if (a === 'gate') P(x).g = y; if (a === 'flick') P(x).on = P(x).on ? 0 : 1; if (a === 'cell') P(x).m = [...P(x).m].map((q, i) => i === y ? 1 - q : q).join(''); if (a === 'val') put(c, { [x]: y }); if (a === 'wire') c.wires.push([x, y]); if (a === 'swap') delete c.parts.find(p => p.id === x).bad; if (a === 'turn') delete c.parts.find(p => p.id === x).rev; }); return c; }
   /* 歪路：多接的线把本来分开的两点连成一点，元件就被绕过去了。返回该说的话，没有就返回空。
      只比开局就接着线的脚：松着的线头接到哪里，是玩家要解的题 */
   function detour(L, c) {
     const has = p => p.id in ids, ids = {}; L.base.parts.forEach(p => { ids[p.id] = 1; });
-    const pins = [...new Set(L.base.wires.flatMap(w => [w[0], w[1]]))], want = Sim.nets(solved(L, 0)).of, now = Sim.nets(c).of, first = {}, seen = {};
+    const cut = new Set(L.variants.flatMap(q => q.cut || [])), pins = [...new Set(L.base.wires.filter(w => !cut.has(w[0]) && !cut.has(w[1])).flatMap(w => [w[0], w[1]]))], want = Sim.nets(solved(L, 0)).of, now = Sim.nets(c).of, first = {}, seen = {};
     let hit = false; pins.forEach(k => { const n = now[k]; if (n == null) return; if (!(n in first)) first[n] = want[k]; else if (first[n] !== want[k]) { hit = true; seen[n] = 1; } }); if (!hit) return '';
     const p = c.parts.filter(has).find(q => q.k !== 'J' && q.k !== 'GND' && now[q.id + '.1'] in seen && now[q.id + '.1'] === now[q.id + '.2'] && want[q.id + '.1'] !== want[q.id + '.2']);
     return p ? $t`你接的线绕过了“${p.name || p.id}”。它得留在电路里，点“撤销”拿掉这根线。` : $t('你接的线让电抄了近路，该经过的元件没经过。点“撤销”拿掉它。');
