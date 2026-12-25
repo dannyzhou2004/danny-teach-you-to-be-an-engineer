@@ -41,13 +41,16 @@ var Course = (function () {
   }
 
   /* ---------- 一章的页面 ---------- */
-  function openBox(o) {
-    return `<div class="openq"><div class="ok">${$t('先想一个问题')}</div><h3>${HS(o.q)}</h3>${o.more ? P(o.more) : ''}${o.o ? `<div class="po">${o.o.map((t, j) => `<button type="button" data-j="${j}" aria-pressed="false">${T(t)}</button>`).join('')}</div>` : ''}<p class="cap">${$t(o.o ? '先凭直觉选一个，记住它。学完这一章，再到章末对答案。' : '先自己想一想。学完这一章，再到章末对答案。')}</p>${o.can ? `<div class="can"><b>${$t('学完这一章，你能回答：')}</b><ol>${o.can.map(x => `<li>${HS(x)}</li>`).join('')}</ol></div>` : ''}</div>`;
+  function openBox(o) {      /* 按钮只给有对错的题；没写正确答案（a）的，选项只列出来，不能点 */
+    const pick = o.o && o.a != null;
+    return `<div class="openq"><div class="ok">${$t('先想一个问题')}</div><h3>${HS(o.q)}</h3>${o.more ? P(o.more) : ''}${o.o && !pick ? `<ul>${o.o.map(t => `<li>${T(t)}</li>`).join('')}</ul>` : ''}${pick ? `<div class="po">${o.o.map((t, j) => `<button type="button" data-j="${j}" aria-pressed="false">${T(t)}</button>`).join('')}</div>` : ''}<p class="cap"><span>${$t(pick ? '先凭直觉选一个，点了马上告诉你对不对。' : '先自己想一想。')}</span>${$t('章末会回答这个问题。')}</p>${pick ? `<div class="pw" role="status" hidden><p><b></b></p><details><summary>${$t('现在就看为什么')}</summary>${P(o.ans)}</details></div>` : ''}${o.can ? `<div class="can"><b>${$t('学完这一章，你能回答：')}</b><ol>${o.can.map(x => `<li>${HS(x)}</li>`).join('')}</ol></div>` : ''}</div>`;
   }
   function backBox(o) { return `<div class="openq back"><div class="ok">${$t('回到开头的问题')}</div><h3>${HS(o.q)}</h3><p class="mine" hidden></p>${P(o.ans)}</div>`; }
   function wireOpen(sec, o) {
     const a = sec.querySelector('.openq:not(.back)'), b = sec.querySelector('.openq.back'); if (!a || !b || !o.o) return;
-    a.addEventListener('click', e => { const x = e.target.closest('.po button'); if (!x) return; const j = +x.dataset.j; a.querySelectorAll('.po button').forEach((y, i) => y.setAttribute('aria-pressed', i === j)); const m = b.querySelector('.mine'); m.hidden = false; m.innerHTML = `<b>${$t('你开头选的：')}</b>${T(o.o[j])}` + (o.a == null ? '' : ' ' + (j === o.a ? '✓' : '✗ ' + $t('更准确的是：') + T(o.o[o.a]))); });
+    a.addEventListener('click', e => { const x = e.target.closest('.po button'); if (!x) return; const j = +x.dataset.j; const all = a.querySelectorAll('.po button'), w = a.querySelector('.pw'); all.forEach((y, i) => { y.setAttribute('aria-pressed', i === j); y.removeAttribute('data-r'); });
+      if (w) { x.dataset.r = j === o.a ? 'ok' : 'no'; if (j !== o.a) all[o.a].dataset.r = 'hint'; w.hidden = false; w.querySelector('b').textContent = $t(j === o.a ? '对。' : '不对。') + (j === o.a ? '' : $t('绿框的那个才对。')); a.querySelector('.cap span').hidden = true; }
+      const m = b.querySelector('.mine'); m.hidden = false; m.innerHTML = `<b>${$t('你开头选的：')}</b>${T(o.o[j])}` + (o.a == null ? '' : ' ' + (j === o.a ? '✓' : '✗ ' + $t('更准确的是：') + T(o.o[o.a]))); });
   }
   function build(c, sec) {
     const w = document.createElement('div'); w.className = 'wrap'; sec.appendChild(w); const add = h => { if (!h) return null; const e = typeof h === 'string' ? D(h) : h; if (e) w.appendChild(e); return e; };

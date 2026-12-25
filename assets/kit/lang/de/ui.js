@@ -9,7 +9,7 @@ I18N.add({
   '第 ${0} 章': 'Kapitel ${0}', '学它有什么用：': 'Wozu das gut ist: ', '为什么需要它：': 'Wozu brauchst du das: ', '它能做什么：': 'Was kann es: ', '用在哪：': 'Wo wird es eingesetzt: ', '日常：': 'Alltag: ', '工厂／现场：': 'Fabrik / Praxis: ',
   '先猜再看：': 'Erst raten, dann sehen: ', '试一试：先猜结果，再动手，最后点开对答案': 'Probier es aus: Erst raten, dann selbst machen, am Ende die Lösung aufklappen', '应该看到什么': 'Was du sehen solltest',
   '例题：': 'Beispiel: ', '看解答': 'Lösung ansehen', '进阶': 'Fortgeschritten', '基础': 'Grundlagen', '比喻：': 'Bild: ', '比喻': 'Analogie',
-  '先想一个问题': 'Denk zuerst über diese Frage nach', '先凭直觉选一个，记住它。学完这一章，再到章末对答案。': 'Wähle nach Gefühl und merk dir deine Wahl. Am Ende des Kapitels vergleichst du.', '先自己想一想。学完这一章，再到章末对答案。': 'Überleg erst selbst. Die Antwort steht am Ende des Kapitels.',
+  '先想一个问题': 'Denk zuerst über diese Frage nach', '先凭直觉选一个，点了马上告诉你对不对。': 'Wähle nach Gefühl. Du siehst sofort, ob es stimmt. ', '现在就看为什么': 'Jetzt gleich sehen, warum', '绿框的那个才对。': 'Richtig ist die Antwort im grünen Rahmen.', '先自己想一想。': 'Überleg erst selbst. ', '章末会回答这个问题。': 'Die Antwort auf diese Frage steht am Ende des Kapitels.',
   '学完这一章，你能回答：': 'Nach diesem Kapitel kannst du beantworten:', '回到开头的问题': 'Zurück zur Frage vom Anfang', '你开头选的：': 'Deine erste Wahl: ', '更准确的是：': 'Genauer ist: ',
   '直觉': 'Anschauung', '关键公式': 'Schlüsselformeln', '打个比方': 'Ein Bild dafür', '推导要点': 'Herleitung auf den Punkt gebracht',
   '实验台任务：照着做一遍': 'Aufgaben am Experimentierfeld: Mach es einmal selbst nach', '重点': 'Schwerpunkt', '每个任务先自己预测会发生什么，再动手，最后点开对答案。': 'Sag bei jeder Aufgabe erst voraus, was passiert. Dann probier es aus und klapp zum Schluss die Lösung auf.',

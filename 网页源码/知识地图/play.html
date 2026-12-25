@@ -81,6 +81,7 @@ html:not([lang^=zh]) .b-pal button{width:auto;min-width:70px;padding-left:6px;pa
 .bench .b-board .pin{fill:#e6edf4}
 .bench .b-board .pin.open{fill:#101b2e;stroke:#ff9d5c;stroke-width:2.4}
 .bench .b-board .pin.on{fill:#7fc4ff}
+.bench svg .SW .shut,.bench svg .SW.on1 .open{display:none}.bench svg .SW.on1 .shut{display:inline}.bench svg .MOT .in{font-weight:800;font-size:18px}
 .b-board .ghost{stroke:#7fc4ff!important;stroke-dasharray:6 6}
 .bench .b-board .pr path{stroke:#ffd36b}.bench .b-board .pr circle{fill:#ffd36b!important;stroke:none!important}
 .bench .b-board .pr.B path{stroke:#5fd0ff}.bench .b-board .pr.B circle{fill:#5fd0ff!important}
@@ -122,7 +123,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fx-hand .finger{position:absolute;left:-14px;top:2px;transform-origin:16px 4px;animation:poke 1.6s ease-in-out infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 @keyframes poke{0%,100%{transform:translate(7px,16px)}45%,60%{transform:translate(0,0) scale(.94)}}
 .fx-hand b{position:absolute;left:46px;top:26px;width:max-content;max-width:230px;padding:7px 14px;border-radius:10px;background:var(--lamp);color:#1b1405;font-size:17px;line-height:1.4}
-.fx-hand.over b{top:-60px;left:-20px}
+.fx-hand.over b{top:auto;bottom:var(--up,28px);left:-20px;max-width:min(340px,calc(100vw - 16px))}
 .fx-hand.left b{left:auto;right:30px}
 .fx-hand.doing .ring{opacity:0;animation:none}.fx-hand.doing .finger{animation:none}
 .fx-hand.doing.tap .ring{animation:ring .5s ease-out}.fx-hand.doing.tap .finger{animation:press .35s}

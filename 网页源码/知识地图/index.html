@@ -99,6 +99,9 @@ html:not([lang^=zh]) #hero h2{font-size:clamp(28px,3.1vw,46px)}
 @media(max-height:820px),(max-width:1250px){html:not([lang^=zh]) .doors{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html:not([lang^=zh]) .door{grid-template-columns:minmax(0,1fr);padding:8px 12px}html:not([lang^=zh]) .door b{font-size:17px}html:not([lang^=zh]) .door span{display:none}html:not([lang^=zh]) #hero p{font-size:17px;line-height:1.5;margin-bottom:14px}html:not([lang^=zh]) #hero .rest{font-size:15px;margin-top:8px;margin-bottom:0}}
 @media(max-height:740px) and (min-width:921px){#hero{bottom:20px}#hero .more{margin-top:10px}#hero .rest{margin-top:8px;padding-top:8px}}
 @media(min-width:921px) and (max-width:1120px){html:not([lang^=zh]) .top{gap:8px}html:not([lang^=zh]) .top h1{font-size:17px}html:not([lang^=zh]) .layers button{padding:8px 8px;font-size:14.5px}html:not([lang^=zh]) #names .zone{white-space:normal;width:max-content;max-width:22vw;text-align:center}html:not([lang^=zh]) .zone b{font-size:16px;line-height:1.2;display:block}.home:not(.browse) #names .stop{font-size:12.5px;gap:5px}}
+@media(min-width:921px) and (max-width:1500px){.top{gap:8px 10px}.top .find{flex:1 1 120px;max-width:300px}}
+@media(min-width:921px) and (max-width:1250px){html:not([lang^=zh]) .top{gap:8px;padding-left:16px;padding-right:16px}html:not([lang^=zh]) .top h1{font-size:17px}html:not([lang^=zh]) .layers button,html:not([lang^=zh]) .top .lab{padding:8px;font-size:14.5px}}
+@media(min-width:921px) and (max-width:1020px){html:not([lang^=zh]) .top{gap:6px}html:not([lang^=zh]) .layers{gap:0}html:not([lang^=zh]) .layers button,html:not([lang^=zh]) .top .lab{padding:8px 6px;font-size:13.5px}}
 .door:hover,.door.hot,.door:focus-visible{background:var(--line);border-color:var(--k);transform:translateX(5px)}
 #hero .more{margin:18px 0 0}
 #hero .rest{display:flex;flex-wrap:wrap;gap:4px 20px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:15.5px}.rest a{color:var(--mut);text-underline-offset:4px}.rest a:hover{color:var(--ink)}
@@ -136,6 +139,17 @@ button.start{border:0;text-align:left}
 .pick button{border:1.5px solid var(--line);background:none;border-radius:9px;padding:6px 13px;font-weight:600}
 .pick button:hover{border-color:var(--mut)}
 .pick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0b1424}
+/* 存档 */
+#save{position:fixed;inset:0;z-index:30;display:flex;justify-content:center;align-items:flex-start;padding:7vh 14px 14px;overflow:auto;background:rgba(5,9,18,.7)}
+#save .sb{position:relative;width:min(640px,100%);padding:22px 26px;border:1.5px solid var(--line);border-radius:16px;background:#131f36}
+#save h2{margin:0 90px 6px 0;font-size:27px}#save h3{margin:22px 0 6px;font-size:18px}#save p{margin:0 0 10px}#save .m{color:var(--mut);font-size:15px;margin:14px 0 0}
+#save .x{position:absolute;right:18px;top:18px;padding:5px 14px;border:1.5px solid var(--mut);border-radius:9px;background:none;font-weight:700}
+#save .r{display:flex;flex-wrap:wrap;gap:4px}#save .go{margin-right:4px}#save .fl{position:relative;overflow:hidden;cursor:pointer}#save .fl input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}#save .fl:focus-within{outline:3px solid var(--lamp)}
+#save textarea{display:block;width:100%;box-sizing:border-box;height:70px;margin:4px 0 8px;padding:9px 12px;border:1.5px solid var(--mut);border-radius:9px;background:#0b1424;color:var(--ink);font:14px/1.45 ui-monospace,Consolas,monospace;resize:vertical;word-break:break-all}
+#save .out{padding:11px 14px;border-radius:10px;background:#0b1424}#save .out:empty{display:none}#save .out p:last-child{margin:0}#save .bad{color:#ffb39c}
+/* 手机上外文名字长：工坊和存档挪到第二行 */
+@media (max-width:600px){html:not([lang^=zh]) .top h1{flex:1 0 auto}html:not([lang^=zh]) .top .lab{order:4}html:not([lang^=zh]) .top .layers{width:auto;flex:1 1 45%;min-width:0}html:not([lang^=zh]) .top .find{order:5}}
+@media (max-width:600px){#save{padding:8px}#save .sb{padding:18px 16px}}
 .x-btn{border:0;background:none;padding:0;color:var(--lamp);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .key{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:15px}
 .key svg{vertical-align:middle;margin-right:6px}
@@ -169,6 +183,7 @@ button.start{border:0;text-align:left}
   <h1>全城来电</h1>
   <div class="layers" role="group" aria-label="看什么"></div>
   <a class="lab" href="play.html#lab">工坊</a>
+  <button type="button" class="lab" data-save>存档</button>
   <nav class="langsw" data-langs aria-label="语言"></nav>
   <div class="find">
     <input type="search" id="q" placeholder="搜一个词，比如 IGBT" aria-label="用一个你知道的词找到它在哪一章" autocomplete="off">
@@ -185,5 +200,6 @@ button.start{border:0;text-align:left}
 <script src="levels.js"></script>
 <script src="city.js"></script>
 <script src="map.js"></script>
+<script src="save.js"></script>
 </body>
 </html>

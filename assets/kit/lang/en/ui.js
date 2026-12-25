@@ -9,7 +9,7 @@ I18N.add({
   '第 ${0} 章': 'Chapter ${0}', '学它有什么用：': 'What it is good for: ', '为什么需要它：': 'Why we need it: ', '它能做什么：': 'What it can do: ', '用在哪：': 'Where it is used: ', '日常：': 'Everyday: ', '工厂／现场：': 'Factory / on site: ',
   '先猜再看：': 'Guess first: ', '试一试：先猜结果，再动手，最后点开对答案': 'Try it: guess the result first, then do it, and finally open the answer', '应该看到什么': 'What you should see',
   '例题：': 'Worked example: ', '看解答': 'Show solution', '进阶': 'Advanced', '基础': 'Basics', '比喻：': 'Analogy: ', '比喻': 'Analogy',
-  '先想一个问题': 'Think about this first', '先凭直觉选一个，记住它。学完这一章，再到章末对答案。': 'Pick one by gut feeling and remember it. Check it at the end of the chapter.', '先自己想一想。学完这一章，再到章末对答案。': 'Think it over first. The answer is at the end of the chapter.',
+  '先想一个问题': 'Think about this first', '先凭直觉选一个，点了马上告诉你对不对。': 'Pick one by gut feeling. You’ll see right away whether it’s correct. ', '现在就看为什么': 'See why now', '绿框的那个才对。': 'The one in the green frame is correct.', '先自己想一想。': 'Think it over first. ', '章末会回答这个问题。': 'The end of the chapter answers this question.',
   '学完这一章，你能回答：': 'After this chapter you can answer:', '回到开头的问题': 'Back to the opening question', '你开头选的：': 'Your first choice: ', '更准确的是：': 'More accurate: ',
   '直觉': 'Intuition', '关键公式': 'Key equations', '打个比方': 'An analogy', '推导要点': 'Key points of the derivation',
   '实验台任务：照着做一遍': 'Lab tasks: try them yourself', '重点': 'Key', '每个任务先自己预测会发生什么，再动手，最后点开对答案。': 'For each task, predict what will happen, then do it, and finally open the answer.',

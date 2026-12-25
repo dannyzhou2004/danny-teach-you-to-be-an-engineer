@@ -291,6 +291,10 @@ footer p{max-width:80ch;opacity:.85}
 .openq h3{font-size:20px;line-height:1.35;margin-bottom:6px}.openq .ok{font-size:13px;font-weight:700;color:var(--acc);letter-spacing:.02em}
 .openq .po{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.openq .po button{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;text-align:left;font-size:15px}
 .openq .po button:hover{border-color:var(--ink)}.openq .po button[aria-pressed=true]{border-color:var(--ink);background:var(--panel);font-weight:700}
+/* 开头的问题：点了马上标对错。颜色和“先猜再看”一样，再加 ✓ ✗，不只靠颜色 */
+.openq .po button[data-r=ok]{border-color:#2f9e44;background:rgba(47,158,68,.18)}.openq .po button[data-r=no]{border-color:var(--red)}.openq .po button[data-r=hint]{border-color:#2f9e44}
+.openq .po button[data-r=ok]::before,.openq .po button[data-r=hint]::before{content:"✓ ";color:#2f9e44;font-weight:700}.openq .po button[data-r=no]::before{content:"✗ ";color:var(--red);font-weight:700}
+.openq .pw{margin:10px 0 0}.openq .pw summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--blue);font-weight:700}.openq .pw p{margin:0}
 .openq .can{margin:10px 0 0;font-size:15px;color:var(--mut)}.openq .can ol{margin:.2em 0;padding-left:1.4em}
 .openq.back{margin-top:36px;border-left-color:var(--blue)}.openq.back .ok{color:var(--blue)}
 /* ---------- 公式里的上划线（逻辑非）、上下标 ---------- */

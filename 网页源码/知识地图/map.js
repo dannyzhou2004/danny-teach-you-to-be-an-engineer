@@ -10,6 +10,9 @@ District.ready.then(function () {
   /* ---------- 数据 ---------- */
   const N = {}, ORDER = [];
   for (const k in M.nodes) M.nodes[k].forEach(([n, nav, t, s, plain]) => { const id = k + n; N[id] = { id, k, n, nav, t, s, plain, pre: [], next: [] }; ORDER.push(id); });
+  /* 街区大关：不属于哪一章，自己占一栋楼 */
+  (window.LEVELS || []).filter(l => l.boss && M.courses[l.id[0]]).forEach(l => { N[l.id] = { id: l.id, k: l.id[0], n: '★', nav: $t('大关'), t: l.t, s: '', plain: l.story, pre: [], next: [], boss: 1 }; ORDER.push(l.id); });
+  const chapNo = x => x.boss ? $t('大关') : $t`第 ${x.n} 章`, stopsOf = k => ORDER.filter(id => N[id].k === k);
   const LINKS = [...M.NEED.map(l => [...l, true]), ...M.HELP.map(l => [...l, false])].map(([a, b, why, need], i) => ({ i, a, b, why, need }));
   LINKS.forEach(l => { N[l.b].pre.push(l); N[l.a].next.push(l); });
   const url = x => I18N.link(ROOT + encodeURIComponent(M.courses[x.k].dir) + '/index.html#ch' + x.n);
@@ -33,7 +36,7 @@ District.ready.then(function () {
   const next = k => GAMES.find(l => N[l.id].k === k && !won()[l.id]), broken = k => GAMES.filter(l => N[l.id].k === k && !won()[l.id]).length, chaps = k => $t`${M.nodes[k].length} 章`, size = k => chaps(k) + (broken(k) ? ' · ' + $t`${broken(k)} 处坏了` : '');
   for (const k in M.courses) { const b = zone[k] = document.createElement('button'); b.type = 'button'; b.className = 'zone k-' + k; b.dataset.h = '2/' + k; b.innerHTML = `<b>${esc(M.courses[k].name)}</b><small>${chaps(k)}</small>`; names.append(b); }
   ORDER.forEach(id => { const b = stop[id] = document.createElement('button'), g = GAMES.find(l => l.id === id); b.type = 'button'; b.className = 'stop k-' + N[id].k + (g ? ' game' : ''); b.dataset.id = id; b.innerHTML = g ? `<i>${N[id].n}</i><span class="g">${esc(g.t)}</span><span class="c">${esc(N[id].nav)}</span><em></em>` : `<i>${N[id].n}</i><span>${esc(N[id].nav)}</span>`; names.append(b); });
-  const city = City.mount($('city'), { courses: M.courses, nodes: M.nodes, games: GAMES.map(l => l.id), color: COLOR, hover: k => point(k), pick: (id, k) => { if (id && near()) go('2/' + id); else if (k && k !== sole) go('2/' + k); } });
+  const city = City.mount($('city'), { courses: M.courses, nodes: Object.fromEntries(Object.keys(M.nodes).map(k => [k, stopsOf(k).map(id => [id.slice(1)])])), games: GAMES.map(l => l.id), color: COLOR, hover: k => point(k), pick: (id, k) => { if (id && near()) go('2/' + id); else if (k && k !== sole) go('2/' + k); } });
   /* 只看一个街区时 sole 是它的编号。放大到两栋楼之间放得下一个名字，章节名就出现 */
   let showing = new Set(), sole = null; const near = () => !!sole || city.gap > (phone() ? 60 : 110);
   function point(k) { if (!document.body.classList.contains('home') || read()[0] === 'lit') return; city.mark(k ? { on: M.nodes[k].map(([n]) => k + n) } : null); document.querySelectorAll('[data-zone]').forEach(b => b.classList.toggle('hot', b.dataset.zone === k)); for (const j in zone) zone[j].classList.toggle('hot', j === k); }
@@ -42,7 +45,7 @@ District.ready.then(function () {
   city.tick = () => {
     const w = $('city').clientWidth, h = $('city').clientHeight, used = [], close = near(), gap = city.gap; let mid = null, far = 1e9;
     document.body.classList.toggle('browse', close && document.body.classList.contains('home') && read()[0] !== 'lit');
-    names.classList.toggle('near', close); names.classList.toggle('slim', close && gap < (I18N.lang === 'zh' ? 165 : 240)); names.classList.toggle('tight', close && gap < 125); names.style.setProperty('--w', Math.floor(Math.max(56, gap - 5)) + 'px');
+    names.classList.toggle('near', close); names.classList.toggle('slim', close && gap < (I18N.lang === 'zh' ? 165 : 300)); names.classList.toggle('tight', close && gap < 125); names.style.setProperty('--w', Math.floor(Math.max(56, gap - 5)) + 'px');
     /* 重要的先摆；会压住别人的就先不显示。只看一个街区时，它的名字一个都不藏 */
     ORDER.map(id => [id, showing.has(id) ? 1 : stop[id].classList.contains('game') ? 2 : 3]).sort((a, b) => a[1] - b[1]).forEach(([id, lv]) => {
       const b = stop[id], p = city.at(id, close ? Math.min(city.place[id].h, 3.4) : null); let on = p.ok && p.x > -40 && p.x < w + 40 && p.y > (close ? 86 : 0) && p.y < h + 20 && (sole ? N[id].k === sole : (lv < 2 || lv === 2 && hung.has(id)) && !(phone() && lv === 2) || close);
@@ -79,7 +82,7 @@ District.ready.then(function () {
   const row = (id, text) => `<li><button type="button" class="row k-${N[id].k}" data-id="${id}"><span class="n">${N[id].n}</span><b>${esc(N[id].t)}</b><small>${esc(text)}</small></button></li>`;
   const linkRow = l => `<li><button type="button" class="row link" data-id="${l.b}" data-hot="${l.i}"><b><em class="k-${N[l.a].k}">${esc(N[l.a].nav)}</em> → <em class="k-${N[l.b].k}">${esc(N[l.b].nav)}</em></b><small>${esc(l.why)}</small></button></li>`;
   const list = items => `<ul class="list">${items.join('')}</ul>`;
-  const where = x => `<p class="where k-${x.k}">${esc(M.courses[x.k].name)} · ${$t`第 ${x.n} 章`}</p>`;
+  const where = x => `<p class="where k-${x.k}">${esc(M.courses[x.k].name)} · ${chapNo(x)}</p>`;
   const cross = LINKS.filter(l => N[l.a].k !== N[l.b].k);
   const dash = d => `<svg width="30" height="8" aria-hidden="true"><path d="M0 4h30" stroke="currentColor" stroke-width="2.2"${d ? ' stroke-dasharray="6 5"' : ''}/></svg>`;
   const legend = `<p class="key"><span>${dash(0)}${$t('先学它')}</span><span>${dash(1)}${$t('卡住时再补')}</span></p>`;
@@ -92,6 +95,7 @@ District.ready.then(function () {
       + (x.next.length ? `<h3>${$t('学完能用在')}</h3>${list(x.next.map(l => row(l.b, l.why)))}` : '');
   }
   function chapter(x) {
+    if (x.boss) { side.innerHTML = `${where(x)}<h2>${esc(x.t)}</h2><p>${esc(x.plain)}</p><a class="go" href="${PLAY(x.id)}">${won()[x.id] ? $t`再玩一次：${esc(x.t)}` : $t`去修：${esc(x.t)}`}</a><button type="button" class="go alt" data-h="2/${x.k}">${$t('看整个街区')}</button>`; return paint({ on: [x.id], dim: true }); }
     const need = x.pre.filter(l => l.need).map(l => N[l.a].nav);
     side.innerHTML = `${where(x)}<h2>${esc(x.t)}</h2><p>${esc(x.plain)}</p><p class="m">${esc(x.s)}</p>
       <p>${need.length ? $t`先要懂：${esc(need.join($t('、')))}。都会了就直接进去。` : $t('不需要先修，可以直接开始。')}</p>
@@ -115,7 +119,7 @@ District.ready.then(function () {
       if (!sole) { side.innerHTML = `<h2>${$t('想学哪一门？')}</h2><p>${$t('选一门，城里只留下它的街区。知道要找什么，就在上面搜。')}</p><ul class="list">${Object.keys(M.courses).map(j => `<li><button type="button" class="row link k-${j}" data-h="2/${j}"><b class="kc">${esc(M.courses[j].name)}</b><small>${esc(M.courses[j].q)} ${size(j)}</small></button></li>`).join('')}</ul>`; paint({}); return city.fly({ free: room(true) }); }
       const k = sole, first = N[k + M.nodes[k][0][0]], G = GAMES.filter(l => N[l.id].k === k);
       side.innerHTML = `${doors(k)}<h2 class="k-${k} kc">${esc(M.courses[k].name)}</h2><p>${esc(M.courses[k].q)}</p><a class="go" href="${esc(url(first))}">${$t('从第一章开始')}</a>${G.length ? `<h3>${$t('这里坏了的地方')}</h3>${list(G.map(gameRow))}` : ''}<h3>${$t`全部 ${M.nodes[k].length} 章`}</h3>${list(M.nodes[k].map(([n, , , t]) => row(k + n, t)))}`;
-      paint({ near: M.nodes[k].map(([n]) => k + n), dim: true });
+      paint({ near: stopsOf(k), dim: true });
     },
     3(a) {
       const x = N[a];
@@ -151,7 +155,7 @@ District.ready.then(function () {
   const tabs = document.querySelector('.layers');
   tabs.innerHTML = LAYERS.map((t, i) => `<button type="button" data-tab="${i + 1}">${t}</button>`).join('');
   function render() {
-    let [l, a, b] = read(); if (!V[l]) { b = null; if (l !== 'lit') a = null; l = '1'; } else if (l === '1') a = null;
+    let [l, a, b] = read(); if (!V[l] || l === 'save') { b = null; if (l !== 'lit') a = null; l = '1'; } else if (l === '1') a = null;
     sole = l === '2' ? (N[a] ? N[a].k : M.courses[a] ? a : null) : null; city.only(sole);
     document.body.classList.toggle('home', l === '1'); document.body.classList.toggle('one', !!sole); clearTimeout(V.t1); clearTimeout(V.t2); lamps();
     [...tabs.children].forEach(t => t.setAttribute('aria-pressed', t.dataset.tab === l));
@@ -164,9 +168,10 @@ District.ready.then(function () {
     const b = e.target.closest('button'); if (!b) return;
     const [l, a] = read(), d = b.dataset;
     if (d.h) return go(d.h);
-    if (d.tab) return go(d.tab === '1' || l === '1' || !N[a] ? d.tab : d.tab + '/' + a);      /* 换层时留着选中的那一章 */
+    if (d.tab) return go(d.tab === '1' || l === '1' || !N[a] || N[a].boss ? d.tab : d.tab + '/' + a);      /* 换层时留着选中的那一章 */
     if (!d.id) return;
     if (GAMES.some(g => g.id === d.id) && names.contains(b) && !near() && l !== '3' && l !== '4') { location.href = PLAY(d.id); return; }      /* 坏了的地方，一点就进去修 */
+    if (N[d.id].boss) return go('2/' + d.id);
     if (hits.contains(b)) { q.value = ''; hide(); go('2/' + d.id); }
     else if (l === '3' || (l === '4' && b.classList.contains('stop'))) go(l + '/' + d.id);   /* 第四层点地图是换终点，点右边清单是看这一章 */
     else go('2/' + d.id);
@@ -190,7 +195,7 @@ District.ready.then(function () {
   function search() {
     if (!q.value.trim()) return hide();
     const top = find(q.value);
-    hits.innerHTML = top.length ? top.map(([id, w], i) => `<li><button type="button" data-id="${id}" class="${i ? '' : 'on'}"><b>${esc(w)}</b><small>${esc(M.courses[N[id].k].name)} · ${$t`第 ${N[id].n} 章`} · ${esc(N[id].t)}</small></button></li>`).join('') : `<li><p>${$t('地图上没有这个词。换个短一点的，或者从“我想做成…”里选目标。')}</p></li>`;
+    hits.innerHTML = top.length ? top.map(([id, w], i) => `<li><button type="button" data-id="${id}" class="${i ? '' : 'on'}"><b>${esc(w)}</b><small>${esc(M.courses[N[id].k].name)} · ${chapNo(N[id])} · ${esc(N[id].t)}</small></button></li>`).join('') : `<li><p>${$t('地图上没有这个词。换个短一点的，或者从“我想做成…”里选目标。')}</p></li>`;
     hits.hidden = false;
   }
   q.addEventListener('input', search); q.addEventListener('focus', search);
