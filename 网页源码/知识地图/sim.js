@@ -163,7 +163,7 @@
   /* 元件的脚（格子坐标，没旋转时）：[x, y, 朝外的方向 x, y] */
   const TWO = { 1: [-2, 0, -1, 0], 2: [2, 0, 1, 0] };
   const GEO = {
-    R: TWO, C: TWO, D: TWO, LED: TWO, ZD: TWO, V: TWO, S: TWO, SPK: TWO, A: TWO,
+    R: TWO, C: TWO, D: TWO, LED: TWO, ZD: TWO, V: TWO, S: TWO, SPK: TWO, A: TWO, BULB: TWO,
     GND: { 1: [0, 0, 0, -1] }, PWR: { 1: [0, 0, 0, 1] }, J: { 1: [0, 0, 0, 0] },
     NPN: { b: [-2, 0, -1, 0], c: [1, -2, 0, -1], e: [1, 2, 0, 1] }, PNP: { b: [-2, 0, -1, 0], e: [1, -2, 0, -1], c: [1, 2, 0, 1] },
     NMOS: { g: [-2, 0, -1, 0], d: [1, -2, 0, -1], s: [1, 2, 0, 1] },
@@ -209,15 +209,15 @@
     c.parts.forEach(p => {
       const N = n => of[p.id + '.' + n], e = { id: p.id }, two = (o) => net.add(Object.assign(e, { a: N(1), b: N(2) }, o));
       if (!/^(V|S|PWR|GND|J)$/.test(p.k) && Object.keys(GEO[p.k]).every(n => W.count[N(n)] < 2 && N(n) !== 'gnd')) return;      /* 一只脚都没接的，读数都是 0，不用算 */
-      if (p.bad || p.hold) { if (p.k in { R: 1, C: 1, D: 1, LED: 1, ZD: 1, SPK: 1 }) two({ type: 'R', R: 1e10 }); return; }      /* 坏件、还没填数值的元件，一律按断路算 */
+      if (p.bad || p.hold) { if (p.k in { R: 1, C: 1, D: 1, LED: 1, ZD: 1, SPK: 1, BULB: 1 }) two({ type: 'R', R: 1e10 }); return; }      /* 坏件、还没填数值的元件，一律按断路算 */
       switch (p.k) {
-        case 'R': case 'SPK': two({ type: 'R', R: Math.max(1e-3, p.v) }); break;
+        case 'R': case 'SPK': case 'BULB': two({ type: 'R', R: Math.max(1e-3, p.v) }); break;
         case 'A': two({ type: 'R', R: 0.01 }); break;
         case 'C': two({ type: 'C', C: p.v, vp: 0 }); break;
         case 'D': two({ type: 'D', Is: 1e-14 }); break;
         case 'LED': two({ type: 'D', Is: 1e-14, nd: LEDN }); break;
         case 'ZD': two({ type: 'D', Is: 1e-14, BV: p.v }); break;
-        case 'V': two({ type: 'V', v: p.v, Rs: 0.05 }); break;
+        case 'V': two({ type: 'V', v: p.rev ? -p.v : p.v, Rs: 0.05 }); break;      /* rev：电池在原地翻了个面 */
         case 'S': { const w = 2 * Math.PI * (p.f0 || 1000), A = p.v, o = p.off || 0; two({ type: 'V', v: t => o + A * Math.sin(w * t), Rs: p.rs || 1 }); break; }
         case 'PWR': net.add({ id: p.id, type: 'V', a: N(1), b: 'gnd', v: p.v, Rs: 0.05 }); break;
         case 'NPN': case 'PNP': net.add({ id: p.id, type: 'Q', b: N('b'), c: N('c'), e: N('e'), Is: p.is || 1e-14, bf: p.v || 100, br: 1, VA: p.va || 100, pnp: p.k === 'PNP' }); break;
@@ -248,6 +248,7 @@
       if (!I[p.id] || p.bad) return; const i = mx(I[p.id]);
       if ((p.k === 'V' || p.k === 'PWR' || p.k === 'S') && i > 5) { msg.push({ lv: 'err', t: $t`${p.name || p.id} 被短路了，电流约 ${fmt(i, 'A')}。找找有没有一根线把它的两头直接连上。`, id: p.id }); hot[p.id] = 9; }
       if (p.k === 'LED' && i > 0.03) { msg.push({ lv: 'warn', t: $t`${p.name || p.id} 的电流有 ${fmt(i, 'A')}，太亮了，真的灯会烧坏。`, id: p.id }); hot[p.id] = i / 0.03; }
+      if (p.k === 'BULB' && rms(U(p.id)) > 1.25 * (p.vn || 6)) { msg.push({ lv: 'warn', t: $t`${p.name || p.id} 上有 ${fmt(rms(U(p.id)), 'V')}，它只要 ${fmt(p.vn || 6, 'V')}，太亮了，灯丝会烧断。`, id: p.id }); hot[p.id] = 2; }
       if (p.k === 'R') { const w = rms(U(p.id)) * rms(I[p.id]); if (w > 0.25) { msg.push({ lv: 'warn', t: $t`${p.name || p.id} 发热 ${fmt(w, 'W')}，超过小电阻的 1/4 W，摸着烫手。`, id: p.id }); hot[p.id] = w / 0.25; } }
     });
     const fs = c.parts.filter(p => p.k === 'S').map(p => p.f0 || 1000); if (Math.max(0, ...fs) > 20 * f) msg.push({ lv: 'warn', t: $t('两个信号的频率差了 20 倍以上，快的那个在这里画不准。把它们调近一点。') });
@@ -255,7 +256,7 @@
     const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
     return {
       ok: true, msg, hot, nets: W, t, f, net,
-      v: k => mean(V[of[k]] || [0]), i: id => mean(I[id] || [0]), u: id => mean(U(id)),
+      v: k => mean(V[of[k]] || [0]), p: id => { const u = U(id), a = I[id] || [0]; return mean(u.map((x, n) => x * (a[n] || 0))); }, i: id => mean(I[id] || [0]), u: id => mean(U(id)),
       wave: k => V[of[k]] || [0], waveI: id => I[id] || [0], waveU: U, stat: a => stat(a)
     };
   }

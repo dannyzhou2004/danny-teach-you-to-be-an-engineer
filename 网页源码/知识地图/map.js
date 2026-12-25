@@ -37,13 +37,15 @@ District.ready.then(function () {
   /* 只看一个街区时 sole 是它的编号。放大到两栋楼之间放得下一个名字，章节名就出现 */
   let showing = new Set(), sole = null; const near = () => !!sole || city.gap > (phone() ? 60 : 110);
   function point(k) { if (!document.body.classList.contains('home') || read()[0] === 'lit') return; city.mark(k ? { on: M.nodes[k].map(([n]) => k + n) } : null); document.querySelectorAll('[data-zone]').forEach(b => b.classList.toggle('hot', b.dataset.zone === k)); for (const j in zone) zone[j].classList.toggle('hot', j === k); }
+  /* 看全城时，每个街区最多挂两块牌子，先挂还没修的，免得挤成一团 */
+  const signs = () => { const w = won(), o = new Set(); for (const k in M.courses) GAMES.filter(l => N[l.id].k === k).sort((a, b) => !!w[a.id] - !!w[b.id]).slice(0, 2).forEach(l => o.add(l.id)); return o; }; let hung = signs();
   city.tick = () => {
     const w = $('city').clientWidth, h = $('city').clientHeight, used = [], close = near(), gap = city.gap; let mid = null, far = 1e9;
     document.body.classList.toggle('browse', close && document.body.classList.contains('home') && read()[0] !== 'lit');
     names.classList.toggle('near', close); names.classList.toggle('slim', close && gap < (I18N.lang === 'zh' ? 165 : 240)); names.classList.toggle('tight', close && gap < 125); names.style.setProperty('--w', Math.floor(Math.max(56, gap - 5)) + 'px');
     /* 重要的先摆；会压住别人的就先不显示。只看一个街区时，它的名字一个都不藏 */
     ORDER.map(id => [id, showing.has(id) ? 1 : stop[id].classList.contains('game') ? 2 : 3]).sort((a, b) => a[1] - b[1]).forEach(([id, lv]) => {
-      const b = stop[id], p = city.at(id, close ? Math.min(city.place[id].h, 3.4) : null); let on = p.ok && p.x > -40 && p.x < w + 40 && p.y > (close ? 86 : 0) && p.y < h + 20 && (sole ? N[id].k === sole : lv < 3 && !(phone() && lv === 2) || close);
+      const b = stop[id], p = city.at(id, close ? Math.min(city.place[id].h, 3.4) : null); let on = p.ok && p.x > -40 && p.x < w + 40 && p.y > (close ? 86 : 0) && p.y < h + 20 && (sole ? N[id].k === sole : (lv < 2 || lv === 2 && hung.has(id)) && !(phone() && lv === 2) || close);
       if (on) { const s = b.offsetWidth / 2 || 40, t = b.offsetHeight || 32; if (!close) p.x = Math.max(s + 6 + (phone() || !document.body.classList.contains('home') ? 0 : w * city.free[0] * 0.95), Math.min(w - s - 6, p.x)); const q = [p.x - s, p.y - t, p.x + s, p.y]; if (!sole && used.some(u => q[0] < u[2] && q[2] > u[0] && q[1] < u[3] && q[3] > u[1])) on = false; else used.push(q); }
       b.classList.toggle('off', !on); b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)`;
     });
@@ -58,7 +60,7 @@ District.ready.then(function () {
       zone[k].style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; zone[k].classList.toggle('off', !on);
     }
   };
-  function lamps() { const w = won(), n = sole && next(sole); city.power(w); city.target(n && n.id); GAMES.forEach(l => { const c = stop[l.id].classList; c.toggle('fixed', !!w[l.id]); c.toggle('aim', !!n && n.id === l.id); stop[l.id].lastElementChild.textContent = w[l.id] ? $t('亮了') : $t('坏了'); }); }
+  function lamps() { hung = signs(); const w = won(), n = sole && next(sole); city.power(w); city.target(n && n.id); GAMES.forEach(l => { const c = stop[l.id].classList; c.toggle('fixed', !!w[l.id]); c.toggle('aim', !!n && n.id === l.id); stop[l.id].lastElementChild.textContent = w[l.id] ? $t('亮了') : $t('坏了'); }); }
   /* 画面里哪一块没被说明挡住：[左, 上, 右, 下] */
   const phone = () => innerWidth <= 920, room = panel => phone() ? [0, 0.17, 1, panel ? (sole ? 0.6 : 0.5) : 0.56] : panel ? [0, 0.08, 1 - 400 / innerWidth, 1] : [0.42, 0.06, 0.98, 0.98];
   function paint({ on = [], lit = [], near = [], links = [], dim = false, soft = false }) {

@@ -69,7 +69,7 @@
 
     /* ---------- 光 ---------- */
     const glow = {}, bits = []; let win = null;
-    const lampOf = p => { const s = b.state(); return p.k !== 'LED' ? 0 : clamp(Math.pow(Math.max(0, s.R && s.R.ok ? s.R.i(p.id) : 0) / 0.012, 0.6), 0, 1); };
+    const lampOf = p => { const s = b.state(); return b.shine(p, s.R); };
     function burst(px, py, n, c) { if (calm) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 80 + Math.random() * 340; bits.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0.6 + Math.random() * 0.8, c }); } }
 
     function draw(dt) {
@@ -84,7 +84,7 @@
 
       /* 灯：亮度慢慢追上去，照亮周围一片 */
       x.globalCompositeOperation = 'lighter';
-      s.C.parts.forEach(p => { if (p.k !== 'LED') return; const g = lampOf(p), o = glow[p.id] == null ? g : glow[p.id]; glow[p.id] = o + (g - o) * Math.min(1, dt * 5); let v = glow[p.id]; if (v < 0.35 && v > 0.02 && !calm) v *= 0.72 + 0.28 * Math.sin(T * 9) * Math.sin(T * 23); const hot = s.R && s.R.hot && s.R.hot[p.id]; if (hot && !calm) v *= 0.8 + 0.2 * Math.sin(T * 40); const e = svg.querySelector(`[data-p="${p.id}"]`); if (e) e.style.setProperty('--g', v.toFixed(3)); const r = (2 + 9 * v) * m.k, G = x.createRadialGradient(X(p), Y(p), 0, X(p), Y(p), r); G.addColorStop(0, hot ? `rgba(255,120,70,${0.5 * v})` : `rgba(255,205,90,${0.42 * v})`); G.addColorStop(1, 'rgba(255,190,70,0)'); x.fillStyle = G; x.fillRect(X(p) - r, Y(p) - r, 2 * r, 2 * r); });
+      s.C.parts.forEach(p => { if (p.k !== 'LED' && p.k !== 'BULB') return; const g = lampOf(p), o = glow[p.id] == null ? g : glow[p.id]; glow[p.id] = o + (g - o) * Math.min(1, dt * 5); let v = glow[p.id]; if (v < 0.35 && v > 0.02 && !calm) v *= 0.72 + 0.28 * Math.sin(T * 9) * Math.sin(T * 23); const hot = s.R && s.R.hot && s.R.hot[p.id]; if (hot && !calm) v *= 0.8 + 0.2 * Math.sin(T * 40); const e = svg.querySelector(`[data-p="${p.id}"]`); if (e) e.style.setProperty('--g', v.toFixed(3)); const r = (2 + 9 * v) * m.k, G = x.createRadialGradient(X(p), Y(p), 0, X(p), Y(p), r); G.addColorStop(0, hot ? `rgba(255,120,70,${0.5 * v})` : `rgba(255,205,90,${0.42 * v})`); G.addColorStop(1, 'rgba(255,190,70,0)'); x.fillStyle = G; x.fillRect(X(p) - r, Y(p) - r, 2 * r, 2 * r); });
 
       /* 电流：光点的速度跟着算出来的电流走；交流慢放成 3 秒一个周期 */
       const ac = !!(s.R && s.R.ok && s.R.f), ph = ac ? (T / 3) % 3 : 0, idx = Math.floor((ph % 1) * N), ref = ac ? flow.peak || 1 : Math.max(0.012, flow.peak); if (b.head) b.head(ac ? ph / 3 : null);
@@ -96,7 +96,7 @@
       x.globalCompositeOperation = 'source-over';
 
       /* 喇叭：干净的声音是圆弧，刺耳的是锯齿 */
-      s.C.parts.forEach(p => { if (p.k !== 'SPK' || !ac) return; const q = s.R.stat(s.R.waveU(p.id)), A = clamp(q.pp / 8, 0, 1), rough = b.rough ? b.rough(s.R, s.C) : q.thd > 0.03; if (A < 0.03) return; x.strokeStyle = rough ? '#ff7b6b' : '#ffd36b'; x.lineWidth = 2.6; for (let i = 0; i < 3; i++) { const u = calm ? (i + 1) / 4 : (T * (rough ? 1.5 : 0.7) + i / 3) % 1, r = (1.5 + u * 3.4) * m.k; x.globalAlpha = (1 - u) * (0.35 + 0.65 * A); x.beginPath(); for (let k = 0; k <= 26; k++) { const a = -0.75 + k / 26 * 1.5, z = rough ? r + (k % 2 ? 1 : -1) * m.k * 0.24 : r, px = X(p) + Math.cos(a) * z, py = Y(p) + Math.sin(a) * z; k ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } x.globalAlpha = 1; });
+      s.C.parts.forEach(p => { if (p.k !== 'SPK' || !ac) return; const q = s.R.stat(s.R.waveU(p.id)), A = b.loud ? b.loud(s.R, s.C) : clamp(q.pp / 8, 0, 1), rough = b.rough ? b.rough(s.R, s.C) : q.thd > 0.03; if (A < 0.03) return; x.strokeStyle = rough ? '#ff7b6b' : '#ffd36b'; x.lineWidth = 2.6; for (let i = 0; i < 3; i++) { const u = calm ? (i + 1) / 4 : (T * (rough ? 1.5 : 0.7) + i / 3) % 1, r = (1.5 + u * 3.4) * m.k; x.globalAlpha = (1 - u) * (0.35 + 0.65 * A); x.beginPath(); for (let k = 0; k <= 26; k++) { const a = -0.75 + k / 26 * 1.5, z = rough ? r + (k % 2 ? 1 : -1) * m.k * 0.24 : r, px = X(p) + Math.cos(a) * z, py = Y(p) + Math.sin(a) * z; k ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } x.globalAlpha = 1; });
 
       /* 聚光：开场时别处压暗 */
       dim += ((focus ? 0.72 : 0) - dim) * Math.min(1, dt * 4); if (dim > 0.01) { const p = focus && b.at(focus); if (p) draw.c = p; const c = draw.c || { x: 0, y: 0 }, r = 4.6 * m.k, G = x.createRadialGradient(X(c), Y(c), r * 0.65, X(c), Y(c), r * 1.7); G.addColorStop(0, 'rgba(6,12,24,0)'); G.addColorStop(1, `rgba(6,12,24,${dim.toFixed(3)})`); x.fillStyle = G; x.fillRect(0, 0, W, H); }

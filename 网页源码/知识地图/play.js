@@ -15,7 +15,7 @@
     main.innerHTML = `<section class="goal" id="goal" aria-live="polite"></section><div class="hint" id="hint" hidden></div><div id="bench"></div>`;
     const $ = id => document.getElementById(id);
     const save = n => { now[n - 1] = got[n - 1] = 1; try { const a = read(); a[L.id] = got; localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { } };
-    const bench = live = Bench.mount($('bench'), { circuit: LevelKit.start(L, 0), size: L.size, edit: L.edit, swap: L.swap, sound: L.sound, float: true, rough: L.rough, on: judge, touch: lead }), fx = bench.fx;
+    const bench = live = Bench.mount($('bench'), { circuit: LevelKit.start(L, 0), size: L.size, edit: L.edit, swap: L.swap, turn: L.turn, loud: L.loud, sound: L.sound, float: true, rough: L.rough, on: judge, touch: lead }), fx = bench.fx;
     window.PLAY = { bench, L, skip: () => fx.skip(), state: () => ({ v, goal, got, now, busy }) };
 
     /* 手：指着下一步该动的地方。人一动手就让开，停一阵子再出来 */
@@ -71,6 +71,7 @@
         wait(() => { h.innerHTML += `<p>${i + 1}. ${esc(s)}</p>`; }, t);
         if (a === 'sel') { at(0, show(x, s)); at(1500, fx.tap); at(200, () => bench.do('sel', x)); at(900, () => { }); }
         if (a === 'swap') { at(0, () => { if (bench.sel !== x) bench.do('sel', x); fx.point('.b-info [data-do=swap]', s, { doing: 1 }); }); at(1500, fx.tap); at(200, () => bench.do('swap', x)); at(700, () => { }); }
+        if (a === 'turn') { at(0, () => { if (bench.sel !== x) bench.do('sel', x); fx.point('.b-info [data-do=turn]', s, { doing: 1 }); }); at(1500, fx.tap); at(200, () => bench.do('turn', x)); at(700, () => { }); }
         if (a === 'val') {      /* 滑块一档一档走过去，灯跟着变 */
           at(0, () => { if (bench.sel !== x) bench.do('sel', x); fx.point('.b-info [type=range]', s, { doing: 1 }); }); t += 1200;
           const all = Sim.OHM, from = bench.circuit().parts.find(p => p.id === x).v, A = all.findIndex(q => q >= from), B = all.findIndex(q => q >= y), n = Math.min(14, Math.abs(B - A)); for (let k = 1; k <= n; k++) at(110, () => bench.do('val', x, k === n ? y : all[Math.round(A + (B - A) * k / n)])); at(700, () => { });
@@ -93,7 +94,7 @@
   const nextOf = L => `<a class="btn main" href="${I18N.link('index.html#lit/' + L.id)}">${$t('回城里看灯亮')}</a>`;
 
   /* ---------- 工坊 ---------- */
-  const ALL = ['R', 'C', 'D', 'LED', 'ZD', 'NPN', 'PNP', 'NMOS', 'OA', 'PWR', 'GND', 'V', 'S', 'SPK', 'A'];
+  const ALL = ['R', 'C', 'D', 'LED', 'BULB', 'ZD', 'NPN', 'PNP', 'NMOS', 'OA', 'PWR', 'GND', 'V', 'S', 'SPK', 'A'];
   function lab(id) {
     document.body.className = 'free-lab'; title.textContent = $t('工坊'); document.title = $t('工坊') + ' · ' + $t('全城来电'); document.getElementById('back').href = I18N.link('index.html');
     const won = read(), extra = LEVELS.filter(l => (won[l.id] || [])[0]).map(l => ({ id: 'g-' + l.id, kind: $t('修好的'), name: l.t, why: l.win, tries: [], ...LevelKit.solved(l, 0) })), all = [...TEMPLATES, ...extra, { id: 'blank', name: $t('空白板'), why: $t('从上面的元件栏里挑。每个电路都要有一个“地”。'), tries: [], parts: [], wires: [] }];

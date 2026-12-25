@@ -16,6 +16,8 @@ window.City = (function () {
   let sd = 11; const rnd = () => (sd = (sd * 48271) % 2147483647) / 2147483647;
   const SLOT = [[-17.5, -10, 5], [17, -11.5, 5], [-17.5, 13, 4], [17, 14, 5], [51, -11, 5], [51, 14, 5], [-52, -10, 5], [-52, 13, 5]], DX = 5.6, DZ = 5.2, REACH = 11.5;
 
+  const ALONE = { c1: 1, a11: 1 };      /* 路灯、广播塔自己立在地上；别的地标放在楼顶 */
+
   function mount(host, o) {
     const ren = new T.WebGLRenderer({ antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); host.prepend(ren.domElement); ren.domElement.className = 'sky';
     const S = new T.Scene(); S.fog = new T.Fog(0x0b1424, 70, 150); const cam = new T.PerspectiveCamera(32, 1, 1, 400), place = {}, ids = [];
@@ -27,7 +29,7 @@ window.City = (function () {
     const near = (x, z, d) => ids.some(i => Math.hypot(place[i].x - x, place[i].z - z) < d), onRoad = (x, z) => Math.abs(x) < 2.6 || Math.abs(z - 1.6) < 1.8;
 
     /* ---------- 楼：全部是同一个方块，窗户在着色器里画 ---------- */
-    const B = ids.filter(i => !place[i].game || i === 'a15').map(i => { const p = place[i]; return { x: p.x, z: p.z, w: p.w, d: p.w * (0.85 + rnd() * 0.3), h: p.h, id: i, k: p.k }; });
+    const B = ids.filter(i => !place[i].game || !ALONE[i]).map(i => { const p = place[i]; return { x: p.x, z: p.z, w: p.w, d: p.w * (0.85 + rnd() * 0.3), h: p.h, id: i, k: p.k }; });
     for (let x = WEST; x <= EAST; x += 1.9) for (let z = -25; z <= 27; z += 1.9) { const a = x + (rnd() - 0.5) * 0.7, b = z + (rnd() - 0.5) * 0.7; if (near(a, b, 2.6) || onRoad(a, b) || rnd() < 0.24) continue; const edge = clamp((Math.hypot((a - (EAST + WEST) / 2) / ((EAST - WEST) / 2 + 1), b / 27) - 0.7) * 2, 0, 1); B.push({ x: a, z: b, w: 0.9 + rnd() * 0.6, d: 0.9 + rnd() * 0.6, h: 0.4 + rnd() * 1.5 + edge * rnd() * 2 }); }
     const box = new T.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0); const n = B.length, lit = new Float32Array(n), up = new Float32Array(n).fill(1), upTo = new Float32Array(n).fill(1), goal = new Float32Array(n), size = new Float32Array(n * 3), tint = new Float32Array(n * 4);
     const mat = new T.ShaderMaterial({
@@ -59,13 +61,17 @@ window.City = (function () {
     const halo = (c, s) => { const m = new T.Sprite(new T.SpriteMaterial({ map: glowT, color: c, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); m.scale.setScalar(s); S.add(m); return m; };
     const std = c => new T.MeshBasicMaterial({ color: c });
 
-    /* ---------- 三处地标：路灯、广播塔、收音机小楼 ---------- */
+    /* ---------- 地标：路灯、广播塔立在地上，其余放在楼顶（手电筒、小夜灯、招牌、对讲机、收音机天线） ---------- */
     const BIG = 1.75, G = {}; o.games.forEach(id => {
-      const p = place[id]; if (!p) return; const g = new T.Group(); g.position.set(p.x, 0, p.z); S.add(g); if (id !== 'a15') g.scale.setScalar(BIG); const put = (geo, m, x, y, z) => { const q = new T.Mesh(geo, m); q.position.set(x, y, z); g.add(q); return q; }, steel = std(0x5a6f8c), bulb = std(0x2b3a50); let top = 5;
+      const p = place[id]; if (!p) return; const g = new T.Group(); g.position.set(p.x, 0, p.z); S.add(g); if (ALONE[id]) g.scale.setScalar(BIG); const put = (geo, m, x, y, z) => { const q = new T.Mesh(geo, m); q.position.set(x, y, z); g.add(q); return q; }, steel = std(0x5a6f8c), bulb = std(0x2b3a50); let top = 5;
       if (id === 'c1') { put(new T.CylinderGeometry(0.16, 0.24, 5.6, 10), steel, 0, 2.8, 0); put(new T.CylinderGeometry(0.7, 0.9, 0.35, 16), steel, 0, 0.18, 0); const a = put(new T.CylinderGeometry(0.11, 0.11, 1.8, 8), steel, 0.8, 5.55, 0); a.rotation.z = Math.PI / 2; put(new T.ConeGeometry(0.85, 0.6, 18, 1, true), steel, 1.65, 5.45, 0); put(new T.SphereGeometry(0.46, 18, 12), bulb, 1.65, 5.1, 0); top = 5.2; }
       else if (id === 'a11') { [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]].forEach(([x, z]) => { const l = put(new T.CylinderGeometry(0.07, 0.1, 5, 6), steel, x * 0.7, 2.5, z * 0.7); l.rotation.set(-z * 0.13, 0, x * 0.13); }); [1.3, 2.7, 4].forEach(y => put(new T.BoxGeometry(1.15 - y * 0.08, 0.08, 1.15 - y * 0.08), steel, 0, y, 0)); [0, 2.1, 4.2].forEach(a => { const c = put(new T.ConeGeometry(0.7, 1.1, 18, 1, true), bulb, Math.sin(a) * 0.7, 5.3, Math.cos(a) * 0.7); c.material.side = T.DoubleSide; c.rotation.set(-Math.PI / 2, 0, 0); c.rotation.order = 'YXZ'; c.rotation.y = a; }); top = 5.4; }
+      else if (id === 'c2') { const t = new T.Group(); t.position.set(0, p.h + 0.75, 0); t.rotation.z = -0.95; g.add(t); [[new T.CylinderGeometry(0.34, 0.34, 1.7, 16), steel, -0.3], [new T.CylinderGeometry(0.66, 0.36, 0.6, 18), steel, 0.85], [new T.CylinderGeometry(0.58, 0.58, 0.12, 18), bulb, 1.2]].forEach(([a, m, y]) => { const q = new T.Mesh(a, m); q.position.y = y; t.add(q); }); top = p.h + 1.5; }
+      else if (id === 'c3') { put(new T.CylinderGeometry(0.5, 0.6, 0.3, 18), steel, 0, p.h + 0.15, 0); put(new T.SphereGeometry(0.85, 20, 14), bulb, 0, p.h + 1.05, 0); top = p.h + 1.2; }
+      else if (id === 'c4') { [-0.8, 0.8].forEach(x => put(new T.CylinderGeometry(0.06, 0.06, 1, 6), steel, x, p.h + 0.5, 0)); put(new T.BoxGeometry(2.7, 1.3, 0.16), steel, 0, p.h + 1.5, 0); put(new T.BoxGeometry(2.35, 0.95, 0.2), bulb, 0, p.h + 1.5, 0.02); top = p.h + 1.6; }
+      else if (id === 'c5') { put(new T.BoxGeometry(1.2, 1.9, 0.6), steel, 0, p.h + 0.95, 0); put(new T.CylinderGeometry(0.4, 0.4, 0.12, 18), bulb, 0, p.h + 1.35, 0.32).rotation.x = Math.PI / 2; [0.35, 0.6].forEach(y => put(new T.BoxGeometry(0.7, 0.1, 0.08), bulb, 0, p.h + y, 0.32)); top = p.h + 1.4; }
       else { put(new T.CylinderGeometry(0.06, 0.1, 3.4, 6), steel, 0, p.h + 1.6, 0); put(new T.SphereGeometry(0.26, 12, 8), bulb, 0, p.h + 3.3, 0); [0.9, 1.7].forEach(y => put(new T.BoxGeometry(1.3 - y * 0.35, 0.07, 0.07), steel, 0, p.h + y + 0.7, 0)); top = p.h + 3.3; }
-      if (id !== 'a15') top *= BIG; const lamp = halo('#ffc861', 13); lamp.position.set(p.x + (id === 'c1' ? 1.65 * BIG : 0), top, p.z); const pool = new T.Mesh(new T.PlaneGeometry(1, 1), add('#ffb84d', 0)); pool.rotation.x = -Math.PI / 2; pool.scale.setScalar(REACH * 2.1); pool.position.set(p.x, 0.04, p.z); S.add(pool); own[p.k].push(g, lamp, pool);
+      if (ALONE[id]) top *= BIG; const lamp = halo('#ffc861', 13); lamp.position.set(p.x + (id === 'c1' ? 1.65 * BIG : 0), top, p.z); const pool = new T.Mesh(new T.PlaneGeometry(1, 1), add('#ffb84d', 0)); pool.rotation.x = -Math.PI / 2; pool.scale.setScalar(REACH * 2.1); pool.position.set(p.x, 0.04, p.z); S.add(pool); own[p.k].push(g, lamp, pool);
       G[id] = { p, top, bulb, lamp, pool, on: 0, want: 0 }; p.h = top + 0.6;
     });
 
