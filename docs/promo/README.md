@@ -1,6 +1,6 @@
 # Promo film · 项目宣传片
 
-三语宣传片《一辆打不着的车》（*The car that won’t start* / *Das Auto, das nicht anspringt*）— 中文 78.3 秒、English 89.2 秒、Deutsch 98.7 秒。开场问题：**「电瓶还有 12 V，车怎么就是打不着？」** 万用表读数 12.0 V 却没有带负载；内阻涨到 50 mΩ，起动瞬间电压掉到 6.0 V。故事顺着这辆车串起四门课：电瓶/内阻 →《电路入门》；起动机大电流 → LE-EA H 桥实验台；车门报警灯 →《数电入门》的搭门游戏；继电器 1000 V 尖峰 → 续流二极管 →《游戏模电》钻进二极管里。随后四门课汇合、软/硬核、分级习题、三语切换、留一题，结尾卡回到电瓶图：**「内阻多大时，仪表刚好掉电？」**
+三语宣传片《一辆打不着的车》（*The car that won’t start* / *Das Auto, das nicht anspringt*）— 中文 78.3 秒、English 89.2 秒、Deutsch 105.4 秒。开场问题：**「电瓶还有 12 V，车怎么就是打不着？」** 万用表读数 12.0 V 却没有带负载；内阻涨到 50 mΩ，起动瞬间电压掉到 6.0 V。故事顺着这辆车串起四门课：电瓶/内阻 →《电路入门》；起动机大电流 → LE-EA H 桥实验台；车门报警灯 →《数电入门》的搭门游戏；继电器 1000 V 尖峰 → 续流二极管 →《游戏模电》钻进二极管里。随后四门课汇合、软/硬核、分级习题、三语切换、留一题，结尾卡回到电瓶图：**「内阻多大时，仪表刚好掉电？」**
 
 ## 成片 / Files
 
@@ -8,7 +8,7 @@
 |:--|--:|:--|:--|:--|:--|
 | 中文 | 78.3 s | [promo-zh.mp4](promo-zh.mp4) | [promo-zh.vtt](promo-zh.vtt) | [transcript-zh.md](transcript-zh.md) | [poster-zh.jpg](poster-zh.jpg) |
 | English | 89.2 s | [promo-en.mp4](promo-en.mp4) | [promo-en.vtt](promo-en.vtt) | [transcript-en.md](transcript-en.md) | [poster-en.jpg](poster-en.jpg) |
-| Deutsch | 98.7 s | [promo-de.mp4](promo-de.mp4) | [promo-de.vtt](promo-de.vtt) | [transcript-de.md](transcript-de.md) | [poster-de.jpg](poster-de.jpg) |
+| Deutsch | 105.4 s | [promo-de.mp4](promo-de.mp4) | [promo-de.vtt](promo-de.vtt) | [transcript-de.md](transcript-de.md) | [poster-de.jpg](poster-de.jpg) |
 
 - **规格**：MP4 · H.264 High · yuv420p · bt709 · 1920×1080 · 30 fps · AAC 48 kHz 立体声 · faststart。
 - **字幕与文字稿**：成片内嵌字幕；同时提供 WebVTT 字轨与 Markdown 文字稿。网页内 `<video controls preload="metadata" playsinline>`，**不自动播放**，保留播放、暂停、静音/音量与全屏控制。
