@@ -58,8 +58,9 @@ District.ready.then(function () {
       const p = zone[k].p, s = zone[k].offsetWidth / 2 || 50, t = zone[k].offsetHeight / 2 || 20, top = (phone() ? h * city.free[1] : 74) + t; let on = sole ? k === sole : close ? !showing.size && (k === mid || p.x > 0 && p.x < w && p.y > top && p.y < h - 20) : !showing.size;
       if (!close) p.x = Math.max(s + 6, Math.min(w - s - 6, p.x)); if (on && close && k !== mid) p.y -= 24;
       if (on && close && k === mid) { p.y = Math.max(p.y - 24, top); p.x = Math.max(s + 8, Math.min(w * city.free[2] - s - 8, p.x)); }
-      for (let n = 0; n < 9 && used.some(u => p.x - s < u[2] && p.x + s > u[0] && p.y - t < u[3] && p.y + t > u[1]); n++) p.y -= 24; if (close && k === mid) p.y = Math.max(p.y, top);
-      if (!close && p.y < top) for (p.y = top; p.y < h / 2 && used.some(u => p.x - s < u[2] && p.x + s > u[0] && p.y - t < u[3] && p.y + t > u[1]);) p.y += 12;
+      const y0 = p.y, hit = () => used.some(u => p.x - s < u[2] && p.x + s > u[0] && p.y - t < u[3] && p.y + t > u[1]); for (let n = 0; n < 9 && hit(); n++) p.y -= 24; if (close && k === mid) p.y = Math.max(p.y, top);
+      if (!close && (p.y < top || hit())) for (p.y = Math.max(y0, top); p.y < h - t - 20 && hit();) p.y += 12;      /* 上面没有空地就往下找 */
+      if (!close && on) used.push([p.x - s, p.y - t, p.x + s, p.y + t]);      /* 街区的牌子也互相让开 */
       zone[k].style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; zone[k].classList.toggle('off', !on);
     }
   };

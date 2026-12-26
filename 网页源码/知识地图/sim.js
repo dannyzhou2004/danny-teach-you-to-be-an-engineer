@@ -184,13 +184,36 @@
     /* 数字元件。电源（5 V 和地）接在里面，不画：IN 拨动开关（on），GT 两个输入的门（g = AND …），INV 非门，KM 卡诺图块（m = 八个格子，先上排后下排，列按 00 01 11 10），FA 全加器，DSP、DS3 数码牌 */
     IN: { o: [2, 0, 1, 0] }, GT: { a: [-3, -1, -1, 0], b: [-3, 1, -1, 0], o: [3, 0, 1, 0] }, INV: { a: [-2, 0, -1, 0], o: [2, 0, 1, 0] },
     KM: { a: [-6, -2, -1, 0], b: [-6, 0, -1, 0], c: [-6, 2, -1, 0], o: [6, 0, 1, 0] }, FA: { a: [-4, -1, -1, 0], b: [-4, 1, -1, 0], ci: [0, 3, 0, 1], co: [0, -3, 0, -1], s: [4, 0, 1, 0] },
-    DSP: { d3: [-4, -3, -1, 0], d2: [-4, -1, -1, 0], d1: [-4, 1, -1, 0], d0: [-4, 3, -1, 0] }, DS3: { d2: [-4, -2, -1, 0], d1: [-4, 0, -1, 0], d0: [-4, 2, -1, 0] }
+    DSP: { d3: [-4, -3, -1, 0], d2: [-4, -1, -1, 0], d1: [-4, 1, -1, 0], d0: [-4, 3, -1, 0] }, DS3: { d2: [-4, -2, -1, 0], d1: [-4, 0, -1, 0], d0: [-4, 2, -1, 0] },
+    /* 会记住的：CK 时钟（拍子由外面给，见 run 的 tick），FF D 触发器（ck 由 0 变 1 时把 d 记下来），CNT 四位计数器（ck 来一下加一，clr = 1 马上清零），
+       FS 状态表（m = 四行两列，每格写下一拍去几号；x 选哪一列，四个输出里只有现在的状态是 1），ROM 四行四列（m = 16 个格子，a1 a0 选行），T5 555 定时器（5 V 和地接在里面） */
+    CK: { o: [2, 0, 1, 0] }, FF: { d: [-3, -1, -1, 0], ck: [-3, 1, -1, 0], q: [3, -1, 1, 0], n: [3, 1, 1, 0] },
+    CNT: { ck: [-4, 0, -1, 0], clr: [0, 5, 0, 1], q3: [4, -3, 1, 0], q2: [4, -1, 1, 0], q1: [4, 1, 1, 0], q0: [4, 3, 1, 0] },
+    FS: { ck: [-6, -2, -1, 0], x: [-6, 2, -1, 0], o0: [6, -3, 1, 0], o1: [6, -1, 1, 0], o2: [6, 1, 1, 0], o3: [6, 3, 1, 0] },
+    ROM: { a1: [-6, -1, -1, 0], a0: [-6, 1, -1, 0], d3: [6, -3, 1, 0], d2: [6, -1, 1, 0], d1: [6, 1, 1, 0], d0: [6, 3, 1, 0] },
+    T5: { dis: [-4, -2, -1, 0], thr: [-4, 0, -1, 0], trg: [-4, 2, -1, 0], o: [4, 0, 1, 0] },
+    /* LUT 查找表（m = 四行，a1 a0 选一行，读出一个 0 或 1），ACC 累加器（ck 来一下：op = 1 把 d 装进来，op = 0 把 d 加上去；四位，加过头就从 0 接着数） */
+    LUT: { a1: [-4, -1, -1, 0], a0: [-4, 1, -1, 0], o: [4, 0, 1, 0] },
+    ACC: { op: [-4, -3, -1, 0], d2: [-4, -1, -1, 0], d1: [-4, 1, -1, 0], d0: [-4, 3, -1, 0], ck: [0, 5, 0, 1], q3: [4, -3, 1, 0], q2: [4, -1, 1, 0], q1: [4, 1, 1, 0], q0: [4, 3, 1, 0] }
   };
-  const OUTS = { IN: ['o'], GT: ['o'], INV: ['o'], KM: ['o'], FA: ['s', 'co'], DSP: [], DS3: [] }, DIG = OUTS, HIGH = 5, MID = 2.5;      /* 输出：高 5 V、低 0 V，里面有 50 Ω；输入高于 2.5 V 算 1 */
+  const OUTS = { IN: ['o'], GT: ['o'], INV: ['o'], KM: ['o'], FA: ['s', 'co'], DSP: [], DS3: [], CK: ['o'], FF: ['q', 'n'], CNT: ['q3', 'q2', 'q1', 'q0'], FS: ['o0', 'o1', 'o2', 'o3'], ROM: ['d3', 'd2', 'd1', 'd0'], T5: ['o'], LUT: ['o'], ACC: ['q3', 'q2', 'q1', 'q0'] }, DIG = OUTS, HIGH = 5, MID = 2.5;      /* 输出：高 5 V、低 0 V，里面有 50 Ω；输入高于 2.5 V 算 1 */
   const GATE = { AND: (a, b) => a & b, OR: (a, b) => a | b, NAND: (a, b) => 1 - (a & b), NOR: (a, b) => 1 - (a | b), XOR: (a, b) => a ^ b, XNOR: (a, b) => 1 - (a ^ b) };
   const cell = (a, b, c) => 4 * a + [0, 1, 3, 2][2 * b + c];      /* 三个输入 → 图上第几格 */
+  /* 格子能点的元件：点一下第 i 格以后，m 变成什么。状态表是 0 1 2 3 轮着换，别的是 0、1 对调 */
+  const EMPTY = { KM: '00000000', FS: '13233303', ROM: '0000000000000000', LUT: '0000' }, turn = (p, i) => [...(p.m || EMPTY[p.k])].map((x, j) => j !== i ? x : p.k === 'FS' ? (+x + 1) % 4 : 1 - x).join('');
+  /* 会记住的元件：s 是它记着的东西（n 内容，ck 上一次看到的时钟），u(脚) 是电压。时钟从 0 变成 1 的那一下才动 */
+  const rise = (s, ck) => { const up = s.ck === 0 && ck === 1; s.ck = ck; return up; };
+  const HOLD = {
+    CK: (p, q, s) => [s.n || 0], FF: (p, q, s) => { if (rise(s, q('ck'))) s.n = q('d'); return [s.n || 0, 1 - (s.n || 0)]; },
+    CNT: (p, q, s) => { const up = rise(s, q('ck')); s.n = q('clr') ? 0 : ((s.n || 0) + up) % 16; return [8, 4, 2, 1].map(b => s.n & b ? 1 : 0); },
+    FS: (p, q, s) => { if (rise(s, q('ck'))) s.n = +(p.m || EMPTY.FS)[2 * (s.n || 0) + q('x')]; return [0, 1, 2, 3].map(i => i === (s.n || 0) ? 1 : 0); },
+    ROM: (p, q) => [...(p.m || EMPTY.ROM)].slice(8 * q('a1') + 4 * q('a0')).slice(0, 4).map(Number),
+    LUT: (p, q) => [+(p.m || EMPTY.LUT)[2 * q('a1') + q('a0')]],
+    ACC: (p, q, s) => { if (rise(s, q('ck'))) { const d = 4 * q('d2') + 2 * q('d1') + q('d0'); s.n = q('op') ? d : ((s.n || 0) + d) % 16; } return [8, 4, 2, 1].map(b => s.n & b ? 1 : 0); },
+    T5: (p, q, s, u) => { s.n = u('trg') < HIGH / 3 ? 1 : u('thr') > 2 * HIGH / 3 ? 0 : s.n || 0; return [s.n]; }
+  };
   /* 元件 p 看到输入 q(脚) → 0/1，给出每个输出脚的 0/1 */
-  const think = (p, q) => p.k === 'IN' ? [p.on ? 1 : 0] : p.k === 'GT' ? [(GATE[p.g] || GATE.AND)(q('a'), q('b'))] : p.k === 'INV' ? [1 - q('a')] : p.k === 'KM' ? [+(p.m || '')[cell(q('a'), q('b'), q('c'))] || 0] : p.k === 'FA' ? (n => [n & 1, n >> 1])(q('a') + q('b') + q('ci')) : [];
+  const think = (p, q, s, u) => HOLD[p.k] ? HOLD[p.k](p, q, s, u) : p.k === 'IN' ? [p.on ? 1 : 0] : p.k === 'GT' ? [(GATE[p.g] || GATE.AND)(q('a'), q('b'))] : p.k === 'INV' ? [1 - q('a')] : p.k === 'KM' ? [+(p.m || '')[cell(q('a'), q('b'), q('c'))] || 0] : p.k === 'FA' ? (n => [n & 1, n >> 1])(q('a') + q('b') + q('ci')) : [];
   /* 卡诺图画圈：盖住所有的 1，先要圈最少，再要条件最少。返回 { n 几个圈, lits 一共几个条件, sets: [[格子]] } */
   function loops(m) {
     const all = [], B = [0, 1, 3, 2], on = [...m].map(Number); for (let k = 0; k < 27; k++) { const t = [k % 3, Math.floor(k / 3) % 3, Math.floor(k / 9)], s = on.map((_, i) => i).filter(i => [i >> 2, B[i & 3] >> 1, B[i & 3] & 1].every((x, j) => t[j] === 2 || t[j] === x)); if (s.every(i => on[i])) all.push({ s, n: t.filter(x => x < 2).length }); }
@@ -211,19 +234,22 @@
     c.parts.forEach(p => Object.keys(GEO[p.k]).forEach(n => { const k = p.id + '.' + n, q = pin(p, n), s = q.x + ',' + q.y; up[k] = k; if (at[s]) join(k, at[s]); else at[s] = k; }));
     c.wires.forEach(w => join(w[0], w[1]));
     const g = c.parts.filter(p => p.k === 'GND').map(p => p.id + '.1'); g.slice(1).forEach(k => join(k, g[0]));
-    const root = g.length ? find(g[0]) : null, of = {}, count = {};
+    /* 没放“地”：先把电源的负极当 0 V。真的电路没有地也照样走电流，地只是量电压的起点 */
+    const auto = g.length ? null : c.parts.find(p => p.k === 'V') || c.parts.find(p => p.k === 'S') || null, root = g.length ? find(g[0]) : auto ? find(auto.id + (auto.rev ? '.1' : '.2')) : null, of = {}, count = {};
     for (const k in up) { const r = find(k); of[k] = r === root ? 'gnd' : r; count[of[k]] = (count[of[k]] || 0) + (/^J\d/.test(k) ? 0 : 1); }
-    return { of, count, grounded: !!root };
+    return { of, count, auto, grounded: !!root };
   }
 
   const UT27 = UT0 * 300.15 / 298.15, LEDN = 2 / (Math.log(0.01 / 1e-14) * UT27);      /* 发光二极管：10 mA 时正好 2.0 V */
-  const STEPS = 200, KEEP = 3, SHUT = 0.01, OPEN = 1e7, PRE = 40, RUN = 500;
+  const OFF = 1e9, STEPS = 200, KEEP = 3, SHUT = 0.01, OPEN = 1e7, PRE = 40;
   const freq = c => { const f = c.parts.filter(p => p.k === 'S').map(p => p.f0 || 1000); return f.length ? Math.min(...f) : 0; };
 
   const save = n => ({ V: n.V.slice(), e: n.els.map(e => [e.vp, e.st && e.st.slice(), e.vint, e.il, e.ip]) }), load = (n, s) => { n.V = s.V.slice(); n.els.forEach((e, i) => { [e.vp, , e.vint, e.il, e.ip] = s.e[i]; e.st = s.e[i][1] && s.e[i][1].slice(); }); };
 
-  /* 算一遍：{ ok, msg: [{ lv: 'err' | 'warn', t, id }], v(脚), i(元件), u(元件), wave(脚), waveI(元件), t, f, nets } */
-  function run(c) {
+  /* opt.mem：上一次算完时各个数字元件记着什么（结果里的 mem 原样传回来）；opt.tick：时钟走半拍，从 0 变 1 或从 1 变 0。
+     opt.start：工坊用。直流电路里有电容或电感时，把“接通电源”那一下也算出来（tr.start = 1），不只算稳下来以后。
+     算一遍：{ ok, msg: [{ lv: 'err' | 'warn', t, id }], v(脚), i(元件), u(元件), wave(脚), waveI(元件), t, f, nets } */
+  function run(c, opt) {
     const W = nets(c), msg = [], of = W.of, net = new Net(), f = freq(c), P = {};
     c.parts.forEach(p => { P[p.id] = p; });
     const bad = t => ({ ok: false, msg: [{ lv: 'err', t }], nets: W, f });
@@ -234,7 +260,7 @@
     if (c.parts.some(p => p.k === 'OA')) c.parts.filter(p => p.k === 'OA').forEach(p => near[of[p.id + '.o']].add('gnd') && (near.gnd = near.gnd || new Set()).add(of[p.id + '.o']));
     const seen = new Set(['gnd']), st = ['gnd']; while (st.length) (near[st.pop()] || []).forEach(k => { if (!seen.has(k)) { seen.add(k); st.push(k); } });
     const isle = c.parts.filter(p => p.k !== 'J' && !Object.keys(GEO[p.k]).some(n => seen.has(of[p.id + '.' + n])));
-    const gates = []; let spin = false;
+    const gates = []; let spin = false, on = 1, jolt = 0;      /* on：电源接通了没有 */
     c.parts.forEach(p => {
       const N = n => of[p.id + '.' + n], e = { id: p.id }, two = (o) => net.add(Object.assign(e, { a: N(1), b: N(2) }, o));
       if (!/^(V|S|PWR|GND|J)$/.test(p.k) && Object.keys(GEO[p.k]).every(n => W.count[N(n)] < 2 && N(n) !== 'gnd')) return;      /* 一只脚都没接的，读数都是 0，不用算 */
@@ -257,7 +283,11 @@
         case 'NPN': case 'PNP': net.add({ id: p.id, type: 'Q', b: N('b'), c: N('c'), e: N('e'), Is: p.is || 1e-14, bf: p.v || 100, br: 1, VA: p.va || 100, pnp: p.k === 'PNP' }); break;
         case 'NMOS': net.add({ id: p.id, type: 'M', g: N('g'), d: N('d'), s: N('s'), K: p.kk || 0.5e-3, Vth: p.v || 2, lam: 0.01 }); break;
         case 'OA': net.add({ id: p.id, type: 'OA', p: N('p'), n: N('n'), o: N('o'), A: 1e5, Vs: p.v || 11, Ro: 75, fp: [10] }); break;
-        case 'IN': case 'GT': case 'INV': case 'KM': case 'FA': gates.push({ q: n => net.v(N(n)) > MID ? 1 : 0, p, e: OUTS[p.k].map((n, i) => net.add({ id: p.id + (i ? '~' : ''), type: 'V', a: N(n), b: 'gnd', v: 0, Rs: 50 })) }); break;
+        case 'DSP': case 'DS3': break;
+        default: if (p.k in DIG) {
+          const old = opt && opt.mem && opt.mem[p.id] || {}, s = { n: old.n, ck: old.ck }; if (p.k === 'CK' && opt && opt.tick) s.n = 1 - (s.n || 0);
+          gates.push({ q: n => net.v(N(n)) > MID ? 1 : 0, u: n => net.v(N(n)), s, p, e: OUTS[p.k].map((n, i) => net.add({ id: p.id + (i ? '~' + (i > 1 ? i : '') : ''), type: 'V', a: N(n), b: 'gnd', v: p.k === 'CK' ? (s.n ? HIGH : 0) : old.o && old.o[i] ? HIGH : 0, Rs: 50 })), dis: p.k === 'T5' ? net.add({ id: p.id + '~d', type: 'R', a: N('dis'), b: 'gnd', R: OFF }) : null });      /* 从上一次的样子接着算：输出接回输入的门，这样才记得住 */
+        }
       }
     });
     /* 每个点对地漏一点点（1 GΩ）：二极管全截止时，变压器两端也有确定的电位 */
@@ -267,8 +297,8 @@
     const cur = e => e.type === 'Q' ? e.ic : e.type === 'M' ? e.Id : e.i;
     const keep = x => { t.push(x); names.forEach(k => V[k].push(net.v(k))); net.els.forEach(e => { I[e.id].push(cur(e)); if (e.type === 'Q') (B[e.id] = B[e.id] || []).push(e.ib); }); };
     /* 门：看一眼输入，改输出，再算一遍电压，直到谁都不用再改。随时间走的时候每步只改一次，门就有了一步的延迟 */
-    const look = () => { let ch = false; gates.forEach(g => think(g.p, g.q).forEach((b, i) => { const v = b ? HIGH : 0; if (g.e[i].v !== v) { g.e[i].v = v; ch = true; } })); return ch; };
-    if (gates.length) { const op = net.op; net.op = function (t) { op.call(net, t); let i = 0; while (look() && i++ < 60) op.call(net, t); spin = i > 60; }; }
+    const look = () => { let ch = false; gates.map(g => { if (g.dis && g.left === 0) return [g, [g.s.n || 0]]; const was = g.s.n, o = think(g.p, g.q, g.s, g.u); if (g.dis && was !== g.s.n) g.left--; if (g.dis) { const r = on && !o[0] ? 20 : OFF; if (g.dis.R !== r) { g.dis.R = r; ch = true; } } return [g, o]; }).forEach(([g, o]) => o.forEach((b, i) => { const v = b ? HIGH * on : 0; if (g.e[i].v !== v) { g.e[i].v = v; ch = true; } })); if (ch) jolt = 2; return ch; };
+    if (gates.length) { const op = net.op; net.op = function (t) { gates.forEach(g => { g.left = 2; }); op.call(net, t); let i = 0; while (look() && i++ < 60) op.call(net, t); spin = i > 60; gates.forEach(g => { g.left = -1; }); }; }      /* 555 接了电容本来就停不下来，这里只问它接通时的样子，翻两次就打住 */
     net.op(0); if (!net.fine) miss++;
     if (spin) return bad($t('这几个门首尾相接，输出一直在 0 和 1 之间翻，停不下来。撤销上一步试试。'));
     /* 正反馈的运放有三个解，中间那个是立着的铅笔，真的电路待不住。推它一把，松手后还顶在头上，就从那里开始 */
@@ -276,20 +306,28 @@
     /* 走一步；翻转的那一瞬间算不稳，就退回去，切成 64 小步重走 */
     const step = (h, t1) => { const ok = walk(h, t1); if (gates.length) look(); return ok; }, walk = (h, t1) => { const s0 = net.els.some(e => e.type === 'OA') && save(net); net.solve(h, t1); if (net.fine || !s0) return net.fine; load(net, s0); let ok = true; for (let j = 1; j <= 64; j++) { net.solve(h / 64, t1 - h + j * h / 64); ok = ok && net.fine; } return ok; };
     /* 开关一动以后的过程：没有交流电源、有开关、又有电容或电感。先算开关动之前的稳定状态，t = 0 拨到 p.on，再往后走 T 秒 */
-    const sw = c.parts.filter(p => p.k === 'SW' && net.by && net.by[p.id]), tr = !f && sw.length && net.els.some(e => e.type === 'C' || e.type === 'L') ? { T: c.T || 0, k0: PRE } : null;
-    const flip = after => sw.forEach(p => { net.by[p.id].R = !p.on === !after ? SHUT : OPEN; });
+    const sw = c.parts.filter(p => p.k === 'SW' && net.by && net.by[p.id]), start = !!(opt && opt.start) && !sw.length && !c.parts.some(p => p.k === 'CK'), osc = c.parts.some(p => p.k === 'T5'), RUN = osc ? 1500 : 500, SUB = osc ? 3 : 1;      /* 555 自己会一直振：取样密、步子细，才数得准每秒几下 */ let tr = !f && (sw.length || start || osc) && net.els.some(e => e.type === 'C' || e.type === 'L') ? { T: c.T || 0, k0: PRE, start: start || osc && !sw.length } : null;
+    const dc = c.parts.filter(p => (p.k === 'V' || p.k === 'PWR') && net.by && net.by[p.id]).map(p => [net.by[p.id], net.by[p.id].v]), power = k => { on = k; dc.forEach(([e, v]) => { e.v = v * k; }); gates.forEach(g => { g.e.forEach(e => { e.v = 0; }); if (!k) { g.s.n = 0; delete g.s.ck; } }); if (k && gates.length) look(); };      /* 断过电，记着的东西就没了 */
+    const flip = after => !sw.length ? power(after ? 1 : 0) : sw.forEach(p => { net.by[p.id].R = !p.on === !after ? SHUT : OPEN; });
+    let due = 0, late = false, kept = null;      /* 工坊里什么接法都有：算到一半也要看表，超时就退回上一段算完的过程 */
     const after = T => {
       t = []; names.forEach(k => { V[k] = []; }); net.els.forEach(e => { I[e.id] = []; B[e.id] = []; }); miss = 0; all = RUN; net.tz = 0; flip(false); net.op(0); if (!net.fine) miss = RUN;
-      const h = T / RUN; for (let k = -PRE; k <= 0; k++) keep(k * h); flip(true);
+      const h = T / RUN; for (let k = -PRE; k < (sw.length ? 1 : 0); k++) keep(k * h); flip(true); if (!sw.length) { step(h * 1e-4, h * 1e-4) || miss++; keep(0); }      /* 接通电源：t = 0 记的是刚接通的一瞬间，电流的尖顶不会漏掉 */
       /* 刚拨的那一步里电流、电压会跳，用小碎步的后退欧拉走过去，再换成梯形 */
-      for (let j = 0; j < 4; j++) step(h / 4, h * (j + 1) / 4) || miss++; keep(h); net.tz = 1; for (let k = 2; k <= RUN; k++) { if (!step(h, k * h) && ++miss > RUN * 0.02) break; keep(k * h); }
+      for (let j = 0; j < 4; j++) step(h / 4, h * (j + 1) / 4) || miss++; keep(h); net.tz = 1; for (let k = 2; k <= RUN; k++) { let ok = true; for (let j = 1; j <= SUB; j++) { if (gates.length) net.tz = jolt-- > 0 ? 0 : 1; ok = step(h / SUB, (k - 1 + j / SUB) * h) && ok; } if (!ok && ++miss > RUN * 0.02) break; keep(k * h); if (due && !(k % 10) && Date.now() > due) { late = true; break; } }
     };
     /* 只有直线元件（没有二极管、管子、运放）的交流电路：直接解复数方程，得到的就是稳定以后的样子，没有步长误差 */
     const flat = f && !gates.length && !c.parts.some(p => p.sq) && !net.els.some(e => 'DMQOA'.includes(e.type));
     let drift = false;
+    /* 555 的输出什么时候从 0 变成 1（第几个取样） */
+    const beats = () => { const g = gates.find(g => g.p.k === 'T5'), a = V[g.e[0].a], o = []; for (let i = tr.k0 + 2; i < a.length; i++) if (a[i] > MID && a[i - 1] <= MID) o.push(i); return o; };
+    const still = () => { tr = null; miss = 0; all = 1; t = []; names.forEach(k => { V[k] = []; }); net.els.forEach(e => { I[e.id] = []; B[e.id] = []; if (e.type === 'OA') e.vos = 0; }); power(1); net.tz = 0; net.op(0); if (!net.fine) miss++; keep(0); };
+    if (tr && start) net.els.forEach(e => { if (e.type === 'OA') e.vos = 1e-5; });      /* 真的运放总有一点点偏，不然会一直停在正中间 */
     if (tr) {
-      if (!tr.T) { const t0 = Date.now(); for (const T of [1e-6, 3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30]) { tr.T = T; after(T); if (miss > RUN * 0.02 || Date.now() - t0 > 700) break; const big = Math.max(1e-3, ...names.map(k => Math.max(...V[k].map(Math.abs)))), ib = Math.max(1e-7, ...net.els.map(e => Math.max(...I[e.id].map(Math.abs)))), calm = (a, m) => { const z = a.slice(-100); return Math.max(...z) - Math.min(...z) < 0.01 * m; }; const move = names.some(k => !calm(V[k], big)) || net.els.some(e => !calm(I[e.id], ib)); net.tz = 0; const last = names.map(k => net.v(k)); net.op(0); if (!move && names.every((k, i) => Math.abs(net.v(k) - last[i]) < 0.06 * big)) break; } }
+      if (!tr.T) { const t0 = Date.now(), Rs = c.parts.filter(p => 'R BULB SPK'.split(' ').includes(p.k) && p.v > 0).map(p => p.v), Cs = c.parts.filter(p => p.k === 'C' && p.v > 0).map(p => p.v), T0 = osc && Rs.length && Cs.length ? Math.min(0.5 * Math.min(...Rs) * Math.min(...Cs), 1) : 0;      /* 555 一下不会比最小的 R × C 短，太短的不用试 */ due = t0 + 900; drift = start; for (const T of [1e-6, 3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30]) { if (T < T0) continue; tr.T = T; after(T); if (late) { if (kept) { ({ T: tr.T, t } = kept); names.forEach(k => { V[k] = kept.V[k]; }); net.els.forEach(e => { I[e.id] = kept.I[e.id]; B[e.id] = kept.B[e.id]; }); miss = 0; drift = true; } else miss = RUN; break; } if (miss <= RUN * 0.02) kept = { T, t, V: { ...V }, I: { ...I }, B: { ...B } }; if (miss > RUN * 0.02 || Date.now() - t0 > 700) break; if (osc && beats().length > 3) { drift = false; break; } const big = Math.max(1e-3, ...names.map(k => Math.max(...V[k].map(Math.abs)))), ib = Math.max(1e-7, ...net.els.map(e => Math.max(...I[e.id].map(Math.abs)))), calm = (a, m) => { const z = a.slice(-100); return Math.max(...z) - Math.min(...z) < 0.01 * m; }; const move = names.some(k => !calm(V[k], big)) || net.els.some(e => !calm(I[e.id], ib)); net.tz = 0; const last = names.map(k => net.v(k)); net.op(0); if (!move && names.every((k, i) => Math.abs(net.v(k) - last[i]) < 0.06 * big)) { drift = false; break; } } }
       else after(tr.T);
+      if (osc && miss <= RUN * 0.02) { const z = beats(); if (z.length > 1) { const S = z.map(k => gates.filter(g => g.p.k !== 'T5').map(g => g.e.filter(e => W.count[e.a] > 1).map(e => V[e.a][k - 1] > MID ? 1 : 0).join('')).join()); tr.loop = [z[0], z[z.length - 1]]; let w = 0; S.forEach((s, i) => { const j = S.lastIndexOf(s); if (j - i > w) { w = j - i; tr.loop = [z[i], z[j]]; } }); } }      /* 后面还接着计数器、状态表：两头的状态也要一样；没接线的输出不管 */      /* 播放时在整数个周期里来回放，接得上 */
+      if (start && miss > RUN * 0.02) { drift = false; still(); }      /* 过程算不稳，就只给稳下来以后的读数 */
     }
     else if (!f) keep(0);
     else if (flat) {
@@ -318,14 +356,17 @@
     if (isle.length) msg.push({ lv: 'warn', t: $t`${isle.map(p => p.name || p.id).join($t('、'))} 还没有和电路连上。`, id: isle[0].id });
     if (tr && sw.some(p => mx(U(p.id)) > 1000)) msg.push({ lv: 'warn', t: $t('电感的电流没处去，开关两端冲出几千伏，真的开关会打火。给电感并一只二极管，让电流绕回去。'), id: sw[0].id });
     if (drift) msg.push({ lv: 'warn', t: $t('这个电路还在慢慢变，没有稳定下来，读数只是现在这一段的。') });
+    if (W.auto) msg.push({ lv: 'note', t: $t`没有放“地”，先把 ${W.auto.name || W.auto.id} 的负极当作 0 V 来量。`, id: W.auto.id });
     c.parts.forEach(p => { if (p.k === 'TR' && I[p.id] && Math.abs(I[p.id + '~'].reduce((s, x) => s + x, 0) / I[p.id + '~'].length) > 1) msg.push({ lv: 'warn', t: $t`${p.name || p.id} 接在直流上。直流传不到另一边，线圈却像短路一样发烫。`, id: p.id }); });
     const mean = a => tr ? a[a.length - 1] : a.reduce((s, x) => s + x, 0) / a.length;      /* 合闸过程的“读数”是最后稳下来的值 */
     return {
-      ok: true, msg, hot, nets: W, t, f, tr, net, rms,
+      ok: true, msg, hot, nets: W, t, f, tr, net, rms, mem: Object.fromEntries(gates.map(g => [g.p.id, { n: g.s.n, ck: g.s.ck, o: g.e.map(e => e.v ? 1 : 0) }])),
       v: k => mean(V[of[k]] || [0]), bit: k => mean(V[of[k]] || [0]) > MID ? 1 : 0, p: id => { const u = U(id), a = I[id] || [0]; return mean(u.map((x, n) => x * (a[n] || 0))); }, i: id => mean(I[id] || [0]), u: id => mean(U(id)),
       wave: k => V[of[k]] || [0], waveI: id => I[id] || [0], waveB: id => B[id] || [0], waveU: U, stat: a => stat(a)
     };
   }
+  /* 555 闪得怎么样：{ T 一下多少秒, on 亮的那一份, n 一共几下 }；没在闪就返回空 */
+  function pulse(r, id) { if (!r.ok || !r.tr || !r.tr.loop) return null; const [a, b] = r.tr.loop, o = r.wave(id + '.o'); let n = 0, h = 0; for (let i = a + 1; i <= b; i++) { if (o[i] > MID) { h++; if (o[i - 1] <= MID) n++; } } return n ? { T: (r.t[b] - r.t[a]) / n, on: h / (b - a), n } : null; }
   /* 一段波形（整数个周期）的读数：平均、峰峰、基波幅度、失真 */
   function stat(a) {
     const n = a.length, avg = a.reduce((s, x) => s + x, 0) / n, max = Math.max(...a), min = Math.min(...a); let re = 0, im = 0, sq = 0;
@@ -349,5 +390,5 @@
   }
   const E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91], E6 = [10, 15, 22, 33, 47, 68];
   const series = (E, lo, hi) => { const o = []; for (let d = lo; d < hi; d++) E.forEach(x => o.push(+(x * Math.pow(10, d - 1)).toPrecision(2))); o.push(+Math.pow(10, hi).toPrecision(2)); return o; };
-  root.Sim = { DIG, GATE, OUTS, cell, loops, run, nets, pin, local, GEO, stat, fmt, parse, CNet: Net, OHM: series(E24, 1, 7), FARAD: series(E6, -10, -2), FARAD24: series(E24, -10, -2), HENRY: series(E6, -5, 1) };
+  root.Sim = { DIG, pulse, GATE, EMPTY, turn, OUTS, cell, loops, run, nets, pin, local, GEO, stat, fmt, parse, CNet: Net, OHM: series(E24, 1, 7), FARAD: series(E6, -10, -2), FARAD24: series(E24, -10, -2), HENRY: series(E6, -5, 1) };
 })(typeof window === 'undefined' ? globalThis : window);

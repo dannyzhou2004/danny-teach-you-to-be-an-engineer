@@ -67,6 +67,35 @@
   };
   const show4 = q => ['d3', 'd2', 'd1', 'd0'].reduce((s, n) => 2 * s + q.bit('DS1.' + n), 0), show3 = q => ['d2', 'd1', 'd0'].reduce((s, n) => 2 * s + q.bit('DS1.' + n), 0);
   const flat = (c, ids, w) => { ids.forEach((id, i) => { c.parts.find(p => p.id === id).on = +w[i]; }); return c; }, bin = (n, k) => n.toString(2).padStart(k, '0'), LIFT = ['K8', 'K4', 'K2', 'K1'], HANDS = ['K1', 'K2'], WET = ['K1', 'K2', 'K3'], ADD = ['A2', 'A1', 'B2', 'B1'];
+  /* 有时钟的电路：从通电开始走 n 拍，返回 [通电时, 第 1 拍, …]，每个都是那一刻的结果 */
+  const copy = c => JSON.parse(JSON.stringify(c)), bitOf = (r, k) => r.ok ? r.bit(k) : 0; let bk = '', bv;
+  const beats = (c, n) => { const key = JSON.stringify([c.parts, c.wires]); if (key !== bk) { bk = key; const r = Sim.run(c); bv = { at: [r], r }; } while (bv.at.length <= n) { for (let i = 0; i < 2; i++) { const r = bv.r = bv.r.ok ? Sim.run(c, { mem: bv.r.mem, tick: 1 }) : bv.r; if (!i) bv.at.push(r); } } return bv.at.slice(0, n + 1); };
+  const digit = (r, id) => ['d3', 'd2', 'd1', 'd0'].reduce((s, n) => 2 * s + bitOf(r, id + '.' + n), 0);
+  /* 呼叫灯：S 按住呼叫，s 松开，R 按住取消，r 松开；返回每一步以后灯是几 */
+  const OP = o => ({ S: $t('按住呼叫'), s: $t('松开呼叫'), R: $t('按住取消'), r: $t('松开取消') })[o];
+  const press = (c, ops) => { const d = flat(copy(c), ['K1', 'K2'], '00'), P = id => d.parts.find(p => p.id === id); let r = Sim.run(d), o = ''; if (bitOf(r, 'EL1.1')) return 'x'; for (const q of ops) { P(/s/i.test(q) ? 'K1' : 'K2').on = q < 'a' ? 1 : 0; r = Sim.run(d, { mem: r.mem }); o += bitOf(r, 'EL1.1'); } return o; };
+  /* 洗衣机：现在几号；正在 s 号时开着盖子，下一拍去几号；手指着现在的那一格 */
+  const WASH = I18N.deep(['注水', '洗', '甩干', '停']), stateOf = r => [0, 1, 2, 3].find(i => bitOf(r, 'FS1.o' + i)) || 0, lidOpen = (c, s) => { const d = flat(copy(c), ['K1'], '1'), r = Sim.run(d, { mem: { FS1: { n: s, ck: 0 } } }); return stateOf(Sim.run(d, { mem: r.mem, tick: 1 })); };
+  const spotOf = c => { const b = window.PLAY && PLAY.bench, r = b && b.result(); return b && r && r.ok && b.circuit().parts.some(p => p.id === 'FS1') ? b.cellAt('FS1', 2 * stateOf(r) + r.bit('FS1.x')) : { x: 16, y: 10 }; };
+  /* 招牌：读的是第几行，亮的是哪几盏 */
+  const rowOf = r => 2 * bitOf(r, 'ROM1.a1') + bitOf(r, 'ROM1.a0'), lampsOf = r => [1, 2, 3, 4].map(i => bitOf(r, `EL${i}.1`)).join('');
+  /* 尾灯：开关是 sw、灯是 lit 的时候，下一拍灯亮不亮；手指着现在查的那一行 */
+  const nextLit = (c, sw, lit) => { const d = flat(copy(c), ['K1'], '' + sw), r = Sim.run(d, { mem: { FF1: { n: lit, ck: 0, o: [lit, 1 - lit] } } }); const z = Sim.run(d, { mem: r.mem, tick: 1 }); return [r, z].some(q => !q.ok || q.msg.some(m => m.lv === 'err')) ? -1 : bitOf(z, 'FF1.q'); },      /* 两个输出顶在一起，不算 */ blinks = c => nextLit(c, 1, 0) === 1 && nextLit(c, 1, 1) === 0;
+  const lineOf = c => { const b = window.PLAY && PLAY.bench, r = b && b.result(); return b && r && r.ok && b.circuit().parts.some(p => p.id === 'LUT1') ? b.cellAt('LUT1', 2 * r.bit('LUT1.a1') + r.bit('LUT1.a0')) : { x: 13, y: 9 }; };
+  /* 调光灯：八档各多少伏，每一档比前一档多多少 */
+  const DIM = ['K4', 'K2', 'K1'], stairs = c => table(c, DIM).map(q => q.v('EL1.1') - q.v('EL1.2')), rises = c => { const u = stairs(c); return u.slice(1).map((x, i) => x - u[i]); }, volt = x => fmt(Math.round(x * 100) / 100, 'V');
+  /* 收银机：前三位客人各算出多少（四拍一位）；一条指令怎么念 */
+  const bills = c => { const b = beats(c, 12); return [4, 8, 12].map(k => digit(b[k], 'DS1')); }, due = c => { const m = c.parts.find(p => p.id === 'ROM1').m; return [0, 1, 2, 3].reduce((s, i) => { const x = parseInt(m.slice(4 * i, 4 * i + 4), 2); return x > 7 ? x - 8 : (s + x) % 16; }, 0); }, step = x => x > 7 ? $t`装入 ${x - 8}` : $t`加 ${x}`;
+  /* 红绿灯：快慢看 555 的波形；顺序换上标准时钟，一拍一拍走着看（取样疏密不影响）。每一拍是六盏灯的 0/1 */
+  const ROAD = '01222300', road = c => { const d = copy(c), p = d.parts.find(p => p.id === 'U1'); p.k = 'CK'; d.wires = d.wires.filter(w => !w.some(k => /^U1\.(dis|thr|trg)$/.test(k))); return beats(d, 24).map(r => [1, 2, 3, 4, 5, 6].map(i => bitOf(r, `EL${i}.1`)).join('')); };
+  const SAFE = ['001100', '010100', '100001', '100010'], runs = c => road(c).reduce((a, x) => { if (a.length && a[a.length - 1][0] === x) a[a.length - 1][1]++; else a.push([x, 1]); return a; }, []), greens = c => { const q = runs(c), k = q.findIndex((x, i) => i > 3 && x[0] === SAFE[0]); return k < 0 ? [] : q.slice(k, k + 4).map(x => x[1]); };
+  const jam = (r, c) => {
+    const L = [], q = Sim.pulse(r, 'U1'), W = road(c), S = runs(c).map(x => x[0]); if (!q) L.push($t('节拍没有走起来')); else if (q.T < 0.75) L.push($t`现在 ${sec(q.T)} 一拍，太快了`); else if (q.T > 1.3) L.push($t`现在 ${sec(q.T)} 一拍，太慢了`);
+    if (W.some(x => +x[4] + +x[5] && +x[1] + +x[2])) L.push($t('有时候两个方向一起放行')); if (W.some(x => !+x.slice(0, 3))) L.push($t('南北向有时候一盏灯都不亮')); if (W.some(x => !+x.slice(3))) L.push($t('东西向有时候一盏灯都不亮'));
+    /* 顺序只看放行的那几盏，红灯接没接上另外说 */
+    const go = S.map(x => x[2] === '1' ? 0 : x[1] === '1' ? 1 : x[5] === '1' ? 2 : x[4] === '1' ? 3 : -1).filter((x, i, a) => !i || x !== a[i - 1]), k = go.findIndex((x, i) => x !== i % 4); const N = [$t('南北绿'), $t('南北黄'), $t('东西绿'), $t('东西黄')];
+    if (k > 0) L.push($t`${N[(k - 1) % 4]}过后该是${N[k % 4]}，现在是${N[go[k]] || $t('全灭')}`); else if (go.length < 5) L.push($t`一直停在${N[go[go.length - 1]] || $t('全灭')}`); if (!L.length && W.some(x => !SAFE.includes(x))) L.push($t('有一个方向同时亮了两盏')); return L;
+  };
   /* 现在这一种拨法不对就先说它，不然说第一个不对的：说的和眼前看到的是同一件事 */
   const first = (T, c, ids, wrong) => { const now = ids.map(id => c.parts.find(p => p.id === id).on ? 1 : 0).join(''); return T.find(q => q.on.join('') === now && wrong(q)) || T.find(wrong); };
   /* 现在的水位对应哪一格：手指着它 */
@@ -1081,13 +1110,244 @@
       hints: ['看加法器上下两头的 CO 和 CI。CO 是“往前进的一”，CI 是“后面进来的一”。', '低位满了 2，自己写 0，从 CO 送出一个 1，交给高位的 CI。这根线松了，那个 1 就丢了。', { t: '教程里讲加法器的那一章，看完关掉那一页就能接着修。', go: D + '#ch5' }],
       demo: v => [[$t('低位的 CO 接到高位的 CI：满 2 就进一。'), 'wire', 'FA1.co', 'FA2.ci'], ...(v ? [[$t('高位的和接到牌子上的 2。'), 'wire', 'FA2.s', 'DS1.d1']] : [])],
       win: '二进制满 2 进一。一位一只加法器，进位一只接一只往前传，多大的数都能加。'
+    },
+    {
+      id: 'd6', t: '一松手就忘的呼叫灯',
+      story: '病房床头有个呼叫键，按下去，护士站的灯就该一直亮着等人来。现在手一松灯就灭，护士根本没看见。',
+      size: [36, 19], edit: [], flick: ['K1', 'K2'], tip: '拨一下开关是按住，再拨一下是松开；点一个线头再点另一个，就接上了。', lamp: 'EL1', logic: [['K1.o', '呼叫'], ['K2.o', '取消'], ['EL1.1', '灯']],
+      intro: [{ at: 'K1', t: '按住呼叫键，灯亮；一松手，灯就灭。' }, { at: 'U1.b', t: '或门还空着一只脚。灯的状态没有送回来，它记不住。' }],
+      guide: ({ c, wire, n }) => loose(c, 'U1.b') ? wire ? ['J1.1', $t('接到去灯的这根线上')] : ['U1.b', $t('点或门空着的这只脚')] : loose(c, 'K2.o') && c.parts.find(p => p.id === 'K1').on ? ['K1', $t('松开，看灯还亮不亮')] : ['K1', $t('按住，再松开')],
+      base: {
+        parts: [{ id: 'K1', k: 'IN', x: 4, y: 5, name: '呼叫' }, { id: 'K2', k: 'IN', x: 4, y: 14, name: '取消' }, { id: 'U1', k: 'GT', x: 13, y: 6, g: 'OR', name: '或门', lock: 1 }, { id: 'U3', k: 'INV', x: 13, y: 14, name: '非门', lock: 1 }, { id: 'U2', k: 'GT', x: 22, y: 7, g: 'AND', name: '与门', lock: 1 }, { id: 'J1', k: 'J', x: 27, y: 7, keep: 1 },
+          { id: 'EL1', k: 'BULB', x: 31, y: 10, r: 1, v: 1000, vn: 4.8, name: '护士站的灯', left: 1, lock: 1 }, { id: 'G1', k: 'GND', x: 31, y: 14 }],
+        wires: [['K1.o', 'U1.a', 1], ['J1.1', 'U1.b', 1], ['U1.o', 'U2.a', 1], ['K2.o', 'U3.a', 1], ['U3.o', 'U2.b', 1], ['U2.o', 'J1.1', 1], ['J1.1', 'EL1.1', 1], ['EL1.2', 'G1.1', 1]]
+      },
+      variants: [{ set: {}, cut: ['U1.b', 'K2.o'] }, { set: { K2: { on: 0 } }, cut: ['U1.b', 'K2.o'] }],
+      star1: { t: '按一下呼叫，松手以后灯还亮着', ok: (r, c) => press(c, 'Ss') === '11', why: (r, c) => press(c, 'S') !== '1' ? $t('按住呼叫键，灯也不亮。') : $t('按住时灯亮，松手就灭。灯亮的消息要送回或门，才接得上力。') },
+      star2: { t: '再让取消键管用：按一下，灯就灭', ok: (r, c) => press(c, 'SsRrSs') === '110011', why: (r, c) => press(c, 'Ss') !== '11' ? $t('灯又记不住了。') : press(c, 'SsR') !== '110' ? $t('按住取消键，灯还亮着。取消键的线头还松着。') : $t('按过取消，松手以后灯又亮了。') },
+      demo2: [['', 'wire', 'K2.o', 'U3.a']],
+      star3: {
+        t: '先写出灯的变化，再通电',
+        ask: s => $t`开始时灯是灭的，接着依次：${[...s.ops].map(OP).join($t('、'))}。每做完一步，灯亮写 1，灭写 0，该怎么写？`, bits: { t: '灯', n: 5, eg: '01010' }, hold: ['K1', 'K2'], clear: c => { flat(c, ['K1', 'K2'], '00'); if (!c.wires.some(w => w.includes('K2.o'))) c.wires.push(['K2.o', 'U3.a']); }, apply: () => { },
+        sets: [['SsRrS', '11001'], ['RrSsR', '00110'], ['SRrsR', '10110'], ['SsSsR', '11110']].map(([ops, good]) => ({ set: { ops }, good })), ok: (r, c, s, w) => press(c, s.ops) === w,
+        why: (r, c, s, w) => { const a = press(c, s.ops), i = [...a].findIndex((x, i) => x !== w[i]); return $t`第 ${i + 1} 步“${OP(s.ops[i])}”以后，灯是 ${a[i]}，你写的是 ${w[i]}。`; }
+      },
+      hints: ['或门有一只脚是 1 就给 1。呼叫键松开以后，要有别的 1 来接替它。', '把灯这根线接回或门空着的脚。灯亮着，或门就一直收到 1，灯就一直亮，这叫自己锁住自己。', { t: '教程里讲触发器的那一章，看完关掉那一页就能接着修。', go: D + '#ch6' }],
+      demo: () => [[$t('把去灯的这根线，接回或门空着的脚。'), 'wire', 'U1.b', 'J1.1']],
+      win: '把输出送回自己的输入，电路就记住了。触发器和电脑的高速缓存里，每一位都是这样记住的。'
+    },
+    {
+      id: 'd7', t: '数到 9 停不住的计圈牌',
+      story: '跑道边的牌子数圈数。个位该是 0 到 9，可是数完 9，它接着蹦出 10、11，一直到 15，十位却一直是 0。',
+      size: [34, 27], edit: [], tip: '点一个线头再点另一个，就接上了。时钟走得太快，就先暂停，再一拍一拍地走。', lamp: 'DS1', logic: [['CK1.o', '时钟'], ['CNT1.q3', '8'], ['CNT1.q2', '4'], ['CNT1.q1', '2'], ['CNT1.q0', '1']],
+      intro: [{ at: 'DS1', t: '个位牌数完 9，蹦出了 10。' }, { at: 'U1', t: '这个与门该在数到 10 的那一刻，把计数器清零。' }, { at: 'U1.a', t: '可是它的两只脚都没接。' }],
+      guide: ({ c, wire, n }) => { const p = loose(c, 'U1.a') ? 'U1.a' : loose(c, 'U1.b') ? 'U1.b' : null; return !p ? null : wire ? [['J1.1', 'J2.1'][n >> 1 & 1], $t('10 = 8 + 2，接这两根线')] : [p, $t('点与门空着的脚')]; },
+      base: {
+        parts: [{ id: 'CK1', k: 'CK', x: 3, y: 17, name: '跑过一圈' }, { id: 'CNT2', k: 'CNT', x: 13, y: 6, name: '十位', lock: 1 }, { id: 'DS2', k: 'DSP', x: 28, y: 6, name: '十位牌', lock: 1 }, { id: 'CNT1', k: 'CNT', x: 13, y: 17, name: '个位', lock: 1 }, { id: 'J1', k: 'J', x: 22, y: 14, keep: 1 }, { id: 'J2', k: 'J', x: 23, y: 18, keep: 1 }, { id: 'DS1', k: 'DSP', x: 28, y: 17, name: '个位牌', lock: 1 },
+          { id: 'U1', k: 'GT', x: 19, y: 24, g: 'AND', f: 1, name: '与门', lock: 1 }, { id: 'J3', k: 'J', x: 13, y: 24, keep: 1 }],
+        wires: [['CK1.o', 'CNT1.ck', 1], ['CNT1.q3', 'J1.1', 1], ['J1.1', 'DS1.d3', 1], ['CNT1.q2', 'DS1.d2', 1], ['CNT1.q1', 'J2.1', 1], ['J2.1', 'DS1.d1', 1], ['CNT1.q0', 'DS1.d0', 1], ['J1.1', 'U1.a', 1], ['J2.1', 'U1.b', 1], ['U1.o', 'J3.1', 1], ['J3.1', 'CNT1.clr', 1], ['J3.1', 'CNT2.ck', 1], ['CNT2.q3', 'DS2.d3', 1], ['CNT2.q2', 'DS2.d2', 1], ['CNT2.q1', 'DS2.d1', 1], ['CNT2.q0', 'DS2.d0', 1]]
+      },
+      variants: [{ set: {}, cut: ['U1.a', 'U1.b', 'CNT2.ck'] }, { set: {}, cut: ['U1.a', 'CNT2.ck'] }],
+      star1: { t: '个位数到 9，下一下就回到 0', ok: (r, c) => beats(c, 22).every((q, k) => digit(q, 'DS1') === k % 10), why: (r, c) => { const b = beats(c, 22), k = b.findIndex((q, k) => digit(q, 'DS1') !== k % 10); return $t`跑完第 ${k} 圈，个位牌上是 ${digit(b[k], 'DS1')}，该是 ${k % 10}。`; } },
+      star2: { t: '再让十位跟着走：满十进一', ok: (r, c) => beats(c, 32).every((q, k) => digit(q, 'DS1') === k % 10 && digit(q, 'DS2') === Math.floor(k / 10)), why: (r, c) => { const b = beats(c, 32), k = b.findIndex((q, k) => digit(q, 'DS1') !== k % 10 || digit(q, 'DS2') !== Math.floor(k / 10)); return $t`跑完第 ${k} 圈，十位牌上是 ${digit(b[k], 'DS2')}，个位牌上是 ${digit(b[k], 'DS1')}。`; } },
+      demo2: [['', 'wire', 'J3.1', 'CNT2.ck']],
+      star3: {
+        t: '先写出四根线，再通电',
+        ask: s => $t`从 0 开始，跑道上跑过了 ${s.n} 圈。这时个位计数器的 8、4、2、1 四根线上是什么？`, bits: { t: '8 4 2 1', n: 4, eg: '0110' }, hold: [], clear: () => { }, apply: () => { },
+        sets: [23, 37, 18, 45].map(n => ({ set: { n }, good: bin(n % 10, 4) })), ok: (r, c, s, w) => bin(digit(beats(c, s.n)[s.n], 'DS1'), 4) === w, why: (r, c, s) => $t`${s.n} 圈，个位是 ${s.n % 10}，四根线是 ${bin(s.n % 10, 4)}。个位满十就清零，只看最后一位数。`
+      },
+      hints: ['计数器自己数到 15 才回头。要它数到 9 就回，得在 10 冒头的那一刻给 CLR 一个 1。', '10 = 8 + 2，所以“8”和“2”两根线第一次同时是 1，就是数到了 10。把它们接到与门上。', { t: '教程里讲计数器的那一章，看完关掉那一页就能接着修。', go: D + '#ch7' }],
+      demo: v => [[$t('与门的一只脚接到“8”这根线。'), 'wire', 'U1.a', 'J1.1'], ...(v ? [] : [[$t('另一只脚接到“2”这根线。10 = 8 + 2，一到 10 就清零。'), 'wire', 'U1.b', 'J2.1']])],
+      win: '计数器来一下加一。认出某个数就清零，想数到几就数到几；清零的那一下再送给下一位，就能一直数下去。'
+    },
+    {
+      id: 'd8', t: '一直洗、不肯甩干的洗衣机',
+      story: '洗衣机照一张表办事：现在是几号，下一拍去几号。0 注水，1 洗，2 甩干，3 停。它洗了一上午还在洗，表里有一格填错了。',
+      size: [36, 21], edit: [], flick: ['K1'], map: ['FS1'], tight: true, tip: '点表里的格子，数字就换一个；点盖子的开关，就打开或关上。', lamp: 'EL3', logic: [['CK1.o', '时钟'], ['FS1.o0', '注水'], ['FS1.o1', '洗'], ['FS1.o2', '甩干'], ['FS1.o3', '停']],
+      intro: [{ at: 'EL2', t: '洗的灯一直亮着，轮不到甩干。' }, { at: 'FS1', t: '每一拍都查这张表。虚线框是下一拍要照办的那一格。' }],
+      guide: ({ c, n }) => n % 6 < 4 ? [{ ...spotOf(c) }, $t('现在就停在这一格，它写着下一拍去几号')] : ['K1', $t('拨一下')],
+      base: {
+        parts: [{ id: 'CK1', k: 'CK', x: 4, y: 8, name: '节拍' }, { id: 'K1', k: 'IN', x: 4, y: 12, name: '盖子开' }, { id: 'FS1', k: 'FS', x: 16, y: 10, m: '13133323', name: '洗衣机的表' },
+          ...['注水', '洗', '甩干', '停'].flatMap((name, i) => [{ id: 'EL' + (i + 1), k: 'BULB', x: 28, y: 4 + 4 * i, v: 1000, vn: 4.8, name, lock: 1 }, { id: 'G' + (i + 1), k: 'GND', x: 32, y: 4 + 4 * i }])],
+        wires: [['CK1.o', 'FS1.ck', 1], ['K1.o', 'FS1.x', 1], ...[0, 1, 2, 3].flatMap(i => [['FS1.o' + i, `EL${i + 1}.1`, 1], [`EL${i + 1}.2`, `G${i + 1}.1`, 1]])]
+      },
+      variants: [{ set: { FS1: { m: '13133203' } } }, { set: { FS1: { m: '03233203' } } }],
+      star1: { t: '注水、洗、甩干、停，一步不少，再从头来', ok: (r, c) => beats(flat(copy(c), ['K1'], '0'), 9).every((q, k) => stateOf(q) === k % 4), why: (r, c) => { const b = beats(flat(copy(c), ['K1'], '0'), 9), k = b.findIndex((q, k) => stateOf(q) !== k % 4); return $t`“${WASH[(k - 1) % 4]}”过后该是“${WASH[k % 4]}”，表里却写着去“${WASH[stateOf(b[k])]}”。`; } },
+      star2: { t: '再保证安全：盖子一开，下一拍就停', ok: (r, c) => [0, 1, 2, 3].every(s => lidOpen(c, s) === 3) && beats(flat(copy(c), ['K1'], '0'), 9).every((q, k) => stateOf(q) === k % 4), why: (r, c) => { const s = [0, 1, 2, 3].find(s => lidOpen(c, s) !== 3); return s == null ? $t('盖子关着的时候，顺序又不对了。') : $t`正在“${WASH[s]}”时打开盖子，下一拍它去了“${WASH[lidOpen(c, s)]}”。右边那一列管开盖。`; } },
+      demo2: [['', 'cell', 'FS1', 5]],
+      star3: {
+        t: '先写出走过的几步，再通电',
+        ask: s => $t`换一张表：0 去 ${s.go[0]}，1 去 ${s.go[1]}，2 去 ${s.go[2]}，3 去 ${s.go[3]}。从 0 号出发走 4 拍，依次到了几号？`, bits: { t: '四步', n: 4, eg: '1230', of: '0123' }, hold: ['K1', 'FS1'], clear: c => flat(c, ['K1'], '0'), apply: () => { },
+        sets: [['2310', '2130'], ['3201', '3120'], ['1312', '1321'], ['2031', '2310']].map(([go, good]) => ({ set: { go, FS1: { m: [...go].map(x => x + '3').join('') } }, good })), ok: (r, c, s, w) => beats(c, 4).slice(1).map(stateOf).join('') === w,
+        why: (r, c, s, w) => { const a = beats(c, 4).slice(1).map(stateOf), i = a.findIndex((x, i) => x !== +w[i]); return $t`第 ${i + 1} 拍到了 ${a[i]} 号，你写的是 ${w[i]}。每走一拍，就拿现在的号数去查表。`; }
+      },
+      hints: ['看哪一行亮着。它一直停在这一行，说明这一行写的下一步还是它自己。', '左边一列管盖子关着：0 去 1，1 去 2，2 去 3，3 回 0。右边一列管盖子开着，写 3 就是停。', { t: '教程里讲状态机的那一章，看完关掉那一页就能接着修。', go: D + '#ch8' }],
+      demo: v => v ? [[$t('注水过后该去洗。把 0 号这一行改成 1。'), 'cell', 'FS1', 0]] : [[$t('洗完该去甩干。把 1 号这一行改成 2。'), 'cell', 'FS1', 2]],
+      win: '记住现在是第几步，再查表决定下一步，这就是状态机。洗衣机、电梯、红绿灯，都是照这样一张表在走。'
+    },
+    {
+      id: 'd9', t: '一直亮着的路障灯',
+      story: '施工路障上的警示灯该一秒闪一下。现在它看上去一直亮着，夜里的司机还以为是路灯。它的快慢，全看电容充电、放电用多久。',
+      size: [31, 24], edit: ['R1', 'R2'], lamp: 'EL1',
+      intro: [{ at: 'EL1', t: '警示灯看上去一直亮着。' }, { at: 'C1', t: '电容充到 3.3 V，灯灭；放到 1.7 V，灯又亮。' }, { at: 'R2', t: '放电只经过 R2。它太小，一眨眼就放完了。' }],
+      guide: ({ sel }) => sel === 'R2' ? ['.b-info [type=range]', $t('往右拖，看灯闪得多快')] : ['R2', $t('点这只电阻')],
+      base: {
+        T: 6, parts: [{ id: 'P1', k: 'PWR', x: 8, y: 3, v: 5, name: '电源', lock: 1 }, { id: 'R1', k: 'R', x: 8, y: 6, r: 1, v: 47000 }, { id: 'J1', k: 'J', x: 8, y: 9 }, { id: 'R2', k: 'R', x: 8, y: 12, r: 1, v: 1000 }, { id: 'J2', k: 'J', x: 8, y: 15 }, { id: 'J3', k: 'J', x: 12, y: 15 }, { id: 'C1', k: 'C', x: 8, y: 18, r: 1, v: 1e-5, lock: 1 }, { id: 'G1', k: 'GND', x: 8, y: 21 },
+          { id: 'U1', k: 'T5', x: 19, y: 11, lock: 1 }, { id: 'EL1', k: 'BULB', x: 26, y: 14, r: 1, v: 1000, vn: 4.8, name: '警示灯', left: 1, lock: 1 }, { id: 'G2', k: 'GND', x: 26, y: 18 }],
+        wires: [['P1.1', 'R1.1', 1], ['R1.2', 'J1.1', 1], ['J1.1', 'U1.dis', 1], ['J1.1', 'R2.1', 1], ['R2.2', 'J2.1', 1], ['J2.1', 'C1.1', 1], ['J2.1', 'J3.1', 1], ['J3.1', 'U1.thr', 1], ['J3.1', 'U1.trg', 1], ['C1.2', 'G1.1', 1], ['U1.o', 'EL1.1', 1], ['EL1.2', 'G2.1', 1]], probes: { A: 'U1.o', B: 'C1.1' }
+      },
+      variants: [{ set: {} }, { set: { R1: 33000, R2: 680 } }],
+      star1: { t: '大约一秒闪一下，灭的时间看得清', ok: r => { const q = Sim.pulse(r, 'U1'); return !!q && q.T >= 0.75 && q.T <= 1.3 && 1 - q.on >= 0.2; }, why: r => { const q = Sim.pulse(r, 'U1'); return !q ? $t('六秒里闪不了两下，太慢了。') : q.T < 0.75 ? $t`现在 ${sec(q.T)} 就闪一下，太快了。` : q.T > 1.3 ? $t`现在 ${sec(q.T)} 才闪一下，太慢了。` : $t`一下是 ${sec(q.T)}，可是灭的只占 ${pc(1 - q.on)}，看不清。`; } },
+      star2: { t: '亮和灭差不多一样长：亮的不超过 55%', ok: r => { const q = Sim.pulse(r, 'U1'); return !!q && q.T >= 0.75 && q.T <= 1.3 && q.on <= 0.55; }, why: r => { const q = Sim.pulse(r, 'U1'); return !q ? $t('六秒里闪不了两下，太慢了。') : q.T < 0.75 || q.T > 1.3 ? $t`快慢变了，现在一下是 ${sec(q.T)}。` : $t`亮的占 ${pc(q.on)}。充电经过 R1 和 R2，放电只经过 R2，R1 越小，两边越接近。`; } },
+      demo2: [['', 'val', 'R1', 1000], ['', 'val', 'R2', 68000]],
+      star3: {
+        t: '先算 R2，再通电',
+        ask: s => $t`换一种路障灯，要 ${s.T} 秒闪一下。C1 是 ${fmt(s.C1, 'F')}，R1 是 1 kΩ，R2 该选多大？`, put: ['R2'],
+        sets: [[4.7e-6, 1, 153000], [1e-5, 1.5, 107700], [2.2e-5, 1.5, 48700], [4.7e-5, 2, 30200]].map(([C1, T, good]) => ({ set: { C1, R1: 1000, T }, good: [good] })),
+        ok: (r, c, s) => { const q = Sim.pulse(r, 'U1'); return !!q && near(q.T, s.T, 0.12); }, why: r => { const q = Sim.pulse(r, 'U1'); return (q ? $t`通电以后，一下是 ${sec(q.T)}。` : $t('通电以后，六秒里闪不了两下。')) + (I18N.lang === 'zh' ? '' : ' ') + $t('一下的时间 = 0.69 ×（R1 + 2 × R2）× C1。'); }
+      },
+      hints: ['看示波器的蓝线：电容充电慢慢上去，放电一下子掉下来。灯灭的时间就是放电的时间。', '放电只经过 R2，时间约是 0.69 × R2 × C1。C1 是 10 µF，R2 选 47 kΩ 上下，灭的时间就有 0.3 秒。', { t: '教程里讲 555 的那一章，看完关掉那一页就能接着修。', go: D + '#ch9' }],
+      demo: () => [[$t('点一下电阻 R2。'), 'sel', 'R2'], [$t('把它调到 47 kΩ：放电慢下来，灭的时间就看得见了。'), 'val', 'R2', 47000]],
+      win: '电容充电、放电要花时间，555 盯着它的电压来回翻，就有了节拍。数字电路里的时钟，最简单的就是这样来的。'
+    },
+    {
+      id: 'd10', t: '只会闪两格的霓虹招牌',
+      story: '招牌上的灯该一盏接一盏往下跑。花样写在存储器里，一行管一拍。现在有一根地址线松了，它只在前面两行之间来回放。',
+      size: [42, 22], edit: [], map: ['ROM1'], tight: true, tip: '点一个线头再点另一个，就接上了；点存储器里的格子，0 和 1 就对调。', lamp: 'EL3', logic: [['CK1.o', '时钟'], ['ROM1.a1', 'A1'], ['ROM1.a0', 'A0']],
+      intro: [{ at: 'EL3', t: '下面的两盏灯从来没亮过。' }, { at: 'ROM1', t: '存储器里存了四行。地址是几，就读出第几行。' }, { at: 'ROM1.a1', t: '有一根地址线松了，后面两行读不到。' }],
+      guide: ({ c, wire, sel }) => { const v = loose(c, 'ROM1.a1') ? ['ROM1.a1', 'CNT1.q1', $t('接到计数器的 2')] : loose(c, 'ROM1.a0') ? ['ROM1.a0', 'CNT1.q0', $t('接到计数器的 1')] : null; return !v ? null : wire ? [v[1], v[2]] : [v[0], $t('点这只空着的脚')]; },
+      base: {
+        parts: [{ id: 'CK1', k: 'CK', x: 3, y: 9, name: '节拍' }, { id: 'CNT1', k: 'CNT', x: 11, y: 9, name: '计数器', lock: 1 }, { id: 'ROM1', k: 'ROM', x: 24, y: 11, m: '1000010000110001', name: '花样' }, ...['灯 1', '灯 2', '灯 3', '灯 4'].flatMap((name, i) => [{ id: 'EL' + (i + 1), k: 'BULB', x: 35, y: 5 + 4 * i, v: 1000, vn: 4.8, name, lock: 1 }, { id: 'G' + (i + 1), k: 'GND', x: 39, y: 5 + 4 * i }])],
+        wires: [['CK1.o', 'CNT1.ck', 1], ['CNT1.q1', 'ROM1.a1', 1], ['CNT1.q0', 'ROM1.a0', 1], ...[1, 2, 3, 4].flatMap(i => [['ROM1.d' + (4 - i), `EL${i}.1`, 1], [`EL${i}.2`, `G${i}.1`, 1]])]
+      },
+      variants: [{ set: {}, cut: ['ROM1.a1'] }, { set: { ROM1: { m: '1000000000100001' } }, cut: ['ROM1.a0'] }],
+      star1: { t: '四行轮着放，一行不漏', ok: (r, c) => beats(c, 8).every((q, k) => rowOf(q) === k % 4), why: (r, c) => { const b = beats(c, 8), k = b.findIndex((q, k) => rowOf(q) !== k % 4); return $t`第 ${k} 拍该读地址 ${bin(k % 4, 2)}，现在读的是 ${bin(rowOf(b[k]), 2)}。`; } },
+      star2: { t: '再改好花样：每一拍只亮一盏，从上往下跑', ok: (r, c) => beats(c, 8).every((q, k) => rowOf(q) === k % 4 && lampsOf(q) === bin(8 >> k % 4, 4)), why: (r, c) => { const b = beats(c, 8), k = b.findIndex((q, k) => lampsOf(q) !== bin(8 >> k % 4, 4)); return k < 0 ? $t('地址又不对了。') : $t`地址 ${bin(k % 4, 2)} 那一行读出来是 ${lampsOf(b[k])}，该只亮灯 ${k % 4 + 1}。`; } },
+      demo2: v => [['', 'cell', 'ROM1', v ? 5 : 11]],
+      star3: {
+        t: '先写出那一行，再通电',
+        ask: s => $t`换一种花样：${s.rule}。四拍的地址依次是 00、01、10、11。地址 ${bin(s.row, 2)} 那一行该写什么？先写灯 1，最后写灯 4。`, bits: { t: '这一行', n: 4, eg: '0101' }, hold: ['ROM1'], clear: c => { c.parts.find(p => p.id === 'ROM1').m = '0'.repeat(16); }, apply: (c, w, s) => { c.parts.find(p => p.id === 'ROM1').m = s.all.slice(0, 4 * s.row) + w + s.all.slice(4 * s.row + 4); },
+        sets: [['一次亮一盏，从下往上跑', 2, '0001001001001000'], ['从灯 1 开始，一拍多亮一盏，亮过的不灭', 1, '1000110011101111'], ['先亮中间两盏，再亮两头两盏，来回换', 3, '0110100101101001'], ['四盏一起亮一拍、灭一拍，从亮开始', 2, '1111000011110000']].map(([rule, row, all]) => ({ set: { rule, row, all }, good: all.slice(4 * row, 4 * row + 4) })),
+        ok: (r, c, s) => lampsOf(beats(c, s.row)[s.row]) === s.all.slice(4 * s.row, 4 * s.row + 4), why: (r, c, s) => $t`地址 ${bin(s.row, 2)} 是第 ${s.row + 1} 拍，这一拍亮的是 ${lampsOf(beats(c, s.row)[s.row])}，不是要的花样。从 00 那一拍开始，一拍一拍数过去。`
+      },
+      hints: ['看虚线框停在哪一行。它只在两行之间跳，说明地址少了一位。', '两根地址线能选四行：00、01、10、11。A1 是高位，接计数器的 2；A0 是低位，接计数器的 1。', { t: '教程里讲存储器的那一章，看完关掉那一页就能接着修。', go: D + '#ch10' }],
+      demo: v => v ? [[$t('地址的低位 A0，接到计数器的 1。'), 'wire', 'ROM1.a0', 'CNT1.q0']] : [[$t('地址的高位 A1，接到计数器的 2。'), 'wire', 'ROM1.a1', 'CNT1.q1']],
+      win: '存储器就像一本册子：给出地址，读出那一行。多一根地址线，能选的行数就翻一倍。'
+    },
+    {
+      id: 'd11', t: '只亮不闪的自行车尾灯',
+      story: '尾灯里是一块能改写的芯片：没有现成的门，只有一张四行的小表，再加一个触发器。开关一开，尾灯该一亮一灭；现在它亮了就不动，后面的车看不清。',
+      size: [40, 20], edit: [], flick: ['K1'], map: ['LUT1'], tip: '点表里的格子，0 和 1 就对调；点开关，就打开或关上。', lamp: 'EL1', logic: [['CK1.o', '时钟'], ['K1.o', '开关'], ['FF1.q', '尾灯']],
+      intro: [{ at: 'EL1', t: '尾灯亮了就不再灭。' }, { at: 'LUT1', t: '这张小表决定下一拍。A1 是开关，A0 是灯现在的样子。' }, { at: 'FF1', t: '触发器记住查到的结果，再送回表的输入。' }],
+      guide: ({ c, n }) => n % 6 < 4 ? [{ ...lineOf(c) }, $t('现在查的是这一行，它写着下一拍灯亮不亮')] : ['K1', $t('拨一下')],
+      base: {
+        parts: [{ id: 'K1', k: 'IN', x: 4, y: 8, on: 1, name: '开关' }, { id: 'J3', k: 'J', x: 7, y: 16, keep: 1 }, { id: 'LUT1', k: 'LUT', x: 13, y: 9, m: '0010', name: '小表' }, { id: 'CK1', k: 'CK', x: 17, y: 14, name: '时钟' }, { id: 'FF1', k: 'FF', x: 23, y: 10, name: '触发器', lock: 1 }, { id: 'J1', k: 'J', x: 28, y: 9 }, { id: 'J2', k: 'J', x: 28, y: 16, keep: 1 }, { id: 'EL1', k: 'BULB', x: 32, y: 9, v: 1000, vn: 4.8, name: '尾灯', hue: '255,90,70', lock: 1 }, { id: 'G1', k: 'GND', x: 36, y: 9 }],
+        wires: [['K1.o', 'LUT1.a1', 1], ['LUT1.o', 'FF1.d', 1], ['CK1.o', 'FF1.ck', 1], ['FF1.q', 'J1.1', 1], ['J1.1', 'EL1.1', 1], ['EL1.2', 'G1.1', 1], ['J1.1', 'J2.1', 1], ['J2.1', 'J3.1', 1], ['J3.1', 'LUT1.a0', 1]]
+      },
+      variants: [{ set: { LUT1: { m: '0111' } } }, { set: { LUT1: { m: '0100' } } }],
+      star1: { t: '开关开着，尾灯一拍亮、一拍灭', ok: (r, c) => blinks(c), why: (r, c) => { const b = beats(flat(copy(c), ['K1'], '1'), 6).map(q => bitOf(q, 'FF1.q')), k = b.findIndex((x, i) => i && x === b[i - 1]) - 1, on = b[k]; return on ? $t('灯亮着的时候（11 那一行），下一拍还是亮。') : $t('灯灭着的时候（10 那一行），下一拍还是灭。'); } },
+      star2: { t: '开关一关，下一拍就灭，不再亮', ok: (r, c) => blinks(c) && nextLit(c, 0, 0) === 0 && nextLit(c, 0, 1) === 0, why: (r, c) => !blinks(c) ? $t('开着的时候又不闪了。') : nextLit(c, 0, 1) ? $t('灯亮着时关掉开关（01 那一行），下一拍它还亮着。') : $t('开关关着（00 那一行），下一拍它自己亮了。') },
+      demo2: [['', 'cell', 'LUT1', 1]],
+      star3: {
+        t: '先写出这张表，再通电',
+        ask: s => $t`换一种灯：${s.rule}。四行从上到下是 00、01、10、11，前一位是开关，后一位是灯现在的样子。下一拍亮写 1，灭写 0。`, bits: { t: '四行', n: 4, eg: '1001' }, hold: ['LUT1'], clear: c => { flat(c, ['K1'], '1').parts.find(p => p.id === 'LUT1').m = '0000'; }, apply: (c, w) => { c.parts.find(p => p.id === 'LUT1').m = w; },
+        sets: [['开关开着就一直亮，关了就灭', '0011'], ['开关开着就一拍一换，关了就停在原来的样子', '0110'], ['开关开过一次，灯就一直亮下去', '0111'], ['开关关着时一拍一换，开着就灭', '1000']].map(([rule, good]) => ({ set: { rule, all: good }, good })),
+        ok: (r, c, s) => [0, 1, 2, 3].every(i => nextLit(c, i >> 1, i & 1) === +s.all[i]), why: (r, c, s) => { const i = [0, 1, 2, 3].find(i => nextLit(c, i >> 1, i & 1) !== +s.all[i]); return (i >> 1 ? i & 1 ? $t('开关开着、灯亮着') : $t('开关开着、灯灭着') : i & 1 ? $t('开关关着、灯亮着') : $t('开关关着、灯灭着')) + (I18N.lang === 'zh' ? '' : ' ') + (+s.all[i] ? $t('（这一行），下一拍该亮，你写的是灭。') : $t('（这一行），下一拍该灭，你写的是亮。')); }
+      },
+      hints: ['看虚线框停在哪一行。灯一直亮着，说明这一行写的下一拍还是亮。', '10 那一行：开着，灯灭着，下一拍该亮。11 那一行：开着，灯亮着，下一拍该灭。', { t: '教程里讲 FPGA 的那一章，看完关掉那一页就能接着修。', go: D + '#ch11' }],
+      demo: v => v ? [[$t('开着、灯灭着，下一拍该亮。把 10 那一行改成 1。'), 'cell', 'LUT1', 2]] : [[$t('开着、灯亮着，下一拍该灭。把 11 那一行改成 0。'), 'cell', 'LUT1', 3]],
+      win: 'FPGA 里有成千上万个这样的格子：一张小表，加一个触发器。你写的硬件代码，最后就变成这些表里的 0 和 1。'
+    },
+    {
+      id: 'd12', t: '越拨越暗的调光灯',
+      story: '剧场的灯用三只开关调亮度，分别代表 4、2、1，加起来是第几档。本来一档比一档亮，现在从第 3 档拨到第 4 档，灯反而暗了一大截。',
+      size: [40, 25], edit: ['R4', 'RB'], lists: { R4: [4700, 6800, 10000, 15000, 20000, 27000, 33000, 47000, 68000, 100000], RB: [4700, 6800, 10000, 15000, 20000, 27000, 33000, 47000, 68000, 100000] }, flick: ['K4', 'K2', 'K1'], tip: '点开关，它就拨过去；点电阻，可以改大小。', lamp: 'EL1',
+      intro: [{ at: 'EL1', t: '现在是第 4 档，灯却比第 3 档还暗。' }, { at: 'K4', t: '三只开关各送出 0 V 或 5 V，经过电阻汇到一起。' }, { at: 'U1', t: '运放把汇好的电压原样送给灯，不拖累前面的电阻。' }],
+      guide: ({ c, sel, n }) => { const v = id => c.parts.find(p => p.id === id).v, bad = !near(v('R4'), 20000, 0.01) ? 'R4' : 'RB'; return sel === bad ? ['.b-info [type=range]', $t('左右拖，再拨开关看亮暗')] : n % 6 < 3 ? [bad, $t('点这只电阻')] : ['K4', $t('拨一下，看灯变亮还是变暗')]; },
+      base: {
+        parts: [{ id: 'K4', k: 'IN', x: 4, y: 5, on: 1, name: '4' }, { id: 'K2', k: 'IN', x: 4, y: 11, name: '2' }, { id: 'K1', k: 'IN', x: 4, y: 17, name: '1' }, { id: 'R4', k: 'R', x: 10, y: 5, v: 20000 }, { id: 'R2', k: 'R', x: 10, y: 11, v: 20000, lock: 1 }, { id: 'R1', k: 'R', x: 10, y: 17, v: 20000, lock: 1 },
+          { id: 'J4', k: 'J', x: 15, y: 5 }, { id: 'J2', k: 'J', x: 15, y: 11 }, { id: 'J1', k: 'J', x: 15, y: 17 }, { id: 'RB', k: 'R', x: 15, y: 8, r: 1, v: 10000 }, { id: 'RA', k: 'R', x: 15, y: 14, r: 1, v: 10000, lock: 1 }, { id: 'RT', k: 'R', x: 15, y: 20, r: 1, v: 20000, lock: 1 }, { id: 'G1', k: 'GND', x: 15, y: 23 },
+          { id: 'U1', k: 'OA', x: 23, y: 6, f: 1, v: 11, name: '运放', lock: 1 }, { id: 'J5', k: 'J', x: 27, y: 6 }, { id: 'J6', k: 'J', x: 27, y: 10, keep: 1 }, { id: 'J7', k: 'J', x: 19, y: 10, keep: 1 }, { id: 'EL1', k: 'BULB', x: 32, y: 6, v: 1000, vn: 4.4, name: '灯', lock: 1 }, { id: 'G2', k: 'GND', x: 36, y: 6 }],
+        wires: [['K4.o', 'R4.1', 1], ['K2.o', 'R2.1', 1], ['K1.o', 'R1.1', 1], ['R4.2', 'J4.1', 1], ['R2.2', 'J2.1', 1], ['R1.2', 'J1.1', 1], ['J4.1', 'RB.1', 1], ['RB.2', 'J2.1', 1], ['J2.1', 'RA.1', 1], ['RA.2', 'J1.1', 1], ['J1.1', 'RT.1', 1], ['RT.2', 'G1.1', 1], ['J4.1', 'U1.p', 1], ['U1.o', 'J5.1', 1], ['J5.1', 'J6.1', 1], ['J6.1', 'J7.1', 1], ['J7.1', 'U1.n', 1], ['J5.1', 'EL1.1', 1], ['EL1.2', 'G2.1', 1]]
+      },
+      variants: [{ set: { R4: 68000, RB: 15000 } }, { set: { R4: 100000, RB: 6800 } }],
+      star1: { t: '从 0 拨到 7，一档比一档亮', ok: (r, c) => { const u = stairs(c); return u.every((x, i) => !i || x > u[i - 1] + 0.1); }, why: (r, c) => { const u = stairs(c), k = u.findIndex((x, i) => i && x <= u[i - 1] + 0.1); return $t`第 ${k - 1} 档有 ${volt(u[k - 1])}，拨到第 ${k} 档只有 ${volt(u[k])}。`; } },
+      star2: { t: '每拨一档，多出来的电压都一样', ok: (r, c) => { const s = rises(c), m = s.reduce((a, x) => a + x, 0) / 7; return s.every(x => near(x, m, 0.06)); }, why: (r, c) => { const s = rises(c), a = s.indexOf(Math.max(...s)), b = s.indexOf(Math.min(...s)); return $t`台阶还不齐：第 ${a} 档到第 ${a + 1} 档多了 ${volt(s[a])}，第 ${b} 档到第 ${b + 1} 档多了 ${volt(s[b])}。`; } },
+      demo2: [['', 'val', 'RB', 10000]],
+      star3: {
+        t: '先写出三只开关，再通电',
+        ask: s => $t`灯上要 ${s.u} V 左右，偏差不超过 0.3 V。开关给的是 5 V，一共 8 档。4、2、1 三只开关，开写 1，关写 0，该怎么写？`, bits: { t: '4 2 1', n: 3, eg: '010' }, hold: ['K4', 'K2', 'K1', 'R4', 'RB'], clear: c => flat(c, DIM, '000'), apply: (c, w) => flat(c, DIM, w),
+        sets: [[3.1, '101'], [1.9, '011'], [3.7, '110'], [4.4, '111'], [2.5, '100']].map(([u, good]) => ({ set: { u }, good })), ok: (r, c, s) => Math.abs(r.u('EL1') - s.u) < 0.3, why: r => $t`通电以后灯上是 ${volt(r.u('EL1'))}。每一档是 5 V ÷ 8，约 0.63 V，先算要几档，再写成二进制。`
+      },
+      hints: ['先只开 4，再只开 2，比一比。4 那一路出的力该是 2 那一路的两倍，现在却更小。', '横着的电阻都是 20 kΩ，竖着连起来的是 10 kΩ，只有最下面接地的那只也是 20 kΩ。每往上一级，出的力就翻一倍。看看哪只不是。', { t: '教程里讲 ADC 与 DAC 的那一章，看完关掉那一页就能接着修。', go: D + '#ch12' }],
+      demo: () => [[$t('4 那一路的电阻太大，出不上力。点一下 R4。'), 'sel', 'R4'], [$t('改成 20 kΩ，和另外两路一样。'), 'val', 'R4', 20000]],
+      win: '两种电阻就能把 0 和 1 变成一级一级的电压，这就是数模转换。手机放歌、机床调速，都要过这一关。'
+    },
+    {
+      id: 'd14', t: '把上一位的钱也算进去的收银机',
+      story: '这台收银机是一台最小的计算机：计数器指着第几行，存储器给出这一行指令，累加器照着做。每位客人都是 7 元，第一位算对了，第二位却要付 14 元。',
+      size: [47, 23], edit: [], map: ['ROM1'], tip: '点一个线头再点另一个，就接上了；点存储器里的格子，0 和 1 就对调。', lamp: 'DS1', logic: [['CK1.o', '时钟'], ['ROM1.a1', 'A1'], ['ROM1.a0', 'A0'], ['ACC1.op', 'LD']],
+      intro: [{ at: 'DS1', t: '每走四拍是一位客人。第二位的钱叠在了第一位上面。' }, { at: 'ROM1', t: '一行是一条指令：左边一位是 1 就重新装入，是 0 就加；右边三位是多少钱。' }, { at: 'ACC1.op', t: '管“重新装入”的这根线松了，它只会一直加。' }],
+      guide: ({ c, wire }) => !loose(c, 'ACC1.op') ? null : wire ? ['ROM1.d3', $t('接到存储器的 D3')] : ['ACC1.op', $t('点这只空着的脚')],
+      base: {
+        parts: [{ id: 'CK1', k: 'CK', x: 3, y: 9, name: '时钟' }, { id: 'J1', k: 'J', x: 6, y: 9 }, { id: 'CNT1', k: 'CNT', x: 11, y: 9, name: '第几行', lock: 1 }, { id: 'ROM1', k: 'ROM', x: 22, y: 11, m: '1011000100110000', name: '指令' }, { id: 'ACC1', k: 'ACC', x: 35, y: 11, name: '累加器', lock: 1 }, { id: 'DS1', k: 'DSP', x: 43, y: 11, name: '应付', lock: 1 }, { id: 'J2', k: 'J', x: 6, y: 19, keep: 1 }, { id: 'J3', k: 'J', x: 35, y: 19, keep: 1 }],
+        wires: [['CK1.o', 'J1.1', 1], ['J1.1', 'CNT1.ck', 1], ['J1.1', 'J2.1', 1], ['J2.1', 'J3.1', 1], ['J3.1', 'ACC1.ck', 1], ['CNT1.q1', 'ROM1.a1', 1], ['CNT1.q0', 'ROM1.a0', 1], ['ROM1.d3', 'ACC1.op', 1], ['ROM1.d2', 'ACC1.d2', 1], ['ROM1.d1', 'ACC1.d1', 1], ['ROM1.d0', 'ACC1.d0', 1], ['ACC1.q3', 'DS1.d3', 1], ['ACC1.q2', 'DS1.d2', 1], ['ACC1.q1', 'DS1.d1', 1], ['ACC1.q0', 'DS1.d0', 1]]
+      },
+      variants: [{ set: {}, cut: ['ACC1.op'] }, { set: { ROM1: { m: '1001001100110000' } }, cut: ['ACC1.op'] }],
+      star1: { t: '每一位客人都照指令付对钱', ok: (r, c) => due(c) > 0 && bills(c).every(x => x === due(c)), why: (r, c) => { const b = bills(c), k = b.findIndex(x => x !== due(c)); return k < 0 ? $t('现在每位客人都是 0 元，指令里没有要加的数。') : $t`照指令该付 ${due(c)} 元，第 ${k + 1} 位客人却是 ${b[k]} 元。`; } },
+      star2: { t: '改指令：每位再加一杯 5 元的果汁，一共 12 元', ok: (r, c) => bills(c).every(x => x === 12), why: (r, c) => { const b = bills(c), k = b.findIndex(x => x !== 12); return $t`第 ${k + 1} 位客人算出来是 ${b[k]} 元，该是 12 元。最后一行还空着，5 写成二进制是 101。`; } },
+      demo2: [['', 'cell', 'ROM1', 13], ['', 'cell', 'ROM1', 15]],
+      star3: {
+        t: '先写出每一拍的数，再通电',
+        ask: s => $t`换一段程序：第一行${step(s.p[0])}，第二行${step(s.p[1])}，第三行${step(s.p[2])}，第四行${step(s.p[3])}。走 4 拍，牌子上依次是几？`, bits: { t: '四个数', n: 4, eg: '2468', of: '0123456789' }, hold: ['ROM1'], clear: () => { }, apply: () => { },
+        sets: [[[13, 2, 1, 11], '5783'], [[10, 3, 3, 0], '2588'], [[12, 1, 14, 2], '4568'], [[9, 1, 2, 4], '1248']].map(([p, good]) => ({ set: { p, ROM1: { m: p.map(x => bin(x, 4)).join('') } }, good })), ok: (r, c, s, w) => beats(c, 4).slice(1).map(q => digit(q, 'DS1')).join('') === w,
+        why: (r, c, s, w) => { const a = beats(c, 4).slice(1).map(q => digit(q, 'DS1')), i = a.findIndex((x, i) => x !== +w[i]); return $t`第 ${i + 1} 拍牌子上是 ${a[i]}，你写的是 ${w[i]}。装入是把旧的丢掉，加是在旧的上面加。`; }
+      },
+      hints: ['第一位客人算对了，说明会加。第二位把上一位的也算了，说明没有从头开始。', '第一行指令的左边那位 D3 是 1，意思是重新装入。它要送到累加器的 LD，这根线松了。', { t: '教程里讲从门到 CPU 的那一章，看完关掉那一页就能接着修。', go: D + '#ch14' }],
+      demo: () => [[$t('把“重新装入”的线接回来：累加器的 LD，接到存储器的 D3。'), 'wire', 'ACC1.op', 'ROM1.d3']],
+      win: '计数器指着第几行，存储器给出指令，累加器照着做，做完再看下一行。电脑里的 CPU 就是这样一拍一拍走的。'
+    },
+    {
+      id: 'dX', boss: 1, t: '十字路口红绿灯',
+      story: '十字路口的红绿灯乱了，三处一起坏：节拍快得看不清，黄灯被跳过去了，东西向的红灯还不亮。前面学的全用上。',
+      size: [53, 34], edit: ['R2'], lists: { R2: [10000, 15000, 22000, 33000, 47000, 68000, 100000, 150000, 220000] }, map: ['FS1'], gates: { U3: ['OR', 'AND', 'XOR', 'NAND'] }, tight: true, lamp: 'EL3',
+      intro: [{ at: 'U1', t: '第一处：555 的节拍太快，灯换得看不清。' }, { at: 'FS1', t: '第二处：绿灯没经过黄灯，直接跳到对面去了。' }, { at: 'EL4.1', t: '第三处：东西向红灯的线掉了。' }],
+      guide: ({ c, sel, wire, n }) => {
+        const m = c.parts.find(p => p.id === 'FS1').m; if (c.parts.find(p => p.id === 'R2').v < 40000) return sel === 'R2' ? ['.b-info [type=range]', $t('往右拖，节拍就慢下来')] : ['R2', $t('点这只电阻')];
+        if (loose(c, 'EL4.1')) return wire ? ['U5.o', $t('接到下面那个或门的输出')] : ['EL4.1', $t('点这个松开的线头')];
+        return [...ROAD].some((w, i) => w !== m[i]) && n % 6 < 4 ? ['FS1', $t('0 绿，1 黄，2 对面绿，3 对面黄。看看哪一行没按顺序走')] : null;
+      },
+      base: {
+        T: 16, probes: { A: 'U1.o', B: 'U3.o' },
+        parts: [{ id: 'P1', k: 'PWR', x: 3, y: 3, v: 5, name: '电源', lock: 1 }, { id: 'R1', k: 'R', x: 3, y: 6, r: 1, v: 10000, lock: 1 }, { id: 'J1', k: 'J', x: 3, y: 9 }, { id: 'R2', k: 'R', x: 3, y: 12, r: 1, v: 68000 }, { id: 'J2', k: 'J', x: 3, y: 15 }, { id: 'J3', k: 'J', x: 6, y: 15 }, { id: 'C1', k: 'C', x: 3, y: 18, r: 1, v: 1e-5, lock: 1 }, { id: 'G1', k: 'GND', x: 3, y: 21 },
+          { id: 'U1', k: 'T5', x: 12, y: 11, name: '节拍', lock: 1 }, { id: 'J4', k: 'J', x: 17, y: 11 }, { id: 'J5', k: 'J', x: 17, y: 23, keep: 1 }, { id: 'J6', k: 'J', x: 2, y: 23, keep: 1 }, { id: 'J7', k: 'J', x: 2, y: 28, keep: 1 }, { id: 'CNT1', k: 'CNT', x: 8, y: 28, name: '数拍子', lock: 1 }, { id: 'U3', k: 'GT', g: 'OR', x: 16, y: 30, name: '时间到' },
+          { id: 'FS1', k: 'FS', x: 26, y: 13, m: ROAD, name: '红绿灯的表' }, ...[[32, 14], [33, 16], [34, 12], [35, 10], [32, 2], [32, 28], [33, 4], [33, 24], [34, 7], [34, 21], [35, 19]].map(([x, y], i) => ({ id: 'J' + (11 + i), k: 'J', x, y, keep: 1 })),
+          { id: 'U4', k: 'GT', g: 'OR', x: 39, y: 3, name: '或', lock: 1 }, { id: 'U5', k: 'GT', g: 'OR', x: 39, y: 20, name: '或', lock: 1 },
+          ...[['南北红', 3, '255,80,64'], ['南北黄', 7, '255,205,70'], ['南北绿', 10, '80,230,130'], ['东西红', 20, '255,80,64'], ['东西黄', 24, '255,205,70'], ['东西绿', 28, '80,230,130']].flatMap(([name, y, hue], i) => [{ id: 'EL' + (i + 1), k: 'BULB', x: 46, y, v: 1000, vn: 4.8, name, hue, lock: 1 }, { id: 'G' + (i + 2), k: 'GND', x: 50, y }])],
+        wires: [['P1.1', 'R1.1', 1], ['R1.2', 'J1.1', 1], ['J1.1', 'U1.dis', 1], ['J1.1', 'R2.1', 1], ['R2.2', 'J2.1', 1], ['J2.1', 'C1.1', 1], ['J2.1', 'J3.1', 1], ['J3.1', 'U1.thr', 1], ['J3.1', 'U1.trg', 1], ['C1.2', 'G1.1', 1],
+          ['U1.o', 'J4.1', 1], ['J4.1', 'FS1.ck', 1], ['J4.1', 'J5.1', 1], ['J5.1', 'J6.1', 1], ['J6.1', 'J7.1', 1], ['J7.1', 'CNT1.ck', 1], ['CNT1.q1', 'U3.a', 1], ['CNT1.q0', 'U3.b', 1], ['U3.o', 'FS1.x', 1],
+          ['FS1.o0', 'J14.1', 1], ['J14.1', 'EL3.1', 1], ['J14.1', 'J21.1', 1], ['J21.1', 'U5.a', 1], ['FS1.o1', 'J13.1', 1], ['J13.1', 'J19.1', 1], ['J19.1', 'EL2.1', 1], ['J13.1', 'J20.1', 1], ['J20.1', 'U5.b', 1], ['FS1.o2', 'J11.1', 1], ['J11.1', 'J16.1', 1], ['J16.1', 'EL6.1', 1], ['J11.1', 'J15.1', 1], ['J15.1', 'U4.a', 1], ['FS1.o3', 'J12.1', 1], ['J12.1', 'J18.1', 1], ['J18.1', 'EL5.1', 1], ['J12.1', 'J17.1', 1], ['J17.1', 'U4.b', 1], ['U4.o', 'EL1.1', 1], ['U5.o', 'EL4.1', 1], ...[1, 2, 3, 4, 5, 6].map(i => [`EL${i}.2`, `G${i + 1}.1`, 1])]
+      },
+      variants: [{ set: { R2: 10000, FS1: { m: '02222300' } }, cut: ['EL4.1'] }, { set: { R2: 15000, FS1: { m: '01222000' } }, cut: ['EL4.1'] }],
+      star1: { t: '一秒左右一拍；两个方向轮流放行，绿、黄、红一步不少', ok: (r, c) => !jam(r, c).length, why: (r, c) => $t`还差：${jam(r, c).join($t('；'))}。` },
+      star2: { t: '调到位：绿灯亮 3 拍，黄灯亮 1 拍', ok: (r, c) => !jam(r, c).length && greens(c).join() === '3,1,3,1', why: (r, c) => { const j = jam(r, c), g = greens(c); return j.length ? $t`还差：${j.join($t('；'))}。` : $t`现在绿灯亮 ${g[0]} 拍，黄灯亮 ${g[1]} 拍。计数器的 2 和 1 都到了，才该放“时间到”，换一种门。`; } },
+      demo2: [['', 'gate', 'U3', 'AND']],
+      star3: {
+        t: '先算节拍的电阻，再通电',
+        ask: s => $t`换一个大路口：绿灯要亮 ${s.G} 秒，正好是 3 拍。C1 是 ${fmt(s.C1, 'F')}，R1 是 10 kΩ。R2 该选多大？`, put: ['R2'],
+        sets: [[4.5, 1e-5, 103000], [6, 2.2e-5, 60600], [3.6, 1e-5, 81600], [6, 4.7e-5, 25700]].map(([G, C1, good]) => ({ set: { G, C1, U3: { g: 'AND' } }, good: [good] })),
+        ok: (r, c, s) => { const q = Sim.pulse(r, 'U1'); return !!q && near(3 * q.T, s.G, 0.1); }, why: r => { const q = Sim.pulse(r, 'U1'); return (q ? $t`通电以后一拍是 ${sec(q.T)}，绿灯亮 ${sec(3 * q.T)}。` : $t('通电以后，16 秒里走不了两拍。')) + (I18N.lang === 'zh' ? '' : ' ') + $t('一拍 = 0.69 ×（R1 + 2 × R2）× C1。'); }
+      },
+      hints: ['先修节拍，太快了什么都看不清。R2 选 68 kΩ 上下，一秒左右一拍。', '表里 0 是南北绿，1 是南北黄，2 是东西绿，3 是东西黄。x=1 是时间到了，该去下一步。东西红灯的线，接到下面那个或门的输出。', { t: '教程里讲状态机的那一章。计数器看第 7 章，555 看第 9 章。', go: D + '#ch8' }],
+      demo: v => [[$t('R2 选 68 kΩ，一秒左右一拍。'), 'val', 'R2', 68000], ...(v ? [[$t('东西绿过后该去东西黄。把 2 号这一行的 x=1 改成 3。'), 'cell', 'FS1', 5], ['', 'cell', 'FS1', 5], ['', 'cell', 'FS1', 5]] : [[$t('南北绿过后该去南北黄。把 0 号这一行的 x=1 点到 1。'), 'cell', 'FS1', 1], ['', 'cell', 'FS1', 1], ['', 'cell', 'FS1', 1]]), [$t('把东西红灯的线接回或门。'), 'wire', 'EL4.1', 'U5.o']],
+      win: '555 打拍子，计数器数拍子，状态表决定下一步，门把结果送到每盏灯。整个街区的本事都在这个路口，全城的车都动起来了。'
     }
   ]);
   /* 开局的电路：第 v 个版本 */
   function start(L, v) { const c = JSON.parse(JSON.stringify(L.base)), q = L.variants[v % L.variants.length]; put(c, q.set); if (q.cut) c.wires = c.wires.filter(w => !q.cut.includes(w[0]) && !q.cut.includes(w[1])); if (q.bad) c.parts.find(p => p.id === q.bad).bad = 1; return c; }
   const put = (c, set) => { for (const id in set) { if (id === 'rev') { set.rev.forEach(q => { c.parts.find(x => x.id === q).rev = 1; }); continue; } const p = c.parts.find(x => x.id === id); if (p) typeof set[id] === 'object' ? Object.assign(p, set[id]) : p.v = set[id]; if (p && p.tie) c.parts.find(x => x.id === p.tie).v = p.v; } return c; };
   /* 修好的电路：把演示的动作直接做一遍 */
-  function solved(L, v, two) { const c = start(L, v), P = id => c.parts.find(p => p.id === id); [...L.demo(v), ...(two && L.demo2 ? [].concat(typeof L.demo2 === 'function' ? L.demo2(v) : L.demo2) : [])].forEach(([, a, x, y]) => { if (a === 'gate') P(x).g = y; if (a === 'flick') P(x).on = P(x).on ? 0 : 1; if (a === 'cell') P(x).m = [...P(x).m].map((q, i) => i === y ? 1 - q : q).join(''); if (a === 'val') put(c, { [x]: y }); if (a === 'wire') c.wires.push([x, y]); if (a === 'swap') delete c.parts.find(p => p.id === x).bad; if (a === 'turn') delete c.parts.find(p => p.id === x).rev; }); return c; }
+  function solved(L, v, two) { const c = start(L, v), P = id => c.parts.find(p => p.id === id); [...L.demo(v), ...(two && L.demo2 ? [].concat(typeof L.demo2 === 'function' ? L.demo2(v) : L.demo2) : [])].forEach(([, a, x, y]) => { if (a === 'gate') P(x).g = y; if (a === 'flick') P(x).on = P(x).on ? 0 : 1; if (a === 'cell') P(x).m = Sim.turn(P(x), y); if (a === 'val') put(c, { [x]: y }); if (a === 'wire') c.wires.push([x, y]); if (a === 'swap') delete c.parts.find(p => p.id === x).bad; if (a === 'turn') delete c.parts.find(p => p.id === x).rev; }); return c; }
   /* 歪路：多接的线把本来分开的两点连成一点，元件就被绕过去了。返回该说的话，没有就返回空。
      只比开局就接着线的脚：松着的线头接到哪里，是玩家要解的题 */
   function detour(L, c) {

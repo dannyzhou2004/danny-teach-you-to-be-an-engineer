@@ -14,7 +14,7 @@
      sound: true,             能听探头 A
      float: true,             检查框浮在元件旁边（关卡用）
      on: (结果, 电路) => {}   每次重新计算以后
-     flick: ['K1'],           这些拨动开关能拨（点一下就拨）；gates: { U1: ['AND', …] } 这些门能换成哪几种；map: ['KM1'] 格子能点；tip 平时的一句提示；noprobe 不要探头
+     flick: ['K1'],           这些拨动开关能拨（点一下就拨）；gates: { U1: ['AND', …] } 这些门能换成哪几种；map: ['KM1'] 格子能点；tip 平时的一句提示；logic: [['CK1.o', '时钟'], …] 示波器里画这几根线的时序图；noprobe 不要探头
      touch: () => {}          选中、开始接线这类没改电路的动作以后
    });
    b.circuit()  b.load(电路)  b.result()  b.do(动作)  动作见 act()，演示和提示用。 */
@@ -28,7 +28,8 @@ window.Bench = (function () {
     L: { n: '电感', v: 0.01, u: 'H', list: Sim.HENRY }, SW: { n: '开关' }, MOT: { n: '电机' }, TR: { n: '变压器', v: 2, u: '', what: '匝比', list: [1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 17, 19, 20, 22, 25, 30, 40, 50] },
     BULB: { n: '小灯泡', v: 300, u: 'Ω', list: Sim.OHM },
     NPN: { n: 'NPN 三极管', v: 100, u: '', what: 'β', list: [30, 50, 80, 100, 150, 200, 300] }, PNP: { n: 'PNP 三极管', v: 100, u: '', what: 'β', list: [30, 50, 80, 100, 150, 200, 300] }, NMOS: { n: 'MOS 管', v: 2, u: 'V', what: '开启电压', list: [1, 1.5, 2, 2.5, 3, 4] }, OA: { n: '运放' }, J: { n: '接点' },
-    IN: { n: '拨动开关' }, GT: { n: '逻辑门' }, INV: { n: '非门' }, KM: { n: '卡诺图' }, FA: { n: '全加器' }, DSP: { n: '数码牌' }, DS3: { n: '数码牌' }
+    IN: { n: '拨动开关' }, GT: { n: '逻辑门' }, INV: { n: '非门' }, KM: { n: '卡诺图' }, FA: { n: '全加器' }, DSP: { n: '数码牌' }, DS3: { n: '数码牌' },
+    CK: { n: '时钟' }, FF: { n: 'D 触发器' }, CNT: { n: '计数器' }, FS: { n: '状态表' }, ROM: { n: '存储器' }, T5: { n: '555 定时器' }, LUT: { n: '查找表' }, ACC: { n: '累加器' }
   });
   const DIG = Sim.DIG, GN = I18N.deep({ AND: '与门', OR: '或门', NAND: '与非门', NOR: '或非门', XOR: '异或门', XNOR: '同或门' }), kind = p => p.kn || (p.k === 'GT' ? GN[p.g] : K[p.k].n);
   const DPIN = I18N.deep({ a: '输入 A', b: '输入 B', c: '输入 C', o: '输出', s: '和', ci: '后面进来的一', co: '往前进的一', d3: '8 的线', d2: '4 的线', d1: '2 的线', d0: '1 的线' });
@@ -44,6 +45,10 @@ window.Bench = (function () {
   /* 数字元件用的：方框、字、七段数码 */
   const bx = (x, y, w, h, r) => `<rect class="body" x="${x * U}" y="${y * U}" width="${w * U}" height="${h * U}" rx="${(r || 0.15) * U}"/>`, tx = (t, x, y, s = 0.85, c = 'dg') => `<text class="${c}" x="${(x * U).toFixed(1)}" y="${(y * U).toFixed(1)}" font-size="${(s * U).toFixed(1)}">${t}</text>`;
   const CX = -2.3, CY = -1.3, CW = 1.75, CH = 1.9, SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'], num = (p, R) => !R || !R.ok ? -1 : Object.keys(GEO[p.k]).reduce((s, n) => 2 * s + R.bit(p.id + '.' + n), 0);
+  /* 格子能点的元件：格子从哪里开始、多大、几列几行 */
+  const CELLS = { KM: { x: CX, y: CY, w: CW, h: CH, c: 4, r: 2 }, FS: { x: -2.3, y: -2.3, w: 2.65, h: 1.5, c: 2, r: 4 }, ROM: { x: -2.05, y: -2.3, w: 1.35, h: 1.5, c: 4, r: 4 }, LUT: { x: -0.2, y: -2.3, w: 1.6, h: 1.5, c: 1, r: 4 } };
+  const hi = (p, R, n) => R && R.ok ? R.bit(p.id + '.' + n) : 0, wedge = (x, y) => pl([x, y - 0.45], [x + 0.6, y], [x, y + 0.45]), outs = (t, s) => t.map((q, i) => pl([s, 2 * i - 3], [s + 1, 2 * i - 3]) + tx(q, s - 0.65, 2 * i - 3, 0.75)).join('');
+  const grid = (p, now, show) => { const g = CELLS[p.k]; return [...(p.m || Sim.EMPTY[p.k])].map((v, i) => { const x = g.x + i % g.c * g.w, y = g.y + Math.floor(i / g.c) * g.h; return `<rect class="cell${/^(ROM|LUT)$/.test(p.k) && +v ? ' v1' : ''}${now(i) ? ' now' : ''}" x="${(x + 0.05) * U}" y="${(y + 0.05) * U}" width="${(g.w - 0.1) * U}" height="${(g.h - 0.1) * U}"/>` + tx(show(v), x + g.w / 2, y + g.h / 2, 0.95); }).join(''); };
   const seg = (n, x) => { const w = 0.6, h = 1.2, P = { a: [[-w, -h], [w, -h]], b: [[w, -h], [w, 0]], c: [[w, 0], [w, h]], d: [[-w, h], [w, h]], e: [[-w, 0], [-w, h]], f: [[-w, -h], [-w, 0]], g: [[-w, 0], [w, 0]] }; return `<g class="seg">` + Object.keys(P).map(k => { const [a, b] = P[k], v = a[0] === b[0], d = 0.12; return `<line class="${n >= 0 && SEG[n].includes(k) ? 'v1' : ''}" x1="${(x + a[0] + (v ? 0 : d)) * U}" y1="${(a[1] + (v ? d : 0)) * U}" x2="${(x + b[0] - (v ? 0 : d)) * U}" y2="${(b[1] - (v ? d : 0)) * U}"/>`; }).join('') + '</g>'; };
   const SYM = {
     R: () => leads(1.2) + `<rect class="body" x="${-1.2 * U}" y="${-0.45 * U}" width="${2.4 * U}" height="${0.9 * U}"/>`,
@@ -71,6 +76,18 @@ window.Bench = (function () {
     FA: () => bx(-3, -2, 6, 4) + pl([-4, -1], [-3, -1]) + pl([-4, 1], [-3, 1]) + pl([0, 3], [0, 2]) + pl([0, -3], [0, -2]) + pl([3, 0], [4, 0]) + tx('Σ', 0, 0, 1.4) + tx('A', -2.4, -1) + tx('B', -2.4, 1) + tx('CI', 0, 1.45, 0.62) + tx('CO', 0, -1.4, 0.62) + tx('S', 2.4, 0),
     DSP: (p, R) => bx(-3, -4, 6, 8) + [3, 2, 1, 0].map((b, i) => pl([-4, 2 * i - 3], [-3, 2 * i - 3]) + tx(1 << b, -2.35, 2 * i - 3, 0.75)).join('') + (n => seg(n > 9 ? 1 : -1, -0.55) + seg(n < 0 ? -1 : n % 10, 1.65))(num(p, R)),
     DS3: (p, R) => bx(-3, -3, 5.4, 6) + [2, 1, 0].map((b, i) => pl([-4, 2 * i - 2], [-3, 2 * i - 2]) + tx(1 << b, -2.35, 2 * i - 2, 0.75)).join('') + seg(num(p, R), 0.5),
+    CK: (p, R) => bx(-1.4, -1, 2.8, 2) + pl([1.4, 0], [2, 0]) + `<g class="fat${hi(p, R, 'o') ? ' v1' : ''}">` + pl([-0.9, 0.45], [-0.45, 0.45], [-0.45, -0.45], [0, -0.45], [0, 0.45], [0.45, 0.45], [0.45, -0.45], [0.9, -0.45]) + '</g>',
+    FF: (p, R) => bx(-2, -2, 4, 4) + pl([-3, -1], [-2, -1]) + pl([-3, 1], [-2, 1]) + pl([2, -1], [3, -1]) + pl([2, 1], [3, 1]) + wedge(-2, 1) + tx('D', -1.4, -1) + tx('Q', 1.4, -1) + tx('Q', 1.4, 1) + pl([1.1, 0.4], [1.7, 0.4]) + tx(hi(p, R, 'q'), 0, 0, 1.6),
+    CNT: (p, R) => bx(-3, -4, 6, 8) + pl([-4, 0], [-3, 0]) + pl([0, 5], [0, 4]) + wedge(-3, 0) + outs([8, 4, 2, 1], 3) + tx('CTR', 0, -3.2, 0.75) + tx('CLR', 0, 3.4, 0.75) + tx(['q3', 'q2', 'q1', 'q0'].reduce((s, n) => 2 * s + hi(p, R, n), 0), -0.2, 0, 2.2),
+    T5: () => bx(-3, -3, 6, 6) + ['DIS', 'THR', 'TRG'].map((t, i) => pl([-4, 2 * i - 2], [-3, 2 * i - 2]) + tx(t, -1.95, 2 * i - 2, 0.75)).join('') + pl([3, 0], [4, 0]) + tx('OUT', 2, 0, 0.75) + tx('555', 0.2, 0, 1.2),
+    /* 状态表：现在是几号（行）、x 是几（列），格子里写下一拍去几号；虚线框是下一拍要照办的那一格 */
+    FS: (p, R) => { const now = [0, 1, 2, 3].findIndex(i => hi(p, R, 'o' + i)), x = hi(p, R, 'x'), g = CELLS.FS; return bx(-5, -4, 10, 8) + pl([-6, -2], [-5, -2]) + pl([-6, 2], [-5, 2]) + wedge(-5, -2) + tx('x', -4.5, 2) + outs([0, 1, 2, 3], 5) + [0, 1].map(i => tx('x=' + i, g.x + (i + 0.5) * g.w, -3.1, 0.75)).join('') + [0, 1, 2, 3].map(i => tx(i + ' →', g.x - 0.75, g.y + (i + 0.5) * g.h, 0.8, i === now ? 'dg hot' : 'dg')).join('') + grid(p, i => now >= 0 && i === 2 * now + x, v => v); },
+    /* 存储器：一行是一个地址，虚线框是现在读出来的那一行 */
+    ROM: (p, R) => { const a = 2 * hi(p, R, 'a1') + hi(p, R, 'a0'), g = CELLS.ROM; return bx(-5, -4, 10, 8) + pl([-6, -1], [-5, -1]) + pl([-6, 1], [-5, 1]) + tx('A1', -4.4, -1, 0.65) + tx('A0', -4.4, 1, 0.65) + outs(['D3', 'D2', 'D1', 'D0'], 5) + tx('A1 A0', g.x - 0.75, -3.1, 0.6) + ['00', '01', '10', '11'].map((t, i) => tx(t, g.x - 0.65, g.y + (i + 0.5) * g.h, 0.75, i === a ? 'dg hot' : 'dg')).join('') + grid(p, i => R && R.ok && i >> 2 === a, v => v); },
+    /* 查找表：两个输入选一行，读出一个 0 或 1 */
+    LUT: (p, R) => { const a = 2 * hi(p, R, 'a1') + hi(p, R, 'a0'), g = CELLS.LUT; return bx(-3, -4, 6, 8) + pl([-4, -1], [-3, -1]) + pl([-4, 1], [-3, 1]) + pl([3, 0], [4, 0]) + tx('A1', -2.4, -1, 0.65) + tx('A0', -2.4, 1, 0.65) + tx('A1 A0', g.x - 0.75, -3.1, 0.6) + tx('Q', g.x + g.w / 2, -3.1, 0.75) + ['00', '01', '10', '11'].map((t, i) => tx(t, g.x - 0.75, g.y + (i + 0.5) * g.h, 0.75, i === a ? 'dg hot' : 'dg')).join('') + grid(p, i => R && R.ok && i === a, v => v); },
+    /* 累加器：中间是现在的和，下面一行是下一拍要做的事 */
+    ACC: (p, R) => { const N = (...a) => a.reduce((s, n) => 2 * s + hi(p, R, n), 0); return bx(-3, -4, 6, 8) + ['LD', 4, 2, 1].map((t, i) => pl([-4, 2 * i - 3], [-3, 2 * i - 3]) + tx(t, -2.3, 2 * i - 3, 0.75)).join('') + pl([0, 5], [0, 4]) + pl([-0.45, 4], [0, 3.4], [0.45, 4]) + outs([8, 4, 2, 1], 3) + tx(N('q3', 'q2', 'q1', 'q0'), 0, -0.5, 2.2) + tx((hi(p, R, 'op') ? '= ' : '+ ') + N('d2', 'd1', 'd0'), 0, 1.8, 1.1); },
     /* 卡诺图：格子点一下就翻；虚线框是现在这一格；彩色的圈由程序画（圈最少、最大） */
     KM: (p, R) => {
       const m = p.m || '00000000', N = (p.names || ['A', 'B', 'C']).map(t => esc(/^[a-z]/i.test(t) ? t[0] : t)), q = R && R.ok ? Sim.cell(...['a', 'b', 'c'].map(n => R.bit(p.id + '.' + n))) : -1, L = Sim.loops(m).sets, col = ['#ff8f7a', '#7fc4ff', '#8be08b', '#e0a3ff'], r = (c0, r0, w, h, i) => { const d = 0.1 + 0.09 * i; return `<rect class="loop" style="stroke:${col[i % 4]}" x="${(CX + c0 * CW + d) * U}" y="${(CY + r0 * CH + d) * U}" width="${(w * CW - 2 * d) * U}" height="${(h * CH - 2 * d) * U}" rx="9"/>`; };
@@ -79,7 +96,7 @@ window.Bench = (function () {
         + L.map((s, i) => { const cs = [...new Set(s.map(k => k & 3))].sort(), rs = [...new Set(s.map(k => k >> 2))].sort(), wrap = cs.length === 2 && cs[0] === 0 && cs[1] === 3; return wrap ? r(0, rs[0], 1, rs.length, i) + r(3, rs[0], 1, rs.length, i) : r(cs[0], rs[0], cs.length, rs.length, i); }).join('');
     }
   };
-  const HALF = { R: [1.2, 0.5], C: [0.4, 0.8], D: [0.6, 0.7], ZD: [0.6, 0.7], LED: [0.7, 0.9], V: [0.4, 0.9], S: [1, 1], SPK: [1, 1.2], A: [0.9, 0.9], BULB: [0.9, 0.9], L: [1.2, 0.4], SW: [1, 0.9], MOT: [1.1, 1.1], TR: [1.3, 2], GND: [0.7, 0.6, 0, 0.8], PWR: [0.7, 0.4, 0, -0.6], NPN: [1.2, 1.3, 0.2, 0], PNP: [1.2, 1.3, 0.2, 0], NMOS: [1.2, 1.3, 0.2, 0], OA: [2, 2.1], J: [0, 0], IN: [1.5, 0.75, -0.2, 0], GT: [1.5, 1.8], INV: [1, 1], FA: [3, 2], DSP: [3, 4], DS3: [2.7, 3, -0.3, 0], KM: [5, 3.4] };
+  const HALF = { R: [1.2, 0.5], C: [0.4, 0.8], D: [0.6, 0.7], ZD: [0.6, 0.7], LED: [0.7, 0.9], V: [0.4, 0.9], S: [1, 1], SPK: [1, 1.2], A: [0.9, 0.9], BULB: [0.9, 0.9], L: [1.2, 0.4], SW: [1, 0.9], MOT: [1.1, 1.1], TR: [1.3, 2], GND: [0.7, 0.6, 0, 0.8], PWR: [0.7, 0.4, 0, -0.6], NPN: [1.2, 1.3, 0.2, 0], PNP: [1.2, 1.3, 0.2, 0], NMOS: [1.2, 1.3, 0.2, 0], OA: [2, 2.1], J: [0, 0], IN: [1.5, 0.75, -0.2, 0], GT: [1.5, 1.8], INV: [1, 1], FA: [3, 2], DSP: [3, 4], DS3: [2.7, 3, -0.3, 0], KM: [5, 3.4], CK: [1.4, 1], FF: [2, 2], CNT: [3, 4], FS: [5, 4], ROM: [5, 4], T5: [3, 3], LUT: [3, 4], ACC: [3, 4] };
   function box(p) { const [w, h, cx = 0, cy = 0] = HALF[p.k], a = local(p, cx - w, cy - h), b = local(p, cx + w, cy + h); return [p.x + Math.min(a[0], b[0]), p.y + Math.min(a[1], b[1]), p.x + Math.max(a[0], b[0]), p.y + Math.max(a[1], b[1])]; }
 
   /* 灯多亮，0–1。灯丝灯电压低一点就暗很多，所以按功率的 1.7 次方 */
@@ -111,10 +128,10 @@ window.Bench = (function () {
 
   function mount(el, o) {
     let C, R = null, sel = null, wire = null, mode = null, past = [], next = [], view, raf = 0, drag = null, ghost = null, note = '', ver = 0, fx = null;
-    const [W, H] = o.size || [28, 20], free = !o.edit, canVal = p => !p.lock && (free || o.edit.includes(p.id)), ctl = p => !p.lock && (p.k === 'IN' ? free || (o.flick || []).includes(p.id) : p.k === 'GT' ? free || !!(o.gates || {})[p.id] : p.k === 'KM' && (free || (o.map || []).includes(p.id)));
+    const [W, H] = o.size || [28, 20], free = !o.edit, canVal = p => !p.lock && (free || o.edit.includes(p.id)), ctl = p => !p.lock && (p.k === 'IN' ? free || (o.flick || []).includes(p.id) : p.k === 'GT' ? free || !!(o.gates || {})[p.id] : p.k in CELLS && (free || (o.map || []).includes(p.id)));
     el.classList.add('bench');
-    el.innerHTML = `${o.palette ? `<div class="b-pal" role="group" aria-label="${$t('放一个元件')}">${o.palette.map(k => `<button type="button" data-add="${k}"><svg viewBox="${/^(GT|FA|DSP)$/.test(k) ? '-92 -84 184 168' : '-46 -36 92 72'}" aria-hidden="true">${SYM[k]({ k })}</svg>${K[k].n}</button>`).join('')}</div>` : ''}
-      <div class="b-main"><div class="b-bar"><button type="button" data-do="undo">${$t('撤销')}</button><button type="button" data-do="redo">${$t('重做')}</button>${free ? `<button type="button" data-do="in" aria-label="${$t('放大', '画面')}">+</button><button type="button" data-do="out" aria-label="${$t('缩小', '画面')}">−</button><button type="button" data-do="fit">${$t('看全图')}</button>` : ''}${o.noprobe ? '' : `<button type="button" data-probe="A" class="pa">${$t('探头 A')}</button><button type="button" data-probe="B" class="pb">${$t('探头 B')}</button>`}${o.sound ? `<button type="button" data-do="hear">${$t('听一听')}</button>` : ''}${o.alt ? '<button type="button" data-do="alt"></button>' : ''}<button type="button" data-do="again" hidden>${$t('再看一遍')}</button></div>
+    el.innerHTML = `${o.palette ? `<div class="b-pal" role="group" aria-label="${$t('放一个元件')}">${o.palette.map(k => `<button type="button" data-add="${k}"><svg viewBox="${/^(FS|ROM)$/.test(k) ? '-124 -94 248 188' : /^(GT|FA|DSP|FF|CNT|T5|LUT|ACC)$/.test(k) ? '-92 -84 184 168' : '-46 -36 92 72'}" aria-hidden="true">${SYM[k]({ k })}</svg>${K[k].n}</button>`).join('')}</div>` : ''}
+      <div class="b-main"><div class="b-bar"><button type="button" data-do="undo">${$t('撤销')}</button><button type="button" data-do="redo">${$t('重做')}</button>${free ? `<button type="button" data-do="in" aria-label="${$t('放大', '画面')}">+</button><button type="button" data-do="out" aria-label="${$t('缩小', '画面')}">−</button><button type="button" data-do="fit">${$t('看全图')}</button>` : ''}${o.noprobe ? '' : `<button type="button" data-probe="A" class="pa">${$t('探头 A')}</button><button type="button" data-probe="B" class="pb">${$t('探头 B')}</button>`}${o.sound ? `<button type="button" data-do="hear">${$t('听一听')}</button>` : ''}${o.alt ? '<button type="button" data-do="alt"></button>' : ''}<button type="button" data-do="again" hidden>${$t('再看一遍')}</button><button type="button" data-do="hold" hidden></button><button type="button" data-do="step" hidden>${$t('走一拍')}</button></div>
       <div class="b-wrap"><svg class="b-board" role="img" aria-label="${$t('电路板')}" tabindex="-1"></svg>${o.float ? '<div class="b-info float" hidden></div>' : ''}</div><p class="b-msg" role="status"></p></div>
       <div class="b-side"><div class="b-pickw"></div>${o.float ? '' : '<div class="b-info"></div>'}<div class="b-scopew"><canvas class="b-scope" aria-label="${$t('示波器')}"></canvas><i class="b-head" hidden></i></div><p class="b-read"></p></div>`;
     const $ = s => el.querySelector(s), wrap = $('.b-wrap'), svg = $('.b-board'), info = $('.b-info'), scope = $('.b-scope'), by = id => C.parts.find(p => p.id === id), listOf = p => (o.lists || {})[p.id] || K[p.k].list, pinAt = k => { const [id, n] = k.split('.'); return pin(by(id), n); };
@@ -137,8 +154,8 @@ window.Bench = (function () {
       const has = k => k && by(k.split('.')[0]); for (const q in C.probes) if (!has(C.probes[q])) delete C.probes[q];
       if (sel && !(sel.wire ? C.wires.includes(sel.wire) : by(sel))) sel = null;
     }
-    function load(c) { C = clone({ parts: c.parts, wires: c.wires, probes: c.probes || {}, T: c.T }); C.parts.forEach(p => { if (p.k === 'J') p.old = 1; }); past = []; next = []; sel = wire = mode = ext = null; fit(); update(); roomy(); }
-    const newId = k => { const pre = { NPN: 'Q', PNP: 'Q', NMOS: 'M', OA: 'U', LED: 'D', ZD: 'D', PWR: 'P', GND: 'G', SPK: 'LS', BULB: 'EL', SW: 'K', TR: 'T', IN: 'IN', GT: 'U', INV: 'U', KM: 'KM', FA: 'FA', DSP: 'DS', DS3: 'DS' }[k] || k; let i = 1; while (by(pre + i)) i++; return pre + i; };
+    function load(c, still) { C = clone({ parts: c.parts, wires: c.wires, probes: c.probes || {}, T: c.T }); C.parts.forEach(p => { if (p.k === 'J') p.old = 1; }); past = []; next = []; sel = wire = mode = ext = null; mem = {}; hist = []; going = !still; idle = !!still; fit(); update(); roomy(); }
+    const newId = k => { const pre = { NPN: 'Q', PNP: 'Q', NMOS: 'M', OA: 'U', LED: 'D', ZD: 'D', PWR: 'P', GND: 'G', SPK: 'LS', BULB: 'EL', SW: 'K', TR: 'T', IN: 'IN', GT: 'U', INV: 'U', KM: 'KM', FA: 'FA', DSP: 'DS', DS3: 'DS', T5: 'U' }[k] || k; let i = 1; while (by(pre + i)) i++; return pre + i; };
     function connect(a, t) {              /* t：脚的名字，或 { wire, at } = 接到一根线的中间 */
       if (t === a) return false;
       if (t.wire) { const w = t.wire, id = newId('J'), k = id + '.1'; if (w[0] === a || w[1] === a) return false; C.parts.push({ id, k: 'J', x: Math.round(t.at.x), y: Math.round(t.at.y) }); C.wires = C.wires.filter(q => q !== w); C.wires.push([w[0], k, w[2]], [k, w[1], w[2]], [a, k]); return true; }
@@ -146,7 +163,7 @@ window.Bench = (function () {
       C.wires.push([a, t]); return true;
     }
     function add(k) {
-      const p = { id: newId(k), k, x: Math.round(view.x + view.w / 2), y: Math.round(view.y + view.h / 2), r: 0 }; if (K[k].v != null) p.v = K[k].v; if (k === 'S') p.f0 = 1000; if (k === 'SW') p.on = 1; if (k === 'GT') p.g = 'AND'; if (k === 'KM') p.m = '00000000';
+      const p = { id: newId(k), k, x: Math.round(view.x + view.w / 2), y: Math.round(view.y + view.h / 2), r: 0 }; if (K[k].v != null) p.v = K[k].v; if (k === 'S') p.f0 = 1000; if (k === 'SW') p.on = 1; if (k === 'GT') p.g = 'AND'; if (k in CELLS) p.m = Sim.EMPTY[k];
       const clash = q => { const a = box(q); return C.parts.some(z => { const b = box(z); return a[0] - 0.8 < b[2] && a[2] + 0.8 > b[0] && a[1] - 0.8 < b[3] && a[3] + 0.8 > b[1]; }); };
       for (let i = 0, x0 = p.x, y0 = p.y; clash(p) && i < 400; i++) { const a = i * 2.4, r = 0.45 * Math.sqrt(i) * 2; p.x = Math.round(x0 + r * Math.cos(a)); p.y = Math.round(y0 + r * Math.sin(a)); }
       C.parts.push(p); sel = p.id; return p;
@@ -155,12 +172,19 @@ window.Bench = (function () {
     const act = {                          /* 演示、提示、测试都走这几个动作，和手点的是同一条路 */
       val: (id, v) => change(() => { put(by(id), v); sel = id; }), wire: (a, b) => change(() => connect(a, b)), swap: id => { const was = by(id).bad; change(() => { delete by(id).bad; sel = id; }); note = $t`${nameOf(by(id))} 换上了新的。` + $t(was ? '旧的那个果然断了。' : '和原来一样，它本来就是好的。'); say(); },
       alt: () => change(() => { const p = by(o.alt.id), L = o.alt.list, k = o.alt.key || 'v'; p[k] = L[(L.indexOf(p[k]) + 1) % L.length]; }),
-      gate: (id, g) => change(() => { by(id).g = g; sel = id; }), cell: (id, i) => change(() => { const p = by(id), m = [...(p.m || '00000000')]; m[i] = 1 - m[i]; p.m = m.join(''); }),
+      gate: (id, g) => change(() => { by(id).g = g; sel = id; }), cell: (id, i) => change(() => { const p = by(id); p.m = Sim.turn(p, i); }),
+      hold: () => { going = !going; paint(); }, step: () => { going = false; if (R && R.ok && ticking()) { do half(); while (R.ok && !R.bit(ticking().id + '.o')); } },
       flick: id => change(() => { by(id).on = by(id).on ? 0 : 1; sel = id; }),
       turn: id => { change(() => { by(id).rev = by(id).rev ? 0 : 1; sel = id; }); note = $t`${nameOf(by(id))} 翻了个面。`; say(); },
       probe: (q, k) => change(() => { C.probes[q] = k; }), sel: id => { sel = id; paint(); }, ghost: (a, q) => { wire = a; ghost = q; paint(); }, del: id => change(() => remove(id)), rot: id => change(() => { by(id).r = ((by(id).r || 0) + 1) % 4; })
     };
     function remove(s) { if (s.wire) { C.wires = C.wires.filter(w => w !== s.wire); return; } C.wires = C.wires.filter(w => w[0].split('.')[0] !== s && w[1].split('.')[0] !== s); C.parts = C.parts.filter(p => p.id !== s); }
+    /* ---------- 时钟 ----------
+       板子上有时钟元件就每半秒走半拍：把上一次记着的东西传给求解器再算一遍。记着什么不算改动，不进撤销、不存盘 */
+    let mem = {}, hist = [], going = true, idle = false;      /* idle：先写答案再通电的题，时钟停着，也不给按钮 */ const ticking = () => C.parts.find(p => p.k === 'CK');
+    const solve = tick => { R = Sim.run(C, { start: free, mem, tick }); if (R.ok) { mem = R.mem; const o = {}; for (const k in R.nets.of) o[k] = R.bit(k); hist.push(o); if (hist.length > 48) hist.shift(); } };
+    const half = () => { solve(1); paint(); }, clock = setInterval(() => { if (going && !document.hidden && ticking() && !(fx && fx.busy())) half(); }, 500);
+    const logic = () => o.logic || (free && C && ticking() ? ['A', 'B'].filter(q => C.probes[q]).map(q => [C.probes[q], $t`探头 ${q}`]) : null);
     const time = (from, to) => { if (!from.length) return; to.push(JSON.stringify(C)); C = JSON.parse(from.pop()); wire = null; if (sel && (sel.wire || !by(sel))) sel = null; update(); };
 
     /* ---------- 视野 ---------- */
@@ -175,7 +199,7 @@ window.Bench = (function () {
 
     /* ---------- 画板子 ---------- */
     let paths = [], range = [0, 1];
-    const tint = k => { if (!R || !R.ok) return '#8fa3b8'; const n = R.nets.of[k]; if (n === 'gnd') return '#7d8c9c'; const f = Math.max(0, Math.min(1, (R.v(k) - range[0]) / ((range[1] - range[0]) || 1))), m = (a, b) => Math.round(a + (b - a) * f); return `rgb(${m(96, 255)},${m(170, 168)},${m(255, 76)})`; };
+    const tint = (k, n) => { if (!R || !R.ok) return '#8fa3b8'; if (R.nets.of[k] === 'gnd') return '#7d8c9c'; const f = Math.max(0, Math.min(1, ((n == null ? R.v(k) : R.wave(k)[n]) - range[0]) / ((range[1] - range[0]) || 1))), m = (a, b) => Math.round(a + (b - a) * f); return `rgb(${m(96, 255)},${m(170, 168)},${m(255, 76)})`; };
     function paint() {
       const boxes = C.parts.filter(p => p.k !== 'J').map(box), pins = C.parts.flatMap(p => Object.keys(GEO[p.k]).map(n => pin(p, n)));
       paths = C.wires.map(w => route(pinAt(w[0]), pinAt(w[1]), boxes, pins));
@@ -186,10 +210,11 @@ window.Bench = (function () {
       C.parts.forEach(p => {
         if (p.k === 'J') { s += `<circle class="dot" cx="${p.x * U}" cy="${p.y * U}" r="4.2" fill="${tint(p.id + '.1')}"/>`; return; }
         const fl = p.f ? (p.k === 'OA' ? ' scale(1 -1)' : ' scale(-1 1)') : p.rev ? ' scale(-1 1)' : '', on = sel === p.id, I = R && R.ok ? Math.max(...R.waveI(p.id).map(Math.abs)) : 0;
-        const st = p.k === 'LED' || p.k === 'BULB' ? `--g:${(fx && fx.g(p.id) != null ? fx.g(p.id) : shine(p, R)).toFixed(3)}` : p.k === 'SPK' && R && R.ok ? `--g:${(o.loud ? o.loud(R, C) : Math.min(1, R.stat(R.waveU(p.id)).pp / 6)).toFixed(3)}` : '';
-        s += `<g data-p="${p.id}" class="p ${p.k}${on ? ' on' : ''}${R && R.hot && R.hot[p.id] ? ' hot' : ''}${canVal(p) || ctl(p) ? ' can' : ''}${p.on ? ' on1' : ''}" style="${st}" transform="translate(${p.x * U} ${p.y * U}) rotate(${(p.r || 0) * 90})${fl}">${SYM[p.k](p, R)}</g>`;
+        const st = p.k === 'LED' || p.k === 'BULB' ? `--g:${(fx && fx.g(p.id) != null ? fx.g(p.id) : shine(p, R)).toFixed(3)}` : p.k === 'SPK' && R && R.ok && !(R.tr && R.tr.start) ? `--g:${(o.loud ? o.loud(R, C) : Math.min(1, R.stat(R.waveU(p.id)).pp / 6)).toFixed(3)}` : '';
+        const hue = p.hue ? `;--hue:${p.hue}` : '';      /* 有颜色的灯：'255,90,70' 这样写 */
+        s += `<g data-p="${p.id}" class="p ${p.k}${on ? ' on' : ''}${p.f ? ' mir' : ''}${R && R.hot && R.hot[p.id] ? ' hot' : ''}${canVal(p) || ctl(p) ? ' can' : ''}${p.on ? ' on1' : ''}" style="${st}${hue}" transform="translate(${p.x * U} ${p.y * U}) rotate(${(p.r || 0) * 90})${fl}">${SYM[p.k](p, R)}</g>`;
         /* 字永远是正的，放在元件旁边 */
-        const b = box(p), wide = GEO[p.k][2] ? !((p.r || 0) % 2) : false, t = [p.name || p.id, o.noprobe && p.lock && p.k === 'BULB' ? '' : o.rms && p.k === 'S' ? fmt(p.v / Math.SQRT2, 'V') + ' ~' : show(p)].filter(Boolean); if (p.k === 'GND') return;
+        const b = box(p), wide = GEO[p.k][2] ? !((p.r || 0) % 2) : false, t = [p.name || p.id, (o.noprobe || p.hue) && p.lock && p.k === 'BULB' ? '' : o.rms && p.k === 'S' ? fmt(p.v / Math.SQRT2, 'V') + ' ~' : show(p)].filter(Boolean); if (p.k === 'GND') return;
         if (p.k === 'PWR') { const v = `${p.v > 0 ? '+' : '−'}${Math.abs(p.v)} V`; s += `<text class="lb" x="${p.x * U}" y="${((p.r === 2 ? b[3] + 0.75 : b[1] - 0.35) * U).toFixed(1)}" text-anchor="middle">${v}</text>`; return; }
         if (p.k in DIG) { const fa = p.k === 'FA'; s += `<text class="lb" x="${((fa ? p.x - 0.5 : (b[0] + b[2]) / 2) * U).toFixed(1)}" y="${((b[1] - 0.4) * U).toFixed(1)}" text-anchor="${fa ? 'end' : 'middle'}">${esc(t[0])}</text>`; return; }
         if (p.k === 'OA') { s += `<text class="lb" x="${(p.x + 0.6) * U}" y="${(p.y - 1.5) * U}">${esc(t[0])}</text>`; return; }
@@ -203,7 +228,7 @@ window.Bench = (function () {
       svg.setAttribute('viewBox', `${view.x * U} ${view.y * U} ${view.w * U} ${view.h * U}`); svg.style.setProperty('--ar', free ? 'auto' : `${W} / ${H}`); svg.innerHTML = s; ver++;
       svg.style.setProperty('--fs', Math.max(13, Math.min(18, 11.5 * U / scale())).toFixed(1) + 'px');
       svg.classList.toggle('aim', !!(wire || mode)); el.querySelectorAll('[data-probe]').forEach(b => b.setAttribute('aria-pressed', mode === b.dataset.probe));
-      if (o.alt) $('[data-do=alt]').textContent = o.alt.t[Math.max(0, o.alt.list.indexOf(by(o.alt.id)[o.alt.key || 'v']))]; $('[data-do=again]').hidden = !(R && R.tr); $('[data-do=undo]').disabled = !past.length; $('[data-do=redo]').disabled = !next.length;
+      if (o.alt) $('[data-do=alt]').textContent = o.alt.t[Math.max(0, o.alt.list.indexOf(by(o.alt.id)[o.alt.key || 'v']))]; { const g = $('[data-do=again]'); g.hidden = !(R && R.tr); g.textContent = R && R.tr && R.tr.start ? $t('再接通一次') : $t('再看一遍'); } { const c = !!ticking() && !idle, h = $('[data-do=hold]'); h.hidden = $('[data-do=step]').hidden = !c; h.textContent = going ? $t('暂停时钟') : $t('时钟继续走'); } $('[data-do=undo]').disabled = !past.length; $('[data-do=redo]').disabled = !next.length;
       say(); panel(); if (o.touch) o.touch();
     }
     function say() {
@@ -221,7 +246,7 @@ window.Bench = (function () {
     /* 浮着的检查框：挑一个最不挡东西的位置；拖数值时不挪，免得滑块从手里跑掉 */
     function beside(p) {
       if (!o.float) return; info.hidden = !sel; const m = map(); if (!sel || !m || getComputedStyle(info).position !== 'absolute') { info.style.transform = ''; return; }
-      const w = info.offsetWidth, h = info.offsetHeight, px = q => [q[0] * m.k + m.x, q[1] * m.k + m.y, q[2] * m.k + m.x, q[3] * m.k + m.y], WW = wrap.clientWidth, HH = wrap.clientHeight, full = q => { const v = box(q); Object.keys(GEO[q.k]).forEach(n => { const g = pin(q, n); v[0] = Math.min(v[0], g.x); v[1] = Math.min(v[1], g.y); v[2] = Math.max(v[2], g.x); v[3] = Math.max(v[3], g.y); }); return v; }, e = p ? full(p) : (() => { const l = paths[C.wires.indexOf(sel.wire)] || [{ x: 0, y: 0 }], c = l[Math.floor(l.length / 2)]; return [c.x, c.y, c.x, c.y]; })(), a = px(e), others = C.parts.filter(q => q !== p && q.k !== 'J').map(q => [px(full(q)), /LED|SPK|BULB|MOT|DS|^IN$|^GT$/.test(q.k) ? 6 : 1]);
+      const w = info.offsetWidth, h = info.offsetHeight, px = q => [q[0] * m.k + m.x, q[1] * m.k + m.y, q[2] * m.k + m.x, q[3] * m.k + m.y], WW = wrap.clientWidth, HH = wrap.clientHeight, full = q => { const v = box(q); Object.keys(GEO[q.k]).forEach(n => { const g = pin(q, n); v[0] = Math.min(v[0], g.x); v[1] = Math.min(v[1], g.y); v[2] = Math.max(v[2], g.x); v[3] = Math.max(v[3], g.y); }); return v; }, e = p ? full(p) : (() => { const l = paths[C.wires.indexOf(sel.wire)] || [{ x: 0, y: 0 }], c = l[Math.floor(l.length / 2)]; return [c.x, c.y, c.x, c.y]; })(), a = px(e), others = C.parts.filter(q => q !== p && q.k !== 'J').map(q => [px(full(q)), /LED|SPK|BULB|MOT|DS|^IN$|^GT$|^CNT$/.test(q.k) ? 6 : 1]);
       /* 整块板子每隔 24 像素试一个位置：灯和喇叭最不能挡（玩家正看着它变），其次是选中的元件自己，再是别的元件；都不挡就挑离元件近的 */
       const cover = (X, Y, r) => Math.max(0, Math.min(X + w, r[2]) - Math.max(X, r[0])) * Math.max(0, Math.min(Y + h, r[3]) - Math.max(Y, r[1])) / Math.max(1, (r[2] - r[0]) * (r[3] - r[1])), X1 = Math.max(8, WW - w - 8), Y1 = Math.max(8, HH - h - 8);
       let best = [8, 8], low = 1e18; for (let X = 8; ; X = Math.min(X1, X + 24)) { for (let Y = 8; ; Y = Math.min(Y1, Y + 24)) { const gx = Math.max(a[0] - X - w, X - a[2], 0), gy = Math.max(a[1] - Y - h, Y - a[3], 0); let s = Math.abs(Math.hypot(gx, gy) - 30) * 8 + Math.abs(X + w / 2 - (a[0] + a[2]) / 2) + cover(X, Y, a) * 3e4; others.forEach(([r, k]) => { s += cover(X, Y, r) * (k > 1 ? 4e4 : 1500); }); if (s < low) { low = s; best = [X, Y]; } if (Y >= Y1) break; } if (X >= X1) break; }
@@ -237,12 +262,12 @@ window.Bench = (function () {
       info.innerHTML = `<h3>${esc(nameOf(p))} <small>${esc(kind(p))}</small></h3>
         ${val ? `<div class="b-val"><label for="b-val">${k.what || $t('数值')}</label><button type="button" data-step="-1" aria-label="${$t('小一档')}">−</button><input id="b-val" inputmode="text" autocomplete="off"><button type="button" data-step="1" aria-label="${$t('大一档')}">+</button><input type="range" min="0" max="${listOf(p).length - 1}" step="1" aria-label="${k.what || $t('数值')}"></div>` : k.v != null ? `<p>${k.what || $t('标的数值')} ${show(p)}</p>` : ''}
         ${p.k === 'S' && free ? `<div class="b-val"><label for="b-freq">${$t('频率')}</label><select id="b-freq">${HZ.map(f => `<option value="${f}"${f === (p.f0 || 1000) ? ' selected' : ''}>${fmt(f, 'Hz')}</option>`).join('')}</select></div>` : ''}
-        ${p.k === 'GT' && ctl(p) ? `<div class="b-act b-gates">${((o.gates || {})[p.id] || Object.keys(GN)).map(g => `<button type="button" data-gate="${g}" aria-pressed="${g === p.g}">${GN[g]}</button>`).join('')}</div>` : ''}${p.k === 'KM' && ctl(p) ? `<div class="b-cells">${[...Array(8)].map((_, i) => `<button type="button" data-cell="${i}"></button>`).join('')}</div>` : ''}
+        ${p.k === 'GT' && ctl(p) ? `<div class="b-act b-gates">${((o.gates || {})[p.id] || Object.keys(GN)).map(g => `<button type="button" data-gate="${g}" aria-pressed="${g === p.g}">${GN[g]}</button>`).join('')}</div>` : ''}${p.k in CELLS && ctl(p) ? `<div class="b-cells" style="--n:${CELLS[p.k].c}">${[...Array(CELLS[p.k].c * CELLS[p.k].r)].map((_, i) => `<button type="button" data-cell="${i}"></button>`).join('')}</div>` : ''}
         <div class="b-v" data-v></div><div class="b-act">${o.swap && 'RCDZ'.includes(p.k[0]) ? `<button type="button" data-do="swap">${$t('换上新的')}</button>` : ''}${(o.turn || []).includes(p.id) ? `<button type="button" data-do="turn">${$t('翻个面')}</button>` : ''}${p.k === 'SW' && free || p.k === 'IN' && ctl(p) ? `<button type="button" data-do="flick">${$t('拨一下')}</button>` : ''}${free ? `<button type="button" data-do="rot">${$t('转 90°')}</button><button type="button" data-do="flip">${$t('镜像')}</button><button type="button" data-do="del">${$t('删掉')}</button>` : ''}</div>`;
     }
     function read(p) {
       const v = info.querySelector('[data-v]'); if (p && K[p.k].v != null && canVal(p)) { const i = info.querySelector('#b-val'), g = info.querySelector('[type=range]'); if (document.activeElement !== i) i.value = !K[p.k].u ? p.v : fmt(p.v, K[p.k].u); g.value = nearest(p); }
-      if (p && p.k === 'KM') info.querySelectorAll('[data-cell]').forEach((b, i) => { b.textContent = p.m[i]; b.setAttribute('aria-pressed', p.m[i] === '1'); b.setAttribute('aria-label', $t`第 ${i + 1} 格`); });
+      if (p && p.k in CELLS) info.querySelectorAll('[data-cell]').forEach((b, i) => { b.textContent = p.m[i]; b.setAttribute('aria-pressed', p.m[i] === '1'); b.setAttribute('aria-label', $t`第 ${i + 1} 格`); });
       if (!v) return; if (!R || !R.ok) { v.innerHTML = `<p>${$t('现在算不出读数。')}</p>`; return; }
       const L = [], ac = R.f, one = (n, a, u) => { const s = R.stat(a);
         if (R.tr) { const z = a[a.length - 1], m = Math.abs(s.max) >= Math.abs(s.min) ? s.max : s.min; L.push([n, fmt(Math.abs(z) < 1e-4 * Math.abs(m) || Math.abs(z) < 1e-8 ? 0 : z, u)]); if (Math.abs(m - z) > 0.02 * Math.abs(m)) L.push([$t`${n}（途中最大）`, fmt(m, u)]); return; }      /* 合闸过程：先写稳下来的值，再写途中最大的值 */
@@ -250,10 +275,17 @@ window.Bench = (function () {
       if (sel.wire) one($t('对地电压'), R.wave(sel.wire[0]), 'V');
       else if (p.k in { NPN: 1, PNP: 1, NMOS: 1 }) { Object.keys(GEO[p.k]).forEach(n => one($t`${PINN[n]}电压`, R.wave(p.id + '.' + n), 'V')); one(p.k === 'NMOS' ? $t('漏极电流') : $t('集电极电流'), R.waveI(p.id), 'A'); }
       else if (p.k === 'TR') { const u = R.wave(p.id + '.1'), w = R.wave(p.id + '.2'); one($t('原边电压'), u.map((x, i) => x - w[i]), 'V'); one($t('原边电流'), R.waveI(p.id + '~'), 'A'); one($t('副边电压'), R.waveU(p.id), 'V'); one($t('副边电流'), R.waveI(p.id), 'A'); }
+      else if (p.k === 'T5') { const q = Sim.pulse(R, p.id); if (q) L.push([$t('每秒几下'), +(1 / q.T).toPrecision(3)], [$t('一下多久'), fmt(q.T, 's')], [$t('输出是 1 的时间占'), Math.round(100 * q.on) + '%']); else L.push([$t('状态'), $t('没有在振')]); }
+      else if (p.k === 'CNT') L.push([$t('现在数到'), hi(p, R, 'q3') * 8 + hi(p, R, 'q2') * 4 + hi(p, R, 'q1') * 2 + hi(p, R, 'q0')], [$t('清零脚'), hi(p, R, 'clr')]);
+      else if (p.k === 'FF') L.push([$t('记着的是'), hi(p, R, 'q')], [$t('D 上现在是'), hi(p, R, 'd')]);
+      else if (p.k === 'FS') { const n = [0, 1, 2, 3].findIndex(i => hi(p, R, 'o' + i)); L.push([$t('现在是几号'), n], [$t('下一拍去几号'), p.m[2 * n + hi(p, R, 'x')]]); }
+      else if (p.k === 'LUT') L.push([$t('地址'), `${hi(p, R, 'a1')}${hi(p, R, 'a0')}`], [$t('读出来'), hi(p, R, 'o')]);
+      else if (p.k === 'ACC') { const N = (...a) => a.reduce((s, n) => 2 * s + hi(p, R, n), 0), d = N('d2', 'd1', 'd0'); L.push([$t('现在的和'), N('q3', 'q2', 'q1', 'q0')], [$t('下一拍'), hi(p, R, 'op') ? $t`装入 ${d}` : $t`加 ${d}`]); }
+      else if (p.k === 'ROM') L.push([$t('地址'), `${hi(p, R, 'a1')}${hi(p, R, 'a0')}`], [$t('读出来'), ['d3', 'd2', 'd1', 'd0'].map(n => hi(p, R, n)).join('')]);
       else if (p.k in DIG) { Object.keys(GEO[p.k]).forEach((n, i) => { const x = R.v(p.id + '.' + n); if (p.k === 'GT' && !free) return; L.push([p.k === 'KM' && n !== 'o' && p.names ? p.names[i] : p.k === 'INV' && n === 'a' ? $t('输入') : DPIN[n], `${R.bit(p.id + '.' + n)} (${fmt(Math.abs(x) < 1e-3 ? 0 : x, 'V')})`]); }); if (p.k === 'KM') { const q = Sim.loops(p.m); L.push([$t('要画几个圈'), q.n], [$t('一共看几个条件'), q.lits]); } }
       else if (p.k === 'OA') { ['p', 'n', 'o'].forEach(n => one(PINN[n], R.wave(p.id + '.' + n), 'V')); const s = R.stat(R.wave(p.id + '.o')), lim = (p.v || 11) * 0.95; if (Math.max(s.max, -s.min) > lim) L.push([$t('状态'), $t('输出顶到头了')]); }
       else if (p.k === 'PWR') { L.push([$t('供出电流'), fmt(R.i(p.id), 'A')]); }
-      else if (p.k !== 'J' && p.k !== 'GND') { const way = p.rev ? a => a.map(x => -x) : a => a; one($t('两端电压'), way(R.waveU(p.id)), 'V'); one($t('电流'), way(R.waveI(p.id)), 'A'); if (p.k === 'BULB') L.push([$t('要多少电压'), fmt(p.vn || 6, 'V')]); if (p.k === 'BULB' || o.loud && p.k === 'SPK') L.push([$t('得到的功率'), fmt(R.p(p.id), 'W')]); if (p.k === 'D' && ac) L.push([$t('正向最高'), fmt(R.stat(R.waveU(p.id)).max, 'V')]); if (p.k === 'R') { const u = R.waveU(p.id), i = R.waveI(p.id); L.push([$t('发热'), fmt(u.reduce((s, x, n) => s + x * i[n], 0) / u.length, 'W')]); } }
+      else if (p.k !== 'J' && p.k !== 'GND') { const way = p.rev ? a => a.map(x => -x) : a => a; one($t('两端电压'), way(R.waveU(p.id)), 'V'); one($t('电流'), way(R.waveI(p.id)), 'A'); if (p.k === 'BULB') L.push([$t('要多少电压'), fmt(p.vn || 6, 'V')]); if (p.k === 'BULB' || o.loud && p.k === 'SPK') L.push([$t('得到的功率'), fmt(R.p(p.id), 'W')]); if (p.k === 'C' && !p.bad && R.tr) { const i = R.waveI(p.id), m = Math.max(...i.map(Math.abs)); if (m > 1e-9 && Math.abs(i[i.length - 1]) < 0.01 * m) L.push([$t('状态'), Math.abs(R.u(p.id)) > 0.01 ? $t('充满了，相当于断开') : $t('放空了，没有电流')]); } if (p.k === 'D' && ac) L.push([$t('正向最高'), fmt(R.stat(R.waveU(p.id)).max, 'V')]); if (p.k === 'R') { const u = R.waveU(p.id), i = R.waveI(p.id); L.push([$t('发热'), fmt(u.reduce((s, x, n) => s + x * i[n], 0) / u.length, 'W')]); } }
       v.innerHTML = `<dl>${L.map(q => `<dt>${q[0]}</dt><dd>${q[1]}</dd>`).join('')}</dl>`;
     }
     const zero = s => Math.abs(s.avg) < 1e-4 * s.pp ? 0 : s.avg;      /* 纯交流的平均值别显示成几纳伏 */
@@ -261,9 +293,10 @@ window.Bench = (function () {
 
     /* ---------- 示波器 ---------- */
     function trace() {
-      scope.hidden = !(R && (R.f || R.tr));      /* 全是直流，没有波形可看，只留读数 */
+      const lg = logic(); scope.hidden = !(R && (R.f || R.tr || lg));      /* 全是直流，没有波形可看，只留读数 */
       const w = scope.clientWidth, h = scope.clientHeight, dp = Math.min(2, devicePixelRatio || 1); if (!w) return; if (scope.width !== Math.round(w * dp)) { scope.width = Math.round(w * dp); scope.height = Math.round(h * dp); }
       const x = scope.getContext('2d'); x.setTransform(dp, 0, 0, dp, 0, 0); x.fillStyle = '#10181f'; x.fillRect(0, 0, w, h); x.strokeStyle = '#263442'; x.lineWidth = 1; x.beginPath(); for (let i = 1; i < 6; i++) { x.moveTo(i * w / 6, 0); x.lineTo(i * w / 6, h); } for (let i = 1; i < 4; i++) { x.moveTo(0, i * h / 4); x.lineTo(w, i * h / 4); } x.stroke();
+      if (lg) { waves(x, w, h, lg); return; }
       const out = [], S = [1e-3, 2e-3, 5e-3, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500], set = R && R.ok ? ['A', 'B'].filter(q => C.probes[q]).map(q => { let a = R.wave(C.probes[q]); const s = R.stat(a); if (a.length < 2) a = [a[0], a[0]];
         /* 起伏相对直流很小时只看起伏（交流耦合），不然就看到完整的电压 */
         const acc = R.f && s.pp > 0 && Math.abs(s.avg) > 3 * s.pp, big = acc ? Math.max(s.max - s.avg, s.avg - s.min) : Math.max(Math.abs(s.max), Math.abs(s.min)); return { q, a, s, acc, big }; }) : [];
@@ -277,8 +310,15 @@ window.Bench = (function () {
         x.strokeStyle = q === 'A' ? '#ffd36b' : '#5fd0ff'; x.lineWidth = q === 'A' && p2 ? 4.5 : 2; x.beginPath(); a.forEach((v, i) => { const X = i / (a.length - 1) * w, Y = Y0 - (v - (acc ? s.avg : 0)) / dv * h / 4; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke();
         out.push(`<b class="${q}">${$t`探头 ${q}`}</b> ${tr ? $t`最高 ${fmt(s.max, 'V')}，最后 ${fmt(Math.abs(a[a.length - 1]) < 1e-4 * big ? 0 : a[a.length - 1], 'V')}` : R.f && o.rms ? $t`有效值 ${fmt(R.rms(a), 'V')}` : R.f && s.pp > 1e-9 ? $t`峰峰 ${fmt(s.pp, 'V')}，平均 ${fmt(zero(s), 'V')}` : fmt(s.avg, 'V')}${$t`，一格 ${fmt(dv, 'V')}`}${acc ? $t('，只画起伏') : ''}`);
       });
-      if (tr && out.length) out.push($t`横着一格 ${fmt((R.t[R.t.length - 1] - R.t[0]) / 6, 's')}，竖的虚线是开关动的那一刻`);
+      if (tr && out.length) out.push(tr.start ? $t`横着一格 ${fmt((R.t[R.t.length - 1] - R.t[0]) / 6, 's')}，竖的虚线是接通电源的那一刻` : $t`横着一格 ${fmt((R.t[R.t.length - 1] - R.t[0]) / 6, 's')}，竖的虚线是开关动的那一刻`);
       $('.b-read').innerHTML = out.join('<br>') + (p2 && !same ? '<br>' + $t('两条线的刻度不一样，大小看数字。') : '') || $t('点“探头 A”，再点一个脚，这里就画出那一点的电压。');
+    }
+    /* 时序图：每半拍记一笔，左边是早，右边是现在。没有时钟的板子，每拨一下记一笔 */
+    function waves(x, w, h, L) {
+      const c = !!ticking(), M = c ? 32 : 14, a = hist.slice(-M), col = ['#ffd36b', '#5fd0ff', '#8be08b', '#ff9f6b', '#e0a3ff']; x.fillStyle = '#10181f'; x.fillRect(0, 0, w, h); x.font = '700 13px sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'left'; const X0 = Math.max(26, ...L.map(q => x.measureText(q[1]).width)) + 14, dx = (w - X0 - 8) / M, H = h / L.length;
+      if (c) { x.strokeStyle = '#2c3b4c'; x.lineWidth = 1; x.beginPath(); a.forEach((q, i) => { const k = ticking().id + '.o'; if (i && q[k] && !a[i - 1][k]) { x.moveTo(X0 + i * dx, 0); x.lineTo(X0 + i * dx, h); } }); x.stroke(); }
+      L.forEach(([k, t], j) => { const y0 = (j + 1) * H - H * 0.22, y1 = j * H + H * 0.22; x.fillStyle = col[j % 5]; x.fillText(t, 6, (y0 + y1) / 2); x.strokeStyle = col[j % 5]; x.lineWidth = 2.2; x.beginPath(); a.forEach((q, i) => { const y = q[k] ? y1 : y0; i ? x.lineTo(X0 + i * dx, y) : x.moveTo(X0, y); x.lineTo(X0 + (i + 1) * dx, y); }); x.stroke(); });
+      $('.b-read').innerHTML = !L.length ? $t('点“探头 A”，再点一个脚，这里就画出那一点的电压。') : c ? $t('高的是 1，低的是 0。右边是现在，竖线是时钟由 0 变 1 的时候。') : $t('高的是 1，低的是 0。右边是现在，每拨一下往左挪一格。');
     }
     function hear() {
       if (!R || !R.ok || !R.f || !C.probes.A) return; const A = hear.c = hear.c || new (window.AudioContext || window.webkitAudioContext)(), a = R.wave(C.probes.A), s = R.stat(a), n = Math.round(A.sampleRate * 3 / R.f), b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0), g = A.createGain();
@@ -286,7 +326,7 @@ window.Bench = (function () {
       if (hear.s) try { hear.s.stop(); } catch (e) { } const src = hear.s = A.createBufferSource(); src.buffer = b; src.loop = true; src.connect(g); g.connect(A.destination); g.gain.setValueAtTime(0, A.currentTime); g.gain.linearRampToValueAtTime(1, A.currentTime + 0.03); g.gain.setValueAtTime(1, A.currentTime + 1); g.gain.linearRampToValueAtTime(0, A.currentTime + 1.15); src.start(); src.stop(A.currentTime + 1.2); A.resume();
     }
 
-    function update() { cancelAnimationFrame(raf); R = Sim.run(C); paint(); if (o.on) o.on(R, C); }
+    function update() { cancelAnimationFrame(raf); solve(); paint(); if (o.on) o.on(R, C); }
     const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
 
     /* ---------- 鼠标和手指 ---------- */
@@ -309,7 +349,7 @@ window.Bench = (function () {
       const h = d.go === 'wire' ? hit(p) : d.h; if (d.go === 'none') return;
       if (mode) { const q = mode, k = h.pin || (h.wire && h.wire[0]); mode = null; if (k) change(() => { C.probes[q] = k; }); else paint(); return; }
       if (wire) { const a = wire; wire = ghost = null; const t = h.pin || (h.wire && h); if (t && t !== a) { change(() => { if (!connect(a, t)) past.pop(); }); } else paint(); return; }
-      if (h.pin) { wire = h.pin; ghost = null; sel = null; } else if (h.part) { const q = by(h.part); if (q.k === 'IN' && ctl(q)) { act.flick(q.id); return; } if (q.k === 'KM' && ctl(q)) { const i = Math.floor((p.x - q.x - CX) / CW), j = Math.floor((p.y - q.y - CY) / CH); if (i >= 0 && i < 4 && j >= 0 && j < 2) { sel = getComputedStyle(info).position === 'absolute' ? null : q.id; act.cell(q.id, 4 * j + i); return; }      /* 手机上面板在板子下面，带大按钮，留着 */ } sel = h.part; } else sel = h.wire ? { wire: h.wire } : null; paint();
+      if (h.pin) { wire = h.pin; ghost = null; sel = null; } else if (h.part) { const q = by(h.part); if (q.k === 'IN' && ctl(q)) { act.flick(q.id); return; } if (q.k in CELLS && ctl(q)) { const g = CELLS[q.k], i = Math.floor((p.x - q.x - g.x) / g.w), j = Math.floor((p.y - q.y - g.y) / g.h); if (i >= 0 && i < g.c && j >= 0 && j < g.r && !(q.r || q.f)) { sel = getComputedStyle(info).position === 'absolute' ? null : q.id; act.cell(q.id, g.c * j + i); return; }      /* 手机上面板在板子下面，带大按钮，留着 */ } sel = h.part; } else sel = h.wire ? { wire: h.wire } : null; paint();
     });
     svg.addEventListener('pointercancel', () => { drag = null; wire = ghost = null; paint(); });
 
@@ -319,7 +359,7 @@ window.Bench = (function () {
       const b = e.target.closest('button'); if (!b || !el.contains(b)) return; const d = b.dataset;
       if (d.gate) act.gate(sel, d.gate); else if (d.cell) act.cell(sel, +d.cell); else if (d.add) change(() => add(d.add)); else if (d.probe) { mode = mode === d.probe ? null : d.probe; wire = null; paint(); }
       else if (d.step) { const p = by(sel), l = listOf(p), i = nearest(p), n = l[i] === p.v || (l[i] - p.v) * d.step < 0 ? i + +d.step : i; if (l[n] != null) setVal(l[n]); }
-      else if (d.do === 'undo') time(past, next); else if (d.do === 'redo') time(next, past); else if (d.do === 'in') zoom(0.8); else if (d.do === 'out') zoom(1.25); else if (d.do === 'fit') { ext = null; fit(); paint(); roomy(); } else if (d.do === 'hear') hear(); else if (d.do === 'again') { if (fx) fx.again(); } else if (d.do === 'flick') act.flick(sel); else if (d.do === 'alt') act.alt();
+      else if (d.do === 'undo') time(past, next); else if (d.do === 'redo') time(next, past); else if (d.do === 'in') zoom(0.8); else if (d.do === 'out') zoom(1.25); else if (d.do === 'fit') { ext = null; fit(); paint(); roomy(); } else if (d.do === 'hear') hear(); else if (d.do === 'again') { if (fx) fx.again(); } else if (d.do === 'flick') act.flick(sel); else if (d.do === 'alt') act.alt(); else if (d.do === 'hold') act.hold(); else if (d.do === 'step') act.step();
       else if (d.do === 'del') change(() => { remove(sel); sel = null; }); else if (d.do === 'rot') act.rot(sel); else if (d.do === 'flip') change(() => { by(sel).f = by(sel).f ? 0 : 1; }); else if (d.do === 'swap') act.swap(sel); else if (d.do === 'turn') act.turn(sel);
     });
     el.addEventListener('change', e => { if (e.target.id === 'b-val') { const v = parse(e.target.value); e.target.blur(); isFinite(v) ? setVal(v) : paint(); } else if (e.target.id === 'b-freq') { const p = by(sel), f = +e.target.value; if (p) change(() => { p.f0 = f; }); } else if ('pick' in e.target.dataset) { sel = e.target.value || null; wire = null; paint(); } });
@@ -330,13 +370,17 @@ window.Bench = (function () {
     new ResizeObserver(trace).observe(scope); new ResizeObserver(() => { const p = sel && !sel.wire ? by(sel) : null; beside(p); }).observe(wrap);
     /* 动画层要用的 */
     const inner = {
-      wrap, svg, tight: o.tight, rough: o.rough, loud: o.loud, shine, full, map, state: () => ({ C, R, paths, view, ver }), setView: v => { view = v; svg.setAttribute('viewBox', `${v.x * U} ${v.y * U} ${v.w * U} ${v.h * U}`); },
+      wrap, svg, once: free, tight: o.tight, rough: o.rough, loud: o.loud, shine, full, map, state: () => ({ C, R, paths, view, ver }), setView: v => { view = v; svg.setAttribute('viewBox', `${v.x * U} ${v.y * U} ${v.w * U} ${v.h * U}`); },
       at: q => { if (q.includes('.')) return by(q.split('.')[0]) ? pinAt(q) : null; const p = by(q); return p ? { x: p.x, y: p.y } : null; }, client: (x, y) => { const m = svg.getScreenCTM(); return [x * U * m.a + m.e, y * U * m.d + m.f]; },
+      /* 过程播放到第 n 个时刻：数字元件上的字跟着变 */
+      digits: n => { C.parts.forEach(p => { if (!(p.k in DIG)) return; const h = SYM[p.k](p, { ok: true, bit: k => R.wave(k)[n] > 2.5 ? 1 : 0 }); if (inner.was[p.id] === h) return; inner.was[p.id] = h; const e = svg.querySelector(`[data-p="${p.id}"]`); if (e) e.innerHTML = h; });
+        /* 555 循环播放：导线和接点的颜色也跟着这一刻的电压走 */
+        if (R.tr && R.tr.loop) { const W = svg.querySelectorAll('polyline.w'), J = svg.querySelectorAll('circle.dot'), put = (e, k, a, id) => { const v = tint(k, n); if (e && inner.was[id] !== v) { inner.was[id] = v; e.style[a] = v; } }; C.wires.forEach((w, i) => put(W[i], w[0], 'stroke', 'w' + i)); C.parts.filter(p => p.k === 'J').forEach((p, i) => put(J[i], p.id + '.1', 'fill', 'j' + i)); } }, was: {},
       head: u => { const h = $('.b-head'); h.hidden = u == null; if (u != null) h.style.left = (u * 100).toFixed(1) + '%'; }
     };
 
     load(o.circuit); if (window.FX) fx = FX.mount(inner);
-    return { circuit: () => clone(C), load, list: id => listOf(by(id)), result: () => R, do: (n, ...a) => act[n](...a), pinXY: k => { const q = pinAt(k), m = svg.getScreenCTM(); return [q.x * U * m.a + m.e, q.y * U * m.d + m.f]; }, get sel() { return sel; }, get wire() { return wire; }, pinAt: k => { const q = pinAt(k); return { x: q.x, y: q.y }; }, cellAt: (id, i) => ({ x: by(id).x + CX + ((i & 3) + 0.5) * CW, y: by(id).y + CY + ((i >> 2) + 0.5) * CH }), get fx() { return fx; }, end: () => { if (fx) fx.end(); } };
+    return { circuit: () => clone(C), load, list: id => listOf(by(id)), result: () => R, do: (n, ...a) => act[n](...a), pinXY: k => { const q = pinAt(k), m = svg.getScreenCTM(); return [q.x * U * m.a + m.e, q.y * U * m.d + m.f]; }, get sel() { return sel; }, get wire() { return wire; }, pinAt: k => { const q = pinAt(k); return { x: q.x, y: q.y }; }, cellAt: (id, i) => { const p = by(id), g = CELLS[p.k]; return { x: p.x + g.x + (i % g.c + 0.5) * g.w, y: p.y + g.y + (Math.floor(i / g.c) + 0.5) * g.h }; }, half: () => half(), get hist() { return hist; }, get fx() { return fx; }, end: () => { clearInterval(clock); if (fx) fx.end(); } };
   }
   return { mount, K, SYM };
 })();
