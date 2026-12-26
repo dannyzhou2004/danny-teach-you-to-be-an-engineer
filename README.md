@@ -36,7 +36,7 @@
 
 | 站点 | 学什么 | 内容 | 入口 |
 |:--|:--|:--|:--:|
-| **全城来电（首页）** | 四门课的地图 + 小游戏 | 一座停电的城市：四个街区是四门课，一栋楼是一章，点街区就能看到全部章节。三处坏了的电路等你动手修好，工坊里有 15 个常见电路可以随便改 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%9F%A5%E8%AF%86%E5%9C%B0%E5%9B%BE/index.html?lang=zh) |
+| **全城来电（首页）** | 四门课的地图 + 小游戏 | 一座停电的城市：四个街区是四门课，一栋楼是一章，点街区就能看到全部章节。60 处坏了的电路等你动手修好，工坊里有 15 个常见电路可以随便改 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%9F%A5%E8%AF%86%E5%9C%B0%E5%9B%BE/index.html?lang=zh) |
 | **游戏模电** | 模拟电子 | 19 章 3D 分步讲解：器件内部 → 放大 → 反馈 → 运放 → 电源 → MOS 共源 → 运放实际使用 → 调试与测量 → 信号调理链与 ADC。每章配交互图，顶栏「实验室」里是共射实验台 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
 | **电力电子与电气传动入门（LE-EA）** | 电力电子 + 电气传动 | 11 章（0–10）+ H 桥直流电机四象限驱动实验台 + 补充模块（PFC、变频器整机、驱动保护、编码器、V/f 与 FOC、铭牌工作制等） | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
 | **电路入门** | 电路分析 | 14 章分步讲解：参考方向与欧姆定律 → KCL / KVL → 等效与定理 → 暂态 → 相量与交流功率 → 谐振 → 三相 → 互感与变压器 → 非正弦 → 拉普拉斯，外加电路实验台 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E8%B7%AF%E5%85%A5%E9%97%A8/index.html) |

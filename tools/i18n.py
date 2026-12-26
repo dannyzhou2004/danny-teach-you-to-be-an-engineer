@@ -432,6 +432,9 @@ def entries(src):
     return out
 
 
+COMMA = re.compile(r"""['"`]:[ \t]*('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")[ \t]*\n(?=\s*['"`])""")
+
+
 def pack(folder, lang):
     """包文件里的全部词条。包文件只写 I18N.add({ '中文': '译文', … })"""
     out, dup = {}, []
@@ -441,7 +444,10 @@ def pack(folder, lang):
     for f in sorted(os.listdir(d)):
         if not f.endswith('.js'):
             continue
-        for k, v in entries(read('%s/lang/%s/%s' % (folder, lang, f))):
+        src = read('%s/lang/%s/%s' % (folder, lang, f))
+        for m in COMMA.finditer(src):        # 少一个逗号，整个包都读不进去，页面全是中文
+            dup.append('%s/%s  第 %d 行末尾少了逗号' % (lang, f, src.count('\n', 0, m.end())))
+        for k, v in entries(src):
             if k in out and out[k][0] != v:
                 dup.append('%s/%s  同一条写了两种译文：%s' % (lang, f, k[:60]))
             out[k] = (v, f)

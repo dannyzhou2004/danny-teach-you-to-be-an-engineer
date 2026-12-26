@@ -32,6 +32,7 @@ District.ready.then(function () {
   /* ---------- 城市和楼上的字 ---------- */
   const names = $('names'), stop = {}, zone = {}, GAMES = (window.LEVELS || []).filter(l => N[l.id]), COLOR = {};
   const css = document.createElement('style'); for (const k in M.courses) { COLOR[k] = M.courses[k].color; css.textContent += `.k-${k}{--k:${COLOR[k]}}`; } document.head.append(css);
+  const starsOf = id => { try { return ((JSON.parse(localStorage.getItem('city.v1')) || {})[id] || []).filter(Boolean).length; } catch (e) { return 0; } };
   const won = () => { try { const w = JSON.parse(localStorage.getItem('city.v1')) || {}, o = {}; GAMES.forEach(l => { if ((w[l.id] || [])[0]) o[l.id] = true; }); return o; } catch (e) { return {}; } };
   const next = k => GAMES.find(l => N[l.id].k === k && !won()[l.id]), broken = k => GAMES.filter(l => N[l.id].k === k && !won()[l.id]).length, chaps = k => $t`${M.nodes[k].length} 章`, size = k => chaps(k) + (broken(k) ? ' · ' + $t`${broken(k)} 处坏了` : '');
   for (const k in M.courses) { const b = zone[k] = document.createElement('button'); b.type = 'button'; b.className = 'zone k-' + k; b.dataset.h = '2/' + k; b.innerHTML = `<b>${esc(M.courses[k].name)}</b><small>${chaps(k)}</small>`; names.append(b); }
@@ -43,23 +44,24 @@ District.ready.then(function () {
   /* 看全城时，每个街区最多挂两块牌子，先挂还没修的，免得挤成一团 */
   const signs = () => { const w = won(), o = new Set(); for (const k in M.courses) GAMES.filter(l => N[l.id].k === k).sort((a, b) => !!w[a.id] - !!w[b.id]).slice(0, 2).forEach(l => o.add(l.id)); return o; }; let hung = signs();
   city.tick = () => {
-    const w = $('city').clientWidth, h = $('city').clientHeight, used = [], close = near(), gap = city.gap; let mid = null, far = 1e9;
+    const w = $('city').clientWidth, h = $('city').clientHeight, used = [], close = near(), gap = city.gap, H = $('hero'), edge = phone() || !document.body.classList.contains('home') ? 0 : H.offsetLeft + H.offsetWidth + 14, floor = phone() && document.body.classList.contains('home') && !close ? H.offsetTop + H.querySelector('h2').offsetTop : 1e9;      /* 说明占到哪里：电脑在左边，手机在下边 */ let mid = null, far = 1e9;
     document.body.classList.toggle('browse', close && document.body.classList.contains('home') && read()[0] !== 'lit');
     names.classList.toggle('near', close); names.classList.toggle('slim', close && gap < (I18N.lang === 'zh' ? 165 : 300)); names.classList.toggle('tight', close && gap < 125); names.style.setProperty('--w', Math.floor(Math.max(56, gap - 5)) + 'px');
     /* 重要的先摆；会压住别人的就先不显示。只看一个街区时，它的名字一个都不藏 */
     ORDER.map(id => [id, showing.has(id) ? 1 : stop[id].classList.contains('game') ? 2 : 3]).sort((a, b) => a[1] - b[1]).forEach(([id, lv]) => {
       const b = stop[id], p = city.at(id, close ? Math.min(city.place[id].h, 3.4) : null); let on = p.ok && p.x > -40 && p.x < w + 40 && p.y > (close ? 86 : 0) && p.y < h + 20 && (sole ? N[id].k === sole : (lv < 2 || lv === 2 && hung.has(id)) && !(phone() && lv === 2) || close);
-      if (on) { const s = b.offsetWidth / 2 || 40, t = b.offsetHeight || 32; if (!close) p.x = Math.max(s + 6 + (phone() || !document.body.classList.contains('home') ? 0 : w * city.free[0] * 0.95), Math.min(w - s - 6, p.x)); const q = [p.x - s, p.y - t, p.x + s, p.y]; if (!sole && used.some(u => q[0] < u[2] && q[2] > u[0] && q[1] < u[3] && q[3] > u[1])) on = false; else used.push(q); }
+      if (on) { const s = b.offsetWidth / 2 || 40, t = b.offsetHeight || 32; if (!close) p.x = Math.max(s + Math.max(6, edge), Math.min(w - s - 6, p.x)); const q = [p.x - s, p.y - t, p.x + s, p.y]; if (!sole && used.some(u => q[0] < u[2] && q[2] > u[0] && q[1] < u[3] && q[3] > u[1])) on = false; else used.push(q); }
       b.classList.toggle('off', !on); b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)`;
     });
     /* 课名：全城时四个都在；放大以后，留下画面中间那个，贴在上边，一直看得到自己在哪门课 */
     for (const k in zone) { const p = city.zone(k), c = city.at(M.nodes[k].map(q => k + q[0])[Math.floor(M.nodes[k].length / 2)], 0), d = Math.hypot(c.x - w * (city.free[0] + city.free[2]) / 2, c.y - h * (city.free[1] + city.free[3]) / 2); zone[k].p = p; if (d < far) { far = d; mid = k; } }
     for (const k in zone) {
       const p = zone[k].p, s = zone[k].offsetWidth / 2 || 50, t = zone[k].offsetHeight / 2 || 20, top = (phone() ? h * city.free[1] : 74) + t; let on = sole ? k === sole : close ? !showing.size && (k === mid || p.x > 0 && p.x < w && p.y > top && p.y < h - 20) : !showing.size;
-      if (!close) p.x = Math.max(s + 6, Math.min(w - s - 6, p.x)); if (on && close && k !== mid) p.y -= 24;
+      if (!close) p.x = Math.max(s + Math.max(6, edge), Math.min(w - s - 6, p.x)); if (on && close && k !== mid) p.y -= 24;
       if (on && close && k === mid) { p.y = Math.max(p.y - 24, top); p.x = Math.max(s + 8, Math.min(w * city.free[2] - s - 8, p.x)); }
       const y0 = p.y, hit = () => used.some(u => p.x - s < u[2] && p.x + s > u[0] && p.y - t < u[3] && p.y + t > u[1]); for (let n = 0; n < 9 && hit(); n++) p.y -= 24; if (close && k === mid) p.y = Math.max(p.y, top);
       if (!close && (p.y < top || hit())) for (p.y = Math.max(y0, top); p.y < h - t - 20 && hit();) p.y += 12;      /* 上面没有空地就往下找 */
+      if (p.y + t > floor) on = false;      /* 手机上被标题盖住的不显示，下面的四个入口有名字 */
       if (!close && on) used.push([p.x - s, p.y - t, p.x + s, p.y + t]);      /* 街区的牌子也互相让开 */
       zone[k].style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; zone[k].classList.toggle('off', !on);
     }
@@ -79,7 +81,7 @@ District.ready.then(function () {
 
   /* ---------- 右侧 ---------- */
   const side = $('side');
-  const gameRow = l => `<li><a class="row k-${N[l.id].k}" href="${PLAY(l.id)}"><span class="n">${N[l.id].n}</span><b>${esc(l.t)}</b><small>${won()[l.id] ? `<span class="done">${$t('修好了，灯亮着。')}</span>` : esc(l.story)}</small></a></li>`;
+  const gameRow = l => `<li><a class="row k-${N[l.id].k}" href="${PLAY(l.id)}"><span class="n">${N[l.id].n}</span><b>${esc(l.t)}</b><small>${won()[l.id] ? `<span class="stars" role="img" aria-label="${$t`三颗星里拿到 ${starsOf(l.id)} 颗`}">${[1, 2, 3].map(i => `<i${i <= starsOf(l.id) ? ' class="on"' : ''}>★</i>`).join('')}</span> <span class="done">${$t('修好了，灯亮着。')}</span>` : esc(l.story)}</small></a></li>`;
   const row = (id, text) => `<li><button type="button" class="row k-${N[id].k}" data-id="${id}"><span class="n">${N[id].n}</span><b>${esc(N[id].t)}</b><small>${esc(text)}</small></button></li>`;
   const linkRow = l => `<li><button type="button" class="row link" data-id="${l.b}" data-hot="${l.i}"><b><em class="k-${N[l.a].k}">${esc(N[l.a].nav)}</em> → <em class="k-${N[l.b].k}">${esc(N[l.b].nav)}</em></b><small>${esc(l.why)}</small></button></li>`;
   const list = items => `<ul class="list">${items.join('')}</ul>`;

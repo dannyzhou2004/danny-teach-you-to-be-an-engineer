@@ -17,8 +17,8 @@
     v.parts.slice(0, 300).forEach(q => {
       if (!q || !own(Sim.GEO, q.k) || !/^[A-Za-z]{1,4}\d{0,4}$/.test(q.id) || P[q.id] || !int(q.x, -2000, 2000) || !int(q.y, -2000, 2000)) return;
       const p = P[q.id] = { id: q.id, k: q.k, x: q.x, y: q.y, r: int(q.r, 0, 3) ? q.r : 0 };
-      ['v', 'f0', 'off', 'rs', 'vn', 'lim', 'ph', 'r1', 'l', 'is', 'va', 'kk'].forEach(k => { if (typeof q[k] === 'number' && isFinite(q[k]) && Math.abs(q[k]) < 1e9) p[k] = q[k]; });
-      ['f', 'rev', 'on', 'up', 'sq', 'big', 'left'].forEach(k => { if (q[k]) p[k] = 1; }); ['name', 'kn'].forEach(k => { const t = text(q[k]); if (t) p[k] = t; }); if (/^[A-Za-z]{1,4}\d{0,4}$/.test(q.tie)) p.tie = q.tie; if (own(Sim.GATE, q.g)) p.g = q.g; if ((q.k === 'FS' ? /^[0-3]{8}$/ : q.k === 'ROM' ? /^[01]{16}$/ : q.k === 'LUT' ? /^[01]{4}$/ : /^[01]{8}$/).test(q.m)) p.m = q.m; if (Array.isArray(q.dc)) p.dc = q.dc.filter(x => int(x, 0, 7)).slice(0, 8); if (Array.isArray(q.names) && q.names.length === 3) p.names = q.names.map(s => text(s) || ''); parts.push(p);
+      ['v', 'f0', 'off', 'rs', 'vn', 'lim', 'ph', 'r1', 'l', 'is', 'va', 'kk', 'fc', 'ra', 'la', 'ke', 'jm', 'jl', 'ml', 'imax', 'um', 'tn', 'tf', 'pull', 'kq', 'psi', 'im'].forEach(k => { if (typeof q[k] === 'number' && isFinite(q[k]) && Math.abs(q[k]) < 1e9) p[k] = q[k]; });
+      ['f', 'rev', 'on', 'up', 'sq', 'big', 'left', 'pw', 'wheel', 'sw', 'vf', 'brake', 'fan', 'belt', 'car', 'lift'].forEach(k => { if (q[k]) p[k] = 1; }); ['name', 'kn'].forEach(k => { const t = text(q[k]); if (t) p[k] = t; }); if (/^[A-Za-z]{1,4}\d{0,4}$/.test(q.tie)) p.tie = q.tie; if (/^(IGBT|MOS)$/.test(q.dev)) p.dev = q.dev; if (own(Sim.GATE, q.g)) p.g = q.g; if ((q.k === 'FS' ? /^[0-3]{8}$/ : q.k === 'ROM' ? /^[01]{16}$/ : q.k === 'LUT' ? /^[01]{4}$/ : /^[01]{8}$/).test(q.m)) p.m = q.m; if (Array.isArray(q.dc)) p.dc = q.dc.filter(x => int(x, 0, 7)).slice(0, 8); if (Array.isArray(q.names) && q.names.length === 3) p.names = q.names.map(s => text(s) || ''); parts.push(p);
     });
     parts.forEach(p => { if (p.tie && !P[p.tie]) delete p.tie; });
     const pin = k => typeof k === 'string' && /^\w+\.\w+$/.test(k) && P[k.split('.')[0]] && own(Sim.GEO[P[k.split('.')[0]].k], k.split('.')[1]), wires = v.wires.slice(0, 1000).filter(w => Array.isArray(w) && pin(w[0]) && pin(w[1])).map(w => [w[0], w[1]]), probes = {};
@@ -29,7 +29,7 @@
   const ID = /^[A-Za-z0-9_-]{1,24}$/, C = '(dianlu|shudian|leea|moxiti)';
   const RULE = [
     [/^city\.v1$/, v => pick(v, /^[a-z](\d{1,2}|X)$/, a => Array.isArray(a) && a.length === 3 ? a.map(x => x ? 1 : 0) : undefined), uni((a, b) => a.map((x, i) => x | b[i]))],
-    [/^city\.lab$/, board, mine],
+    [/^city\.lab2?$/, board, mine],
     [RegExp(`^${C}\\.done$`), v => pick(v, ID, bit), any], [RegExp(`^${C}\\.drill$`), v => pick(v, /^[^\s<>&"'`\\]{1,40}$/, bit), any],
     [/^shudian\.game$/, v => pick(v, ID, x => int(x, 1, 99) ? x : undefined), uni(Math.min)],
     [/^coaster2\.pos\d{1,2}[a-z]{0,8}$/, v => int(v, 0, 199) ? v : undefined, Math.max],
