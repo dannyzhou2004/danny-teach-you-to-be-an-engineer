@@ -24,7 +24,7 @@ Four interactive tutorials and an old lab: start at Ohm’s law and a single PN 
 
 [![Watch the promo film "The car that won’t start" (English, captioned)](docs/promo/poster-en.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film)
 
-About 115 seconds, starting on a winter morning: **the battery still reads 12 V, but the car won’t start.** One car ties four hands-on courses together: battery internal resistance in Introduction to Circuits, starter current on the LE-EA H-bridge bench, the door alarm in Introduction to Digital Electronics, and the freewheeling diode in Game Analog Electronics. Thirteen shots and 24 lines — ending back at the battery with an open question.
+About 89 seconds, starting on a winter morning: **the battery still reads 12 V, but the car won’t start.** One car ties four hands-on courses together: battery internal resistance in Introduction to Circuits, starter current on the LE-EA H-bridge bench, the door alarm in Introduction to Digital Electronics, and the freewheeling diode in Game Analog Electronics. Thirteen shots and 24 lines — ending back at the battery with an open question.
 
 [▶ Watch online (English · captioned)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film) · [中文版](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film) · [Deutscher Film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film) · [Transcript](docs/promo/transcript-en.md) · [Film notes](docs/promo/README.md)
 

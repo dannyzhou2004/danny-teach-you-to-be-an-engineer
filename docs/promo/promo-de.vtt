@@ -1,121 +1,121 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.825
+00:00:00.000 --> 00:00:03.997
 Die Batterie hat noch zwölf Volt.
 Warum springt das Auto nicht an?
 
 2
-00:00:05.225 --> 00:00:08.876
+00:00:04.397 --> 00:00:07.596
 Rate mal: Ist die Batterie leer
 oder der Anlasser kaputt?
 
 3
-00:00:10.076 --> 00:00:13.260
+00:00:08.796 --> 00:00:11.495
 Das Multimeter zeigt
 tatsächlich zwölf Volt an.
 
 4
-00:00:13.660 --> 00:00:16.687
+00:00:11.895 --> 00:00:14.807
 Doch beim Starten bricht die Spannung
 auf sechs Volt ein.
 
 5
-00:00:17.087 --> 00:00:21.283
+00:00:15.207 --> 00:00:18.889
 Der Innenwiderstand ist gestiegen und
 schluckt die halbe Spannung.
 
 6
-00:00:21.983 --> 00:00:27.445
+00:00:19.589 --> 00:00:23.881
 Neu: Einführung in elektrische Netzwerke.
 Hier rechnet der Schaltplan mit.
 
 7
-00:00:27.745 --> 00:00:32.098
+00:00:24.181 --> 00:00:28.001
 Ändere einen Wert, und Anzeige
 und Kurve ziehen sofort mit.
 
 8
-00:00:32.598 --> 00:00:35.445
+00:00:28.501 --> 00:00:31.117
 Und warum braucht der Anlasser
 so viel Strom?
 
 9
-00:00:35.745 --> 00:00:39.836
+00:00:31.417 --> 00:00:34.624
 Am Prüfstand starten wir einen Motor
 ohne Strombegrenzung.
 
 10
-00:00:40.436 --> 00:00:44.248
+00:00:35.224 --> 00:00:38.459
 Im ersten Moment fließt
 das Achtfache des Nennstroms.
 
 11
-00:00:44.848 --> 00:00:50.448
+00:00:39.059 --> 00:00:41.986
 Jetzt die Türen: Ist eine nicht richtig zu,
 muss die Lampe leuchten.
 
 12
-00:00:50.848 --> 00:00:54.885
+00:00:42.386 --> 00:00:45.906
 Das baust du selbst, in der neuen
 Einführung in die Digitaltechnik.
 
 13
-00:00:55.285 --> 00:01:00.051
+00:00:46.306 --> 00:00:49.790
 Von einem NAND-Gatter aus geht es
 Level für Level bis zum Addierer.
 
 14
-00:01:00.551 --> 00:01:04.905
+00:00:50.290 --> 00:00:53.705
 Nun zum Relais: Beim Abschalten
 können tausend Volt auftreten.
 
 15
-00:01:05.305 --> 00:01:09.369
+00:00:54.105 --> 00:00:58.066
 Mit einer Diode parallel zur Spule
 bleiben es unter dreizehn Volt.
 
 16
-00:01:09.869 --> 00:01:14.114
+00:00:58.566 --> 00:01:02.210
 Aber warum lässt eine Diode den Strom
 nur in eine Richtung durch?
 
 17
-00:01:14.414 --> 00:01:18.321
+00:01:02.510 --> 00:01:05.515
 „Analog-Elektronik zum Spielen“
 nimmt dich mit hinein.
 
 18
-00:01:19.121 --> 00:01:22.463
+00:01:06.315 --> 00:01:09.550
 Ein Auto, vier Kurse,
 und alles hängt zusammen.
 
 19
-00:01:23.463 --> 00:01:28.718
+00:01:10.550 --> 00:01:14.032
 Neu dabei? Starte mit Soft-Core
 und denk an Wasserrohre.
 
 20
-00:01:29.018 --> 00:01:33.186
+00:01:14.332 --> 00:01:17.496
 Lieber genau? Hard-Core zeigt dir
 Formeln und Herleitungen.
 
 21
-00:01:33.586 --> 00:01:37.842
+00:01:17.896 --> 00:01:22.040
 Und jetzt üben: Ist das Vorzeichen falsch,
 erfährst du es sofort.
 
 22
-00:01:39.242 --> 00:01:42.326
+00:01:23.440 --> 00:01:26.106
 Beim Sprachwechsel bleibst du
 im selben Kapitel.
 
 23
-00:01:42.826 --> 00:01:47.645
+00:01:26.606 --> 00:01:30.525
 Zum Knobeln: Ab welchem Innenwiderstand
 fällt das Kombiinstrument aus?
 
 24
-00:01:48.545 --> 00:01:54.099
+00:01:31.425 --> 00:01:35.701
 Probier es selbst aus: Kapitel drei,
 „Einführung in elektrische Netzwerke“.
