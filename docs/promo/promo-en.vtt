@@ -1,120 +1,120 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:03.564
+00:00:00.000 --> 00:00:04.037
 The battery still reads twelve volts,
 so why won’t the car start?
 
 2
-00:00:03.964 --> 00:00:07.635
+00:00:04.437 --> 00:00:09.663
 Take a guess: is the battery dead,
 or is the starter broken?
 
 3
-00:00:08.835 --> 00:00:11.819
+00:00:10.863 --> 00:00:14.378
 The multimeter is right:
 it really is twelve volts.
 
 4
-00:00:12.219 --> 00:00:15.484
+00:00:14.778 --> 00:00:18.296
 But turn the key,
 and the voltage drops to six volts.
 
 5
-00:00:15.884 --> 00:00:19.860
+00:00:18.696 --> 00:00:23.213
 Internal resistance has gone up,
 eating half the battery’s voltage.
 
 6
-00:00:20.560 --> 00:00:23.929
+00:00:23.913 --> 00:00:27.904
 The new Introduction to Circuits
 really solves its circuits.
 
 7
-00:00:24.229 --> 00:00:27.614
+00:00:28.204 --> 00:00:32.087
 Change a value, and the readings
 and curve follow instantly.
 
 8
-00:00:28.114 --> 00:00:30.726
+00:00:32.587 --> 00:00:35.257
 So why does the starter
 need so much current?
 
 9
-00:00:31.026 --> 00:00:34.289
+00:00:35.557 --> 00:00:39.465
 On the bench, remove the current limit
 and start a motor.
 
 10
-00:00:34.889 --> 00:00:38.481
+00:00:40.065 --> 00:00:44.032
 For a moment, the current hits
 eight times its rated value.
 
 11
-00:00:39.081 --> 00:00:42.647
+00:00:44.632 --> 00:00:48.426
 Now the doors: if one isn’t shut,
 the light has to come on.
 
 12
-00:00:43.047 --> 00:00:46.865
+00:00:48.826 --> 00:00:52.979
 Build it yourself in the new
 Introduction to Digital Electronics.
 
 13
-00:00:47.265 --> 00:00:51.413
+00:00:53.379 --> 00:00:58.418
 Start with one NAND gate and work up,
 level by level, to an adder.
 
 14
-00:00:51.913 --> 00:00:55.938
+00:00:58.918 --> 00:01:03.283
 Now the relay: switch it off, and it
 can spike to one thousand volts.
 
 15
-00:00:56.338 --> 00:01:00.118
+00:01:03.683 --> 00:01:08.562
 Add a diode across the coil, and it
 stays below thirteen volts.
 
 16
-00:01:00.618 --> 00:01:03.666
+00:01:09.062 --> 00:01:13.286
 But why does a diode let current
 flow only one way?
 
 17
-00:01:03.966 --> 00:01:06.738
+00:01:13.586 --> 00:01:16.969
 Game Analog Electronics takes you inside.
 
 18
-00:01:07.538 --> 00:01:10.495
+00:01:17.769 --> 00:01:21.098
 One car, four courses,
 and it all connects.
 
 19
-00:01:11.495 --> 00:01:16.136
+00:01:22.098 --> 00:01:26.098
 New to this? Start with soft-core
 and think in water pipes.
 
 20
-00:01:16.436 --> 00:01:21.583
+00:01:26.398 --> 00:01:31.305
 Want the numbers? Switch to hard-core
 for formulas and derivations.
 
 21
-00:01:21.983 --> 00:01:25.846
+00:01:31.705 --> 00:01:35.946
 Then try a problem: get the sign wrong,
 and it tells you right away.
 
 22
-00:01:27.246 --> 00:01:30.259
+00:01:37.346 --> 00:01:40.670
 Switch languages and you stay
 right in the same chapter.
 
 23
-00:01:30.759 --> 00:01:34.739
+00:01:41.170 --> 00:01:46.725
 One for you: at what internal resistance
 does the dashboard cut out?
 
 24
-00:01:35.639 --> 00:01:39.141
+00:01:47.625 --> 00:01:52.167
 Try it yourself in chapter three
 of Introduction to Circuits.

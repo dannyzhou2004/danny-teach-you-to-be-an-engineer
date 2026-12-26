@@ -24,9 +24,9 @@
 
 [![观看《一辆打不着的车》宣传片（中文，含字幕）](docs/promo/poster-zh.jpg)](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film)
 
-约 99 秒，从一个冬天早上开始：**电瓶还有 12 V，车却打不着。** 万用表读数没有错，是内阻在带载时吃掉了电压；顺着电瓶、起动机、车门灯和继电器，走进四门能动手的课。13 个镜头，从《电路入门》第 3 章一路看到 H 桥实验台、搭门闯关、二极管内部，再回到电瓶图留一题。
+约 105 秒，从一个冬天早上开始：**电瓶还有 12 V，车却打不着。** 万用表读数没有错，是内阻在带载时吃掉了电压；顺着电瓶、起动机、车门灯和继电器，走进四门能动手的课。13 个镜头，从《电路入门》第 3 章一路看到 H 桥实验台、搭门闯关、二极管内部，再回到电瓶图留一题。
 
-[▶ 在线观看（中文 · 含字幕）](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film) · [English film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film) · [Deutscher Film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film) · [文字稿](docs/promo/transcript-zh.md) · [制作说明](docs/promo/README.md)
+[▶ 在线观看（中文 · 含字幕）](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/#film) · [English film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/#film) · [Deutscher Film](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/#film) · [文字稿](docs/promo/transcript-zh.md) · [宣传片说明](docs/promo/README.md)
 
 ## 这是什么
 
