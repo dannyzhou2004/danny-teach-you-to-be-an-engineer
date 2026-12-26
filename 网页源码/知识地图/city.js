@@ -1,9 +1,10 @@
-/* 夜里的城市：一个街区 = 一门课，一章一栋楼。修好一关，那栋楼和周围一片会亮起来。
-   const c = City.mount(host, { courses, nodes, games: [编号], color: { c: '#…' }, pick: id => {} });
+/* 夜里的城市：一个街区 = 一门课，一章一栋楼；正中间是城中心（街区编号 x）：一座钟楼和跨课的大关。修好一关，那栋楼和周围一片会亮起来。
+   const c = City.mount(host, { courses, nodes, center: [城中心的编号], games: [编号], color: { c: '#…' }, pick: id => {} });
      c.at(id)            这栋楼顶在屏幕上的位置 { x, y, ok }
      c.fly({ ids, k, all, free })   镜头飞过去：看几栋楼 / 一个街区 / 全城；free = 画面里没被挡住的部分 [左, 上, 右, 下]，0–1
      c.power({ 编号: true })        哪几处修好了（直接亮）
      c.wave(id)          从这栋楼往外一圈圈亮起来
+     c.finale(id)        全修好了：从这栋楼（不写就是钟楼）开始，全城一圈圈亮，放一阵烟花；c.finale(false) 收掉烟花
      c.target(id)        光柱照着它：下一处要修的
      c.mark({ on, lit, near, dim }) / c.links([[甲, 乙, 颜色]])   高亮几栋楼 / 拉几条发光的线
      c.only(k)           只留一个街区，别的沉到地下；null = 全城都在
@@ -16,7 +17,7 @@ window.City = (function () {
   let sd = 11; const rnd = () => (sd = (sd * 48271) % 2147483647) / 2147483647;
   const SLOT = [[-17.5, -10, 5], [17, -11.5, 5], [-17.5, 13, 4], [17, 14, 5], [51, -11, 5], [51, 14, 5], [-52, -10, 5], [-52, 13, 5]], DX = 5.6, DZ = 5.2, REACH = 11.5;
 
-  const ALONE = { c1: 1, a11: 1 };      /* 路灯、广播塔自己立在地上；别的地标放在楼顶 */
+  const ALONE = { c1: 1, a11: 1, x1: 1, x2: 1, x3: 1 }, HUB = [[-6.8, 1.6], [6.8, 1.6], [0, 9.2]];      /* 路灯、广播塔自己立在地上；别的地标放在楼顶 */
 
   function mount(host, o) {
     const ren = new T.WebGLRenderer({ antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); host.prepend(ren.domElement); ren.domElement.className = 'sky';
@@ -25,8 +26,11 @@ window.City = (function () {
     const ZONE = {}; Object.keys(o.nodes).slice(0, SLOT.length).forEach((k, i) => { const [x, z, n] = SLOT[i]; ZONE[k] = { x, z, n }; }); const many = Object.keys(ZONE).length, EAST = many > 4 ? 71 : 36, WEST = many > 6 ? -71 : -36, LOOK = [{ x: WEST + 5, z: -20 }, { x: EAST - 5, z: 23 }];
 
     /* ---------- 楼的位置：一条街来回拐，章节顺着街走 ---------- */
-    for (const k in ZONE) { const Z = ZONE[k], rows = Math.ceil(o.nodes[k].length / Z.n); o.nodes[k].forEach(([n], i) => { const r = Math.floor(i / Z.n), c = r % 2 ? Z.n - 1 - i % Z.n : i % Z.n; place[k + n] = { id: k + n, k, x: Z.x + (c - (Z.n - 1) / 2) * DX, z: Z.z + (r - (rows - 1) / 2) * DZ, h: n === 'X' ? 4.4 : 1.7 + rnd() * 1.7, w: n === 'X' ? 2.9 : 2.1 + rnd() * 0.6,      /* X：街区大关，高一些 */ game: o.games.includes(k + n) }; ids.push(k + n); }); }
-    const near = (x, z, d) => ids.some(i => Math.hypot(place[i].x - x, place[i].z - z) < d), onRoad = (x, z) => Math.abs(x) < 2.6 || Math.abs(z - 1.6) < 1.8;
+    for (const k in ZONE) if (o.nodes[k]) { const Z = ZONE[k], rows = Math.ceil(o.nodes[k].length / Z.n); o.nodes[k].forEach(([n], i) => { const r = Math.floor(i / Z.n), c = r % 2 ? Z.n - 1 - i % Z.n : i % Z.n; place[k + n] = { id: k + n, k, x: Z.x + (c - (Z.n - 1) / 2) * DX, z: Z.z + (r - (rows - 1) / 2) * DZ, h: n === 'X' ? 4.4 : 1.7 + rnd() * 1.7, w: n === 'X' ? 2.9 : 2.1 + rnd() * 0.6,      /* X：街区大关，高一些 */ game: o.games.includes(k + n) }; ids.push(k + n); }); }
+    /* 城中心：四个街区中间的广场，大关围着钟楼 */
+    const center = (o.center || []).slice(0, HUB.length); if (center.length) ZONE.x = { x: 0, z: 1.6, n: 3 }; center.forEach((id, i) => { place[id] = { id, k: 'x', x: HUB[i][0], z: HUB[i][1], h: 2, w: 2.4, game: o.games.includes(id) }; ids.push(id); });
+    const inHub = (x, z) => !!ZONE.x && (Math.abs(x) < 9 && Math.abs(z - 1.6) < 2.8 || Math.hypot(x, z - 1.6) < 4.8 || Math.abs(x) < 5.4 && z > 2 && z < 11);
+    const near = (x, z, d) => inHub(x, z) ||  ids.some(i => Math.hypot(place[i].x - x, place[i].z - z) < d), onRoad = (x, z) => Math.abs(x) < 2.6 || Math.abs(z - 1.6) < 1.8;
 
     /* ---------- 楼：全部是同一个方块，窗户在着色器里画 ---------- */
     const B = ids.filter(i => !place[i].game || !ALONE[i]).map(i => { const p = place[i]; return { x: p.x, z: p.z, w: p.w, d: p.w * (0.85 + rnd() * 0.3), h: p.h, id: i, k: p.k }; });
@@ -49,7 +53,7 @@ window.City = (function () {
     const flat = (w, d, c, y, op) => { const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({ color: c, transparent: op != null, opacity: op == null ? 1 : op, depthWrite: op == null })); m.rotation.x = -Math.PI / 2; m.position.y = y; S.add(m); return m; };
     flat(400, 400, 0x0d1829, 0); const avenue = flat(3.4, 58, 0x16253b, 0.01), street = flat(EAST - WEST + 6, 2.4, 0x16253b, 0.012); street.position.set((EAST + WEST) / 2, 0.012, 1.6);
     const roads = {}, cars = [], own = { all: [avenue, street] }; Object.keys(ZONE).forEach(k => { own[k] = []; });
-    for (const k in ZONE) {
+    for (const k in ZONE) if (o.nodes[k]) {
       const P = o.nodes[k].map(([m]) => V(place[k + m].x, 0.05, place[k + m].z + 1.75)), col = new T.Color(o.color[k]), g = roads[k] = { P, m: new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5 }) };
       for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = a.distanceTo(b), m = new T.Mesh(new T.PlaneGeometry(L + 0.34, 0.34), g.m); m.rotation.set(-Math.PI / 2, 0, Math.atan2(-(b.z - a.z), b.x - a.x)); m.position.copy(a).add(b).multiplyScalar(0.5); S.add(m); own[k].push(m); }
       for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.SphereGeometry(0.16, 8, 6), new T.MeshBasicMaterial({ color: col.clone().lerp(new T.Color('#fff'), 0.55) })); S.add(m); own[k].push(m); cars.push({ m, P, u: i / 4 * (P.length - 1) }); }
@@ -64,7 +68,10 @@ window.City = (function () {
     /* ---------- 地标：路灯、广播塔立在地上，其余放在楼顶（手电筒、小夜灯、招牌、对讲机、收音机天线） ---------- */
     const BIG = 1.75, G = {}; o.games.forEach(id => {
       const p = place[id]; if (!p) return; const g = new T.Group(); g.position.set(p.x, 0, p.z); S.add(g); if (ALONE[id]) g.scale.setScalar(BIG); const put = (geo, m, x, y, z) => { const q = new T.Mesh(geo, m); q.position.set(x, y, z); g.add(q); return q; }, steel = std(0x5a6f8c), bulb = std(0x2b3a50); let top = 5;
-      if (id === 'c1') { put(new T.CylinderGeometry(0.16, 0.24, 5.6, 10), steel, 0, 2.8, 0); put(new T.CylinderGeometry(0.7, 0.9, 0.35, 16), steel, 0, 0.18, 0); const a = put(new T.CylinderGeometry(0.11, 0.11, 1.8, 8), steel, 0.8, 5.55, 0); a.rotation.z = Math.PI / 2; put(new T.ConeGeometry(0.85, 0.6, 18, 1, true), steel, 1.65, 5.45, 0); put(new T.SphereGeometry(0.46, 18, 12), bulb, 1.65, 5.1, 0); top = 5.2; }
+      if (id === 'x2') { put(new T.CylinderGeometry(1.5, 1.6, 0.12, 24), steel, 0, 0.06, 0); [-0.95, -0.35].forEach(x => [-0.3, 0.3].forEach(z => put(new T.CylinderGeometry(0.04, 0.04, 1.1, 6), steel, x, 0.65, z))); [0, 1, 2, 3].forEach(i => put(new T.BoxGeometry(0.95, 0.13, 0.85), steel, -0.65, 1.25 + i * 0.18, 0)); put(new T.BoxGeometry(1.1, 0.08, 1), steel, -0.65, 1.98, 0); put(new T.CylinderGeometry(0.05, 0.08, 3.3, 8), steel, 0.6, 1.75, -0.3); [0, 1, 2].forEach(i => { const a = i * 2.094; put(new T.BoxGeometry(0.5, 0.03, 0.03), steel, 0.6 + 0.25 * Math.cos(a), 3.4, -0.3 - 0.25 * Math.sin(a)).rotation.y = a; put(new T.SphereGeometry(0.11, 10, 8), bulb, 0.6 + 0.5 * Math.cos(a), 3.4, -0.3 - 0.5 * Math.sin(a)); }); put(new T.BoxGeometry(0.9, 0.6, 0.08), steel, 0.6, 1.25, 0.2); put(new T.BoxGeometry(0.72, 0.42, 0.06), bulb, 0.6, 1.25, 0.26); top = 3.6; }
+      else if (id === 'x3') { [-0.42, 0.42].forEach(z => put(new T.BoxGeometry(5, 0.05, 0.07), steel, 0, 0.05, z)); [-1.12, 1.12].forEach(x => { put(new T.BoxGeometry(2.05, 0.95, 0.95), steel, x, 0.8, 0); [-0.62, 0, 0.62].forEach(d => put(new T.BoxGeometry(0.42, 0.36, 0.04), bulb, x + d, 0.95, 0.49)); [-0.6, 0.6].forEach(d => { put(new T.CylinderGeometry(0.15, 0.15, 0.08, 12), steel, x + d, 0.2, 0.42).rotation.x = Math.PI / 2; }); }); put(new T.BoxGeometry(0.2, 0.8, 0.8), steel, 0, 0.78, 0); put(new T.BoxGeometry(0.04, 0.3, 0.6), bulb, 2.16, 0.95, 0); [-1, 1].forEach(s => { put(new T.BoxGeometry(0.6, 0.04, 0.04), steel, -1.12 + s * 0.02, 1.4 + (s + 1) * 0.12, 0).rotation.z = s * 0.6; }); put(new T.BoxGeometry(5, 0.025, 0.025), steel, 0, 1.78, 0); [-2.45, 2.45].forEach(x => { put(new T.CylinderGeometry(0.05, 0.05, 1.95, 6), steel, x, 0.97, -0.75); put(new T.BoxGeometry(0.04, 0.04, 0.8), steel, x, 1.82, -0.38); }); top = 2; }
+      else if (id === 'x1') { put(new T.BoxGeometry(3, 0.16, 1.7), steel, 0, 2.1, 0); put(new T.BoxGeometry(2.7, 0.1, 0.12), bulb, 0, 1.98, 0.75); [-1.3, 1.3].forEach(x => put(new T.CylinderGeometry(0.06, 0.06, 2.1, 6), steel, x, 1.05, -0.6)); put(new T.BoxGeometry(0.5, 1.4, 0.45), steel, -0.95, 0.7, 0.1); put(new T.BoxGeometry(0.34, 0.42, 0.06), bulb, -0.95, 1.05, 0.35); put(new T.BoxGeometry(1.4, 0.36, 0.75), steel, 0.55, 0.38, 0.15); put(new T.BoxGeometry(0.75, 0.32, 0.66), steel, 0.5, 0.7, 0.15); [0.1, 1].forEach(x => { put(new T.CylinderGeometry(0.17, 0.17, 0.1, 14), steel, x, 0.18, 0.55).rotation.x = Math.PI / 2; }); const w = put(new T.TorusGeometry(0.32, 0.035, 6, 16, Math.PI), bulb, -0.42, 0.72, 0.3); w.rotation.z = Math.PI; top = 2.3; }
+      else if (id === 'c1') { put(new T.CylinderGeometry(0.16, 0.24, 5.6, 10), steel, 0, 2.8, 0); put(new T.CylinderGeometry(0.7, 0.9, 0.35, 16), steel, 0, 0.18, 0); const a = put(new T.CylinderGeometry(0.11, 0.11, 1.8, 8), steel, 0.8, 5.55, 0); a.rotation.z = Math.PI / 2; put(new T.ConeGeometry(0.85, 0.6, 18, 1, true), steel, 1.65, 5.45, 0); put(new T.SphereGeometry(0.46, 18, 12), bulb, 1.65, 5.1, 0); top = 5.2; }
       else if (id === 'a11') { [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]].forEach(([x, z]) => { const l = put(new T.CylinderGeometry(0.07, 0.1, 5, 6), steel, x * 0.7, 2.5, z * 0.7); l.rotation.set(-z * 0.13, 0, x * 0.13); }); [1.3, 2.7, 4].forEach(y => put(new T.BoxGeometry(1.15 - y * 0.08, 0.08, 1.15 - y * 0.08), steel, 0, y, 0)); [0, 2.1, 4.2].forEach(a => { const c = put(new T.ConeGeometry(0.7, 1.1, 18, 1, true), bulb, Math.sin(a) * 0.7, 5.3, Math.cos(a) * 0.7); c.material.side = T.DoubleSide; c.rotation.set(-Math.PI / 2, 0, 0); c.rotation.order = 'YXZ'; c.rotation.y = a; }); top = 5.4; }
       else if (id === 'c2') { const t = new T.Group(); t.position.set(0, p.h + 0.75, 0); t.rotation.z = -0.95; g.add(t); [[new T.CylinderGeometry(0.34, 0.34, 1.7, 16), steel, -0.3], [new T.CylinderGeometry(0.66, 0.36, 0.6, 18), steel, 0.85], [new T.CylinderGeometry(0.58, 0.58, 0.12, 18), bulb, 1.2]].forEach(([a, m, y]) => { const q = new T.Mesh(a, m); q.position.y = y; t.add(q); }); top = p.h + 1.5; }
       else if (id === 'c3') { put(new T.CylinderGeometry(0.5, 0.6, 0.3, 18), steel, 0, p.h + 0.15, 0); put(new T.SphereGeometry(0.85, 20, 14), bulb, 0, p.h + 1.05, 0); top = p.h + 1.2; }
@@ -125,8 +132,17 @@ window.City = (function () {
       else if (id === 'c5') { put(new T.BoxGeometry(1.2, 1.9, 0.6), steel, 0, p.h + 0.95, 0); put(new T.CylinderGeometry(0.4, 0.4, 0.12, 18), bulb, 0, p.h + 1.35, 0.32).rotation.x = Math.PI / 2; [0.35, 0.6].forEach(y => put(new T.BoxGeometry(0.7, 0.1, 0.08), bulb, 0, p.h + y, 0.32)); top = p.h + 1.4; }
       else { put(new T.CylinderGeometry(0.06, 0.1, 3.4, 6), steel, 0, p.h + 1.6, 0); put(new T.SphereGeometry(0.26, 12, 8), bulb, 0, p.h + 3.3, 0); [0.9, 1.7].forEach(y => put(new T.BoxGeometry(1.3 - y * 0.35, 0.07, 0.07), steel, 0, p.h + y + 0.7, 0)); top = p.h + 3.3; }
       if (ALONE[id]) top *= BIG; const lamp = halo('#ffc861', 13); lamp.position.set(p.x + (id === 'c1' ? 1.65 * BIG : 0), top, p.z); const pool = new T.Mesh(new T.PlaneGeometry(1, 1), add('#ffb84d', 0)); pool.rotation.x = -Math.PI / 2; pool.scale.setScalar(REACH * 2.1); pool.position.set(p.x, 0.04, p.z); S.add(pool); own[p.k].push(g, lamp, pool);
-      G[id] = { p, top, bulb, lamp, pool, on: 0, want: 0 }; p.h = top + 0.6;
+      G[id] = { p, top, bulb, lamp, pool, on: 0, want: 0, dim: 1, share: 1 }; p.h = top + 0.6;
     });
+
+    /* 钟楼：城中心的都修好了才亮 */
+    let clock = null; if (center.length) {
+      const g = new T.Group(), put = (geo, m, x, y, z) => { const q = new T.Mesh(geo, m); q.position.set(x, y, z); g.add(q); return q; }, face = std(0x2b3a50), stone = std(0x47597a); g.position.set(0, 0, 1.6); S.add(g);
+      const disc = put(new T.CircleGeometry(4.6, 40), std(0x1c2d49), 0, 0.02, 0); disc.rotation.x = -Math.PI / 2; const rim = put(new T.RingGeometry(4.35, 4.6, 48), std(0x7f93b5), 0, 0.03, 0); rim.rotation.x = -Math.PI / 2;
+      put(new T.BoxGeometry(2.3, 0.7, 2.3), stone, 0, 0.35, 0); put(new T.BoxGeometry(1.5, 6.4, 1.5), std(0x37486a), 0, 3.2, 0); put(new T.BoxGeometry(1.95, 1.95, 1.95), stone, 0, 7, 0); put(new T.ConeGeometry(1.5, 1.9, 4), std(0x5a6f8c), 0, 8.9, 0).rotation.y = Math.PI / 4;
+      put(new T.CircleGeometry(0.76, 28), face, 0, 7, 0.99); [[0, 0.26, 0.09, 0.52, 0], [0.2, 0.06, 0.08, 0.42, -1.25]].forEach(([x, y, w, h, a]) => { put(new T.PlaneGeometry(w, h), std(0x0b1424), x, 7 + y, 1.01).rotation.z = a; }); [-0.45, 0, 0.45].forEach((x, i) => put(new T.BoxGeometry(0.2, 0.75, 0.06), face, x, 2.2 + i * 1.1, 0.76));
+      const lamp = halo('#ffc861', 12); lamp.position.set(0, 7.2, 1.6); clock = { face, lamp, on: 0, want: 0 }; own.x.push(g, lamp);
+    }
 
     /* ---------- 光柱、地上扩散的圈、火花：下一处要修的 ---------- */
     const beamM = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying float y;void main(){y=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float y;uniform float k;void main(){gl_FragColor=vec4(1.,.78,.35,pow(1.-y,1.6)*.42*k);}' });
@@ -138,20 +154,30 @@ window.City = (function () {
     let arcs = []; function links(L) { arcs.forEach(a => { S.remove(a.m); a.m.geometry.dispose(); a.d.forEach(q => S.remove(q)); }); arcs = L.map(([a, b, c, soft]) => { const p = place[a], q = place[b], d = Math.hypot(p.x - q.x, p.z - q.z), A = V(p.x, p.h + 0.3, p.z), Z = V(q.x, q.h + 0.3, q.z), cv = new T.QuadraticBezierCurve3(A, A.clone().add(Z).multiplyScalar(0.5).setY(Math.max(p.h, q.h) + 1.5 + d * 0.22), Z), m = new T.Mesh(new T.TubeGeometry(cv, 32, soft ? 0.05 : 0.09, 6), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: soft ? 0.4 : 0.8 })); S.add(m); return { m, cv, d: [0, 0.5].map(u => { const s = halo(c, soft ? 0.7 : 1.3); s.material.opacity = 1; s.u = u; return s; }), v: 0.5 / Math.max(6, d) * 14 }; }); }
 
     /* ---------- 哪里亮、亮多少 ---------- */
-    let fixed = {}, marks = null; const push = () => { const src = Object.keys(fixed).filter(i => fixed[i] && G[i]).map(i => G[i].p); B.forEach((b, i) => { let v = 0; src.forEach(p => { v = Math.max(v, clamp(1.25 - Math.hypot(p.x - b.x, p.z - b.z) / REACH, 0, 1)); }); if (marks && b.id) v = marks.has(b.id) ? 1 : marks.dim ? 0 : v; goal[i] = v; }); };
-    function power(w) { fixed = { ...w }; for (const i in G) { G[i].want = fixed[i] ? 1 : 0; } push(); }
-    function wave(id) { const p = place[id]; fixed[id] = true; if (G[id]) G[id].want = 1; shock = { p, t: 0 }; B.forEach(b => { b.wait = Math.hypot(p.x - b.x, p.z - b.z) / 7; }); push(); }
+    let fixed = {}, marks = null; const push = () => { const src = Object.keys(fixed).filter(i => fixed[i] && G[i]).map(i => G[i].p); for (const i in G) { const p = G[i].p; G[i].share = 1 / (1 + 0.55 * src.reduce((s, q) => s + (q === p ? 0 : clamp(1.5 - Math.hypot(p.x - q.x, p.z - q.z) / 9, 0, 1)), 0)); }      /* 光晕是叠加的：旁边亮的多，每个就收一点，不然一片白 */ B.forEach((b, i) => { let v = 0; src.forEach(p => { v = Math.max(v, clamp(1.25 - Math.hypot(p.x - b.x, p.z - b.z) / REACH, 0, 1)); }); if (o.games.length && o.games.every(i => fixed[i])) v = Math.max(v, 0.85);      /* 全修好了，边上的小楼也有电 */ if (marks && b.id) v = marks.has(b.id) ? 1 : marks.dim ? 0 : v; goal[i] = v; }); };
+    function power(w) { fixed = { ...w }; for (const i in G) { G[i].want = fixed[i] ? 1 : 0; } if (clock) clock.want = center.every(i => fixed[i]) ? 1 : 0; push(); }
+    function wave(id) { const p = place[id]; fixed[id] = true; if (G[id]) G[id].want = 1; if (clock) clock.want = center.every(i => fixed[i]) ? 1 : 0; shock = { p, t: 0 }; B.forEach(b => { b.wait = Math.hypot(p.x - b.x, p.z - b.z) / 7; }); push(); }
+
+    /* ---------- 全修好了：灯从一处铺满全城，再放烟花 ---------- */
+    let show = 0, gun = 0; const fire = []; function finale(id) {
+      if (id === false) { show = 0; return; } const p = place[id] || { x: 0, z: 1.6 }; o.games.forEach(i => { fixed[i] = true; if (G[i]) G[i].want = 1; }); if (clock) clock.want = 1; shock = { p, t: 0 }; B.forEach(b => { b.wait = Math.hypot(p.x - b.x, p.z - b.z) / 11; }); push(); if (calm) return;
+      show = 16; gun = 2.2; const c = Object.keys(ZONE).filter(k => o.color[k]).map(k => o.color[k]); if (!fire.length) for (let i = 0; i < 132; i++) { const m = halo(c[Math.floor(i / 22) % c.length], 1.9); m.material.fog = false; m.v = V(0, 0, 0); m.life = 0; fire.push(m); }
+    }
+    function burst(dt) {
+      if (show > 0) { show -= dt; gun -= dt; if (gun < 0 && show > 1) { gun = 0.45 + Math.random() * 0.5; const k = [0, 1, 2, 3, 4, 5].find(j => fire.slice(j * 22, j * 22 + 22).every(m => m.life <= 0)); if (k != null) { const x = (Math.random() - 0.5) * 62, y = 13 + Math.random() * 9, z = -22 + Math.random() * 22; for (let i = 0; i < 22; i++) { const m = fire[k * 22 + i], a = i * 2.39996, u = 1 - 2 * (i + 0.5) / 22, r = Math.sqrt(1 - u * u); m.position.set(x, y, z); m.v.set(Math.cos(a) * r, u, Math.sin(a) * r).multiplyScalar(8.5); m.life = 1.7; } } } }
+      fire.forEach(m => { if (m.life > 0) { m.life -= dt; m.v.multiplyScalar(Math.exp(-1.5 * dt)); m.v.y -= 2.6 * dt; m.position.addScaledVector(m.v, dt); m.material.opacity = clamp(m.life * 1.1, 0, 1); } else m.material.opacity = 0; });
+    }
 
     /* ---------- 街区：这一点在哪个街区；只留一个 ---------- */
-    const rowsOf = k => Math.ceil(o.nodes[k].length / ZONE[k].n), inZone = (x, z, more = 1.6) => Object.keys(ZONE).find(k => Math.abs(x - ZONE[k].x) < ZONE[k].n * DX / 2 + more && Math.abs(z - ZONE[k].z) < rowsOf(k) * DZ / 2 + more);
+    const rowsOf = k => k === 'x' ? 1 : Math.ceil(o.nodes[k].length / ZONE[k].n), inZone = (x, z, more = 1.6) => inHub(x, z) ? 'x' : Object.keys(ZONE).find(k => k !== 'x' && Math.abs(x - ZONE[k].x) < ZONE[k].n * DX / 2 + more && Math.abs(z - ZONE[k].z) < rowsOf(k) * DZ / 2 + more);
     B.forEach(b => { b.zone = b.k || inZone(b.x, b.z); }); let sole = null;
-    function only(k) { sole = k && ZONE[k] ? k : null; B.forEach((b, i) => { upTo[i] = !sole || b.zone === sole ? 1 : 0; }); for (const j in own) own[j].forEach(m => { m.visible = !sole || j === sole; }); }
+    function only(k) { sole = k && ZONE[k] ? k : null; B.forEach((b, i) => { upTo[i] = !sole || b.zone === sole ? 1 : 0; }); for (const j in own) own[j].forEach(m => { m.visible = !sole || j === sole || j === 'all' && sole === 'x'; }); }
     const ray = V(0, 0, 0), spot = e => { const r = cv.getBoundingClientRect(); ray.set((e.clientX - r.left) / w * 2 - 1, 1 - (e.clientY - r.top) / h * 2, 0.5).unproject(cam).sub(cam.position); if (ray.y > -0.01) return null; const s = -cam.position.y / ray.y; return [cam.position.x + ray.x * s, cam.position.z + ray.z * s]; }, ground = e => { const g = spot(e), k = g && inZone(g[0], g[1], 3); return !sole || k === sole ? k || null : null; };
 
     /* ---------- 镜头 ---------- */
     const C = { x: 0, z: 2, d: 96, yaw: 0, el: 0.72 }, W = { ...C }; let free = [0, 0, 1, 1], freeNow = [0, 0, 1, 1], w = 1, h = 1, speed = 1.7;
     function fly(q) {
-      free = q.free || [0, 0, 1, 1]; const L = q.ids && q.ids.length ? q.ids.map(i => place[i]) : q.k ? ids.filter(i => place[i].k === q.k).map(i => place[i]) : LOOK;
+      free = q.free || [0, 0, 1, 1]; const L = q.ids && q.ids.length ? q.ids.map(i => place[i]) : q.k === 'x' ? HUB.map(([x, z]) => ({ x, z })) : q.k ? ids.filter(i => place[i].k === q.k).map(i => place[i]) : LOOK;
       const x0 = Math.min(...L.map(p => p.x)), x1 = Math.max(...L.map(p => p.x)), z0 = Math.min(...L.map(p => p.z)), z1 = Math.max(...L.map(p => p.z)), fw = w * (free[2] - free[0]), fh = h * (free[3] - free[1]), t = 2 * Math.tan(cam.fov * Math.PI / 360);
       W.x = (x0 + x1) / 2; W.z = (z0 + z1) / 2; W.d = clamp(Math.max((x1 - x0 + (q.pad || 9)) * h / fw / t, ((z1 - z0) * 0.72 + (q.pad || 9)) * h / fh / t), q.min || 26, 190); W.yaw = q.yaw || 0; W.el = q.el || 0.72; speed = q.speed || 1.7; if (q.now) Object.assign(C, W);
     }
@@ -167,17 +193,19 @@ window.City = (function () {
     function zone(k) { const Z = ZONE[k], rows = rowsOf(k); tmp.set(Z.x, 0, Z.z - (rows + 0.35) / 2 * DZ).project(cam); return { x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * h }; }
 
     /* ---------- 每一帧 ---------- */
-    let last = 0, time = 0; const api = { at, zone, fly, power, wave, links, target: id => { aim = id; }, mark: m => { marks = m ? Object.assign(new Set([...(m.on || []), ...(m.lit || [])]), { dim: m.dim }) : null; B.forEach(b => { b.wait = 0; }); push(); }, tick: null, only, get gap() { return DX * h / (2 * Math.tan(cam.fov * Math.PI / 360) * C.d); }, get free() { return freeNow; }, get dist() { return C.d; }, place, step };
+    let last = 0, time = 0; const api = { at, zone, fly, power, wave, finale, links, target: id => { aim = id; }, mark: m => { marks = m ? Object.assign(new Set([...(m.on || []), ...(m.lit || [])]), { dim: m.dim }) : null; B.forEach(b => { b.wait = 0; }); push(); }, tick: null, only, get gap() { return DX * h / (2 * Math.tan(cam.fov * Math.PI / 360) * C.d); }, get free() { return freeNow; }, get dist() { return C.d; }, place, step };
     function step(dt) {
       time += dt; const a = 1 - Math.exp(-dt * speed); ['x', 'z', 'd', 'yaw', 'el'].forEach(k => { C[k] += (W[k] - C[k]) * a; }); freeNow = freeNow.map((v, i) => v + (free[i] - v) * a);
       const yaw = C.yaw + (calm ? 0 : Math.sin(time * 0.13) * 0.07), el = C.el; cam.position.set(C.x + Math.sin(yaw) * Math.cos(el) * C.d, Math.sin(el) * C.d, C.z + Math.cos(yaw) * Math.cos(el) * C.d); cam.lookAt(C.x, 1.5, C.z); S.fog.near = C.d * 0.9; S.fog.far = C.d * 2.2;
       cam.setViewOffset(w, h, w * (0.5 - (freeNow[0] + freeNow[2]) / 2), h * (0.5 - (freeNow[1] + freeNow[3]) / 2), w, h); cam.updateMatrixWorld();
       mat.uniforms.t.value = time; mat.uniforms.far.value = C.d; let ch = false; B.forEach((b, i) => { if (b.wait > 0) { b.wait -= dt; return; } const d = goal[i] - lit[i]; if (Math.abs(d) > 0.002) { lit[i] += d * Math.min(1, dt * 4); ch = true; } }); if (ch) box.attributes.lit.needsUpdate = true; let mv = false; for (let i = 0; i < n; i++) { const d = upTo[i] - up[i]; if (d) { up[i] = Math.abs(d) < 0.01 ? upTo[i] : up[i] + d * Math.min(1, dt * (calm ? 60 : 5)); mv = true; } } if (mv) box.attributes.up.needsUpdate = true;
-      for (const i in G) { const g = G[i]; g.on += (g.want - g.on) * Math.min(1, dt * 3); let v = g.on; if (!g.want && !calm) { const f = Math.sin(time * 3.1 + g.p.x) + Math.sin(time * 7.3); v = f > 1.35 ? 0.5 * Math.random() : 0.04; } g.bulb.color.setRGB(0.17 + v * 0.83, 0.23 + v * 0.62, 0.32 + v * 0.18); g.lamp.material.opacity = v * 0.95; g.pool.material.opacity = v * 0.5; }
+      for (const i in G) { const g = G[i]; g.on += (g.want - g.on) * Math.min(1, dt * 3); let v = g.on; if (!g.want && !calm) { const f = Math.sin(time * 3.1 + g.p.x) + Math.sin(time * 7.3); v = f > 1.35 ? 0.5 * Math.random() : 0.04; } g.bulb.color.setRGB(0.17 + v * 0.83, 0.23 + v * 0.62, 0.32 + v * 0.18); g.dim += (g.share - g.dim) * Math.min(1, dt * 2); g.lamp.material.opacity = v * 0.95 * g.dim; g.pool.material.opacity = v * 0.5 * g.dim; }
+      if (clock) { clock.on += (clock.want - clock.on) * Math.min(1, dt * 2); const v = clock.on; clock.face.color.setRGB(0.17 + v * 0.83, 0.23 + v * 0.65, 0.32 + v * 0.3); clock.lamp.material.opacity = v * 0.9; }
       const A = aim && place[aim]; beamM.uniforms.k.value += ((A ? 0.8 + 0.2 * Math.sin(time * 2.4) : 0) - beamM.uniforms.k.value) * Math.min(1, dt * 3); if (A) { beam.position.x = A.x; beam.position.z = A.z; }
       rings.forEach((r, i) => { const u = (time * 0.45 + i / 3) % 1; r.visible = !!A || !!shock; if (shock) { const s = clamp(shock.t * 7 - i * 1.4, 0.01, 60); r.position.set(shock.p.x, 0.07, shock.p.z); r.scale.setScalar(s); r.material.opacity = clamp(1.1 - s / 17, 0, 1); } else if (A) { r.position.set(A.x, 0.07, A.z); r.scale.setScalar(3 + u * 4.5); r.material.opacity = (1 - u) * 0.8; } }); if (shock && (shock.t += dt) > 3) shock = null;
       nextSpark -= dt; if (A && nextSpark < 0 && !calm) { nextSpark = 0.7 + Math.random() * 1.6; const top = G[aim] ? G[aim].top : A.h; sparks.filter(s => s.life <= 0).slice(0, 9).forEach(s => { s.life = 0.5 + Math.random() * 0.5; s.position.set(A.x + (aim === 'c1' ? 1.65 * BIG : 0), top, A.z); s.v.set((Math.random() - 0.5) * 6, 1 + Math.random() * 4, (Math.random() - 0.5) * 6); }); }
       sparks.forEach(s => { if (s.life > 0) { s.life -= dt; s.v.y -= 11 * dt; s.position.addScaledVector(s.v, dt); s.material.opacity = clamp(s.life * 2.5, 0, 1); } else s.material.opacity = 0; });
+      burst(dt);
       cars.forEach(c => { c.u = (c.u + dt * 0.35) % (c.P.length - 1); const i = Math.floor(c.u); c.m.position.lerpVectors(c.P[i], c.P[i + 1], c.u - i); c.m.position.y = 0.16; });
       arcs.forEach(q => q.d.forEach(s => { s.u = (s.u + dt * q.v * 0.35) % 1; q.cv.getPoint(s.u, s.position); }));
       ren.render(S, cam); if (api.tick) api.tick(dt);

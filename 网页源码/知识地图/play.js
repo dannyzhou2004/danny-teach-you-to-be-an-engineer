@@ -11,25 +11,26 @@
   /* ---------- 关卡 ---------- */
   function level(L) {
     title.textContent = L.t; document.title = L.t + ' · ' + $t('全城来电'); document.getElementById('back').href = I18N.link('index.html#2/' + L.id.replace(/(\d+|X)$/, '')); document.body.className = 'level';
-    let v = 0, hints = 0, goal = 1, set = null, busy = false, fresh = true, tried = false, idle = 0; const got = (read()[L.id] || [0, 0, 0]).slice(), now = [0, 0, 0];
+    let v = 0, hints = 0, goal = 1, set = null, busy = false, fresh = true, tried = false, idle = 0, fixed = null, tall = {}, since = Date.now(); const got = (read()[L.id] || [0, 0, 0]).slice(), now = [0, 0, 0];
     main.innerHTML = `<section class="goal" id="goal" aria-live="polite"></section><div class="hint" id="hint" hidden></div><div id="bench"></div>`;
     const $ = id => document.getElementById(id);
     const save = n => { now[n - 1] = got[n - 1] = 1; try { const a = read(); a[L.id] = got; localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { } };
-    const bench = live = Bench.mount($('bench'), { circuit: LevelKit.start(L, 0), size: L.size, edit: L.edit, swap: L.swap, turn: L.turn, alt: L.alt, loud: L.loud, lists: L.lists, rms: L.rms, line: L.line, sound: L.sound, flick: L.flick, gates: L.gates, map: L.map, logic: L.logic, tip: L.tip, noprobe: !!L.tip, float: true, rough: L.rough, tight: L.tight, beat: L.beat, on: judge, touch: lead }), fx = bench.fx;
-    window.PLAY = { bench, L, skip: () => fx.skip(), state: () => ({ v, goal, got, now, busy }) };
+    const bench = live = Bench.mount($('bench'), { circuit: LevelKit.start(L, 0), size: L.size, edit: L.edit, swap: L.swap, turn: L.turn, alt: L.alt, loud: L.loud, lists: L.lists, rms: L.rms, line: L.line, sound: L.sound, flick: L.flick, gates: L.gates, map: L.map, logic: L.logic, tip: L.tip, noprobe: !!L.tip, float: true, lamp: L.lamp, rough: L.rough, tight: L.tight, beat: L.beat, on: judge, touch: lead }), fx = bench.fx;
+    window.PLAY = { bench, L, skip: () => fx.skip(), state: () => ({ v, goal, got, now, busy }), hand: () => { help = Date.now() + 20000; rest = 0; lead(); } };
 
-    /* 手：指着下一步该动的地方。人一动手就让开，停一阵子再出来 */
-    let key = null, mute = 0, step = 0; const act = () => { mute = Date.now() + 7000; lead(); };
+    /* 手：每个街区的第一关一直带着走；后面的关先让人自己想，35 秒没有进展、手也停下了，或者要了提示，才出来指一下 */
+    const coach = /^[^x]1$/.test(L.id), STUCK = 35000; let key = null, rest = 0, help = 0, step = 0; const act = () => { rest = Date.now() + 7000; lead(); };
     function lead() {
       if (!live || live !== bench || busy || fx.busy()) return; const won1 = now[0] || goal > 1, q = won1 ? null : L.guide({ c: bench.circuit(), sel: bench.sel, wire: bench.wire, n: step }), k = q && q[1] + (/\./.test(q[0]) ? q[0] : '');
-      if (k !== key) { key = k; mute = 0; } fx.point(q && Date.now() >= mute ? q[0] : null, q && q[1]);
+      const t = Date.now(), led = coach || t < help; if (k !== key) { key = k; if (led) rest = 0; } fx.point(q && t >= (led ? rest : Math.max(rest, since + STUCK)) ? q[0] : null, q && q[1]);
     }
     tick = setInterval(() => { step++; lead(); }, 1600); $('bench').addEventListener('input', act); $('bench').addEventListener('click', act);
-    if (got[0]) lead(); else { busy = 'intro'; fx.play(L.intro.map(q => ({ at: q.at, t: esc(q.t) })), () => { if (busy === 'intro') busy = false; lead(); }); }
+    if (got[0]) lead(); else { busy = 'intro'; fx.play(L.intro.map(q => ({ at: q.at, t: esc(q.t) })), () => { if (busy === 'intro') busy = false; since = Date.now(); lead(); }); }
 
     function judge(r, c) {
       if (busy === 'demo' || busy === 'after') return; const s = goal < 3 ? L['star' + goal] : null, off = LevelKit.detour(L, c); let ok = false, why = '';
       if (s) { ok = r.ok && !r.msg.some(m => m.lv === 'err') && !off && s.ok(r, c); if (!ok && r.ok) why = off || s.why(r, c); }
+      since = Date.now(); if (live) bench.tell(ok || goal > 2 ? '' : why); jobs(r, c, ok);
       /* 正拖着滑块时只是路过，松手才算数；结果不对了，庆祝也收起来 */
       if (live && !ok) bench.fx.calm();
       if (ok && live && bench.sliding && !now[goal - 1]) { fresh = false; show('go', goal, $t('就是这里，松手就行。')); return nag(); }
@@ -37,15 +38,23 @@
       if (ok) { save(goal); if (goal === 1 && !(live && bench.sliding) && L.star2.ok(r, c)) { save(2); show('win', 2); } else show('win', goal); } else show('go', goal, why);
       fresh = false; nag();
     }
+    /* 有几处坏的关：修好一处就打勾，当场说一声 */
+    function jobs(r, c, all) {
+      if (!L.jobs) return; const was = fixed; fixed = L.jobs.map(q => all || !!(r.ok && q.ok(r, c))); if (!was || !live || all || fresh || bench.sliding) { if (live && bench.sliding) fixed = was; return; }
+      const i = fixed.findIndex((x, i) => x && !was[i]), left = fixed.filter(x => !x).length; if (i < 0) return; fx.good(L.jobs[i].at); bench.say(left ? $t`修好一处：${L.jobs[i].t}。还剩 ${left} 处。` : $t`修好一处：${L.jobs[i].t}。`);
+    }
+    function list() { return L.jobs && goal === 1 && fixed ? `<ul class="jobs">${L.jobs.map((q, i) => `<li${fixed[i] ? ' class="on"' : ''}>${esc(q.t)}</li>`).join('')}</ul>` : ''; }
     /* 一阵子没过关，提示按钮闪一下；不自己弹出来 */
-    function nag() { clearTimeout(idle); idle = setTimeout(() => { const b = $('goal') && $('goal').querySelector('[data-a=hint]'); if (b) b.classList.add('nudge'); }, 40000); timers.push(idle); }
+    function nag() { clearTimeout(idle); idle = setTimeout(() => { const b = $('goal') && $('goal').querySelector('[data-a=hint]'); if (b) b.classList.add('nudge'); }, 20000); timers.push(idle); }
 
     function show(what, n, why) {
       const g = $('goal'); if (!g) return; g.className = 'goal' + (what === 'win' ? ' win' : '');
       if (what === 'win') {
         const more = n === 1 ? 2 : n === 2 ? 3 : 0;
         g.innerHTML = `<div>${starRow(got)}<b>${n === 3 ? $t('算得准，一次就亮。') : n === 2 ? $t('调得正好！') : $t('修好了！')}</b><p>${esc(L.win)}</p>${more ? `<p>${$t`还可以试试：${esc(L['star' + more].t)}。`}</p>` : ''}</div><div class="acts">${nextOf(L)}${more ? `<button type="button" class="btn" data-a="more" data-n="${more}">${$t('试试看')}</button>` : ''}</div>`;
-      } else g.innerHTML = `<div><b>${esc(L['star' + n].t)}</b><p>${esc(fresh ? L.story : why || '')}</p></div><div class="acts"><button type="button" class="btn" data-a="hint">${hints >= L.hints.length ? $t('看演示') : hints ? $t('再给一点提示') : $t('给个提示')}</button><button type="button" class="btn" data-a="reset">${$t('从头来')}</button></div>`;
+      } else g.innerHTML = `<div><b>${esc(L['star' + n].t)}</b><p>${esc(fresh ? L.story : why || '')}</p>${list()}</div><div class="acts"><button type="button" class="btn" data-a="hint">${hints >= L.hints.length ? $t('看演示') : hints ? $t('再给一点提示') : $t('给个提示')}</button><button type="button" class="btn" data-a="reset">${$t('从头来')}</button></div>`;
+      /* 说明变短了也不缩回去：手机上板子在下面，一缩就跟着往上跳，下一下会点空 */
+      if (what !== 'win') { const d = g.firstElementChild, id = n + '/' + innerWidth; if (tall.id !== id) tall = { id, h: 0 }; tall.h = Math.max(tall.h, d.offsetHeight); d.style.minHeight = tall.h + 'px'; }
     }
     function ask() {
       goal = 3; fx.calm(); const S = L.star3; set = S.sets[(ask.i = (ask.i == null ? Math.floor(Math.random() * S.sets.length) : ask.i + 1)) % S.sets.length];
@@ -58,7 +67,7 @@
       const S = L.star3, g = $('goal'); g.className = 'goal';
       g.innerHTML = `<div><b>${esc(S.ask(set.set))}</b>${why ? `<p>${esc(why)}</p>` : ''}<form class="calc">${S.bits ? `<label>${esc(S.bits.t)} =<input name="bits" autocomplete="off" inputmode="numeric" placeholder="${$t`例如 ${S.bits.eg}`}"></label>` : S.put.map(id => `<label>${id} =<input name="${id}" autocomplete="off" inputmode="text" placeholder="${eg(id)}"></label>`).join('')}<button class="btn main">${$t('通电')}</button></form></div><div class="acts"><button type="button" class="btn" data-a="other">${$t('换一组数')}</button>${nextOf(L)}</div>`;
       g.querySelector('form').addEventListener('submit', e => {
-        e.preventDefault(); if (S.bits) { word(e.target.bits.value); return; } const val = {}; for (const id of S.put) { let x = Sim.parse(e.target[id].value); if (x > 1 && bench.circuit().parts.find(p => p.id === id).k === 'CH') x /= 100;      /* 占空比写 25% 或 0.25 都行 */
+        e.preventDefault(); if (S.bits) { word(e.target.bits.value); return; } const val = {}; for (const id of S.put) { let x = Sim.parse(e.target[id].value); if ((x > 1 || /[%％]/.test(e.target[id].value)) && bench.circuit().parts.find(p => p.id === id).k === 'CH') x /= 100;      /* 占空比写 25% 或 0.25 都行 */
           if (!(x > 0)) { form($t`${id} 没看懂。写成 680、1.5k 或 470u 这样。`); return; } val[id] = x; }
         busy = 'demo'; const c = LevelKit.put(bench.circuit(), val); c.parts.forEach(p => { delete p.hold; }); bench.load(c); busy = false; fx.calm(); const r = bench.result(), off = LevelKit.detour(L, c), typed = S.put.map(id => e.target[id].value);
         if (r.ok && !off && S.ok(r, c, set.set)) aced(); else { if (r.ok) tried = true; form(off || (r.ok ? S.why(r, c, set.set) : r.msg[0].t)); S.put.forEach((id, i) => { $('goal').querySelector(`[name=${id}]`).value = typed[i]; }); }
@@ -72,7 +81,7 @@
       }
     }
     function hint() {
-      const h = $('hint'); if (hints < L.hints.length) { hints++; h.hidden = false; h.innerHTML = L.hints.slice(0, hints).map(q => typeof q === 'string' ? `<p>${esc(q)}</p>` : `<p>${esc(q.t)} <a href="${esc(q.go)}" target="_blank" rel="noopener">${$t('打开教程')}</a></p>`).join(''); show('go', goal, ''); judge(bench.result(), bench.circuit()); return; }
+      const h = $('hint'); if (hints < L.hints.length) { hints++; h.hidden = false; h.innerHTML = L.hints.slice(0, hints).map(q => typeof q === 'string' ? `<p>${esc(q)}</p>` : `<p>${esc(q.t)} <a href="${esc(q.go)}" target="_blank" rel="noopener">${$t('打开教程')}</a></p>`).join(''); show('go', goal, ''); judge(bench.result(), bench.circuit()); help = Date.now() + 20000; rest = 0; lead(); return; }
       demo();
     }
     /* 演示：手从头做一遍给他看，然后换一组数让他自己来 */
@@ -121,7 +130,7 @@
     main.innerHTML = `<div class="shelf" role="group" aria-label="${$t('选一个电路')}">${all.map((t, i) => `${t.kind !== (all[i - 1] || {}).kind ? `<span>${t.kind || $t('自己来')}</span>` : ''}<button type="button" class="btn" data-t="${t.id}" aria-pressed="${t === T}">${esc(t.name)}</button>`).join('')}</div>
       <section class="about"><p>${esc(T.why)}</p>${T.tries.length ? `<dl>${T.tries.map(q => `<dt>${esc(q[0])}</dt><dd>${esc(q[1])}</dd>`).join('')}</dl>` : ''}</section><div id="bench" class="free"></div>`;
     const c = { parts: T.parts.map(p => ({ ...p, lock: 0 })), wires: T.wires.map(w => [w[0], w[1]]), probes: T.probes }; const shape = k => k.parts.map(p => p.id + p.k).sort() + '|' + k.wires.map(w => [w[0], w[1]].sort().join('-')).sort(); let first = true, was = '', own = T.id === 'mine';
-    const bench = live = Bench.mount(document.getElementById('bench'), { circuit: c, palette: ALL, sound: true, tip: $t('点元件改数值，拖着走能挪动；点一个脚再点另一个脚就接上线。'), on: (r, k) => {
+    const bench = live = Bench.mount(document.getElementById('bench'), { circuit: c, palette: ALL, sound: true, tip: $t('点元件改数值，拖着走能挪动；从一个脚拖到另一个脚，就接上线。'), on: (r, k) => {
       if (first) { first = false; was = shape(k); return; } if (!own && shape(k) === was) return;      /* 只在现成的电路里拨拨数值，不算搭了新的 */
       try { if (!own && mine) localStorage.setItem('city.lab2', JSON.stringify(mine)); own = true; localStorage.setItem('city.lab', JSON.stringify(k)); } catch (e) { }
     } });

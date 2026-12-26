@@ -17,7 +17,7 @@
     v.parts.slice(0, 300).forEach(q => {
       if (!q || !own(Sim.GEO, q.k) || !/^[A-Za-z]{1,4}\d{0,4}$/.test(q.id) || P[q.id] || !int(q.x, -2000, 2000) || !int(q.y, -2000, 2000)) return;
       const p = P[q.id] = { id: q.id, k: q.k, x: q.x, y: q.y, r: int(q.r, 0, 3) ? q.r : 0 };
-      ['v', 'f0', 'off', 'rs', 'vn', 'lim', 'ph', 'r1', 'l', 'is', 'va', 'kk', 'fc', 'ra', 'la', 'ke', 'jm', 'jl', 'ml', 'imax', 'um', 'tn', 'tf', 'pull', 'kq', 'psi', 'im'].forEach(k => { if (typeof q[k] === 'number' && isFinite(q[k]) && Math.abs(q[k]) < 1e9) p[k] = q[k]; });
+      ['v', 'f0', 'off', 'rs', 'vn', 'lim', 'ph', 'r1', 'l', 'is', 'va', 'kk', 'fc', 'ra', 'la', 'ke', 'jm', 'jl', 'ml', 'imax', 'um', 'tn', 'tf', 'pull', 'kq', 'psi', 'im', 'rin'].forEach(k => { if (typeof q[k] === 'number' && isFinite(q[k]) && Math.abs(q[k]) < 1e9) p[k] = q[k]; });
       ['f', 'rev', 'on', 'up', 'sq', 'big', 'left', 'pw', 'wheel', 'sw', 'vf', 'brake', 'fan', 'belt', 'car', 'lift'].forEach(k => { if (q[k]) p[k] = 1; }); ['name', 'kn'].forEach(k => { const t = text(q[k]); if (t) p[k] = t; }); if (/^[A-Za-z]{1,4}\d{0,4}$/.test(q.tie)) p.tie = q.tie; if (/^(IGBT|MOS)$/.test(q.dev)) p.dev = q.dev; if (own(Sim.GATE, q.g)) p.g = q.g; if ((q.k === 'FS' ? /^[0-3]{8}$/ : q.k === 'ROM' ? /^[01]{16}$/ : q.k === 'LUT' ? /^[01]{4}$/ : /^[01]{8}$/).test(q.m)) p.m = q.m; if (Array.isArray(q.dc)) p.dc = q.dc.filter(x => int(x, 0, 7)).slice(0, 8); if (Array.isArray(q.names) && q.names.length === 3) p.names = q.names.map(s => text(s) || ''); parts.push(p);
     });
     parts.forEach(p => { if (p.tie && !P[p.tie]) delete p.tie; });

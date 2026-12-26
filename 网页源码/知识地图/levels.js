@@ -6,7 +6,8 @@
      base 电路,  variants [{ set: { 元件: 值, rev: [反装的电池] }, bad: '元件' }]：第 0 个是开局，看过演示后换下一个
      star1, star2 { t 要求, ok(结果, 电路) → true / false, why(结果, 电路) → 还差什么 },
      star3 { ask(set) 题目, put [要填的元件], sets [{ set, good: [一组正确答案] }], ok }
-     boss 街区大关（id 用街区字母加 X，城里另起一栋楼）, 元件的 tie：成对的变压器一起改, S 的 ph 相位 / sq 方波,
+     jobs [{ at, t, ok(结果, 电路) }]：有几处坏的关，逐处打勾；ok 只看这一处，不等别处,
+     boss 街区大关（id 用街区字母加 X，城里另起一栋楼）, needs [街区…] 城中心的跨课大关（id 是 x 加编号；缺一门课就不出现）, uses [章…] 它用到哪几章, 元件的 tie：成对的变压器一起改, S 的 ph 相位 / sq 方波,
      数字关：flick 能拨的开关, gates { 门: [能换成哪几种] }, map 能点格子的卡诺图, tip 平时的提示（写了就不放探头）, variants 里 cut: [脚] = 这些脚上的线松了,
        demo2 二星还要做的动作, star3 { bits: { t, n, eg }, hold 锁住的元件, apply(电路, 那串 0/1, set) 填进去, sets: [{ set, good: '0110' }] },
      lamp 修好时发光的元件, rough(结果, 电路) 声音刺不刺耳, tight 灯挨得近：光晕收小、亮暗拉开, beat 灯跟着波形一明一暗（慢放）,
@@ -56,6 +57,10 @@
     const i = c.parts.find(p => p.id === 'M1').v, w = r.waveN('M1'), to = 0.25 * Math.PI / 30 / i, v = r.rpm('M1') * to, A = r.i('M1'); let h = 0, low = 0; w.forEach((x, k) => { if (k) { h += (x + w[k - 1]) / 2 * to * (r.t[k] - r.t[k - 1]); low = Math.min(low, h); } });
     return { v, why: low < -0.02 ? $t`轿厢往下掉了 ${low < -3 ? $t('三米多，到底了') : fmt(-low, 'm', 2)}。力气 = 电流 × 减速比，现在拉不住。` : !seen(r) ? $t`电机最快冲到 ${rpm(top(r))}。调节器看不见转速，只好一直使劲。` : A > 22.5 ? $t`电机里一直有 ${fmt(A, 'A')}，超过 22.5 A 就会烧。减速比大一点，电流就小。` : v < 0.5 ? $t`轿厢每秒只升 ${v.toFixed(2)} 米，太慢。要么电流给得不够，要么减速比太大。` : '' };
   };
+  /* 充电站：电池平均拿到几安、上下晃多少；还差哪几处 */
+  const amps = r => { const a = r.waveI('RB'); return Math.abs(a.reduce((s, x) => s + x, 0) / a.length); }, rock = r => r.stat(r.waveI('RB')).pp;
+  const charge = (r, c, want) => { const L = [], i = amps(r); if (c.parts.some(p => p.bad)) L.push($t('整流那边还有一个坏元件')); if (['L1.2', 'RB.1', 'RB.2', 'B1.1'].some(k => loose(c, k))) L.push($t('充电的线还没接上')); else if (Math.abs(i - want) > 1) L.push(i > want ? $t`电池拿到 ${fmt(i, 'A')}，太猛了，要 ${want} A 左右` : $t`电池只拿到 ${fmt(i, 'A')}，要 ${want} A 左右`); return L; };
+  const tie = (c, a, b) => { const n = Sim.nets(c).of; return n[a] != null && n[a] === n[b]; };      /* 两只脚接到了一起，怎么接的不管 */
   const loose = (c, k) => !c.wires.some(w => w[0] === k || w[1] === k), SMALL = [10, 15, 22, 33, 47, 68, 100, 150, 220, 330, 470, 680, 1000, 1500, 2200].map(x => +(x * 1e-12).toPrecision(2));
   /* 功放：喇叭正好过零的那一刻，上面那只管子里还有多少电流 */
   const rest = r => { const u = r.waveU('LS1'), i = r.waveI('E1'); let k = 0; u.forEach((x, j) => { if (Math.abs(x) < Math.abs(u[k])) k = j; }); return Math.abs(i[k]); };
@@ -95,16 +100,27 @@
   const lineOf = c => { const b = window.PLAY && PLAY.bench, r = b && b.result(); return b && r && r.ok && b.circuit().parts.some(p => p.id === 'LUT1') ? b.cellAt('LUT1', 2 * r.bit('LUT1.a1') + r.bit('LUT1.a0')) : { x: 13, y: 9 }; };
   /* 调光灯：八档各多少伏，每一档比前一档多多少 */
   const DIM = ['K4', 'K2', 'K1'], stairs = c => table(c, DIM).map(q => q.v('EL1.1') - q.v('EL1.2')), rises = c => { const u = stairs(c); return u.slice(1).map((x, i) => x - u[i]); }, volt = x => fmt(Math.round(x * 100) / 100, 'V');
+  /* 气象站：四种天气各跑一遍，放大后几伏、牌子报几；离最近的门限多远，走错了格子是负数 */
+  const TEMP = [[0, 32600], [15, 15700], [25, 10000], [35, 6500]], at35 = (c, q) => { const d = copy(c); for (const id in q) d.parts.find(p => p.id === id).v = q[id]; return Sim.run(d); }; let wk = '', wv;
+  const days = c => { const d = copy(c); d.parts.find(p => p.id === 'RT').v = 0; const key = JSON.stringify([d.parts, d.wires]); if (key === wk) return wv; wk = key; return wv = TEMP.map(([, RT]) => { const r = at35(c, { RT }); return { ok: r.ok, d: digit(r, 'DS1'), u: r.ok ? r.v('U1.o') : 0 }; }); };
+  const gapTo = (u, i) => Math.min(i ? u - 1.25 * i : 9, i < 3 ? 1.25 * (i + 1) - u : 9), tight3 = c => Math.min(...days(c).map((q, i) => gapTo(q.u, i))), boosted = (c, s) => { const r = at35(c, { RT: s.RT }); return r.ok ? r.v('U1.o') : 0; };
+  /* 有轨电车：两扇门的四种样子各跑一遍；还差哪几处；起步稳不稳 */
+  const shut = c => table(c, HANDS)[3].r, tram = c => {
+    const L = [], T = table(c, HANDS), n = T.map(q => q.r.ok ? Math.abs(q.r.rpm('M1')) : 0), k = n.findIndex((x, i) => i < 3 && x > 20); if (!T[3].r.ok || !seen(T[3].r) && n[3] > 20) L.push($t('测速的线还没接上，调节器看不见快慢'));
+    if (k >= 0) L.push(k ? $t`只关好${k === 2 ? $t('前门') : $t('后门')}，车就走了` : $t('两扇门都开着，车就走了')); if (n[3] <= 20) L.push($t('两扇门都关好了，车却不走')); else if (seen(T[3].r) && !near(n[3], 300, 0.05)) L.push($t`跑到 ${rpm(n[3])}，要 300 r/min`); return L;
+  }, smooth = c => { const r = shut(c); return top(r) > 309 ? $t`冲到了 ${rpm(top(r))}，站着的人往前栽。放大倍数大一点，它就收得住。` : settle(r, 300) > 3 ? $t('没冲过头，可是 3 秒还没站稳。') : ''; };
   /* 收银机：前三位客人各算出多少（四拍一位）；一条指令怎么念 */
   const bills = c => { const b = beats(c, 12); return [4, 8, 12].map(k => digit(b[k], 'DS1')); }, due = c => { const m = c.parts.find(p => p.id === 'ROM1').m; return [0, 1, 2, 3].reduce((s, i) => { const x = parseInt(m.slice(4 * i, 4 * i + 4), 2); return x > 7 ? x - 8 : (s + x) % 16; }, 0); }, step = x => x > 7 ? $t`装入 ${x - 8}` : $t`加 ${x}`;
   /* 红绿灯：快慢看 555 的波形；顺序换上标准时钟，一拍一拍走着看（取样疏密不影响）。每一拍是六盏灯的 0/1 */
   const ROAD = '01222300', road = c => { const d = copy(c), p = d.parts.find(p => p.id === 'U1'); p.k = 'CK'; d.wires = d.wires.filter(w => !w.some(k => /^U1\.(dis|thr|trg)$/.test(k))); return beats(d, 24).map(r => [1, 2, 3, 4, 5, 6].map(i => bitOf(r, `EL${i}.1`)).join('')); };
   const SAFE = ['001100', '010100', '100001', '100010'], runs = c => road(c).reduce((a, x) => { if (a.length && a[a.length - 1][0] === x) a[a.length - 1][1]++; else a.push([x, 1]); return a; }, []), greens = c => { const q = runs(c), k = q.findIndex((x, i) => i > 3 && x[0] === SAFE[0]); return k < 0 ? [] : q.slice(k, k + 4).map(x => x[1]); };
+  /* 放行的先后：k 是第一处走错的地方，没有就是 -1 */
+  const order = c => { const go = runs(c).map(x => x[0]).map(x => x[2] === '1' ? 0 : x[1] === '1' ? 1 : x[5] === '1' ? 2 : x[4] === '1' ? 3 : -1).filter((x, i, a) => !i || x !== a[i - 1]); return { go, k: go.findIndex((x, i) => x !== i % 4) }; };
   const jam = (r, c) => {
-    const L = [], q = Sim.pulse(r, 'U1'), W = road(c), S = runs(c).map(x => x[0]); if (!q) L.push($t('节拍没有走起来')); else if (q.T < 0.75) L.push($t`现在 ${sec(q.T)} 一拍，太快了`); else if (q.T > 1.3) L.push($t`现在 ${sec(q.T)} 一拍，太慢了`);
+    const L = [], q = Sim.pulse(r, 'U1'), W = road(c); if (!q) L.push($t('节拍没有走起来')); else if (q.T < 0.75) L.push($t`现在 ${sec(q.T)} 一拍，太快了`); else if (q.T > 1.3) L.push($t`现在 ${sec(q.T)} 一拍，太慢了`);
     if (W.some(x => +x[4] + +x[5] && +x[1] + +x[2])) L.push($t('有时候两个方向一起放行')); if (W.some(x => !+x.slice(0, 3))) L.push($t('南北向有时候一盏灯都不亮')); if (W.some(x => !+x.slice(3))) L.push($t('东西向有时候一盏灯都不亮'));
     /* 顺序只看放行的那几盏，红灯接没接上另外说 */
-    const go = S.map(x => x[2] === '1' ? 0 : x[1] === '1' ? 1 : x[5] === '1' ? 2 : x[4] === '1' ? 3 : -1).filter((x, i, a) => !i || x !== a[i - 1]), k = go.findIndex((x, i) => x !== i % 4); const N = [$t('南北绿'), $t('南北黄'), $t('东西绿'), $t('东西黄')];
+    const { go, k } = order(c), N = [$t('南北绿'), $t('南北黄'), $t('东西绿'), $t('东西黄')];
     if (k > 0) L.push($t`${N[(k - 1) % 4]}过后该是${N[k % 4]}，现在是${N[go[k]] || $t('全灭')}`); else if (go.length < 5) L.push($t`一直停在${N[go[go.length - 1]] || $t('全灭')}`); if (!L.length && W.some(x => !SAFE.includes(x))) L.push($t('有一个方向同时亮了两盏')); return L;
   };
   /* 现在这一种拨法不对就先说它，不然说第一个不对的：说的和眼前看到的是同一件事 */
@@ -442,6 +458,7 @@
       id: 'cX', boss: 1, t: '整栋楼恢复供电',
       story: '大楼停电抢修，三处一起坏：公共的零线松脱了；地下水泵的电缆发烫；安全出口的应急灯只有一点光。前面学的全用上。',
       size: [34, 27], edit: ['C1', 'T1'], lamp: 'EL1', rms: true, tight: true, lists: { C1: Sim.FARAD24 },
+      jobs: [{ at: 'A1', t: '接好零线', ok: (r, c) => tie(c, 'A1.1', 'J5.1') }, { at: 'R1', t: '电缆不发烫', ok: r => pf(r) >= 0.95 }, { at: 'T1', t: '应急灯够亮', ok: (r, c) => near(eff(r, 'EL3'), c.parts.find(p => p.id === 'EL3').vn, 0.1) }],
       intro: [{ at: 'A1', t: '第一处：公共的零线松脱了。' }, { at: 'R1', t: '第二处：水泵的电缆在发烫。' }, { at: 'T1', t: '第三处：应急灯的变压器配错了，灯只有一点光。' }],
       guide: ({ c, sel, wire }) => { const v = id => c.parts.find(p => p.id === id).v; if (!c.wires.some(w => w[0] === 'A1.1' || w[1] === 'A1.1')) return wire ? ['J5.1', $t('再点零线的另一头')] : ['A1.1', $t('点这个松开的线头')]; const z = v('T1') > 30 ? 'T1' : v('C1') < 1e-5 ? 'C1' : null; return z && (sel === z ? ['.b-info [type=range]', z === 'T1' ? $t('左右拖，看应急灯') : $t('左右拖，看电缆电流怎么变')] : [z, $t('还有这里没修')]); },
       base: {
@@ -954,6 +971,7 @@
       id: 'aX', boss: 1, t: '一台小音响整台修响',
       story: '捡来一台小音响，三处一起坏：电源里断了一个元件，前级三极管没站好，去喇叭的线也掉了。前面学的全用上。',
       size: [50, 26], edit: ['R2', 'CF'], swap: true, sound: true, lamp: 'LS1', rough: r => mess(r) > 0.3, loud: r => Math.min(1, sing(r)),
+      jobs: [{ at: 'D1', t: '换掉坏元件', ok: (r, c) => !c.parts.some(p => p.bad) }, { at: 'Q1', t: '前级站好', ok: r => { const m = r.v('Q1.c') / r.v('CF.1'); return m >= 0.4 && m <= 0.7; } }, { at: 'C3', t: '接好喇叭', ok: (r, c) => tie(c, 'C3.1', 'Q2.e') }],
       intro: [{ at: 'J3', t: '第一处：电源里有一个元件断了。' }, { at: 'R2', t: '第二处：前级的三极管没站好。' }, { at: 'C3.1', t: '第三处：去喇叭的线掉了。' }],
       guide: ({ c, sel, wire, n }) => {
         if (c.parts.some(p => p.bad)) return sel ? null : [['D1', 'D2', 'CF', 'D4', 'D3'][n % 5], $t('挨个看：光点过不去的，就是坏的')];
@@ -1322,6 +1340,7 @@
       id: 'dX', boss: 1, t: '十字路口红绿灯',
       story: '十字路口的红绿灯乱了，三处一起坏：节拍快得看不清，黄灯被跳过去了，东西向的红灯还不亮。前面学的全用上。',
       size: [53, 34], edit: ['R2'], lists: { R2: [10000, 15000, 22000, 33000, 47000, 68000, 100000, 150000, 220000] }, map: ['FS1'], gates: { U3: ['OR', 'AND', 'XOR', 'NAND'] }, tight: true, lamp: 'EL3',
+      jobs: [{ at: 'U1', t: '节拍一秒左右', ok: r => { const q = Sim.pulse(r, 'U1'); return !!q && q.T >= 0.75 && q.T <= 1.3; } }, { at: 'FS1', t: '顺序不跳', ok: (r, c) => { const q = order(c); return q.k < 0 && q.go.length > 4; } }, { at: 'EL4', t: '接好东西红灯', ok: (r, c) => tie(c, 'EL4.1', 'U5.o') }],
       intro: [{ at: 'U1', t: '第一处：555 的节拍太快，灯换得看不清。' }, { at: 'FS1', t: '第二处：绿灯没经过黄灯，直接跳到对面去了。' }, { at: 'EL4.1', t: '第三处：东西向红灯的线掉了。' }],
       guide: ({ c, sel, wire, n }) => {
         const m = c.parts.find(p => p.id === 'FS1').m; if (c.parts.find(p => p.id === 'R2').v < 40000) return sel === 'R2' ? ['.b-info [type=range]', $t('往右拖，节拍就慢下来')] : ['R2', $t('点这只电阻')];
@@ -1640,6 +1659,7 @@
       id: 'eX', boss: 1, t: '电梯',
       story: '整栋楼最怕的事：电梯一松刹车就往下掉。三处一起坏：测速的线松了，齿轮配错了，电流也给得太小。',
       size: [52, 18], edit: ['SR1', 'CR1', 'M1'], lamp: 'M1', line: { v: 6, t: '600 r/min' },
+      jobs: [{ at: 'SR1', t: '接好测速线', ok: (r, c) => tie(c, 'SR1.n', 'M1.n') }, { at: 'M1', t: '齿轮使得上劲', ok: (r, c) => c.parts.find(p => p.id === 'M1').v >= 25.5 }, { at: 'CR1', t: '电流给够', ok: (r, c) => c.parts.find(p => p.id === 'CR1').v * c.parts.find(p => p.id === 'M1').v * 1.4 > 800 }],
       intro: [{ at: 'M1', t: '轿厢坐满了人，比配重还重 300 公斤，一直在往下拽。' }, { at: 'SR1.n', t: '第一处：测速的线松了，调节器看不见快慢。' }, { at: 'M1', t: '第二处：齿轮的减速比太小，电机使不上劲。' }, { at: 'CR1', t: '第三处：驱动器给的最大电流不够。' }],
       guide: ({ c, sel, wire }) => {
         const P = id => c.parts.find(p => p.id === id), k = ['SR1.n', 'M1.n'].find(k => loose(c, k)); if (k) return wire ? [k === 'SR1.n' ? 'J2.1' : 'J1.1', $t('接到测速的那根线上')] : [k, $t('点这个没接线的脚')];
@@ -1663,6 +1683,108 @@
       hints: ['先接好测速的线，再看另外两处。轿厢往下拽的力矩是 736 N·m，加上摩擦约 800。', '电机每安给 1.4 N·m，长期最多 22.5 A，也就是 31.5 N·m。800 除以它，减速比至少要 26。往上加速还要多一点力，所以最大电流给到 30 A。', { t: '教程里讲转速环的那一章。齿轮看第 5 章，电动机的转矩看第 6 章。', go: E + '#ch7' }],
       demo: v => [v ? [$t('把测速机的脚接回那根线，转速就送回去了。'), 'wire', 'M1.n', 'J1.1'] : [$t('把测速的线接回调节器，它就看得见转速了。'), 'wire', 'SR1.n', 'J2.1'], [$t('减速比换成 26，力气才拉得动满载的轿厢。'), 'val', 'M1', 26], [$t('最大电流给到 30 A，往上加速才有余力。'), 'val', 'CR1', 30]],
       win: '齿轮给力气，电流环管使多大劲，转速环管走多快，三样合起来，电梯才站得稳。整个街区的本事都在这里，全城的楼都通了电梯。'
+    },
+    /* ---------- 城中心：跨课的大关 ---------- */
+    {
+      id: 'x1', boss: 1, needs: ['c', 'a', 'e'], uses: ['c2', 'a15', 'e3'], t: '充不进电的充电站',
+      story: '城中心的充电站，车插上去一点电都进不去。三处一起坏：去电池的线掉了，整流的元件断了一个，降压的开关也没调好。',
+      size: [49, 24], edit: ['CH1', 'L1'], swap: true, lamp: 'B1', lists: { L1: [0.001, 0.0022, 0.0047, 0.01, 0.015, 0.022, 0.033, 0.047] },
+      jobs: [{ at: 'RB', t: '接好充电的线', ok: (r, c) => tie(c, 'RB.1', 'L1.2') && tie(c, 'RB.2', 'B1.1') }, { at: 'D1', t: '换掉坏元件', ok: (r, c) => !c.parts.some(p => p.bad) }, { at: 'CH1', t: '充电 5 A 左右', ok: r => Math.abs(amps(r) - 5) <= 1 }],
+      intro: [{ at: 'B1', t: '车上的电池，标的是 24 V。充电要 5 A 左右：太小充得慢，太大会发烫。' }, { at: 'RB', t: '第一处：去电池的线掉了。' }, { at: 'J3', t: '第二处：整流这边有一个元件断了。' }, { at: 'CH1', t: '第三处：这只飞快的开关，通的时间没调好。' }],
+      guide: ({ c, sel, wire, n }) => {
+        const k = [['RB.1', 'L1.2'], ['B1.1', 'RB.2']].find(q => loose(c, q[0])); if (k) return wire ? [wire === k[0] ? k[1] : k[0], $t('接到对面松着的脚')] : [k[0], $t('点这个松开的线头')];
+        if (c.parts.some(p => p.bad)) return sel ? null : [['D1', 'D2', 'CF', 'D4', 'D3'][n % 5], $t('挨个看：光点过不去的，就是坏的')];
+        return sel === 'CH1' ? ['.b-info [type=range]', $t('慢慢拖，看电池的电流')] : ['CH1', $t('还有这里没修')];
+      },
+      base: {
+        probes: { A: 'CF.1', B: 'CH1.2' },
+        parts: [{ id: 'S1', k: 'S', x: 4, y: 12, r: 1, v: 60, f0: 50, rs: 0.2, name: '变压器', lock: 1, left: 1 }, { id: 'D1', k: 'D', x: 8, y: 9, r: 3, pw: 1 }, { id: 'D2', k: 'D', x: 13, y: 9, r: 3, pw: 1 }, { id: 'D3', k: 'D', x: 8, y: 15, r: 3, pw: 1 }, { id: 'D4', k: 'D', x: 13, y: 15, r: 3, pw: 1 },
+          { id: 'J1', k: 'J', x: 8, y: 12 }, { id: 'J2', k: 'J', x: 13, y: 12 }, { id: 'J3', k: 'J', x: 13, y: 4 }, { id: 'J4', k: 'J', x: 13, y: 19 }, { id: 'J5', k: 'J', x: 18, y: 4 }, { id: 'J6', k: 'J', x: 18, y: 19 }, { id: 'CF', k: 'C', x: 18, y: 12, r: 1, v: 0.0047 },
+          { id: 'CH1', k: 'CH', x: 23, y: 4, v: 0.45, f0: 1000, name: '开关' }, { id: 'J7', k: 'J', x: 27, y: 4, keep: 1 }, { id: 'D5', k: 'D', x: 27, y: 12, r: 3, pw: 1, name: '续流', lock: 1 }, { id: 'J8', k: 'J', x: 27, y: 19 }, { id: 'J9', k: 'J', x: 23, y: 19 }, { id: 'G1', k: 'GND', x: 23, y: 21 },
+          { id: 'L1', k: 'L', x: 32, y: 4, v: 0.0047 }, { id: 'RB', k: 'R', x: 39, y: 4, v: 0.5, big: 1, name: '线和内阻', lock: 1 }, { id: 'B1', k: 'V', x: 44, y: 12, r: 1, v: 24, lim: 100, name: '车的电池', lock: 1, left: 1 }],
+        wires: [['S1.1', 'J1.1', 1], ['S1.2', 'J2.1', 1], ['D1.1', 'J1.1', 1], ['D3.2', 'J1.1', 1], ['D2.1', 'J2.1', 1], ['D4.2', 'J2.1', 1], ['D1.2', 'J3.1', 1], ['D2.2', 'J3.1', 1], ['J3.1', 'J5.1', 1], ['J5.1', 'CF.1', 1], ['D3.1', 'J4.1', 1], ['D4.1', 'J4.1', 1], ['J4.1', 'J6.1', 1], ['J6.1', 'CF.2', 1], ['J6.1', 'J9.1', 1], ['J9.1', 'G1.1', 1], ['J9.1', 'J8.1', 1], ['J5.1', 'CH1.1', 1], ['CH1.2', 'J7.1', 1], ['J7.1', 'D5.2', 1], ['D5.1', 'J8.1', 1], ['J7.1', 'L1.1', 1], ['L1.2', 'RB.1', 1], ['RB.2', 'B1.1', 1], ['B1.2', 'J8.1', 1]]
+      },
+      variants: [{ set: { CH1: 0.75 }, bad: 'D2', cut: ['RB.1'] }, { set: { CH1: 0.3, S1: 50 }, bad: 'CF', cut: ['B1.1'] }],
+      star1: { t: '三处都修好，充电电流在 4 到 6 A 之间', ok: (r, c) => !charge(r, c, 5).length, why: (r, c) => $t`还差：${charge(r, c, 5).join($t('；'))}。` },
+      star2: { t: '再让电流稳下来，上下不超过 1 A，电池少发热', ok: (r, c) => !charge(r, c, 5).length && rock(r) <= 1, why: (r, c) => charge(r, c, 5).length ? $t`还差：${charge(r, c, 5).join($t('；'))}。` : $t`电流还在上下跳 ${fmt(rock(r), 'A')}。电感越大，电流越不容易变。` },
+      demo2: [['', 'val', 'L1', 0.022]],
+      star3: {
+        t: '先算占空比，再插上车',
+        ask: s => $t`换一辆车：电池 ${s.B1} V，充 ${s.i} A。充电时整流以后约 ${s.bus} V，线和电池的内阻一共 0.5 Ω。开关通的时间该占百分之几？`, put: ['CH1'],
+        sets: [[36, 5, 60, 53], [48, 4, 65, 58], [12, 6, 40, 35], [24, 8, 50, 42]].map(([B1, i, S1, bus]) => ({ set: { B1, i, S1, bus, L1: 0.022 }, good: [+((B1 + i * 0.5) / bus).toFixed(2)] })),
+        ok: (r, c, s) => Math.abs(amps(r) - s.i) <= 1.2, why: (r, c, s) => $t`通电以后电池拿到 ${fmt(amps(r), 'A')}，要 ${s.i} A。先算开关平均要送出几伏：电池电压 + 电流 × 0.5 Ω。再除以整流以后的电压，就是占空比。`
+      },
+      hints: ['先接线，有电流了才看得出谁坏。点开整流的元件看电流：断了的一点电流都没有。如果有两只二极管都没有电流，看正向电压，冲得过 1 V 的那只才是断的。', '整流修好再调开关。开关送出的平均电压 ≈ 整流以后的电压 × 通的时间占几成，它只要比电池高两三伏就够：多出来的电压 ÷ 0.5 Ω 就是充电电流。', { t: '教程里讲降压斩波的那一章。整流看模电第 15 章，电流怎么算看电路第 2 章。', go: E + '#ch3' }],
+      demo: v => [v ? [$t('把线接回电池。'), 'wire', 'B1.1', 'RB.2'] : [$t('把去电池的线接回电感。'), 'wire', 'RB.1', 'L1.2'], v ? [$t('别的都有电流，只有滤波电容没有。它断了，换上新的。'), 'swap', 'CF'] : [$t('D2 和 D3 都没有电流，可是 D2 的正向电压冲过了 1 V。断的是 D2，换上新的。'), 'swap', 'D2'], v ? [$t('整流以后约 44 V，要送出 26 V 多一点，占空比调到 62%。电池拿到 5 A 左右。'), 'val', 'CH1', 0.62] : [$t('整流以后约 54 V，要送出 26 V 多一点，占空比调到 50%。电池拿到 5 A。'), 'val', 'CH1', 0.5]],
+      win: '先把交流整成直流，再飞快地开关、降到刚好，电池才充得进去。真的充电器每秒开关几万次，还会自己盯着电流调；这里放慢到每秒一千次，看得清。'
+    },
+    {
+      id: 'x2', boss: 1, needs: ['c', 'a', 'd'], uses: ['c3', 'a11', 'd2'], t: '永远报 0 的气象站',
+      story: '气象站的牌子用 0、1、2、3 报冷、凉、暖、热。现在不管天多热，它都报 0。三处一起坏：探头的线掉了，放大得不够，管数字的门也装错了一个。',
+      size: [62, 32], edit: ['RF'], gates: { U5: GATES, U6: GATES }, lamp: 'DS1', alt: { id: 'RT', key: 'v', list: TEMP.map(q => q[1]), t: ['现在 0 °C，换个天气', '现在 15 °C，换个天气', '现在 25 °C，换个天气', '现在 35 °C，换个天气'] },
+      jobs: [{ at: 'RT', t: '接好探头', ok: (r, c) => tie(c, 'RT.2', 'R1.1') }, { at: 'U1', t: '放大得够', ok: (r, c) => tight3(c) >= 0 }, { at: 'U6', t: '门装对', ok: (r, c) => { const g = id => Sim.GATE[c.parts.find(p => p.id === id).g]; return [[0, 0, 0], [0, 0, 1], [0, 1, 1], [1, 1, 1]].every(([a, b, d], i) => g('U6')(a, g('U5')(b, d)) === i % 2); } }],
+      intro: [{ at: 'DS1', t: '外面 35 °C，该报 3，牌子上却是 0。' }, { at: 'RT', t: '第一处：测温探头的线掉了。天越热，它的电阻越小。' }, { at: 'RF', t: '第二处：探头给的电压很小，放大得不够。' }, { at: 'U3', t: '这三只运放各守一道门限，过了就给 1：不冷了？暖了？热了？' }, { at: 'U5', t: '第三处：两个门把三个 1 变成数字，其中一个装错了。' }],
+      guide: ({ c, sel, wire, n }) => {
+        const k = [['RT.2', 'J1.1'], ['R1.1', 'J1.1']].find(q => loose(c, q[0])), bad = ['U5', 'U6'].find(id => c.parts.find(p => p.id === id).g !== 'XOR'); if (k) return wire ? [wire === k[0] ? k[1] : k[0], $t('接到通往运放的那根线上')] : [k[0], $t('点这个松开的线头')];
+        if (tight3(c) < 0) return sel === 'RF' ? ['.b-info [type=range]', $t('慢慢拖，看放大后的电压')] : ['RF', $t('还有这里没修')];
+        return bad ? n % 6 < 3 ? ['.b-bar [data-do=alt]', $t('换个天气，看牌子报几')] : sel === bad ? ['.b-gates', $t('换一种，再换天气试试')] : [bad, $t('看看这两个门')] : null;
+      },
+      base: {
+        probes: { A: 'U1.o' },
+        parts: [{ id: 'P1', k: 'PWR', x: 4, y: 2, v: 5 }, { id: 'RT', k: 'R', x: 4, y: 6, r: 1, v: 6500, name: '测温探头', lock: 1 }, { id: 'J1', k: 'J', x: 4, y: 9 }, { id: 'R1', k: 'R', x: 4, y: 13, r: 1, v: 1000, lock: 1 }, { id: 'G1', k: 'GND', x: 4, y: 17 },
+          { id: 'U1', k: 'OA', x: 12, y: 10, f: 1, name: '放大器', lock: 1 }, { id: 'RG', k: 'R', x: 8, y: 16, r: 1, v: 1000, lock: 1 }, { id: 'G2', k: 'GND', x: 8, y: 20 }, { id: 'RF', k: 'R', x: 12, y: 14, v: 1500 }, { id: 'J2', k: 'J', x: 16, y: 10 },
+          { id: 'P2', k: 'PWR', x: 19, y: 2, v: 5 }, { id: 'RA', k: 'R', x: 19, y: 6, r: 1, v: 10000, lock: 1 }, { id: 'JA', k: 'J', x: 19, y: 9, keep: 1 }, { id: 'RB', k: 'R', x: 19, y: 13, r: 1, v: 10000, lock: 1 }, { id: 'JB', k: 'J', x: 19, y: 16, keep: 1 }, { id: 'RC', k: 'R', x: 19, y: 19, r: 1, v: 10000, lock: 1 }, { id: 'JC', k: 'J', x: 19, y: 22, keep: 1 }, { id: 'RD', k: 'R', x: 19, y: 25, r: 1, v: 10000, lock: 1 }, { id: 'G3', k: 'GND', x: 19, y: 29 },
+          { id: 'J3', k: 'J', x: 22, y: 10 }, { id: 'J4', k: 'J', x: 22, y: 18, keep: 1 }, { id: 'U4', k: 'OA', x: 27, y: 10, name: '热了？', lock: 1 }, { id: 'U3', k: 'OA', x: 27, y: 17, name: '暖了？', lock: 1 }, { id: 'U2', k: 'OA', x: 27, y: 23, name: '不冷了？', lock: 1 },
+          { id: 'R4', k: 'R', x: 34, y: 10, v: 10000, lock: 1 }, { id: 'R3', k: 'R', x: 34, y: 17, v: 10000, lock: 1 }, { id: 'R2', k: 'R', x: 34, y: 23, v: 10000, lock: 1 }, { id: 'J5', k: 'J', x: 38, y: 17 },
+          { id: 'U5', k: 'GT', x: 42, y: 22, g: 'OR' }, { id: 'U6', k: 'GT', x: 50, y: 21, g: 'XOR' }, { id: 'DS1', k: 'DSP', x: 58, y: 18, name: '牌子', lock: 1 }],
+        wires: [['P1.1', 'RT.1', 1], ['RT.2', 'J1.1', 1], ['J1.1', 'R1.1', 1], ['R1.2', 'G1.1', 1], ['J1.1', 'U1.p', 1], ['U1.n', 'RG.1', 1], ['RG.2', 'G2.1', 1], ['RF.1', 'RG.1', 1], ['RF.2', 'J2.1', 1], ['U1.o', 'J2.1', 1], ['J2.1', 'J3.1', 1],
+          ['P2.1', 'RA.1', 1], ['RA.2', 'JA.1', 1], ['JA.1', 'RB.1', 1], ['RB.2', 'JB.1', 1], ['JB.1', 'RC.1', 1], ['RC.2', 'JC.1', 1], ['JC.1', 'RD.1', 1], ['RD.2', 'G3.1', 1], ['JA.1', 'U4.n', 1], ['JB.1', 'U3.n', 1], ['JC.1', 'U2.n', 1], ['J3.1', 'U4.p', 1], ['J3.1', 'J4.1', 1], ['J4.1', 'U3.p', 1], ['J4.1', 'U2.p', 1],
+          ['U4.o', 'R4.1', 1], ['U3.o', 'R3.1', 1], ['U2.o', 'R2.1', 1], ['R3.2', 'J5.1', 1], ['J5.1', 'U5.a', 1], ['R2.2', 'U5.b', 1], ['R4.2', 'U6.a', 1], ['U5.o', 'U6.b', 1], ['J5.1', 'DS1.d1', 1], ['U6.o', 'DS1.d0', 1]]
+      },
+      variants: [{ set: {}, cut: ['RT.2'] }, { set: { RF: 15000, U5: { g: 'XOR' }, U6: { g: 'AND' } }, cut: ['RT.2'] }],
+      star1: { t: '冷、凉、暖、热四种天气都报对：0、1、2、3', ok: (r, c) => days(c).every((q, i) => q.ok && q.d === i), why: (r, c) => { const D = days(c), i = D.findIndex((q, i) => !q.ok || q.d !== i); return loose(c, 'RT.2') || loose(c, 'R1.1') ? $t('探头的线还没接上，运放什么也收不到。') : i < 0 ? '' : tight3(c) < 0 ? $t`${TEMP[i][0]} °C 该报 ${i}，牌子上是 ${D[i].d}。放大后是 ${volt(D[i].u)}，三道门限是 1.25、2.5 和 3.75 V。` : $t`${TEMP[i][0]} °C 该报 ${i}，牌子上是 ${D[i].d}。放大已经够了，是门没装对。`; } },
+      star2: { t: '四种天气离门限都至少有 0.25 V，才不会来回跳', ok: (r, c) => days(c).every((q, i) => q.ok && q.d === i) && tight3(c) >= 0.25, why: (r, c) => { const D = days(c), i = D.findIndex((q, i) => q.d !== i), g = D.map((q, i) => gapTo(q.u, i)), k = g.indexOf(Math.min(...g)); return i >= 0 ? $t('先让四种天气都报对。') : $t`${TEMP[k][0]} °C 时放大后是 ${volt(D[k].u)}，离最近的门限只有 ${volt(g[k])}。`; } },
+      demo2: [['', 'val', 'RF', 5600]],
+      star3: {
+        t: '先算放大用的电阻，再通电',
+        ask: s => $t`换一只探头：35 °C 时它是 ${fmt(s.RT, 'Ω')}，下面的 R1 是 ${fmt(s.R1, 'Ω')}，两只串在 5 V 上。放大以后要 4.3 V，RG 是 1 kΩ，RF 选多大？`, put: ['RF'],
+        sets: [[5000, 1000], [8000, 1000], [6500, 1500], [12000, 2000]].map(([RT, R1]) => ({ set: { RT, R1 }, good: [Math.round((4.3 * (RT + R1) / (5 * R1) - 1) * 100) * 10] })),
+        ok: (r, c, s) => near(boosted(c, s), 4.3, 0.04), why: (r, c, s) => $t`通电以后放大出来是 ${volt(boosted(c, s))}，要 4.3 V。先算 R1 分到几伏：5 × R1 ÷（探头 + R1）。再看要放大几倍，倍数 = 1 + RF ÷ RG。`
+      },
+      hints: ['先接好探头的线，再按上面的按钮换天气，看放大后的电压怎么变。探头和 R1 分 5 V：天越热，探头的电阻越小，R1 分到的越多。', '四种天气放大以后，要正好落在三道门限隔出的四格里，大约放大 6 倍。数字的末位要这样变：0、1、0、1，每多过一道门限就翻一次。能“翻一次”的门是异或门，写着 =1。', { t: '教程里讲运算电路的那一章。分压看电路第 3 章，异或门看数电第 2 章。', go: A + '#ch11' }],
+      demo: v => [[$t('把探头的线接回去，R1 上就分到电压了。'), 'wire', 'RT.2', 'J1.1'], [$t('RF 选 4.7 kΩ，放大 5.7 倍，四种天气就分开了。'), 'val', 'RF', 4700], v ? [$t('过一道门限，末位就要翻一次。后面这个门换成异或门。'), 'gate', 'U6', 'XOR'] : [$t('过一道门限，末位就要翻一次。前面这个门换成异或门。'), 'gate', 'U5', 'XOR']],
+      win: '先把冷热变成电压，再放大，再和几道门限比，最后变成数字。体温计、空调、手机里的传感器，都走这一条路。门前面的 10 kΩ 是保护用的：运放会送出负电压，门受不了。'
+    },
+    {
+      id: 'x3', boss: 1, needs: ['c', 'd', 'e'], uses: ['c3', 'd2', 'e7'], t: '开着门就跑的有轨电车',
+      story: '有轨电车一扇门还开着就自己开走，还越跑越快。三处一起坏：管车门的门装错了，定速度的电阻不对，测速的线也掉了。',
+      size: [57, 18], edit: ['R2', 'SR1'], flick: HANDS, gates: { U1: GATES }, lamp: 'M1', line: { v: 3, t: '300 r/min' },
+      jobs: [{ at: 'U1', t: '管车门的门', ok: (r, c) => c.parts.find(p => p.id === 'U1').g === 'AND' }, { at: 'R2', t: '定速度的电阻', ok: (r, c) => near(c.parts.find(p => p.id === 'R2').v / c.parts.find(p => p.id === 'R1').v, 1.5, 0.12) }, { at: 'SR1', t: '接好测速线', ok: (r, c) => tie(c, 'SR1.n', 'M1.n') }],
+      intro: [{ at: 'K2', t: '后门还开着，车却开走了。' }, { at: 'U1', t: '第一处：两扇门的信号进了这个门，它装错了。' }, { at: 'R2', t: '第二处：这两只电阻分出来的电压，就是要跑多快。1 V 代表 100 r/min。' }, { at: 'SR1.n', t: '第三处：测速的线掉了，调节器看不见快慢。' }],
+      guide: ({ c, sel, wire, n }) => {
+        const P = id => c.parts.find(p => p.id === id), k = ['SR1.n', 'M1.n'].find(k => loose(c, k)); if (k) return wire ? [k === 'SR1.n' ? 'J5.1' : 'J4.1', $t('接到测速的那根线上')] : [k, $t('点这个没接线的脚')];
+        if (P('U1').g !== 'AND') return sel === 'U1' ? ['.b-gates', $t('换一种，再拨车门试试')] : n % 6 < 3 ? ['U1', $t('点这个门')] : ['K2', $t('拨一下，看车走不走')];
+        return !near(P('R2').v / P('R1').v, 1.5, 0.12) ? sel === 'R2' ? ['.b-info [type=range]', $t('左右拖，看跑多快')] : ['R2', $t('还有这里没修')] : ['K1', 'K2'].filter(id => !P(id).on).map(id => [id, $t('把这扇门关上')])[0] || null;
+      },
+      base: {
+        T: 6, probes: { A: 'M1.n' },
+        parts: [{ id: 'K1', k: 'IN', x: 4, y: 5, on: 1, name: '前门关好' }, { id: 'K2', k: 'IN', x: 4, y: 11, name: '后门关好' }, { id: 'U1', k: 'GT', x: 11, y: 6, g: 'OR' }, { id: 'SW1', k: 'SW', x: 17, y: 6, on: 1, name: '松刹车', lock: 1 }, { id: 'R1', k: 'R', x: 23, y: 6, v: 10000, lock: 1 }, { id: 'J1', k: 'J', x: 27, y: 6 }, { id: 'R2', k: 'R', x: 27, y: 10, r: 1, v: 47000 }, { id: 'G1', k: 'GND', x: 27, y: 14 },
+          { id: 'SR1', k: 'SR', x: 34, y: 7, v: 5, tn: 1, rin: 1e6, name: '转速环' }, { id: 'CR1', k: 'CR', x: 41, y: 7, v: 30, um: 240, name: '电流环', lock: 1 }, { id: 'J3', k: 'J', x: 46, y: 9, keep: 1 }, { id: 'G2', k: 'GND', x: 46, y: 10 }, { id: 'M1', k: 'DM', x: 51, y: 7, v: 1, ra: 1, la: 0.01, ke: 1.4, jm: 1, ml: 14, imax: 30, wheel: 1, left: 1, lock: 1, name: '车轮电机' }, { id: 'J4', k: 'J', x: 54, y: 15, keep: 1 }, { id: 'J5', k: 'J', x: 30, y: 15, keep: 1 }],
+        wires: [['K1.o', 'U1.a', 1], ['K2.o', 'U1.b', 1], ['U1.o', 'SW1.1', 1], ['SW1.2', 'R1.1', 1], ['R1.2', 'J1.1', 1], ['J1.1', 'R2.1', 1], ['R2.2', 'G1.1', 1], ['J1.1', 'SR1.w', 1], ['SR1.o', 'CR1.i', 1], ['CR1.1', 'M1.1', 1], ['CR1.2', 'J3.1', 1], ['J3.1', 'M1.2', 1], ['J3.1', 'G2.1', 1], ['M1.n', 'J4.1', 1], ['J4.1', 'J5.1', 1], ['J5.1', 'SR1.n', 1]]
+      },
+      variants: [{ set: {}, cut: ['SR1.n'] }, { set: { U1: { g: 'XOR' }, R2: 3300 }, cut: ['M1.n'] }],
+      star1: { t: '两扇门都关好才走，而且跑到 300 r/min', ok: (r, c) => !tram(c).length && table(c, HANDS)[3].on.every((x, i) => c.parts.find(p => p.id === HANDS[i]).on), why: (r, c) => tram(c).length ? $t`还差：${tram(c).join($t('；'))}。` : $t('都修好了。把两扇门关上，让它开走。') },
+      star2: { t: '起步还要稳：冲过头不超过 3%，3 秒以内站稳', ok: (r, c) => !tram(c).length && smooth(c) === '', why: (r, c) => tram(c).length ? $t`还差：${tram(c).join($t('；'))}。` : smooth(c) },
+      demo2: [['', 'val', 'SR1', 12]],
+      star3: {
+        t: '先算分压的电阻，再开车',
+        ask: s => $t`换一条路，限速 ${s.n} r/min。两扇门都关好时，U1 给 5 V；R1 是 ${fmt(s.R1, 'Ω')}；1 V 代表 100 r/min。R2 选多大？`, put: ['R2'],
+        sets: [[200, 10000], [350, 10000], [250, 4700], [150, 22000]].map(([n, R1]) => ({ set: { n, R1, SR1: 12, K1: { on: 1 }, K2: { on: 1 } }, good: [Math.round(R1 * n / (500 - n))] })),
+        ok: (r, c, s) => near(shut(c).rpm('M1'), s.n, 0.04), why: (r, c, s) => $t`通电以后跑到 ${rpm(shut(c).rpm('M1'))}，限速是 ${s.n} r/min。先算要几伏：转速 ÷ 100。R2 上分到的电压 = 5 × R2 ÷（R1 + R2）。`
+      },
+      hints: ['先把测速的线接回去，不然它看不见快慢，只会一直加速。再拨一拨两扇门：只要有一扇开着，车就不许动。', '“两个都是 1 才给 1”的是与门，写着 &。它给 5 V，要跑 300 r/min 就要分到 3 V：R2 占两只电阻加起来的五分之三，也就是 R1 的 1.5 倍。', { t: '教程里讲转速环的那一章。分压看电路第 3 章，与门看数电第 2 章。', go: E + '#ch7' }],
+      demo: v => [v ? [$t('把测速机的脚接回那根线，转速就送回去了。'), 'wire', 'M1.n', 'J4.1'] : [$t('把测速的线接回调节器，它就看得见转速了。'), 'wire', 'SR1.n', 'J5.1'], [$t('换成与门：两扇门都关好，才给 1。'), 'gate', 'U1', 'AND'], [$t('R2 选 15 kΩ，分到 3 V，就是 300 r/min。'), 'val', 'R2', 15000], [$t('关上后门，车就开走了。'), 'flick', 'K2']],
+      win: '先由逻辑判断许不许走，再由电压告诉它走多快，最后由转速环和电流环管住电机。真的电车还会再加一套独立的安全电路，一套坏了，另一套照样拦得住。'
     }
   ]);
   /* 开局的电路：第 v 个版本 */

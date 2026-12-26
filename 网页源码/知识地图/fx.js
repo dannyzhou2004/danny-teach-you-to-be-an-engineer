@@ -40,6 +40,8 @@
       C.wires.forEach((w, i) => { const a = ix[find(w[0])], b = ix[find(w[1])]; if (a == null || a === b) return; for (let t = 0; t < N; t++) out.wires[i][t] = B[a][t] / A[a][a] - B[b][t] / A[b][b]; });
     });
     [...out.wires, ...Object.values(out.parts)].forEach(I => I.forEach(x => { out.peak = Math.max(out.peak, Math.abs(x)); }));
+    /* 断开的管子还漏一点点电（每伏不到 5e-8 A）。整块板只剩这点漏电，就是没有电流，不画光点 */
+    const most = Math.max(0, ...C.parts.map(p => p.k === 'V' || p.k === 'S' || p.k === 'PWR' ? Math.abs(p.v) || 0 : 0)); if (out.peak < 5e-8 * most) { [...out.wires, ...Object.values(out.parts)].forEach(I => I.fill(0)); out.peak = 0; }
     /* 接通电源的头一下可以比平时大几千倍。光点的快慢按那一下过去以后的电流来定，不然别的线都像没有电流 */
     out.ref = out.peak; if (tr && R.tr.start) { const k = Math.ceil(N * R.tr.k0 / (R.t.length - 1) + N * 0.45); out.ref = 0; [...out.wires, ...Object.values(out.parts)].forEach(I => { for (let i = k; i < N; i++) out.ref = Math.max(out.ref, Math.abs(I[i])); }); out.ref = Math.max(out.ref, out.peak * 1e-3); }
     return out;
@@ -51,7 +53,7 @@
     const { wrap, svg } = b, cv = document.createElement('canvas'), cap = document.createElement('div'), hand = document.createElement('div'), x = cv.getContext('2d');
     cv.className = 'fx'; cap.className = 'fx-cap'; cap.hidden = true; hand.className = 'fx-hand'; hand.hidden = true; hand.innerHTML = `<i class="ring"></i><i class="ring two"></i><span class="finger">${HAND}</span><b></b>`; svg.after(cv); wrap.append(cap); document.body.append(hand);
     const say = hand.querySelector('b'); let W = 1, H = 1, dp = 1, ver = -1, flow = null, lines = [], caps = [], arcs = [], T = 0, dead = false, last = 0;
-    const size = () => { W = wrap.clientWidth || 1; H = wrap.clientHeight || 1; dp = Math.min(2, devicePixelRatio || 1); cv.width = W * dp; cv.height = H * dp; }; const ro = new ResizeObserver(size); ro.observe(wrap); size();
+    const size = () => { W = cv.clientWidth || 1; H = cv.clientHeight || 1;      /* 手机上数值卡排在板子下面，外框比画布高，所以量画布自己 */ dp = Math.min(2, devicePixelRatio || 1); cv.width = W * dp; cv.height = H * dp; }; const ro = new ResizeObserver(size); ro.observe(cv); size();
 
     /* ---------- 镜头 ---------- */
     let cam = null, intro = null, eat = 0; const ease = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
@@ -164,6 +166,7 @@
     return {
       point, tap, play, draw, again: () => { tp = 0; }, at: u => { tp = u * span(); }, skip: () => { if (intro) { intro.end(); cam = null; b.setView(b.full()); } }, busy: () => !!intro, g: id => glow[id], flow: () => flow,
       calm: () => { win = null; for (let i = bits.length; i--;) if (bits[i].c === GOLD) bits.splice(i, 1); },
+      good: at => { const p = b.at(at), m = b.map(); if (p && m) burst(p.x * m.k + m.x, p.y * m.k + m.y, 30, GOLD); },      /* 修好一处：小一点的庆祝 */
       win: at => { const p = b.at(at), m = b.map(); win = calm ? null : { at, t: 0 }; if (p && m) burst(p.x * m.k + m.x, p.y * m.k + m.y, 70, GOLD); },
       end: () => { dead = true; ro.disconnect(); if (intro) clearTimeout(intro.t); hand.remove(); cv.remove(); cap.remove(); }
     };
