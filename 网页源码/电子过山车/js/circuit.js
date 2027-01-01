@@ -182,7 +182,22 @@
       for (let k = 0; k < ns; k++) { W.ts += h; net.solve(h, W.ts); W.t += dt / ns;
         if (W.V.scope > 0.01 && (W.t - (W._lastS || 0)) >= SDT) { W._lastS = W.t; W.scope.push(L.probe(net, W)); if (W.scope.length > 260) W.scope.shift(); W.scopeDirty = true; } }
     };
-    W.restart = function () { W.ts = 0; W.t = 0; W.scope = []; W._lastS = 0; net.op(0); };
+    W.restart = function () { W._Iref = 0; W.ghostTrace = null; W.marks = null; W.ts = 0; W.t = 0; W.scope = []; W._lastS = 0; net.op(0); };
+
+    /* 淡影：改电路之前先把现在的输出波形（按当时的画图倍率）记一个周期下来，改完以后仍按这个倍率淡淡地画着。label 是字符串或函数 */
+    W.holdGhost = function (label) {
+      const S = W.scope, go = L.outGain ? L.outGain() : 1, T = 1 / (((L.P && L.P.f) || 1000) * (W.tsc || 1e-3));
+      if (S.length < 2 || S[S.length - 1][0] - S[0][0] < T) return false;
+      const one = S.filter(s => s[0] > S[S.length - 1][0] - T); let k = 0;
+      for (let i = 0; i < one.length; i++) if (one[(i + one.length - 1) % one.length][1] < 0 && one[i][1] >= 0) { k = i; break; }
+      const t0 = one[k][0];
+      W.ghostTrace = { T, p: one.map(s => [(((s[0] - t0) % T) + T) % T, s[2] * go]).sort((a, b) => a[0] - b[0]), label }; W.scopeDirty = true; return true;
+    };
+    /* 换一种配置先跑一段（屏幕外），把它的输出记成淡影，然后回到这一步本来的配置。run() 负责切到参照配置 */
+    W.ghostFrom = function (run, back, label) {
+      run(); W.V.scope = 1; for (let i = 0; i < 90; i++) W.advance(1 / 30);
+      W.holdGhost(label); const g = W.ghostTrace; back(); W.ghostTrace = g;
+    };
 
     /* ----- 几何：节点导线、元件 ----- */
     /* 高度 = 电压。负电压也要放得下：板子本身代表 −VOFF，0 V（地）是上面一层半透明的参考面 */
@@ -308,22 +323,44 @@
       const X0 = 120, Y0 = h - 70, PWc = w - 170, PHc = h - 150, ink = doc ? '#e8f0ff' : '#1d1b19', mut = doc ? '#8f9bb5' : '#7a7068';
       c.strokeStyle = mut; c.lineWidth = 3; c.beginPath(); c.moveTo(X0, 40); c.lineTo(X0, Y0); c.lineTo(X0 + PWc, Y0); c.stroke();
       c.font = '800 36px sans-serif'; c.fillStyle = ink; c.textAlign = 'left';
-      if (W.V.scopeMode === 'load' && L.loadLine) { L.loadLine(c, { X0, Y0, PW: PWc, PH: PHc, ink, mut, soft }, net, W); tex.needsUpdate = true; return; }
+      if (W.V.scopeMode !== 'wave' && L.loadLine) { L.loadLine(c, { X0, Y0, PW: PWc, PH: PHc, ink, mut, soft }, net, W); tex.needsUpdate = true; return; }
       c.fillText(soft ? $t('水位记录仪：输入、输出两处的水位晃动') : $t`示波器：输入 ${L.inLabel ? L.inLabel() : 'u_i'}${(L.inGain || 100) > 1 ? $t`（放大 ${L.inGain || 100} 倍画）` : ''}和输出 ${L.outLabel ? L.outLabel() : 'u_o'}${(L.outGain ? L.outGain() : 1) > 1 ? $t`（也放大 ${L.outGain()} 倍画）` : ''}`, X0, 34);
       { const T = 260 * SDT * (W.tsc || 1e-3), ft = T >= 1 ? T.toFixed(1) + ' s' : T >= 1e-3 ? +(T * 1e3).toPrecision(3) + ' ms' : +(T * 1e6).toPrecision(3) + ' µs';
         c.font = '600 24px sans-serif'; c.fillStyle = mut; c.textAlign = 'right'; c.fillText((soft ? $t('横轴：时间 → 整幅 ≈ ') : $t('横轴：时间 t → 整幅 ≈ ')) + ft, X0 + PWc, Y0 + 40); c.textAlign = 'left'; }   // 各章时间尺度不同，标出来免得以为频率都一样
       const S = W.scope; if (S.length < 2) { tex.needsUpdate = true; return; }
       const A0 = L.scopeAmp || 3, gi = L.inGain || 100, go = L.outGain ? L.outGain() : 1; let m = 0; S.forEach(x => { m = Math.max(m, Math.abs(x[1] * gi), Math.abs(x[2] * go), Math.abs(x[3] || 0)); });
+      const gh = W.ghostTrace; if (gh) gh.p.forEach(v => { m = Math.max(m, Math.abs(v[1])); });
       /* 量程自动放大：信号超出默认量程就换成 1.5 / 2 / 3 倍，信号变小后再缩回去（留一点回差，免得来回跳） */
       let A = W._scA || A0; const want = m <= A0 * 1.05 ? A0 : m <= A0 * 1.5 ? A0 * 1.5 : m <= A0 * 2 ? A0 * 2 : A0 * 3; if (want > A || want < A && m < A * 0.6) A = want; W._scA = A;
       const ymid = Y0 - PHc / 2, Y = v => ymid - v / A * PHc / 2;
       c.strokeStyle = mut; c.setLineDash([8, 8]); c.lineWidth = 2; c.beginPath(); c.moveTo(X0, ymid); c.lineTo(X0 + PWc, ymid); c.stroke(); c.setLineDash([]);
       c.font = '600 24px sans-serif'; c.fillStyle = mut; for (const v of [A, A / 2, -A / 2, -A]) c.fillText((v > 0 ? '+' : '') + v + ' V', 10, Y(v) + 8);
       const Xs = i => X0 + i / 260 * PWc;
+      if (gh) {   // 淡影：和新曲线对齐相位（从输入第一次由负变正处起）
+        let t0 = S[0][0]; for (let i = 1; i < S.length; i++) if (S[i - 1][1] < 0 && S[i][1] >= 0) { t0 = S[i][0]; break; }
+        const n = S.length, step = (S[n - 1][0] - S[0][0]) / (n - 1), p = gh.p;
+        c.strokeStyle = 'rgba(194,65,12,.34)'; c.lineWidth = 14; c.beginPath();
+        for (let i = 0; i < 260; i++) {
+          const t = i < n ? S[i][0] : S[n - 1][0] + (i - n + 1) * step, ph = (((t - t0) % gh.T) + gh.T) % gh.T;
+          let j = 0; while (j < p.length && p[j][0] <= ph) j++;
+          const a = p[(j + p.length - 1) % p.length], b = p[j % p.length], da = (ph - a[0] + gh.T) % gh.T, dab = ((b[0] - a[0] + gh.T) % gh.T) || 1;
+          const yy = Y(Math.max(-A * 1.1, Math.min(A * 1.1, a[1] + (b[1] - a[1]) * Math.min(1, da / dab)))); i ? c.lineTo(Xs(i), yy) : c.moveTo(Xs(i), yy);
+        }
+        c.stroke();
+        c.font = '800 28px sans-serif'; c.fillStyle = 'rgba(194,65,12,.8)'; c.textAlign = 'left'; c.fillText(typeof gh.label === 'function' ? gh.label(soft) : gh.label, X0 + 16, Y0 - 14);
+      }
       [['#1f5fe0', 1, (L.inGain || 100)], ['#c2410c', 2, (L.outGain ? L.outGain() : 1)]].forEach(([colr, k, g]) => { c.strokeStyle = colr; c.lineWidth = k === 1 && (L.inGain || 100) === 1 ? 16 : 6; c.beginPath(); S.forEach((s, i) => { const yy = Y(Math.max(-A * 1.1, Math.min(A * 1.1, s[k] * g))); i ? c.lineTo(Xs(i), yy) : c.moveTo(Xs(i), yy); }); c.stroke(); });
+      /* 参照线：W.marks() 返回 [{v, label, color, from}]，v/from 是输出端的电压；有 from 时再画一段标出差值的粗线 */
+      (W.marks ? W.marks(soft) || [] : []).forEach((mk, i) => {
+        const go2 = L.outGain ? L.outGain() : 1, yy = Y(mk.v * go2), col = mk.color || '#0f766e';
+        c.strokeStyle = col; c.lineWidth = 4; c.setLineDash([16, 10]); c.beginPath(); c.moveTo(X0, yy); c.lineTo(X0 + PWc, yy); c.stroke(); c.setLineDash([]);
+        c.font = '800 28px sans-serif'; c.fillStyle = col; c.textAlign = 'right'; c.fillText(mk.label, X0 + PWc - (mk.from != null ? 70 : 6), yy - 10);
+        if (mk.from != null) { const y2 = Y(mk.from * go2), x = X0 + PWc - 36; c.lineWidth = 14; c.strokeStyle = '#dc2626'; c.beginPath(); c.moveTo(x, yy); c.lineTo(x, y2); c.stroke(); c.fillStyle = '#dc2626'; c.fillText(mk.gap, x - 16, (yy + y2) / 2 + 10); }
+        c.textAlign = 'left';
+      });
       const l3 = L.thirdLabel && L.thirdLabel();
       if (l3) { c.strokeStyle = '#0f9f6e'; c.lineWidth = 5; c.setLineDash([14, 8]); c.beginPath(); S.forEach((s, i) => { const yy = Y(Math.max(-A * 1.1, Math.min(A * 1.1, s[3] || 0))); i ? c.lineTo(Xs(i), yy) : c.moveTo(Xs(i), yy); }); c.stroke(); c.setLineDash([]); c.font = '800 30px sans-serif'; c.fillStyle = '#0f9f6e'; c.fillText(l3, X0 + 640, 84); }
-      c.font = '800 30px sans-serif'; c.fillStyle = '#1f5fe0'; c.fillText(soft ? $t`输入处水位${(L.inGain || 100) > 1 ? ' × ' + (L.inGain || 100) : ''}` : (L.inLabel ? L.inLabel() : 'u_i') + ((L.inGain || 100) > 1 ? ' × ' + (L.inGain || 100) : ''), X0 + 20, 84); c.fillStyle = '#c2410c'; c.fillText((soft ? $t('输出处水位') : (L.outLabel ? L.outLabel() : 'u_o')) + ((L.outGain ? L.outGain() : 1) > 1 ? ' × ' + L.outGain() : ''), X0 + 330, 84);
+      c.font = '800 30px sans-serif'; c.fillStyle = '#1f5fe0'; c.fillText(soft ? $t`输入处水位${(L.inGain || 100) > 1 ? ' × ' + (L.inGain || 100) : ''}` : (L.inLabel ? L.inLabel() : 'u_i') + ((L.inGain || 100) > 1 ? ' × ' + (L.inGain || 100) : ''), X0 + 20, 84); c.fillStyle = '#c2410c'; c.fillText((soft ? $t('输出处水位') : (L.outLabel ? L.outLabel() : 'u_o')) + ((L.outGain ? L.outGain() : 1) > 1 || gh ? ' × ' + (L.outGain ? L.outGain() : 1) : ''), X0 + 330, 84);
       tex.needsUpdate = true;
     }
 
@@ -406,12 +443,13 @@
         const l = lab('cp_' + pr.node, (soft ? pr.soft || pr.label : pr.label) + ' = ' + (Math.abs(net.v(pr.node)) < 0.005 ? 0 : net.v(pr.node)).toFixed(2) + ' V', 'dim'); l.pos.set(pr.pt[0] + (pr.dx || 0), yy + 0.35, pr.pt[1] + (pr.dz || 0)); l.hide = !d.g.visible; l.pri = 1;
       });
       // 电流：箭头（硬核）或水珠（软核），速度 ∝ √|I|，粗细 ∝ √(I/Imax)
-      let na = 0; const Imax = Math.max(1e-6, ...L.wires.map(w => Math.abs(w.cur(net))));
+      /* 粗细的基准 = 这一步里见过的最大电流（换步清零），不按当帧归一，这样大小电流分得出 */
+      let na = 0; const Imax = W._Iref = Math.max(1e-6, W._Iref || 0, ...L.wires.filter(w => !(W.V.hide[w.node] || (w.cond && !w.cond(W)))).map(w => Math.abs(w.cur(net))));
       L.wires.forEach(w => {
         const I = w.cur(net), hid = W.V.hide[w.node] || (w.cond && !w.cond(W)); if (hid || !W.V.arrows || Math.abs(I) < 1e-7) return;
         const pts = w.pts.map(q2 => v3(q2[0], y(w.node) + WY, q2[1])); let tot = 0; for (let i = 1; i < pts.length; i++) tot += pts[i].distanceTo(pts[i - 1]);
-        w.ph = (w.ph + dt * Math.min(4, 2.2 * Math.sqrt(Math.abs(I) / 1e-3))) % 1000;
-        const s0 = Math.sign(I), sz = 0.07 + 0.09 * Math.sqrt(Math.abs(I) / Imax), spc = 0.8;
+        w.ph = (w.ph + dt * Math.min(9, 2.2 * Math.sqrt(Math.abs(I) / 1e-3))) % 1000;
+        const s0 = Math.sign(I), sz = 0.04 + 0.13 * Math.sqrt(Math.abs(I) / Imax), spc = 0.8;
         for (let s = w.ph % spc; s < tot && na < NA; s += spc) {
           const uu = s0 > 0 ? s : tot - s; let r = uu, i = 1; while (i < pts.length - 1 && r > pts[i].distanceTo(pts[i - 1])) { r -= pts[i].distanceTo(pts[i - 1]); i++; }
           const a = pts[i - 1], b = pts[i], f = Math.min(1, r / Math.max(1e-6, a.distanceTo(b))); p.copy(a).lerp(b, f); p2.copy(b).sub(a).normalize().multiplyScalar(s0);

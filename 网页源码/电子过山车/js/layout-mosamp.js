@@ -7,7 +7,7 @@
   const P = { VDD: 12, RG1: 200e3, RG2: 100e3, RD: 10e3, RS: 2e3, RL: 10e3, K: 0.5e-3, Vth: 2, A: 0.1, f: 1000, Rsig: 50, ggnd: false, div: false, rs: false, cs: false, sig: false, c1: false, c2: false, loadOn: false, cd: false, fault: null, isNew: null };
   const OPEN = 1e12, FLOAT = 1e18;   // FLOAT：栅极上不存在的电阻，漏电要比引擎的 1e-12 小得多，浮空的栅极才停在 0 V
   CircuitLayouts.mosamp = {
-    P, vmax: 12, inGain: 5, scopeAmp: 2,
+    P, vmax: 12, inGain: 5, get scopeAmp() { return P.cd ? 0.75 : 2; }, outGain: () => P.eq ? 5 : 1,   // eq：输出和输入按同一倍率画
     build(net) {
       net.add({ type: 'V', id: 'VDD', a: 'vdd', b: 'gnd', v: () => P.VDD, Rs: 0.05 });
       net.add({ type: 'R', id: 'RG1', a: 'vdd', b: 'g', R: FLOAT });

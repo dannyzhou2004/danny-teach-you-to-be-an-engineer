@@ -115,6 +115,10 @@
       const wflow = W.flow({ per: 3, color: 0xffd166, soft: 0xff8a00, size: 0.06, lines: false, speed: 1.6, parent: wire }); wflow.set([[[0, 0, -L / 2 - 0.4], [0, 0, L / 2 + 0.4]]]);
       const traced = W.flow({ per: 1.0, size: 0.045, color: 0x7cc4ff, soft: 0x2f8fe8, speed: 0.9 });
       const fA = W.arrow(0xff5a5a), fB = W.arrow(0xff5a5a);
+      /* U = E + R·I 叠成一根柱子：蓝的反电动势长上来，红的（电流）就被挤短 */
+      const CX = 4.5, CH = 4.2, pile = new T.Group(); W.add(pile); const slab = (c, w, d) => { const m = new T.Mesh(new T.BoxGeometry(w, 1, d), W.mat(c)); pile.add(m); return m; };
+      const pE = slab(0x3d7be0, 0.6, 0.6), pI = slab(0xff4438, 0.6, 0.6), pU = new T.Mesh(new T.BoxGeometry(1.1, 0.07, 1.1), W.mat(0xffcc00)); pile.add(pU);
+      const stack = (m, a, b) => { const lo = Math.min(a, b), h = Math.max(0.002, Math.abs(b - a)); m.scale.y = h; m.position.set(CX, -CH / 2 + lo + h / 2, 0); };
       let st = { s: 0, th: 0.35, w: 0, n: 1, comm: false, emf: false, I: 0 };
       let lastI = null;
       function traceWire(I) {
@@ -136,7 +140,8 @@
         if (i === 2) { st.th = 0.25; st.w = 0; }
         if (i === 3 || i === 4) { st.w = Math.max(st.w, 0.3); }
         if (i === 5) { st.w = 0; }
-        lastI = null;
+        lastI = null; pile.visible = st.emf;
+        if (st.emf) { W.label('cU', lbl($t('电压 U'), $t('电池有多足')), [CX, CH / 2 + 0.4, 0], 'volt'); W.label('cE', lbl($t('反电动势 E'), $t('往回顶的力')), [CX + 1.1, 0, 0], 'blue'); W.label('cI', lbl($t('R·I：剩给电流的'), $t('能踩进去的力')), [CX + 1.1, 1, 0], 'red'); }
         W.label('N', lbl($t('N 极'), $t('N 极（水流出口）')), [-2.6, 0, ZF + 0.1], 'red');
         W.label('S', lbl($t('S 极'), $t('S 极（水流入口）')), [2.6, 0, ZF + 0.1], 'blue');
         if (i === 0) { W.label('B', lbl($t('磁感线 B'), $t('磁力"水流"')), [0, 1.2, ZF + 0.1], 'fl'); W.label('yk', lbl($t('铁轭（磁路）'), $t('铁壳：水流回去的管道')), [0, 3.35, ZF + 0.1], 'dim'); }
@@ -170,6 +175,8 @@
           st.w = st.wr / 40 + 1e-9; st.th += st.w * dt;
           for (let k2 = 0; k2 < st.n; k2++) cur.push(Math.sign(Math.cos(st.th + k2 * PI / 4)) * 3 * Math.tanh(I / 45));   /* 起动电流很大，粒子速度要压一压，否则每帧跳过一个间距，看着像倒流 */
           field.amp(phi);
+          const yE = E / 220 * CH, yU = U_ / 220 * CH; stack(pE, 0, yE); stack(pI, yE, yU); pU.position.set(CX, -CH / 2 + yU, 0); pI.material.color.setHex(I < 0 ? 0x3fd47c : 0xff4438);
+          if (W.labels.cE) { W.labels.cU.pos.y = -CH / 2 + Math.max(yU, yE) + 0.45; W.labels.cE.pos.y = -CH / 2 + yE / 2; W.labels.cI.pos.y = -CH / 2 + Math.min(CH - 0.35, (yE + yU) / 2); W.labels.cE.on = yE > 0.5; }
           W.hud(hudRows([[$t('电压 U'), U_.toFixed(0) + ' V', U_ / 220], [$t('反电动势 E'), E.toFixed(0) + ' V', E / 220], [$t('电流 I'), I.toFixed(1) + ' A', Math.abs(I) / 30], [$t('转速 n'), (st.wr * 60 / TAU).toFixed(0) + ' r/min', st.wr * 60 / TAU / 3000], [$t('转矩 M'), M.toFixed(1) + ' N·m', Math.abs(M) / 40]]));
         }
         arm.rotation.z = 0;
@@ -296,6 +303,9 @@
         f.set([[[1.72 * Math.cos(a), 1.72 * Math.sin(a), -L / 2], [1.72 * Math.cos(a), 1.72 * Math.sin(a), L / 2]]]); bflow.push(f);
       }
       const mk = new T.Mesh(new T.BoxGeometry(0.5, 0.18, 0.1), W.mat(0xffcc00)); mk.position.set(1.2, 0, L / 2 + 0.02); rot.add(mk);
+      /* 转差很小（额定时约 4%），只看两个转速看不出来：影子标记跟着磁场转，红色扇形是从这一步开始累计落后的角度，满一圈再从头来。绿色 = 领先 */
+      const ZW = L / 2 + 0.14, fmk = new T.Mesh(new T.BoxGeometry(0.5, 0.18, 0.1), new T.MeshBasicMaterial({ color: 0x7cc4ff })); W.add(fmk);
+      const late = W.wedge(0xff4438, 0.55, 1.45, 0.62), lead = W.wedge(0x3fd47c, 0.55, 1.45, 0.62); late.position.z = lead.position.z = ZW; let off0 = 0;
       const sK = 0.2, MK = 2.5, kl = s => Math.abs(s) < 1e-6 ? 0 : 2 * MK / (s / sK + sK / s);
       S.step = (i) => {
         mode = ['off', 'locked', 'free', 'load', 'sync', 'gen'][i];
@@ -303,6 +313,7 @@
         if (mode === 'locked' || mode === 'free') wr = 0;
         if (mode === 'load') wr = ws * 0.998;   /* 从空载转速开始加负载；从静止起动的话，额定负载大于起动转矩，永远转不起来 */
         if (mode === 'sync') wr = ws; if (mode === 'gen') wr = ws * 1.12;
+        off0 = ths - thr; if (mode === 'off') fmk.visible = late.visible = lead.visible = false; else W.label('late', lbl($t('落后磁场的角度'), $t('落后风多少')), [0, -0.98, ZW + 0.1], 'red');
         W.label('bar', lbl($t('导条'), $t('"帆"：铝条')), [1.95, 0.2, L / 2 + 0.3], 'dim'); W.labels.bar.obj = rot;
         W.label('ring', lbl($t('端环（短路环）'), $t('端环')), [0, -1.72, L / 2 + 0.35], 'dim'); W.labels.ring.obj = rot;
         if (mode !== 'off') W.label('fl', lbl($t('旋转磁场'), $t('旋转的"风"')), [0, 2.0, ZF + 0.2], 'fl');
@@ -319,6 +330,9 @@
         if (mode === 'sync') wr = ws; if (mode === 'gen') wr = ws * 1.12;
         s = (ws - wr) / ws;
         thr += wr * dt; rot.rotation.z = thr;
+        const gone = ths - thr - off0, ang = gone % TAU; fmk.visible = true; fmk.position.set(1.2 * Math.cos(thr + gone), 1.2 * Math.sin(thr + gone), ZW); fmk.rotation.z = thr + gone;
+        late.set(thr, thr + Math.max(0, ang)); lead.set(thr + Math.min(0, ang), thr);
+        if (W.labels.late) { W.labels.late.on = Math.abs(ang) > 0.06; const lt = mode === 'gen' ? 1 : 0; if (W.labels.late.lt !== lt) { W.labels.late.lt = lt; if (lt) W.label('late', lbl($t('领先磁场的角度'), $t('领先风多少')), null, 'ok'); W.labels.late.lt = lt; W.labels.late.on = Math.abs(ang) > 0.06; } }
         /* 导条电流落后感应电动势 φ = atan(s/s_K)：电流分布在空间上落后磁场 φ 角，i·cosφ 正好是 Kloss 公式 */
         const lag = Math.atan(s / sK), amp = Math.abs(s) < 1e-4 ? 0 : (s / sK) / Math.sqrt(1 + (s / sK) ** 2);
         bars.forEach((b, k) => {
@@ -328,7 +342,7 @@
         });
         const Mnow = kl(s);
         const stall = mode === 'load' && wr < ws * 0.02 && ML > kl(s);
-        W.hud(hudRows([[$t('磁场转速 n<sub>s</sub>'), '1500 r/min'], [$t('转子转速 n'), (1500 * wr / ws).toFixed(0) + ' r/min', wr / ws / 1.2], [$t('转差率 s'), (s * 100).toFixed(1) + ' %', Math.abs(s)], [$t('转矩 M / M<sub>N</sub>'), U.f(Mnow, 2), Math.abs(Mnow) / 2.6], [$t('状态'), stall ? $t('失速（Kippen）') : s < -0.001 ? $t('发电') : Math.abs(s) < 0.001 ? $t('同步：无转矩') : s > 0.999 ? $t('堵转起动') : $t('电动')]]));
+        W.hud(hudRows([[$t('磁场转速 n<sub>s</sub>'), '1500 r/min'], [$t('转子转速 n'), (1500 * wr / ws).toFixed(0) + ' r/min', wr / ws / 1.2], [$t('转差率 s'), (s * 100).toFixed(1) + ' %', Math.abs(s) / sK], [$t('转矩 M / M<sub>N</sub>'), U.f(Mnow, 2), Math.abs(Mnow) / 2.6], [$t('状态'), stall ? $t('失速（Kippen）') : s < -0.001 ? $t('发电') : Math.abs(s) < 0.001 ? $t('同步：无转矩') : s > 0.999 ? $t('堵转起动') : $t('电动')]]));
       };
       S.skin = m => st.skin(m);
       return S;
@@ -367,7 +381,7 @@
       const dq = new T.Group(); rot.add(dq);
       const lineM = new T.LineDashedMaterial({ color: 0xffffff, dashSize: 0.15, gapSize: 0.1, transparent: true, opacity: 0.7 });
       [[1, 0], [0, 1]].forEach(d => { const g = new T.BufferGeometry().setFromPoints([new T.Vector3(-2.6 * d[0], -2.6 * d[1], ZF + 0.15), new T.Vector3(2.6 * d[0], 2.6 * d[1], ZF + 0.15)]); const l = new T.Line(g, lineM); l.computeLineDistances(); dq.add(l); });
-      const kL = 0.55;
+      const kL = 0.55, dw = W.wedge(0xffc400, 0.5, 1.35, 0.55); dw.position.z = ZF + 0.27;
       S.step = (i) => {
         mode = ['mag', 'sync', 'load', 'dq', 'fw'][i];
         if (mode === 'sync' || mode === 'load') { wr = ws; ths = thr; }
@@ -388,6 +402,7 @@
           is = [Math.cos(ths), Math.sin(ths)];
           const delta = ((d % TAU) + TAU) % TAU, dd = delta > PI ? delta - TAU : delta;
           const slip = Math.abs(wr - ws) > 0.05;
+          if (mode === 'load') { dw.set(thr, thr + dd); dw.material.color.setHex(slip ? 0xff4438 : 0xffc400); }
           info = [[$t('定子磁场转速'), $t('同步')], [$t('转子'), slip ? $t('失步，在滑脱！') : $t('同步')], [$t('负载角 δ'), slip ? '—' : (dd * 180 / PI).toFixed(0) + '°', Math.abs(dd) / (PI / 2)], [$t('转矩 / 最大转矩'), U.f(M, 2), Math.abs(M)]];
           W.setArrow(aS, [0, 0, ZF + 0.3], [2.1 * Math.cos(ths), 2.1 * Math.sin(ths), 0]);
         } else {
@@ -400,6 +415,7 @@
           if (mode === 'fw') W.setArrow(aQ, [0, 0, ZF + 0.32], [2.1 * id * Math.cos(thr), 2.1 * id * Math.sin(thr), 0], 0.05); else aQ.visible = false;
         }
         if (mode !== 'fw') aQ.visible = false;
+        if (mode !== 'load') dw.visible = false;
         rot.rotation.z = thr;
         /* three-phase currents from stator vector */
         const im = Math.hypot(is[0], is[1]), ia = Math.atan2(is[1], is[0]);

@@ -483,5 +483,8 @@ I18N.add({
   '三个电压首尾相接成三角形，三边已知，用余弦定理求出线圈阻抗角': 'The three voltages form a triangle tip to tail; all sides are known, so the law of cosines gives the coil angle',
   '阻抗模乘 cos θ 是电阻分量，乘 sin θ 是电抗分量，r 和 X 就分开了': 'Impedance magnitude times cos θ is the resistive part, times sin θ the reactive part, which separates r and X',
   '端口开路时不向外送电流，R 和电感就是串联，按复数分压求电感上的电压': 'With the port open no current leaves it, so R and L are in series: find the inductor voltage by complex division',
-  '求等效阻抗要把电压源短路，这时从端口看进去，R 和电感是并联的': 'For the equivalent impedance, short the voltage source; seen from the port, R and the inductor are then in parallel'
+  '求等效阻抗要把电压源短路，这时从端口看进去，R 和电感是并联的': 'For the equivalent impedance, short the voltage source; seen from the port, R and the inductor are then in parallel',
+  '首尾相接：10 V': 'Head to tail: 10 V',
+  '虚线，直接相加：6 + 8 = 14 V': 'Dashed, plain sum: 6 + 8 = 14 V',
+  '多算了 4 V': '4 V too much'
 });

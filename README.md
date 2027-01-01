@@ -30,17 +30,19 @@
 
 ## 这是什么
 
-**Danny teach you to be an engineer** 是一个纯静态的电气工程入门交互教程库。四套主教程 + 一间旧实验室全部跑在浏览器里：**软核**用比喻讲直觉，**硬核**给推导和例题，3D 场景与图表由代码实时计算。所有脚本与字体都在仓库里，不请求外部 CDN，断网也能运行。
+**Danny teach you to be an engineer** 是一个纯静态的电气工程入门交互教程库。六套主教程 + 一间旧实验室全部跑在浏览器里：**软核**用比喻讲直觉，**硬核**给推导和例题，3D 场景与图表由代码实时计算。所有脚本与字体都在仓库里，不请求外部 CDN，断网也能运行。
 
 ## 在线体验
 
 | 站点 | 学什么 | 内容 | 入口 |
 |:--|:--|:--|:--:|
-| **全城来电（首页）** | 四门课的地图 + 小游戏 | 一座停电的城市：四个街区是四门课，一栋楼是一章，点街区就能看到全部章节。63 处坏了的电路等你动手修好，工坊里有 15 个常见电路可以随便改 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%9F%A5%E8%AF%86%E5%9C%B0%E5%9B%BE/index.html?lang=zh) |
+| **全城来电（首页）** | 六门课的地图 + 小游戏 | 一座停电的城市：一个街区是一门课，一栋楼是一章，点街区就能看到全部章节。66 处坏了的地方等你动手修好，工坊里有 15 个常见电路可以随便改 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%9F%A5%E8%AF%86%E5%9C%B0%E5%9B%BE/index.html?lang=zh) |
 | **游戏模电** | 模拟电子 | 19 章 3D 分步讲解：器件内部 → 放大 → 反馈 → 运放 → 电源 → MOS 共源 → 运放实际使用 → 调试与测量 → 信号调理链与 ADC。每章配交互图，顶栏「实验室」里是共射实验台 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/index.html) |
 | **电力电子与电气传动入门（LE-EA）** | 电力电子 + 电气传动 | 11 章（0–10）+ H 桥直流电机四象限驱动实验台 + 补充模块（PFC、变频器整机、驱动保护、编码器、V/f 与 FOC、铭牌工作制等） | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%8A%9B%E7%94%B5%E5%AD%90%E4%B8%8E%E7%94%B5%E6%B0%94%E4%BC%A0%E5%8A%A8%E5%85%A5%E9%97%A8/index.html) |
 | **电路入门** | 电路分析 | 14 章分步讲解：参考方向与欧姆定律 → KCL / KVL → 等效与定理 → 暂态 → 相量与交流功率 → 谐振 → 三相 → 互感与变压器 → 非正弦 → 拉普拉斯，外加电路实验台 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E8%B7%AF%E5%85%A5%E9%97%A8/index.html) |
 | **数电入门** | 数字电子技术 | 14 章分步讲解：数制与编码 → 逻辑门 → 化简 → CMOS / TTL → 组合逻辑 → 触发器 → 计数器 → 状态机 → 555 → 存储器 → HDL / FPGA → ADC / DAC → 时序设计 → 从门到 CPU，外加数字实验台 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%95%B0%E7%94%B5%E5%85%A5%E9%97%A8/index.html) |
+| **控制入门** | 自动控制 + 计算机控制 | 20 章分步讲解：反馈 → 建模 → 拉普拉斯变换 → 传递函数 → 时域响应与稳定性 → 根轨迹 → 频率响应与裕度 → PID → 串级 → 采样 → Z 变换 → 数字 PID → 大滞后 → 平衡车，外加控制实验台 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E6%8E%A7%E5%88%B6%E5%85%A5%E9%97%A8/index.html) |
+| **变换小课** | 复变函数 + 三种变换 | 8 章，给控制入门补“为什么”：会转的数 → 平面搬到平面 → 数圈（奈奎斯特）→ 留数 → 傅里叶 → 拉普拉斯 → Z 变换 → 三种变换一张图。不需要先学过复变函数 | [进入](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E5%8F%98%E6%8D%A2%E5%B0%8F%E8%AF%BE/index.html) |
 | **模电图解实验室（旧版）** | 模拟电子 · 交互图 | 参考童诗白《模拟电子技术基础》的图解复习站：共射放大电路实验台、示波器、负载线与 Q 点，以及 10 章交互图。新版已并入《游戏模电》的「实验室」 | [打开旧版](https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/%E7%BD%91%E9%A1%B5%E6%BA%90%E7%A0%81/%E7%94%B5%E5%AD%90%E8%BF%87%E5%B1%B1%E8%BD%A6/lab/index.html) |
 
 > 语言选择页：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/> ；中文入口：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/zh/> · 英文：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/en/> · 德文：<https://dannyzhou2004.github.io/danny-teach-you-to-be-an-engineer/de/> ；本地预览见[快速开始](#快速开始)。
@@ -106,6 +108,8 @@ docker compose up -d --build
 │   │   └── lab/                    # 内嵌的模电图解实验室
 │   ├── 电路入门/                    # 14 章 + 电路实验台
 │   ├── 数电入门/                    # 14 章 + 数字实验台
+│   ├── 控制入门/                    # 20 章 + 控制实验台
+│   ├── 变换小课/                    # 8 章：复变函数和三种变换
 │   ├── 电力电子与电气传动入门/       # LE-EA：11 章 + H 桥实验台 + 补充模块
 │   └── 模电图解实验室/               # 旧地址，自动跳到上面的 lab/
 ├── 模电讲义/                        # 20 篇讲义（Markdown）+ 目录 README

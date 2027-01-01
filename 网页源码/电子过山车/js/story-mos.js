@@ -24,6 +24,8 @@
     }
     function iAt(ugs, uds) { const a = sim.UBE, b = sim.UCE; sim.UBE = ugs; sim.UCE = uds; const R = sim.real(); sim.UBE = a; sim.UCE = b; return R; }
     const chanN = () => sim.e.filter(c => !c.dying && c.x > sim.xJE && c.x < sim.xJC).length;
+    /* 按真实比例的柱子用：这只管子在给定电压下的集电极（漏极）电流 */
+    const icAt = (u, v) => { const a = sim.UBE, b = sim.UCE; sim.UBE = u; if (v != null) sim.UCE = v; const I = sim.real().IC; sim.UBE = a; sim.UCE = b; return I; };
     const S = [];
     const LB = ['E', 'B', 'C', 'jE', 'jC', 'bAxE', 'bump', 'cliff', 'hero', 'gate', 'chan'];
     const LC = ['vbb', 'vcc', 'rail', 'amE', 'amB', 'amC', 'flowC'];
@@ -105,6 +107,7 @@
       note: '"一下子形成"是简化：真实电流在 U_th 附近是连续变大的。这只演示管 U_th 取 1 V，真实功率 MOS 管常见 1–4 V。',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UGS: 0.6, UDS: 1, warm: 2, speed: 2, hero: true }); this.st = [0.6, 0.9, 1.2, 1.5, 2.0]; this.k = -1; this.rows = []; },
+      side() { return { low: true, title: $t('真实 I_D 的柱子（从 0 画起）'), max: icAt(2, 1), items: this.rows.filter(x => x && x.I != null).map(x => ({ label: x.V.toFixed(1) + ' V', v: x.I, text: W.fmtI(x.I) })) }; },
       tick(t) {
         const k = Math.min(4, Math.floor(t / 8)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.n = chanN(); r.I = sim.real().IC;
@@ -150,6 +153,7 @@
       note: '平方律是长沟道 MOS 管的近似；现代芯片里的短沟道管更接近直线关系，U_th 附近又变回指数关系。',
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UGS: 1.5, UDS: 3, warm: 2, speed: 2, hero: true }); this.st = [1.5, 2.0, 2.5]; this.k = -1; this.rows = []; },
+      side() { return { low: true, title: $t('真实 I_D 的柱子（从 0 画起）'), max: icAt(2.5, 3), items: this.rows.filter(x => x && x.I != null).map(x => ({ label: x.V.toFixed(1) + ' V', v: x.I, text: W.fmtI(x.I) })) }; },
       tick(t) {
         const k = Math.min(2, Math.floor(t / 10)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.I = sim.real().IC; r.ov = sim.UBE - sim.Vth();

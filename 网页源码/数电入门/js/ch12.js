@@ -48,6 +48,9 @@
       for (let i = 0; i <= 120; i++) { const x = -6 + i * 0.1, p = ball(g0, 0.06, 0x8b97b5); p.position.set(x, sig(x), 0); }
       const smp = [...Array(13)].map((_, i) => { const x = -6 + i, b = box(g0, 0.08, 1, 0.08, 0x4f7cff, x, 0, 0), d = ball(g0, 0.2, 0xffd166); return { x, b, d }; });
       const stairs = smp.map(s => box(g0, 0.95, 0.08, 0.8, 0xd9822b, s.x, 0, 0));
+      /* 量化步：每个样本从原来的电压到台阶之间的红色误差段 */
+      const errs = smp.map(s => { const m = box(g0, 0.18, 1, 0.1, 0xff4a3a, s.x + 0.27, 0, 0.5); m.material = new T.MeshBasicMaterial({ color: 0xff4a3a }); return m; });
+      const worst = smp.reduce((w, s, i) => Math.abs(sig(s.x) - Math.round(sig(s.x))) > Math.abs(sig(smp[w].x) - Math.round(sig(smp[w].x))) ? i : w, 0);
       /* 2、3：砝码和天平 */
       const g2 = grp(), ws = [8, 4, 2, 1].map((w, i) => box(g2, 0.5 + w * 0.12, 0.4 + w * 0.14, 0.9, 0x3b4466, 0, 0, 0));
       const beam = box(g2, 9, 0.18, 0.4, 0x8b97b5, 0, 0, 0), post = box(g2, 0.3, 2.4, 0.3, 0x5a6478, 0, -1.3, 0), unk = box(g2, 1.8, 1.8, 1.2, 0x4f7cff, -3.6, 1, 0);
@@ -62,7 +65,7 @@
           t += dt;
           g0.visible = step <= 1; g2.visible = step === 2 || step === 3; g4.visible = step === 4;
           const n = Math.floor(t / 0.4) % 14;
-          smp.forEach((s, i) => { const v = sig(s.x), q = step === 1 ? Math.round(v) : v, on = i <= n; s.b.visible = s.d.visible = on; s.d.position.set(s.x, q, 0); s.b.scale.y = Math.abs(q) || 0.01; s.b.position.y = q / 2; stairs[i].visible = on && step === 1; stairs[i].position.y = q; });
+          smp.forEach((s, i) => { const v = sig(s.x), q = step === 1 ? Math.round(v) : v, on = i <= n; s.b.visible = s.d.visible = on; s.d.position.set(s.x, q, 0); s.b.scale.y = Math.abs(q) || 0.01; s.b.position.y = q / 2; stairs[i].visible = on && step === 1; stairs[i].position.y = q; const e = q - v; errs[i].visible = on && step === 1; errs[i].scale.y = Math.abs(e) || 0.001; errs[i].position.y = v + e / 2; });
           /* 称的目标值 11（4 位） */
           const code = step === 2 ? Math.floor(t / 0.8) % 16 : 0;
           let shown = [0, 0, 0, 0], cur = 0, sum = 0, trial = -1, keep = true;
@@ -73,7 +76,8 @@
             if (k === 4 || (trial >= 0 && !keep && frac > 0.6)) { if (trial >= 0) shown[trial] = 0; sum = cur; } else if (trial >= 0) sum = cur + (8 >> trial);
           }
           let x = 1.2;
-          const tilt = step === 3 ? (sum > 11 ? -0.12 : sum < 11 ? 0.08 : 0) : 0, cs = Math.cos(tilt), sn = Math.sin(tilt);
+          const tilt = step === 3 ? Math.max(-0.3, Math.min(0.3, (11 - sum) * 0.1)) : 0,   /* 倾角和差值成正比：每差 1 是 0.1 弧度，最多 0.3 */
+             cs = Math.cos(tilt), sn = Math.sin(tilt);
           const onBeam = (m, px, py) => { m.position.set(px * cs - py * sn, px * sn + py * cs, 0); m.rotation.z = tilt; };   /* 盘里的东西随横梁一起转 */
           ws.forEach((m, i) => { const w = 8 >> i, wd = 0.5 + w * 0.12, h = 0.4 + w * 0.14; if (shown[i]) { onBeam(m, x + wd / 2, 0.1 + h / 2); x += wd + 0.15; m.material.color.setHex(i === trial ? 0xffd166 : 0x4f7cff); } else { m.position.set(1.4 + i * 1.3, -2.4 + h / 2, 0); m.rotation.z = 0; m.material.color.setHex(0x3b4466); } });
           beam.rotation.z = tilt; unk.visible = step === 3; post.visible = beam.visible = step === 3; onBeam(unk, -3.6, 1);
@@ -84,6 +88,8 @@
           tag('smp', step === 0, '样本', [-6, 3.2, 0], 'cur'); tag('qz', step === 1, '台阶 = 1 LSB', [-5, 3.4, 0], 'volt');
           tag('un', step === 3, '待测 11', [-3.6, 2.6, 0], 'volt'); tag('su', step === 2 || step === 3, $t('砝码和 ') + sum, [3.4, 3, 0], 'cur');
           ws.forEach((m, i) => tag('w' + i, step === 2 || step === 3, String(8 >> i), [m.position.x, m.position.y, 0.6], i === trial ? 'cur' : 'dim'));
+          tag('err', step === 1 && n >= worst, '红色段 = 量化误差', [smp[worst].x + 0.3, -2.7, 0.5], 'red');
+          tag('df', step === 3, sum === 11 ? '刚好平' : sum < 11 ? $t`比 11 少 ${11 - sum}` : $t`比 11 多 ${sum - 11}`, [-0.6, 2.2, 0], 'red');
           tag('th', step === 4, '比较器梯子', [0.6, -4, 0], 'dim');
           W.hud(M3D.rows(step === 0 ? [['样本数', String(Math.min(n + 1, 13))]] : step === 1 ? [['步长', '1 LSB'], ['最大误差', '0.5 LSB']] : step === 2 ? [['数字码', SD.bin(code, 4)], ['输出', String(code)]] : step === 3 ? [['当前和', String(sum)], ['目标', '11'], ['结果位', shown.join('')]] : [['亮灯数', String(cnt)], ['编码', SD.bin(cnt, 3)]]));
         },

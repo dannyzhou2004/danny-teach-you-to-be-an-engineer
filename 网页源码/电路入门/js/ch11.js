@@ -95,9 +95,15 @@ Gloss.add([
         ],
         nodeLabels: [{ n: 'n', at: [4.6, 3.2], h: '负载中性点', s: '汇合点', fmt: v => +v.toFixed(1) + ' V' }]
       });
+      /* 电路后面的对比柱：第 3 步相/线电压，第 4 步三相功率和总功率，第 6 步各相有效值（横线 10 V） */
+      const BZ = -4.8, BY = 1.9, vb_ = W.bars({ at: [-1.6, BY, BZ], h: 2.8, max: 10 * RT3, gap: 1.8, w: 0.6, items: [{ id: 'ph', t: '相电压', col: 0x2e9e5b }, { id: 'ln', t: '线电压', col: 0x1c5fd4 }, { id: 'more', t: '多出来', col: 0xff4a3a }] });
+      const pb = W.bars({ at: [-2.2, BY, BZ], h: 3, max: 30, gap: 1.6, w: 0.55, items: [{ id: 'pa', t: 'A 相功率', col: 0xd9480f }, { id: 'pb', t: 'B 相功率', col: 0x2e9e5b }, { id: 'pc', t: 'C 相功率', col: 0x1c5fd4 }, { id: 'pt', t: '三相总功率', col: 0xffd166 }] });
+      const ub = W.bars({ at: [-1.6, BY, BZ], h: 2.8, max: 16, gap: 1.8, w: 0.6, ref: 10, items: [{ id: 'ua', t: 'A 相', col: 0xd9480f }, { id: 'ub', t: 'B 相', col: 0x2e9e5b }, { id: 'uc', t: 'C 相', col: 0x1c5fd4 }] });
       let step = 0, tt = 0;
       return {
-        step(i) { step = i; tt = 0; B.labels(); B.show(['N', 'A', 'B', 'C', 'ea', 'eb', 'ec'].concat(i === 0 ? [] : ['n', 'ra', 'rb', 'rc', 'sn', 'ia', 'ib', 'ic', 'in', 'n1', 'n2', 'm1', 'm2'])); },
+        step(i) { step = i; tt = 0; B.labels(); B.show(['N', 'A', 'B', 'C', 'ea', 'eb', 'ec'].concat(i === 0 ? [] : ['n', 'ra', 'rb', 'rc', 'sn', 'ia', 'ib', 'ic', 'in', 'n1', 'n2', 'm1', 'm2']));
+          vb_.show(i === 2); pb.show(i === 3); ub.show(i === 5);
+          if (i === 5) W.label('ref10', '横线 = 额定 10 V', [-3.4, BY + 10 / 16 * 2.8, BZ], 'volt'); },
         update(dt) {
           tt += dt;
           const th = tt * 2 * Math.PI / 6, ra = step >= 4 && P.r != null ? P.r : 10, neu = step !== 5;
@@ -106,6 +112,9 @@ Gloss.add([
           const ia = step ? at(q.i[0]) : 0, ib = step ? at(q.i[1]) : 0, ic = step ? at(q.i[2]) : 0;
           B.set({ N: 0, A: va, B: vb, C: vc, n: vn }, { ia: ia / 2, ib: ib / 2, ic: ic / 2, in: neu ? (ia + ib + ic) / 2 : 0, n1: ia / 2, m1: ia / 2, n2: (ia + ib) / 2, m2: (ia + ib) / 2 }, { sn: { on: neu } });
           const V_ = x => U.f(x, 1, 'V');
+          if (step === 2) { const v = [10, 10 * RT3, 10 * RT3 - 10]; vb_.set(v); ['ph', 'ln', 'more'].forEach((id, k) => W.label('bar_' + id, [$t`相电压 ${V_(v[0])}`, $t`线电压 ${V_(v[1])}`, $t`多出来 ${V_(v[2])}`][k], [-1.6 + k * 1.8, BY + (k === 1 ? -0.75 : -0.3), BZ], k === 2 ? 'red' : 'dim')); }
+          if (step === 3) { const p = [va * ia, vb * ib, vc * ic]; pb.set([p[0], p[1], p[2], p[0] + p[1] + p[2]]); W.label('bar_pt', $t`三相总功率 ${U.f(p[0] + p[1] + p[2], 1, 'W')}`, [-2.2 + 3 * 1.6, BY - 0.3, BZ], 'cur'); }
+          if (step === 5) { const u = q.u.map(mag); ub.set(u); ['ua', 'ub', 'uc'].forEach((id, k) => W.label('bar_' + id, 'ABC'[k] + ' ' + V_(u[k]), [-1.6 + k * 1.8, BY - 0.3, BZ], 'dim')); }
           W.hud(M3D.rows(step === 0 ? [['u_A 瞬时值', V_(va), Math.abs(va) / 15], ['u_B 瞬时值', V_(vb), Math.abs(vb) / 15], ['u_C 瞬时值', V_(vc), Math.abs(vc) / 15], ['三者之和', V_(Math.abs(va + vb + vc) < 0.01 ? 0 : va + vb + vc), 0]]
             : step === 2 ? [['相电压', V_(10), 10 / 20], ['线电压', V_(10 * RT3), 10 * RT3 / 20], ['u_{AB} 瞬时值', V_(va - vb), Math.abs(va - vb) / 25]]
               : step === 3 ? [['A 相功率', U.f(va * ia, 1, 'W'), va * ia / 30], ['B 相功率', U.f(vb * ib, 1, 'W'), vb * ib / 30], ['C 相功率', U.f(vc * ic, 1, 'W'), vc * ic / 30], ['三相总功率', U.f(va * ia + vb * ib + vc * ic, 1, 'W'), (va * ia + vb * ib + vc * ic) / 30]]

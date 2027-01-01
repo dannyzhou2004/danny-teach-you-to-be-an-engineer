@@ -440,5 +440,7 @@ I18N.add({
   '再求电感：降到 0.707 倍的两个频率之差就是带宽，它等于 R/(2πL)，反解出 L': 'Dann die Induktivität: Der Abstand der beiden 0.707-Frequenzen ist die Bandbreite R/(2πL), diese Gleichung löst du nach L auf',
   '最后求电容：电流最大处就是谐振频率，电感已经知道，由谐振条件解出 C': 'Zum Schluss die Kapazität: Das Strommaximum liegt bei der Resonanzfrequenz, L ist bekannt, die Resonanzbedingung liefert C',
   '先求角频率：端口呈纯电阻就是总导纳没有虚部，并联支路的导纳可以直接相加': 'Bestimme zuerst die Kreisfrequenz: Rein ohmsches Verhalten heißt, die Gesamtadmittanz hat keinen Imaginärteil; parallele Admittanzen addierst du',
-  '再求端口阻抗：虚部已经抵消，导纳只剩实部，取倒数即可，还能化简成 L/(rC)': 'Dann die Klemmenimpedanz: Der Imaginärteil ist weg, du nimmst den Kehrwert des Realteils; das lässt sich zu L/(rC) vereinfachen'
+  '再求端口阻抗：虚部已经抵消，导纳只剩实部，取倒数即可，还能化简成 L/(rC)': 'Dann die Klemmenimpedanz: Der Imaginärteil ist weg, du nimmst den Kehrwert des Realteils; das lässt sich zu L/(rC) vereinfachen',
+  '电流有效值随 f/f_0（虚线：R = 20 Ω）': 'Strom über f/f_0 (gestrichelt: 20 Ω)',
+  '峰值 ${0}': 'Maximum ${0}'
 });

@@ -485,5 +485,11 @@ I18N.add({
 });
 I18N.add({
   '对称三相负载用两表法测量，读数 P_1 = ${0} W，P_2 = ${1} W。求总有功功率、无功功率和功率因数。': 'Eine symmetrische Drehstromlast wird mit der Zwei-Wattmeter-Methode gemessen, die Anzeigen sind P_1 = ${0} W und P_2 = ${1} W. Bestimme die gesamte Wirkleistung, die Blindleistung und den Leistungsfaktor.',
-  '线电压 ${0} V、线电流 ${1} A、阻抗角 ${2}° 的对称负载。功率表接在 A、B 线，电压参考 C 线，正序供电。求两只表读数。': 'Eine symmetrische Last hat die Außenleiterspannung ${0} V, den Außenleiterstrom ${1} A und den Impedanzwinkel ${2}°. Die Wattmeter liegen in den Leitern A und B, Spannungsbezug ist Leiter C, die Phasenfolge ist rechtsdrehend. Bestimme beide Anzeigen.'
+  '线电压 ${0} V、线电流 ${1} A、阻抗角 ${2}° 的对称负载。功率表接在 A、B 线，电压参考 C 线，正序供电。求两只表读数。': 'Eine symmetrische Last hat die Außenleiterspannung ${0} V, den Außenleiterstrom ${1} A und den Impedanzwinkel ${2}°. Die Wattmeter liegen in den Leitern A und B, Spannungsbezug ist Leiter C, die Phasenfolge ist rechtsdrehend. Bestimme beide Anzeigen.',
+  '多出来': 'Zuwachs',
+  '横线 = 额定 10 V': 'Linie = Nennwert 10 V',
+  '相电压 ${0}': 'Strangspannung ${0}',
+  '线电压 ${0}': 'Leiterspannung ${0}',
+  '多出来 ${0}': 'Zuwachs ${0}',
+  '三相总功率 ${0}': 'Gesamt ${0}'
 });

@@ -412,5 +412,8 @@ I18N.add({
   '最后和共轭匹配比一比：那时电抗能完全抵消，得到的是这个信号源能给出的最大功率': 'Finally compare with conjugate matching: there the reactance cancels completely, giving the largest power this source can deliver'
 });
 I18N.add({
-  '车间两个负载并联：负载 1 为 ${0} kW、cos φ = ${1}；负载 2 为 ${2} kW、cos φ = ${3}。求总的无功功率、视在功率和功率因数。': 'Two loads in a workshop are connected in parallel: load 1 is ${0} kW at cos φ = ${1}, load 2 is ${2} kW at cos φ = ${3}. Find the total reactive power, apparent power and power factor.'
+  '车间两个负载并联：负载 1 为 ${0} kW、cos φ = ${1}；负载 2 为 ${2} kW、cos φ = ${3}。求总的无功功率、视在功率和功率因数。': 'Two loads in a workshop are connected in parallel: load 1 is ${0} kW at cos φ = ${1}, load 2 is ${2} kW at cos φ = ${3}. Find the total reactive power, apparent power and power factor.',
+  '首尾相接：线路电流 ${0}': 'Head to tail: line current ${0}',
+  '虚线，直接相加：1 + 2 = 3 A': 'Dashed, plain sum: 1 + 2 = 3 A',
+  '多算了 ${0}': '${0} too much'
 });

@@ -1,0 +1,96 @@
+(() => {
+  const {values,worked:{numeric:q,plot,line,f}}=ControlLesson;
+  const A='每拍倍率与单位圆',B='指数映射与混叠',C='采样周期和计算延迟',D='朱利判据与响应复核';
+  const unit=values(2*Math.PI,t=>[Math.cos(t),Math.sin(t)],128).map(p=>p[1]);
+  const tr=(points,color='blue',from=0)=>({points,color,from});
+  function circle(e,sets){
+    const R=Math.max(1.25,...sets.flatMap(([p])=>p.map(x=>1.2*Math.hypot(x.re,x.im))));
+    return plot(e,{xr:[-R,R],yr:[-R,R],xlabel:'实部',ylabel:'虚部',equal:true,
+      traces:[tr(unit,'mut',-1),...sets.flatMap(([row,from,color])=>row.map(p=>tr([[0,0],[p.re,p.im]],color,from)))],
+      marks:sets.flatMap(([row,from,color])=>row.map(p=>({x:p.re,y:p.im,color,from})))});
+  }
+  function crit(K,late){
+    let lo=.01,hi=1.5;
+    for(let i=0;i<55;i++){const m=(lo+hi)/2;if(Ctl.sampledMotor(K,m,late).radius<1)lo=m;else hi=m;}
+    return (lo+hi)/2;
+  }
+  Drill.add('ch17',[
+    q('mult',1,[A],'同一初值时比较隔拍大小',{a:[.8,-.8,1.1],n:[5,4,6],y:[1,2,.75]},
+      v=>({x:v.y*v.a**v.n,abs:Math.abs(v.a)}),v=>$t`第零拍为 ${v.y}，每拍乘 ${v.a}。求第 ${v.n} 拍的值及倍率的模。`,
+      [['样本值','x'],['倍率的模','abs']],
+      [['先把次数与拍号对齐',v=>$t`连续乘 ${v.n} 次，得到 ${f(v.x,4)}。`],['看模判断每拍变大或变小',v=>$t`倍率模为 ${v.abs}，与 1 比较可读包络。`]],
+      '除以上一拍应该恰等于原倍率。','方向和大小分别读。','把负值误作持续变大。',
+      (e,v)=>plot(e,{xr:[-.4,v.n+.5],xlabel:'拍号',traces:Array.from({length:v.n+1},(_,k)=>tr([[k,0],[k,v.y*v.a**k]],'blue',k===v.n?1:0)),
+        marks:[{x:v.n,y:v.x,color:'gold',from:1}]})),
+    q('pair',1,[A],'从复数点量每拍倍率',{re:[.6,.8,-.4],im:[.3,.7,.5]},
+      v=>({r:Math.hypot(v.re,v.im),ang:Math.atan2(v.im,v.re)*180/Math.PI}),
+      v=>$t`复数离散极点 (${v.re}, ${v.im})。求每拍的包络倍率及从正实轴量的角。`,
+      [['模','r'],['角','ang','°']],
+      [['用垂直两边求长度',v=>$t`原点到该点为 ${f(v.r,4)}。`],['量一拍转过的方向',v=>$t`用含象限的反正切得到 ${f(v.ang,2)}°。`]],
+      '把模和角还原到两个坐标，应该与题给一致。','从 + 实轴量角，用两坐标认象限。','只用虚部当角度。',
+      (e,v)=>circle(e,[[[{re:v.re,im:0}],0,'gold'],[[{re:v.re,im:v.im}],1,'blue']])),
+    q('alias',1,[A,B],'两个频率同拍看起来一样',{T:[.2,.25,.5],hz:[2,1.1,.4]},
+      v=>({f:v.hz+1/v.T,step:2*Math.PI*v.hz*v.T}),
+      v=>$t`采样周期 ${v.T} s，输入频率 ${v.hz} Hz。增加一个采样频率后求新频率，以及原频率每拍转的弧度。`,
+      [['增频后的频率','f','Hz'],['一拍转角','step','rad']],
+      [['先把 Hz 变成每拍的转数',v=>$t`每拍转角是 ${f(v.step,4)} rad。`],['再在每拍加完整一圈',v=>$t`另一个频率为 ${f(v.f,3)} Hz。两者各拍的方向完全相同。`]],
+      '两频率相减再乘 T，应该正好多 1 圈。','赫兹表示每秒转数。','直接把 2π 当成赫兹。'),
+    q('mapped',2,[A,B],'把连续极点放到圆里',{s:[-1,-2,.4],w:[Math.sqrt(7),3,4],T:[.2,.15,.25]},
+      v=>{const z=Ctl.mappedPole(v.s,v.w,v.T);return {r:z.r,re:z.re,im:z.im};},
+      v=>$t`s 平面上 σ=${v.s}、ω=${f(v.w,5)} rad/s。周期 ${v.T} s。求对应 z 点模及实部、虚部。`,
+      [['模','r'],['实部','re'],['虚部','im']],
+      [['用实部决定半径',v=>$t`exp(σT) 得 ${f(v.r,5)}。`],['在圆上转 ωT',v=>$t`乘余弦和正弦分别得 ${f(v.re,5)}、${f(v.im,5)}。`]],
+      '重新量点到原点的距离，须等于算出的模。','将衰减与角频率各乘同一个 T。','拿连续极点坐标直接填 z。',
+      (e,v)=>circle(e,[[[{re:Math.cos(v.w*v.T),im:Math.sin(v.w*v.T)}],0,'gold'],[[{re:v.re,im:v.im}],1,'blue']])),
+    q('motor-root',2,[A,C],'由保持器关环求极点模',{K:[4,3,6],T:[.2,.3,.2]},
+      v=>{const m=Ctl.sampledMotor(v.K,v.T);return {r:m.radius,b:m.closed.den.at(-1),a:m.closed.den[1]};},
+      v=>$t`理想传感器主电机，K=${v.K}、T=${v.T} s，零阶保持且本拍输出。求闭环分母常数项与共轭极点最大模。`,
+      [['常数项','b'],['最大极点模','r']],
+      [['先在同一拍模型上闭环',v=>$t`分母加 K 倍分子，常数项得到 ${f(v.b,5)}。`],
+      ['共轭根乘积等于常数项',v=>$t`这一组的根为共轭对，开根给模 ${f(v.r,5)}。`]],
+      '求出两复根并相乘，负虚部相消、实部等于常数项。','先算保持器分子再关环。','直接写 exp(−T) 当成数字反馈极点模。',
+      (e,v)=>circle(e,[[Ctl.roots(Ctl.motorDiscrete(v.T).den),0,'gold'],[Ctl.sampledMotor(v.K,v.T).poles,1,'blue']])),
+    q('sampling-rate',2,[C],'把经验带宽换到时间单位',{bw:[5,8,2],ratio:[20,18,24],rise:[.23,.17,.45]},
+      v=>({fs:v.bw*v.ratio,T:1/(v.bw*v.ratio),n:v.rise*v.bw*v.ratio}),
+      v=>$t`闭环带宽 ${v.bw} Hz，上升时间 ${v.rise} s。用带宽的 ${v.ratio} 倍作采样率初值。求频率、周期、上升时间内的间隔数。`,
+      [['采样率','fs','Hz'],['周期','T','s'],['间隔数','n']],
+      [['同为赫兹，直接乘所选倍数',v=>$t`达到 ${v.fs} Hz，取倒数为 ${f(v.T,6)} s。`],
+      ['将上升时间除以该周期',v=>$t`约有 ${f(v.n,2)} 个间隔。最后还得重查真实回路。`]],
+      '周期乘采样率应为 1，间隔数乘周期应回到上升时间。','单位先统一。','拿弧度每秒直接与 Hz 相乘。',
+      (e,v)=>plot(e,{xr:[0,v.rise*1.08],yr:[-.1,1.05],traces:[tr(values(v.rise,t=>t/v.rise))],
+        marks:Array.from({length:Math.floor(v.n)+1},(_,k)=>({x:k*v.T,y:k/v.n,from:1}))})),
+    q('jury',3,[A,C,D],'三式检查采样比例档',{T:[.1,.2,.5],K:[21,4,5]},
+      v=>{const g=Ctl.sampledMotor(v.K,v.T),[p,m,c]=Ctl.jury2(...g.closed.den.slice(1));return {p,m,c,r:g.radius};},
+      v=>$t`主电机本拍输出，T=${v.T} s、K=${v.K}。求二阶朱利三项裕量，并填最大极点模复核。根模请至少保留四位小数，避免把圆外的根舍入到圆周上。`,
+      [['正端','p'],['负端','m'],['系数界','c'],['根模','r','',.00055]],
+      [['写出首项为 1 的闭环式',v=>$t`用零阶保持模型，相加后的 P(1)=${f(v.p,5)}。`],
+      ['再检查 −1 与常数项界',v=>$t`余两项为 ${f(v.m,5)} 和 ${f(v.c,5)}。`],
+      ['用极点模交叉检查',v=>v.r>1?$t`最大模 ${f(v.r,5)}，有根在单位圆外。第三项为负，闭环不稳定。`:$t`最大模 ${f(v.r,5)}，两根都在单位圆内。三项全正，闭环渐近稳定。`]],
+      '把检查值四舍五入前先判符号，离边界太近时保留位数。','先验二阶模型适用再代公式。','把某一项为正当成三个都满足。',
+      (e,v)=>{const a=Ctl.sampledMotor(v.K,v.T).poles;return circle(e,[[[{re:1,im:0}],0,'gold'],[[{re:-1,im:0}],1,'gold'],[a,2,'red']]);}),
+    q('compare-delay',3,[A,C,D],'同一参数，量额外排队代价',{K:[4,3,6],T:[.2,.28,.18]},
+      v=>({fast:Ctl.sampledMotor(v.K,v.T).radius,late:Ctl.sampledMotor(v.K,v.T,true).radius,limit:crit(v.K,true)}),
+      v=>$t`主电机比例 ${v.K}，采样 ${v.T} s。保持其他条件相同，分别求立即输出、晚整拍输出的最大根模，再找晚整拍档的临界 T。两个根模请至少保留四位小数。`,
+      [['立即输出','fast','',.00055],['晚整拍','late','',.00055],['晚整拍临界','limit','s']],
+      [['先从 z 的闭环式求二阶根',v=>$t`本拍输出最大模 ${f(v.fast,5)}。`],
+      ['在开环中加 z⁻¹ 再求三阶根',v=>$t`晚整拍后最大模 ${f(v.late,5)}。`],
+      ['对最大模等于一求边界',v=>$t`晚整拍档临界约 ${f(v.limit,5)} s。`]],
+      '用该临界值附近各取一个周期，核对根模一小一大。','只改输出时钟。','仍用二阶的朱利三式。',
+      (e,v)=>circle(e,[[Ctl.sampledMotor(v.K,v.T).poles,0,'blue'],[Ctl.sampledMotor(v.K,v.T,true).poles,1,'red'],[Ctl.sampledMotor(v.K,v.limit,true).poles,2,'gold']])),
+    q('two-models',2,[A,B,C],'相同 T，核对两套极点位置',{T:[.1,.2,.4]},
+      v=>({mode:Math.exp(-v.T),actual:Ctl.sampledMotor(4,v.T).radius}),
+      v=>$t`比例 K=4，周期 ${v.T} s。比较旧连续闭环根 −1±j√7 的直接映射模与真实数字反馈的闭环最大模。`,
+      [['只采旧模式','mode'],['真实采样闭环','actual']],
+      [['把同一连续指数模式取样',v=>$t`得到模 ${f(v.mode,5)}。`],['把零阶保持放进真实开环后闭环',v=>$t`再求根得到最大模 ${f(v.actual,5)}。`]],
+      '画出两对根，确认真实反馈的极点没有被直接映射的根替代。','先说明闭环和采样哪个在前。','比较时改使用另一个 K。',
+      (e,v)=>circle(e,[[[Ctl.mappedPole(-1,Math.sqrt(7),v.T),Ctl.mappedPole(-1,-Math.sqrt(7),v.T)],0,'blue'],
+        [Ctl.sampledMotor(4,v.T).poles,1,'red']])),
+    q('gain-limit',2,[C,D],'由常数项找临界增益',{T:[.1,.2,.5]},
+      v=>{const g=Ctl.motorDiscrete(v.T), K=(1-g.den[2])/g.num[1];return {K,check:Ctl.jury2(...Ctl.sampledMotor(K,v.T).closed.den.slice(1))[1]};},
+      v=>$t`主电机当前 T=${v.T} s，本拍输出。共轭根模到一是先出现的边界。求临界比例以及此时的 P(−1)。`,
+      [['临界比例','K'],['P(−1)','check']],
+      [['共轭根模到一时常数项为一',v=>$t`解 a+K b₂=1 得 ${f(v.K,4)}。`],['检查另一侧没有先到边界',v=>$t`代回 −1 得 ${f(v.check,4)}，仍为正。`]],
+      '临界档的根模应与一一致，两侧还可分别求根。','把常数项界和另一条朱利条件一起验。','只验出正的 K 就停止。',
+      (e,v)=>circle(e,[[Ctl.sampledMotor(.8*v.K,v.T).poles,0,'blue'],[Ctl.sampledMotor(v.K,v.T).poles,1,'gold']]))
+  ]);
+})();

@@ -26,7 +26,7 @@
     if (!parts.length) return; const r = { parts, wires, probes }; if (typeof v.T === 'number' && v.T > 0 && v.T < 1e3) r.T = v.T; return r;
   }
   /* [键, 清洗, 合并, 是不是不带 JSON 的老式文字] */
-  const ID = /^[A-Za-z0-9_-]{1,24}$/, C = '(dianlu|shudian|leea|moxiti)';
+  const ID = /^[A-Za-z0-9_-]{1,24}$/, C = '(dianlu|shudian|leea|moxiti|kongzhi|bianhuan)';
   const RULE = [
     [/^city\.v1$/, v => pick(v, /^[a-z](\d{1,2}|X)$/, a => Array.isArray(a) && a.length === 3 ? a.map(x => x ? 1 : 0) : undefined), uni((a, b) => a.map((x, i) => x | b[i]))],
     [/^city\.lab2?$/, board, mine],
@@ -80,7 +80,7 @@
       ${note ? `<p class="out" role="status"><b>${note}</b></p>` : ''}<p>${$t('进度会自动记在这个浏览器里，不上传。换电脑、换浏览器，或者要清理浏览器之前，存一份带走。')}</p><p>${$t('这台电脑：')}<b>${line(stat(me))}</b></p>
       <h3>${$t('存一份带走')}</h3><div class="r"><button type="button" class="go" data-s="file">${$t('下载存档文件')}</button><button type="button" class="go alt" data-s="code">${$t('复制存档码')}</button></div><div class="out" data-o="1" role="status"></div>
       <h3>${$t('读一份进来')}</h3><div class="r"><label class="go alt fl">${$t('选存档文件')}<input type="file" accept=".json,application/json"></label></div><textarea spellcheck="false" aria-label="${$t('粘贴存档码')}" placeholder="${$t('或者把存档码粘贴到这里')}"></textarea><div class="out" data-o="2" role="status"></div>
-      ${canUndo() ? `<div class="r"><button type="button" class="go alt" data-s="undo">${$t('撤销上次读取')}</button></div>` : ''}<p class="m">${$t('读取是合并，两边的进度都留着。城里的关卡和四门课的进度都在里面。')}</p></div>`;
+      ${canUndo() ? `<div class="r"><button type="button" class="go alt" data-s="undo">${$t('撤销上次读取')}</button></div>` : ''}<p class="m">${$t('读取是合并，两边的进度都留着。城里的关卡和各门课的进度都在里面。')}</p></div>`;
     document.body.append(m); const q = s => m.querySelector(s), o1 = q('[data-o="1"]'), o2 = q('[data-o="2"]'), ta = q('textarea'), bad = (o, t) => { o.className = 'out bad'; o.textContent = t; };
     const off = () => { m.remove(); box = null; removeEventListener('keydown', key, true); if (location.hash === '#save') location.hash = ''; if (from && from.isConnected) from.focus(); };
     const key = e => { if (e.key === 'Escape') { e.stopPropagation(); off(); } if (e.key !== 'Tab') return; const f = [...m.querySelectorAll('button,input,textarea')], i = f.indexOf(document.activeElement); if (i < 0 || i === (e.shiftKey ? 0 : f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } };

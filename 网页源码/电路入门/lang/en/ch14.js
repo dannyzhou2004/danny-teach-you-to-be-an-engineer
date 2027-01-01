@@ -515,8 +515,6 @@ I18N.add({
   '用 s 写出阻碍，照样分水位；地图上的几个点说明水位会怎么走。': 'Write the opposition with s and divide water levels as before; a few points on the map show how the level will move.'
 });
 I18N.add({
-  'σ 实部': 'σ real',
-  '左右：快慢': 'left–right: speed',
   'jω 虚部': 'jω imag.',
   '上下：晃动': 'up–down: swing',
   '越晃越大': 'grows'
@@ -555,5 +553,8 @@ I18N.add({
   '先求 Z_{11}：让右口开路，右臂没有电流，从左口看进去只剩左臂和中间臂串联': 'First Z_{11}: leave the right port open, so the right arm carries no current and the left port sees left and middle arm in series.',
   '再让左口开路求 Z_{22} 和 Z_{12}：左臂没电流，左口电压就是中间臂上的电压': 'Then open the left port for Z_{22} and Z_{12}: the left arm carries no current, so the left voltage is that across the middle arm.',
   '接着换算成传输参数：级联时用它最方便，可由刚得到的 Z 参数直接换算': 'Next convert to transmission parameters: they are the handiest for cascading and follow directly from the Z parameters just found.',
-  '最后做级联：两级首尾相接时传输矩阵相乘，总的 A 由第一行乘第一列得到': 'Finally cascade: for two stages end to end the transmission matrices multiply, and the total A is first row times first column.'
+  '最后做级联：两级首尾相接时传输矩阵相乘，总的 A 由第一行乘第一列得到': 'Finally cascade: for two stages end to end the transmission matrices multiply, and the total A is first row times first column.',
+  'σ 实部（横向放大 3 倍）': 'σ real part (stretched 3×)',
+  '左右：快慢（放大 3 倍）': 'Left–right: how fast (3×)',
+  '这个点更靠左，已画到板边': 'This point lies further left; drawn at the edge'
 });

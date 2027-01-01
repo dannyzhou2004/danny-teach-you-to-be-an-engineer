@@ -8,12 +8,12 @@ District.ready.then(function () {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------- 数据 ---------- */
-  const N = {}, ORDER = [];
+  const N = {}, ORDER = []; const PLAYS = [...(window.LEVELS || []), ...(window.CTL_LEVELS || [])];      /* 电路关和控制关 */
   for (const k in M.nodes) M.nodes[k].forEach(([n, nav, t, s, plain]) => { const id = k + n; N[id] = { id, k, n, nav, t, s, plain, pre: [], next: [] }; ORDER.push(id); });
   /* 街区大关：不属于哪一章，自己占一栋楼 */
-  (window.LEVELS || []).filter(l => l.boss && M.courses[l.id[0]]).forEach(l => { N[l.id] = { id: l.id, k: l.id[0], n: '★', nav: $t('大关'), t: l.t, s: '', plain: l.story, pre: [], next: [], boss: 1 }; ORDER.push(l.id); });
+  PLAYS.filter(l => l.boss && M.courses[l.id[0]]).forEach(l => { N[l.id] = { id: l.id, k: l.id[0], n: '★', nav: $t('大关'), t: l.t, s: '', plain: l.story, pre: [], next: [], boss: 1 }; ORDER.push(l.id); });
   /* 城中心：跨课的大关，要的课都装了才出现 */
-  const HUB = (window.LEVELS || []).filter(l => l.needs && l.needs.every(k => M.courses[k])), AREA = { ...M.courses }; if (HUB.length) AREA.x = { name: $t('城中心'), q: $t('几门课合在一起，才修得好。'), color: '#ffd36b' };
+  const HUB = PLAYS.filter(l => l.needs && l.needs.every(k => M.courses[k])), AREA = { ...M.courses }; if (HUB.length) AREA.x = { name: $t('城中心'), q: $t('几门课合在一起，才修得好。'), color: '#ffd36b' };
   HUB.forEach(l => { N[l.id] = { id: l.id, k: 'x', n: '★', nav: l.t, t: l.t, s: '', plain: l.story, pre: [], next: [], boss: 1, uses: l.uses.filter(id => N[id]) }; ORDER.push(l.id); });
   const chapNo = x => x.boss ? $t('大关') : $t`第 ${x.n} 章`, stopsOf = k => ORDER.filter(id => N[id].k === k);
   const LINKS = [...M.NEED.map(l => [...l, true]), ...M.HELP.map(l => [...l, false])].map(([a, b, why, need], i) => ({ i, a, b, why, need }));
@@ -33,7 +33,7 @@ District.ready.then(function () {
   }
 
   /* ---------- 城市和楼上的字 ---------- */
-  const names = $('names'), stop = {}, zone = {}, GAMES = (window.LEVELS || []).filter(l => N[l.id]), COLOR = {};
+  const names = $('names'), stop = {}, zone = {}, GAMES = PLAYS.filter(l => N[l.id]), COLOR = {};
   const css = document.createElement('style'); for (const k in AREA) { COLOR[k] = AREA[k].color; css.textContent += `.k-${k}{--k:${COLOR[k]}}`; } document.head.append(css);
   const starsOf = id => { try { return ((JSON.parse(localStorage.getItem('city.v1')) || {})[id] || []).filter(Boolean).length; } catch (e) { return 0; } };
   const won = () => { try { const w = JSON.parse(localStorage.getItem('city.v1')) || {}, o = {}; GAMES.forEach(l => { if ((w[l.id] || [])[0]) o[l.id] = true; }); return o; } catch (e) { return {}; } };
@@ -63,7 +63,7 @@ District.ready.then(function () {
       const p = zone[k].p, s = zone[k].offsetWidth / 2 || 50, t = zone[k].offsetHeight / 2 || 20, top = (phone() ? h * city.free[1] : 74) + t; let on = sole ? k === sole : close ? !showing.size && (k === mid || p.x > 0 && p.x < w && p.y > top && p.y < h - 20) : !showing.size;
       if (!close) p.x = Math.max(s + Math.max(6, edge), Math.min(w - s - 6, p.x)); if (on && close && k !== mid) p.y -= 24;
       if (on && close && k === mid) { p.y = Math.max(p.y - 24, top); p.x = Math.max(s + 8, Math.min(w * city.free[2] - s - 8, p.x)); }
-      const y0 = p.y, slot = k === 'x' && !close, hit = () => used.some(u => p.x - s < u[2] && p.x + s > u[0] && p.y - t < u[3] && p.y + t > u[1]); for (let n = 0; n < 9 && hit() && !slot; n++) p.y -= 24; if (slot) { const d = [0, 24, -24, 48, -48, 72].find(q => { p.y = y0 + q; return !hit(); }); if (d == null) on = false; }      /* 城中心夹在四个街区中间，牌子最后摆，只在自己跟前找空地 */ if (close && k === mid) p.y = Math.max(p.y, top);
+      const y0 = p.y, slot = k === 'x' && !close, hit = () => used.some(u => p.x - s < u[2] && p.x + s > u[0] && p.y - t < u[3] && p.y + t > u[1]); for (let n = 0; n < (close ? 9 : 3) && hit() && !slot; n++) p.y -= 24; if (slot) { const d = [0, 24, -24, 48, -48, 72].find(q => { p.y = y0 + q; return !hit(); }); if (d == null) on = false; }      /* 城中心夹在四个街区中间，牌子最后摆，只在自己跟前找空地 */ if (close && k === mid) p.y = Math.max(p.y, top);
       if (!close && !slot && (p.y < top || hit())) for (p.y = Math.max(y0, top); p.y < h - t - 20 && hit();) p.y += 12;      /* 上面没有空地就往下找 */
       if (p.y + t > floor) on = false;      /* 手机上被标题盖住的不显示，下面的四个入口有名字 */
       if (!close && on) used.push([p.x - s, p.y - t, p.x + s, p.y + t]);      /* 街区的牌子也互相让开 */

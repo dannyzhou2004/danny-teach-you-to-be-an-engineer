@@ -87,15 +87,22 @@ Gloss.add([
         flows: [{ id: 'i', pts: [[-4, 2, 'o'], [-4, 0, 'o'], [-4, 0, 's'], [-4, -2, 's'], [-3, -2, 's'], [-1.8, -2, 'm'], [-1.4, -2, 'm'], [0.2, -2, 'p'], [0.8, -2, 'p'], [2.2, -2, 'c'], [3.2, -2, 'c'], [3.2, -1.2, 'c'], [3.2, 1.2, 'o'], [3.2, 2, 'o'], [-4, 2, 'o']] }],
         nodeLabels: [{ n: 'c', at: [3.6, -2.7], h: 'u_C =', s: '水箱水位', fmt: v => +v.toFixed(1) + ' V' }, { n: 'o', at: [-2, 2.7], h: '0 V 参考', s: '地面', fmt: () => '' }]
       });
+      /* 第 3–5 步：u_C(t) 波形板；横线是 6 V 目标，虚线固定是临界阻尼 20 Ω */
+      const bd = W.board2({ at: [-3, 3.2, -3.8], w: 6, h: 2.6, xr: [0, 2.56], yr: [0, 12], lines: [{ col: 0x9db0c8, r: 0.025, dash: 4 }, { col: 0xff5a4a, r: 0.045 }] });
+      const curve = r => { const q = rlc(6, r, 1e-3, 1e-5); return Array.from({ length: 241 }, (_, j) => { const ms = j / 240 * 2.56; return [ms, q.u(ms / 1000)]; }); };
       let step = 0, tt = 0, sig = '';
       return {
-        step(i) { step = i; tt = 0; sig = ''; B.labels(); B.show(['s', 'm', 'p', 'c', 'o', 'U', 'K', 'L', 'R', 'C', 'i']); },
+        step(i) {
+          step = i; tt = 0; sig = ''; B.labels(); B.show(['s', 'm', 'p', 'c', 'o', 'U', 'K', 'L', 'R', 'C', 'i']); bd.show(i >= 2);
+          if (i >= 2) { W.label('bd', { h: 'u_C 随时间（0–2.56 ms）', s: '水位随时间' }, bd.at(1.28, 13.4)); W.label('bd6', '6 V 目标', bd.at(2.84, 6), 'volt'); W.label('bdref', '虚线：临界阻尼 20 Ω', bd.at(1.9, 2.2)); }
+        },
         update(dt) {
           tt += dt;
           const r = step === 0 ? 2 : step === 1 ? 0 : P.r != null ? P.r : step === 2 ? 4 : step === 3 ? 20 : 50;
           const key = [step, r].join(); if (key !== sig) { sig = key; tt = 0; W.label('p_R', { h: $t`R = ${r} Ω`, s: $t`细管 ${r} Ω` }); }
           const L = 1e-3, C = 1e-5, q = rlc(6, r, L, C), loop = step === 1 ? 1e9 : step === 0 ? 10 : 8, t = (tt % loop) * 3.2e-4;
           const u = q.u(t), i = q.i(t), dp = 0.22 * (u - 6);
+          if (step >= 2) { if (bd.key !== key) { bd.key = key; bd.draw(0, curve(20)); bd.draw(1, curve(r)); } bd.level(6); bd.dot(0, t <= 2.56e-3 ? t * 1000 : 2.56, t <= 2.56e-3 ? u : q.u(2.56e-3), 0xffffff); }
           B.set({ s: 6, m: 6, p: u + r * i, c: u, o: 0 }, { i: i / 0.6 }, { K: { on: true } });
           const A = x => U.f(x, 2, 'A'), wc = 0.5 * C * u * u * 1000, wl = 0.5 * L * i * i * 1000;
           W.hud(M3D.rows(step === 1 ? [['u_C', U.f(u, 2, 'V'), u / 12], ['i', A(i), Math.abs(i) / 0.6], ['W_C', U.f(wc, 3, 'mJ'), wc / 0.72], ['W_L', U.f(wl, 3, 'mJ'), wl / 0.72]]

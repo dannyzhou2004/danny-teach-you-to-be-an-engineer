@@ -6,7 +6,7 @@
     W.fmtI = I => { const a = Math.abs(I); return a >= 1e-3 ? (I * 1e3).toFixed(2) + ' mA' : a >= 1e-6 ? (I * 1e6).toFixed(1) + ' µA' : a >= 1e-9 ? (I * 1e9).toFixed(1) + ' nA' : '0'; };
     const fI = I => W.fmtI(I), fV = v => v.toFixed(2) + ' V';
     const cams = { board: { target: [-2.4, 1.0, 0.8], r: 25, th: 0, ph: 0.6 }, scope: { target: [-1.6, 4.6, -0.8], r: 30, th: 0, ph: 0.3 } };
-    const FIX = { RB1: 560e3, div: false, re: false, ce: false, bf: 100, A: 0.01, loadOn: true, isNew: null, fault: null }, RE1 = { RB1: 470e3, div: false, re: true, ce: false }, DIV = { RB1: 30e3, RB2: 10e3, div: true, re: true, ce: false };
+    const FIX = { RB1: 560e3, div: false, re: false, ce: false, bf: 100, A: 0.01, loadOn: true, isNew: null, fault: null, og: 0 }, RE1 = { RB1: 470e3, div: false, re: true, ce: false }, DIV = { RB1: 30e3, RB2: 10e3, div: true, re: true, ce: false };
     let key = '';
     function sync(force) { const k = [P.RB1, P.RB2, P.RE, P.RC, P.bf, P.div, P.re, P.ce, P.loadOn, net.Tc, P.fault].join(); if (k === key && !force) return; key = k; L.apply(net); W.ts = 0, net.op(0); W.qpt = { u: net.v('c') - net.v('e'), i: net.by.Q.ic, ib: net.by.Q.ib }; W.scopeDirty = true; }
     function setup(o) { Object.assign(P, FIX, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); net.Tc = 27; W.restart(); key = ''; sync(true); W.info = ''; W.timeScale = 1; }
@@ -95,8 +95,8 @@
       one: 'C_e：直流上 R_e 稳 Q 点，交流上被短路，增益回来。', oneS: '旁路膜：平时的水流照管，晃动直接泄走。',
       next: '自己动手：换管子、升温、拔掉 C_e。',
       hard: '有 C_e：A_u = −β·R_L′/r_be ≈ −95，R_i = R_b1 ∥ R_b2 ∥ r_be ≈ 1.3 kΩ。<br>怎么来的：C_e 让发射极交流接地，上一步式子里的 (1+β)R_e 就消失了，只剩 r_be；从基极看进去有三条到地的路（R_b1 经 V_CC、R_b2、r_be），所以输入电阻是三者并联。',
-      labels: LBL(), enter() { setup({ P: DIV, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2.5 && !this.done) { this.done = true; P.ce = true; P.isNew = 'CE'; sync(); W.scope = []; } const a = amp(); W.info = (this.done ? $t('已加 C_e · ') : $t('还没加 C_e · ')) + (a ? `A_u ≈ <b>−${(a.o / a.i).toFixed(1)}</b>` : $t('正在测量…')); }
+      labels: LBL(), enter() { setup({ P: Object.assign({ og: 1 }, DIV), view: { scope: 1 } }); this.done = false; },
+      tick(t) { if (t > 2.5 && !this.done) { this.done = true; W.holdGhost(soft => soft ? $t('淡线：并旁路膜之前的输出（同一倍率）') : $t('淡线：接 C_e 之前的 u_o（同一倍率）')); P.ce = true; P.isNew = 'CE'; sync(); W.scope = []; } const a = amp(); W.info = (this.done ? $t('已加 C_e · ') : $t('还没加 C_e · ')) + (a ? `A_u ≈ <b>−${(a.o / a.i).toFixed(1)}</b>` : $t('正在测量…')); }
     });
     S.push({
       sec: 'C 代价', title: '自己玩：Q 点稳定', cam: cams.scope, play: 'C',
@@ -141,7 +141,7 @@
       bodyS: '<b>细流定死</b>（换个松阀门、天一热，水位就到底）→ <b>出口细管 R_e</b>（流量一大出口水位升高，自动刹车：负反馈）→ <b>两根细管 R_b1、R_b2 钉住控制口水位</b>（流量只看出口细管，不看阀门松紧）→ <b>代价</b>（连晃动也刹住了，只放大约 1.2 倍）→ <b>旁路膜 C_e</b>（平时的水流照样刹车，晃动绕道泄走，放大回到约 95 倍）。',
       one: '每一个新零件，都回答了上一步留下的一个问题。', next: '下一章：三种基本组态。',
       labels: LBL(), enter() { setup({ P: FIX, view: { scope: 1 } }); this.s = 0; },
-      tick(t) { const plan = [[2, () => Object.assign(P, RE1, { isNew: 'RE' })], [5, () => Object.assign(P, DIV, { isNew: 'RB2' })], [8, () => { P.ce = true; P.isNew = 'CE'; }]]; while (this.s < plan.length && t > plan[this.s][0]) { plan[this.s][1](); this.s++; sync(); W.scope = []; } }
+      tick(t) { const plan = [[2, () => Object.assign(P, RE1, { isNew: 'RE' })], [5, () => Object.assign(P, DIV, { isNew: 'RB2' })], [8, () => { P.og = 1; W.holdGhost(soft => soft ? $t('淡线：并旁路膜之前的输出（同一倍率）') : $t('淡线：接 C_e 之前的 u_o（同一倍率）')); P.ce = true; P.isNew = 'CE'; }]]; while (this.s < plan.length && t > plan[this.s][0]) { plan[this.s][1](); this.s++; sync(); W.scope = []; } }
     });
     return S;
   };

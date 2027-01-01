@@ -483,5 +483,8 @@ I18N.add({
   '三个电压首尾相接成三角形，三边已知，用余弦定理求出线圈阻抗角': 'Die drei Spannungen bilden ein Dreieck mit bekannten Seiten: Der Kosinussatz liefert den Impedanzwinkel der Spule',
   '阻抗模乘 cos θ 是电阻分量，乘 sin θ 是电抗分量，r 和 X 就分开了': 'Impedanzbetrag mal cos θ ist der Wirkanteil, mal sin θ der Blindanteil: So sind r und X getrennt',
   '端口开路时不向外送电流，R 和电感就是串联，按复数分压求电感上的电压': 'Bei offenen Klemmen fließt nach außen kein Strom, R und L liegen in Reihe: komplexer Spannungsteiler für L',
-  '求等效阻抗要把电压源短路，这时从端口看进去，R 和电感是并联的': 'Für die Ersatzimpedanz schließt du die Quelle kurz; von den Klemmen aus liegen R und L dann parallel'
+  '求等效阻抗要把电压源短路，这时从端口看进去，R 和电感是并联的': 'Für die Ersatzimpedanz schließt du die Quelle kurz; von den Klemmen aus liegen R und L dann parallel',
+  '首尾相接：10 V': 'Spitze an Fuß: 10 V',
+  '虚线，直接相加：6 + 8 = 14 V': 'Einfach addiert: 14 V',
+  '多算了 4 V': '4 V zu viel'
 });

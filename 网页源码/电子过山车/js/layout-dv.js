@@ -77,7 +77,7 @@
       { node: 'out', pt: [5.8, -1.1], label: 'u_o', soft: '输出处水位', dz: 0.4 },
       { node: 'in', pt: [-6.8, 0], label: 'u_i', soft: '输入处水位', dz: 0.4 }
     ],
-    outGain: () => P.re && !P.ce ? 100 : 1,
+    outGain: () => P.og || (P.re && !P.ce ? 100 : 1),
     probe(net, W) { return [W.t, net.v('in'), net.v('out')]; }
   };
   CircuitLayouts.dv.full = { div: true, re: true, ce: true, loadOn: true };   // 电路图"完全体"：这一章最后长成的电路

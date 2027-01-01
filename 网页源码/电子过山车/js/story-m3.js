@@ -12,6 +12,8 @@
       cmp: { target: [-1.6, 0.8, -2.6], r: 32, th: 0, ph: 0.4 }
     };
     function mset(o, mv) { setup(Object.assign({ warm: 2 }, o)); W.V.circuit = !!(mv && mv.belt); W.V.board = 0; M.defaults(); Object.assign(V, { worker: false }, mv || {}); M.compare = 0; M.resetCounts(); }
+    /* 按真实比例的柱子用：这只管子在给定电压下的集电极（漏极）电流 */
+    const icAt = (u, v) => { const a = sim.UBE, b = sim.UCE; sim.UBE = u; if (v != null) sim.UCE = v; const I = sim.real().IC; sim.UBE = a; sim.UCE = b; return I; };
     const S = [], wrap = (i, x) => Object.assign({}, P[i], { phys: [i] }, x || {});
     const BL = ['bE', 'bB', 'bC', 'bBump', 'bCliff', 'bJ1', 'bJ2', 'bHero'];
     const chanN = () => sim.e.filter(c => !c.dying && c.x > sim.xJE && c.x < sim.xJC).length;
@@ -60,6 +62,7 @@
       note: '比喻不准的地方：“突然沉下去”是简化，真实电流在 U_th 附近是连续变大的。',
       labels: BL, cam: cams.slide,
       enter() { mset({ UGS: 0.6, UDS: 1, warm: 2, speed: 2, hero: true }, {}); this.st = [0.6, 0.9, 1.2, 1.5, 2.0]; this.k = -1; this.rows = []; },
+      side() { return { title: $t('真实 I_D 的柱子（从 0 画起）'), max: icAt(2, 1), items: this.rows.filter(x => x && x.I != null).map(x => ({ label: x.V.toFixed(1) + ' V', v: x.I, text: W.fmtI(x.I) })) }; },
       tick(t) {
         const k = Math.min(4, Math.floor(t / 8)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.n = chanN(); r.I = sim.real().IC;
@@ -100,6 +103,7 @@
       note: '比喻不准的地方：平方关系在画面里看不太出来，看表格里的数。',
       labels: BL.concat(['bBelt']), cam: cams.wide,
       enter() { mset({ UGS: 1.5, UDS: 3, warm: 2, speed: 2, hero: true }, { belt: true, gate: true }); this.st = [1.5, 2.0, 2.5]; this.k = -1; this.rows = []; },
+      side() { return { title: $t('真实 I_D 的柱子（从 0 画起）'), max: icAt(2.5, 3), items: this.rows.filter(x => x && x.I != null).map(x => ({ label: x.V.toFixed(1) + ' V', v: x.I, text: W.fmtI(x.I) })) }; },
       tick(t) {
         const k = Math.min(2, Math.floor(t / 10)); if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE }; }
         const r = this.rows[k]; r.I = sim.real().IC;
@@ -131,6 +135,7 @@
       note: '比喻不准的地方：晃得太大，流量就不再按同样比例跟着晃，波形会变形。',
       labels: BL.concat(['bLamp']), cam: cams.wide,
       enter() { mset({ UGS: 2, UDS: 4, warm: 2, hero: true }, { lamp: true, gate: true }); Object.assign(W.circ, { RC: 2e3 }); },
+      side() { const I = sim.real().IC, hi = icAt(2 + 0.05, 4), lo = icAt(2 - 0.05, 4); return { title: $t('灯泡亮度（= I_D，从 0 画起）'), max: hi * 1.08, items: [{ label: $t('现在') + ' ' + W.fmtI(I), v: I, text: '' }], lines: [{ v: hi, label: $t('最亮') + ' ' + W.fmtI(hi) }, { v: lo, label: $t('最暗') + ' ' + W.fmtI(lo), below: true }] }; },
       tick(t) { sim.UBE = 2 + 0.05 * Math.sin(2 * Math.PI * t / 4); W.info = `u_GS = <b>${(sim.UBE * 1000).toFixed(0)} mV</b> · i_D = <b>${fI(sim.real().IC)}</b> · i_G = <b>0</b>`; }
     });
     S.push({

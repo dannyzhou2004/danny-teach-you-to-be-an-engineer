@@ -31,7 +31,7 @@ Gloss.add([
         soft: '<p>长水管里的水：先被推起来，存了冲劲，又反过来推泵。一进一出抵消，可水管里一直有大水流。</p>',
         k: '纯储能元件：P = 0，Q ≠ 0。', ks: '借多少还多少，水流照样走。', hl: 'W',
         yt: '无功功率', y: { w: '电动机和变压器需要磁场，磁场能量要来回搬。', d: '描述不做功却占用线路的那部分。', u: '日常：空载的适配器也有电流。工厂：大量电动机让进线电流偏大。' } },
-      { t: '电机：两样都有', q: 'R 和 L 并联，线路电流是 1 + 2 = 3 A 吗？',
+      { t: '电机：两样都有', q: 'R 和 L 并联，线路电流是 1 + 2 = 3 A 吗？', cam: { th: 0.08, ph: 0.24 },
         hard: '<p>I_R = 1 A，I_L = 2 A，相差 90°，线路电流 √(1² + 2²) = 2.24 A。功率因数 cos φ = 1/2.24 = 0.45。真正做功的只需 1 A。</p>',
         soft: '<p>细管和长水管并排接。总水流比干活需要的大得多，多出来的全是来回搬运的水。</p>',
         k: '功率因数 = P/S。', ks: '线路上跑的很多水并不干活。', hl: '线路电流',
@@ -75,8 +75,21 @@ Gloss.add([
       /* 第 5 步的功率三角形：立在电路后上方；横 P、竖 Q（感性向上）、斜 S，1 长度单位 ≈ 8.3 W */
       const O = [-0.8, 3.6, -4.2], KS = 0.12, tri = [W.arrow(0x2e9e5b), W.arrow(0xd9480f), W.arrow(0x1c5fd4)];
       let tips = [], step = 0, tt = 0;
+      /* 第 3 步（并联）：电流相量首尾相接得 √5 A；旁边两根长度对照条，虚线是直接相加的 3 A，红色是多算的部分 */
+      const AK = 1.2, CX = O[0] + 2.4, Y0 = O[1] - 2 * AK, cmp = new W.T.Group(); W.scene.add(cmp);
+      const stick = (x, a, col, dash) => { const t = W.tube(col, 29, 0.07, dash); cmp.add(t.line); t.draw(Array.from({ length: 29 }, (_, j) => [x, Y0 + j / 28 * a * AK, O[2]])); };
+      stick(CX, Math.hypot(1, 2), 0x1c5fd4); stick(CX + 0.9, 3, 0x9db0c8, 2);
+      const over = W.gap(0xff4a3a, { w: 0.14, end: 0.5, parent: cmp }); over.set([CX + 0.45, Y0 + Math.hypot(1, 2) * AK, O[2]], [CX + 0.45, Y0 + 3 * AK, O[2]]);
       return {
-        step(i) { step = i; tt = 0; tri.forEach(a => a.visible = false); tips = i === 4 ? [W.label('P', { h: 'P', s: '干活' }, O), W.label('Q', { h: 'Q', s: '搬运' }, O, 'red'), W.label('S', { h: 'S', s: '总份量' }, O)] : []; B.labels(); B.show(['s', 'a', 'o', 'U', 'line'].concat(i === 0 ? ['R', 'ir'] : i === 1 ? ['L', 'il', 'top', 'bot'] : i === 2 ? ['R', 'L', 'ir', 'il', 'top', 'bot'] : ['R', 'L', 'C', 'ir', 'il', 'ic', 'top', 'bot'])); },
+        step(i) { step = i; tt = 0; tri.forEach(a => a.visible = false); cmp.visible = i === 2;
+          if (i === 2) {
+            W.setArrow(tri[0], O, [AK, 0, 0]); W.setArrow(tri[1], [O[0] + AK, O[1], O[2]], [0, -2 * AK, 0]); W.setArrow(tri[2], O, [AK, -2 * AK, 0]);
+            W.label('iR', 'I_R = 1 A', [O[0] + AK / 2, O[1] + 0.3, O[2]], 'volt'); W.label('iL', 'I_L = 2 A', [O[0] + AK + 0.7, O[1] - AK, O[2]], 'red');
+            W.label('cmpL', $t`首尾相接：线路电流 ${U.f(Math.hypot(1, 2), 2, 'A')}`, [O[0] - 0.2, Y0 - 0.35, O[2]], 'blue');
+            W.label('cmp3', '虚线，直接相加：1 + 2 = 3 A', [CX + 1.4, Y0 + 3 * AK + 0.35, O[2]]);
+            W.label('cmpD', $t`多算了 ${U.f(3 - Math.hypot(1, 2), 2, 'A')}`, [CX + 1.8, Y0 + 2.6 * AK, O[2]], 'red');
+          }
+          tips = i === 4 ? [W.label('P', { h: 'P', s: '干活' }, O), W.label('Q', { h: 'Q', s: '搬运' }, O, 'red'), W.label('S', { h: 'S', s: '总份量' }, O)] : []; B.labels(); B.show(['s', 'a', 'o', 'U', 'line'].concat(i === 0 ? ['R', 'ir'] : i === 1 ? ['L', 'il', 'top', 'bot'] : i === 2 ? ['R', 'L', 'ir', 'il', 'top', 'bot'] : ['R', 'L', 'C', 'ir', 'il', 'ic', 'top', 'bot'])); },
         update(dt) {
           tt += dt;
           const th = tt * 2 * Math.PI / 4, u = 10 * RT2 * Math.sin(th);

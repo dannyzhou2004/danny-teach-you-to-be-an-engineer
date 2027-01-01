@@ -836,5 +836,164 @@ window.MAP_TERMS = {
   "six-step commutation",
   "brushless DC motor|BLDC",
   "field-oriented control"
+ ],
+ "r1": [
+  "open-loop control",
+  "closed-loop control",
+  "feedback",
+  "controller",
+  "actuator",
+  "plant",
+  "gain",
+  "reference",
+  "disturbance"
+ ],
+ "r2": [
+  "step",
+  "moment of inertia",
+  "time constant",
+  "operating point"
+ ],
+ "r3": [
+  "envelope",
+  "complex number",
+  "pole"
+ ],
+ "r4": [
+  "initial value",
+  "partial fraction",
+  "final value theorem",
+  "Laplace transform"
+ ],
+ "r6": [
+  "damping ratio",
+  "overshoot",
+  "settling time"
+ ],
+ "r7": [
+  "asymptotic stability",
+  "Routh table"
+ ],
+ "r8": [
+  "PI controller",
+  "steady-state error",
+  "integral time",
+  "system type"
+ ],
+ "r10": [
+  "Fourier series",
+  "fundamental component",
+  "harmonic",
+  "Bode plot",
+  "decibel",
+  "frequency response"
+ ],
+ "r11": [
+  "Nyquist criterion",
+  "gain crossover frequency",
+  "pure delay",
+  "phase margin",
+  "gain margin"
+ ],
+ "r12": [
+  "PID controller",
+  "saturation",
+  "derivative on measurement",
+  "integral windup"
+ ],
+ "r5": [
+  "transfer function",
+  "zero"
+ ],
+ "r9": [
+  "root locus"
+ ],
+ "r13": [
+  "lead compensation",
+  "lag compensation",
+  "feedforward",
+  "cascade control"
+ ],
+ "r14": [
+  "phase plane",
+  "hysteresis",
+  "limit cycle",
+  "describing function"
+ ],
+ "r16": [
+  "difference equation",
+  "Z-transform",
+  "pulse transfer function"
+ ],
+ "r17": [
+  "unit circle",
+  "Jury stability test"
+ ],
+ "r18": [
+  "incremental form",
+  "timer interrupt",
+  "timing jitter"
+ ],
+ "r19": [
+  "deadbeat control",
+  "Smith predictor",
+  "Dahlin algorithm"
+ ],
+ "r20": [
+  "state space",
+  "controllability",
+  "observability",
+  "state observer"
+ ],
+ "r15": [
+  "sampling",
+  "aliasing",
+  "quantization",
+  "zero-order hold"
+ ],
+ "t1": [
+  "complex number",
+  "complex conjugate",
+  "Euler's formula",
+  "radian"
+ ],
+ "t2": [
+  "complex function",
+  "analytic",
+  "pole",
+  "zero"
+ ],
+ "t3": [
+  "argument principle",
+  "Nyquist criterion"
+ ],
+ "t4": [
+  "contour",
+  "Cauchy's integral theorem",
+  "residue",
+  "residue theorem"
+ ],
+ "t5": [
+  "spectrum",
+  "Fourier series",
+  "Fourier transform",
+  "bandwidth"
+ ],
+ "t6": [
+  "Laplace transform",
+  "region of convergence",
+  "partial fraction",
+  "one-sided transform"
+ ],
+ "t7": [
+  "sampling",
+  "Z-transform",
+  "unit circle",
+  "aliasing"
+ ],
+ "t8": [
+  "discrete Fourier transform",
+  "fast Fourier transform",
+  "spectral leakage"
  ]
 };

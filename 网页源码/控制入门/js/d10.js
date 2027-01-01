@@ -1,0 +1,108 @@
+(() => {
+  const { values, worked:{numeric:q,plot,line,f} }=ControlLesson;
+  const A='傅里叶拆分与投影',B='频率响应及相位',C='波特折线与分贝',D='傅里叶合成与稳态检验';
+  const T=2*Math.PI;
+  const signal=(t,a,w,phase=0)=>a*Math.sin(w*t+phase);
+  function gfig(el,g,w,kind='lag'){
+    let i=-1;
+    const xr=[w/12,w*12], exact=Ctl.sweep(g,{lo:xr[0],hi:xr[1]}), gain=g.num[0]/g.den.at(-1), corner=g.den.at(-1)/g.den[0];
+    const approx=exact.map(x=>({w:x.w,db:Ctl.db(gain)-20*Math.log10(Math.max(1,x.w/corner)),phase:-Math.min(90,Math.max(0,45+45*Math.log10(x.w/corner)))}));
+    const a=el.appendChild(document.createElement('div')),b=el.appendChild(document.createElement('div'));
+    const view=Ctl.bode(a,b,()=>({xr,curve:exact,approx:i>=0&&kind==='lag'?approx:[],selected:i>=1?Ctl.frequencyPoint(g,w):null,
+      marks:i>=2&&kind==='lag'?[{w:corner,color:'gold'}]:[]}));
+    return {step(n){i=n;view.redraw();}};
+  }
+  Drill.add('ch10',[
+    q('decibel',1,[C],'用分贝写倍率',{gain:[10,.1,2]},
+      v=>({db:Ctl.db(v.gain),log:Math.log10(v.gain)}),
+      v=>$t`幅值是原来的 ${v.gain} 倍。求以十为底的对数和分贝。`,[['对数','log'],['分贝','db','dB']],
+      [['先读是放大还是缩小',v=>$t`取对数为 ${f(v.log)}，过 1 倍时对数符号改变。`],
+        ['再用幅值的换算倍数',v=>$t`乘 20，得到 ${f(v.db)} dB。`]],
+      '用 10 的“分贝除以 20”次幂，应恢复原来的倍率。','幅值用 20log。','混用功率的倍数换算。',
+      (e,v)=>plot(e,{xr:[0,T],traces:[{points:values(T,t=>Math.sin(t))},
+        {points:values(T,t=>v.gain*Math.sin(t)),from:0,color:'red'},line(T,v.gain,'gold')]})),
+    q('peakdelay',1,[B],'用正弦的两个峰读落后',{F:[2,4,1],shift:[.125,.0625,.125]},
+      v=>({period:1/v.F,phase:360*v.shift*v.F}),
+      v=>$t`正弦频率 ${v.F} Hz，输出同向峰比输入晚 ${v.shift} s。求一圈用时和落后的角度。`,
+      [['周期','period','s'],['落后','phase','°']],
+      [['用频率找一圈的时间',v=>$t`频率取倒数，周期为 ${v.period} s。`],
+        ['再量晚到占周期的比例',v=>$t`峰距占周期 ${f(v.shift/v.period)}，乘一圈 360° 得 ${v.phase}°。`]],
+      '用落后角除以 360，再乘周期，应恢复给的峰距。','先算周期再读角度。','把秒直接当角度。',
+      (e,v)=>{const end=1.5*v.period;return plot(e,{xr:[0,end],traces:[{points:values(end,t=>signal(t,1,T*v.F))},
+        {points:values(end,t=>signal(t-v.shift,.8,T*v.F)),from:0,color:'red'}],
+        marks:[{x:v.period/4,y:1,from:1},{x:v.period/4+v.shift,y:.8,from:1,color:'red'}]});}),
+    q('harmonic',1,[A],'方波的奇次分量',{n:[1,3,5],A:[1,2,.5]},
+      v=>({amplitude:4*v.A/(Math.PI*v.n),even:0}),
+      v=>$t`正负平台分别为 ±${v.A} 的对称方波。求第 ${v.n} 次正弦系数和第 2 次系数。`,
+      [['奇次系数','amplitude'],['二次系数','even']],
+      [['按奇次次数缩放基波',v=>$t`四倍平台值除以 π×${v.n}，得到 ${f(v.amplitude,4)}。`],
+        ['用两半周反号消掉偶次',v=>$t`两半周对二次的贡献相抵，系数为 ${v.even}。`]],
+      '将奇次系数乘 π 和次数，应该回到正平台值的四倍；二次与方波乘积在全周期平均应接近零。','区分奇次与偶次。','把各次都取相等振幅。',
+      (e,v)=>plot(e,{xr:[0,T],traces:[{points:values(T,t=>Math.sin(t)>=0?v.A:-v.A),color:'mut'},
+        {points:values(T,t=>signal(t,v.amplitude,v.n)),from:0},line(T,0,'gold',1)]})),
+    q('corner',2,[B,C],'惯性环节的转折读数',{tau:[.5,.25,1],a:[1,2,4]},
+      v=>({w:1/v.tau,mag:v.a/Math.sqrt(2),drop:Ctl.db(1/Math.sqrt(2))}),
+      v=>$t`G(s)=${v.a}/(1+${v.tau}s)。在转折角频率处，求频率、实际倍率和相对低频平台降低的 dB（带符号）。`,
+      [['转折频率','w','rad/s'],['实际倍率','mag'],['相对平台变化','drop','dB']],
+      [['使惯性项的两分量等长',v=>$t`令 ${v.tau}ω=1，得到 ω=${v.w} rad/s。分母长度为 √2。`],
+        ['先除 √2，再与低频平台相比',v=>$t`倍率 ${f(v.mag)}，相对平台比值 1/√2，约 ${f(v.drop,2)} dB。`]],
+      '将倍率乘 √2，应恢复直流增益；用蓝线对照转折处的折线应差约 3 dB。','从分母复数长度读精确值。','在转折处只读折线。',
+      (e,v)=>gfig(e,Ctl.tf([v.a],[v.tau,1]),v.w)),
+    q('projection',2,[A],'用正交平均抽一项',{a:[.8,1.2,.6],b:[.4,.7,.2],n:[3,5,7]},
+      v=>({mean:v.b/2,coef:v.b}),
+      v=>$t`一个整周期内记录 u(t)=${v.a}sin(t)+${v.b}sin(${v.n}t)。将 u 乘 sin(${v.n}t)，求平均以及恢复的该次系数。`,
+      [['乘积平均','mean'],['系数','coef']],
+      [['先分出会被平均掉的那一项',v=>$t`基波乘第 ${v.n} 次正弦，整周期平均为零。`],
+        ['相同频率的正弦平方平均为一半',v=>$t`平均 ${f(v.mean)}，恢复系数需乘 2，得到 ${v.coef}。`]],
+      '数值上用等时间间隔量乘积平均，应该和结果相同；把试探换为未出现的整数次，应接近零。','用整周期保证正交。','平均后忘乘 2。',
+      (e,v)=>{const u=t=>v.a*Math.sin(t)+v.b*Math.sin(v.n*t);return plot(e,{xr:[0,T],traces:[
+        {points:values(T,u)}, {points:values(T,t=>u(t)*Math.sin(v.n*t)),from:0,color:'red'},line(T,v.mean,'gold')]});}),
+    q('gainphase',2,[B],'直接从复数分母读正弦输出',{tau:[.5,.2,1],a:[2,3,1],w:[1,5,2],inA:[1,2,.5]},
+      v=>{const x=v.tau*v.w,mag=v.a/Math.hypot(1,x);return {mag,y:v.inA*mag,lag:Math.atan(x)*180/Math.PI};},
+      v=>$t`G(s)=${v.a}/(1+${v.tau}s)。送入峰值 ${v.inA}、角频率 ${v.w} rad/s 的正弦。求稳态输出峰值与落后角。`,
+      [['输出峰值','y'],['落后角','lag','°']],
+      [['先代频率，转换分母的长度和方向',v=>$t`分母为 1+j${f(v.tau*v.w)}，倍率为 ${f(v.mag)}。`],
+        ['除法会扣掉分母相角',v=>$t`峰值为 ${f(v.y)}，相位落后 ${f(v.lag,2)}°，频率仍为 ${v.w} rad/s。`]],
+      '把输出峰值除以输入峰值，应该等于复数比的模；量峰距除以周期再乘 360，应该得到落后角。','分开读长度和方向。','看到输入变慢就改变输出频率。',
+      (e,v)=>{const end=T/v.w;return plot(e,{xr:[0,end],traces:[{points:values(end,t=>signal(t,v.inA,v.w))},
+        {points:values(end,t=>signal(t,v.y,v.w,-v.lag*Math.PI/180)),from:0,color:'red'},line(end,v.y,'gold')]});}),
+    q('resonance',2,[B,D],'从闭环欠阻尼估谐振峰',{K:[4,3,2]},
+      v=>{const z=1/Math.sqrt(2*v.K);return {z,w:Math.sqrt(2*v.K-2),mag:1/(2*z*Math.sqrt(1-z*z))};},
+      v=>$t`理想传感器、主电机单位负反馈，比例 K=${v.K}。求闭环谐振频率和峰值倍率。`,
+      [['谐振频率','w','rad/s'],['倍率','mag']],
+      [['从闭环分母认出阻尼比',v=>$t`标准二阶的阻尼比为 ${f(v.z)}，小于 0.707，有非零频率的峰。`],
+        ['用最小分母模长读这个峰',v=>$t`在 ${f(v.w)} rad/s 达峰，幅比 ${f(v.mag)}。`]],
+      '把频率代入实际闭环响应，在该点两侧略改频率，模长都应该变小。','先明确是闭环，再找峰。','在开环曲线上找这个倍率。',
+      (e,v)=>{const g=Ctl.feedback(Ctl.series(Ctl.gain(v.K),Ctl.motor())),end=8;return plot(e,{xr:[0,end],traces:[
+        {points:values(end,w=>Ctl.frequency(g,w).mag)},line(end,1,'mut',0),line(end,v.mag,'gold',1)],
+        marks:[{x:v.w,y:v.mag,from:1}]});}),
+    q('bode-design',3,[B,C,D],'给分式独立画波特折线',{a:[2,4,1],tau:[.5,.25,1],ratio:[1,2,.5]},
+      v=>{const w0=1/v.tau,w=v.ratio*w0;return {w0,w,db:Ctl.db(v.a),slope:-20,
+        mag:v.a/Math.hypot(1,v.ratio),delta:Math.atan(v.ratio)*180/Math.PI};},
+      v=>$t`G(s)=${v.a}/(1+${v.tau}s)。先画低频平台和转折后的斜率，标转折角频率，再求 ω=${v.w} rad/s 的实际倍率与落后角。`,
+      [['低频平台','db','dB'],['转折','w0','rad/s'],['高频斜率','slope','dB/dec'],['实际倍率','mag'],['落后角','delta','°']],
+      [['先画平台，因为低频分母近似 1',v=>$t`低频用 ${v.a} 取分贝，平台约 ${f(v.db,2)} dB。`],
+        ['找转折再画十倍频程的变化',v=>$t`转折位置为 ${v.w0} rad/s，之后每十倍频程变化 ${v.slope} dB。`],
+        ['实际点回到复数分母读取',v=>$t`在 ${v.w} rad/s 的实际倍率为 ${f(v.mag)}，输出比输入落后 ${f(v.delta,2)}°。`]],
+      '将实际倍率乘以该频率的分母模长，应恢复分子；与图中的蓝线读数一致。再验证折线越过一十倍频程降低 20 dB。','先画近似，再验单点。','在转折附近用折线代替精确值。',
+      (e,v)=>gfig(e,Ctl.tf([v.a],[v.tau,1]),v.w)),
+    q('merge',3,[A,B,D],'拆两种节奏，各算后再拼',{tau:[.5,.25,1],A:[1,2,.5],B:[.5,.8,1]},
+      v=>{const g=Ctl.tf([1],[v.tau,1]),a=Ctl.frequency(g,1),b=Ctl.frequency(g,3);return {u:v.A*a.mag,w:v.B*b.mag,da:-a.phase,db:-b.phase};},
+      v=>$t`给定由峰值 ${v.A} 的基波和峰值 ${v.B} 的三次正弦相加，基波 1 rad/s，零初相。送入时间常数 ${v.tau} s 的一阶环节，求两条稳态输出的峰值。`,
+      [['基波输出峰值','u'],['三次输出峰值','w']],
+      [['分开计算，因为两个频率所见不同',v=>$t`在 1 rad/s 的倍率为 ${f(v.u/v.A)}，在 3 rad/s 的倍率为 ${f(v.w/v.B)}。`],
+        ['把两个输出的幅相都保存下来',v=>$t`基波输出峰为 ${f(v.u)}，三次为 ${f(v.w)}；落后角分别约 ${f(v.da*180/Math.PI,1)}° 和 ${f(v.db*180/Math.PI,1)}°。`],
+        ['回到时间，相同时刻再相加',v=>$t`两个成分仍分别按 1 与 3 rad/s 摆动。图上加的是各时刻的有符号值，不能把两个峰高当作同一时刻读数。`]],
+      '用完整双正弦输入直接仿真，取暂态之后的同一周期；叠上两项合成线，应逐点接近。','分别处理幅度相位，再相加。','直接把两个峰高相加作为总峰。',
+      (e,v)=>{const a=t=>signal(t,v.u,1,-v.da),b=t=>signal(t,v.w,3,-v.db);
+        return plot(e,{xr:[0,T],traces:[{points:values(T,a),from:0},{points:values(T,b),color:'red',from:1},
+          {points:values(T,t=>a(t)+b(t)),color:'ink',from:2}]});}),
+    q('delay-phase',2,[B,C],'纯滞后吃掉相位',{L:[.1,.2,.3],w:[2,4,3]},
+      v=>({p:v.w*v.L*180/Math.PI,mag:1}),
+      v=>$t`纯滞后 ${v.L} s，角频率 ${v.w} rad/s。求倍率和正的落后角。`,
+      [['倍率','mag'],['落后角','p','°']],
+      [['先辨认只有时间挪动',v=>$t`同一波形往后平移，因此倍率为 ${v.mag}。`],
+        ['用角速度乘延迟再换度',v=>$t`乘积为 ${f(v.w*v.L)} rad，即约 ${f(v.p,2)}°。`]],
+      '在输出曲线上找到与输入相同的峰，两个峰的时间差应等于延迟。','先量时移，再用角频率。','以为高频倍率会因此下降。')
+  ]);
+})();

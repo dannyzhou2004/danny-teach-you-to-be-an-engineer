@@ -72,9 +72,19 @@ Gloss.add([
         flows: [{ id: 'i', pts: [[-3.6, 1.6, 'o'], [-3.6, 0, 'o'], [-3.6, 0, 's'], [-3.6, -1.8, 's'], [-1.4, -1.8, 's'], [1.2, -1.8, 'a'], [3, -1.8, 'a'], [3, -1.2, 'a'], [3, 1.2, 'o'], [3, 1.6, 'o'], [-3.6, 1.6, 'o']] }],
         nodeLabels: [{ n: 's', at: [-3.6, -2.5], h: '电源电压', s: '泵口水位', fmt: v => +v.toFixed(1) + ' V' }, { n: 'a', at: [3, -2.5], h: '电阻电压', s: '细管水位差', fmt: v => +v.toFixed(1) + ' V' }]
       });
-      let step = 0, tt = 0;
+      /* 电路后面的波形板：一个周期。前 4 步画电源和电阻电压，第 5 步换成电阻功率 p(t) 和平均线 */
+      const BX = [-3.3, 2.3, -3.2], wv = W.board2({ at: BX, w: 6, h: 2.6, xr: [0, TAU], yr: [-14, 14], lines: [{ col: 0x3fbf7f, r: 0.035 }, { col: 0xff5a4a, r: 0.04 }] });
+      const pv = W.board2({ at: BX, w: 6, h: 2.6, xr: [0, TAU], yr: [0, 12], lines: [{ col: 0xffd166, r: 0.04 }] });
+      const wave = (N, x, filt) => { let s = 0; for (let k = 1; k <= N; k += 2) { const U1 = 40 / (PI * k); s += filt ? U1 / Math.hypot(1, k) * Math.sin(k * x - Math.atan(k)) : U1 * Math.sin(k * x); } return s; };
+      const pts = f => Array.from({ length: 241 }, (_, j) => { const x = j / 240 * TAU; return [x, f(x)]; });
+      let step = 0, tt = 0, key = '';
       return {
-        step(i) { step = i; tt = 0; B.labels(); B.show(['s', 'a', 'o', 'U', 'R', 'i', i < 2 ? 'w' : 'L']); },
+        step(i) {
+          step = i; tt = 0; key = ''; B.labels(); B.show(['s', 'a', 'o', 'U', 'R', 'i', i < 2 ? 'w' : 'L']);
+          wv.show(i < 4); pv.show(i === 4);
+          if (i < 4) W.label('wv', i < 2 ? { h: '绿：电源电压（一个周期）', s: '绿：泵口水位（一个周期）' } : { h: '绿：电源电压　红：电阻电压', s: '绿：泵口水位　红：细管水位差' }, wv.at(PI, 17.5));
+          else W.label('wv', { h: '电阻功率 p(t)，横线是平均值', s: '细管的功率，横线是平均值' }, pv.at(PI, 13.6));
+        },
         update(dt) {
           tt += dt;
           const th = tt * TAU / 5, N = step === 0 ? (P.N != null ? P.N : 1) : step >= 2 ? 15 : 7;
@@ -85,6 +95,16 @@ Gloss.add([
             ur += step < 2 ? U1 * Math.sin(k * th) : U1 / z * Math.sin(k * th - ph);
           }
           B.set({ s: us, a: ur, o: 0 }, { i: ur / 9 }, {});
+          const x = th % TAU, k = step + ':' + N, filt = step >= 2;
+          if (step < 4) {
+            if (k !== key) { key = k; wv.draw(0, pts(q => wave(N, q, false))); wv.draw(1, step < 2 ? [] : pts(q => wave(N, q, true))); }
+            wv.dot(0, x, wave(N, x, false), 0x3fbf7f); wv.dot(1, step < 2 ? null : x, step < 2 ? 0 : wave(N, x, filt), 0xff5a4a);
+          } else {
+            let avg = 0; for (let q = 1; q <= N; q += 2) avg += Math.pow(40 / (PI * q) / Math.hypot(1, q), 2) / 2 / 10;
+            if (k !== key) { key = k; pv.draw(0, pts(q => Math.pow(wave(N, q, true), 2) / 10)); }
+            pv.level(avg); pv.dot(0, x, ur * ur / 10, 0xffffff);
+            W.label('avg', $t`平均 ${U.f(avg, 2, 'W')}`, pv.at(TAU + 0.55, avg), 'volt');
+          }
           const V_ = x => U.f(x, 2, 'V'), bar = x => Math.abs(x) / 14;
           const e = k => 40 / (PI * k) / RT2;
           W.hud(M3D.rows(step < 2 ? [1, 3, 5, 7].map(k => [k + $t(' 次幅值'), V_(k <= N ? 40 / (PI * k) : 0), k <= N ? 40 / (PI * k) / 14 : 0])

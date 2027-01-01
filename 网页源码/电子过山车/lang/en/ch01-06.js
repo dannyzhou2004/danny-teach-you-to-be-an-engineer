@@ -1609,5 +1609,18 @@ I18N.add({
   '共射（晃得最大，但怕细管推水、怕粗泄水管）→ 两个短板 → 共集（改从阀门出口取：不放大，但不费活塞的劲、带得动粗管）→ 共基（活塞从出口推进来：放大得多、方向相同，最适合极快的晃动）。': 'Common emitter (biggest swing, but fears narrow feed tubes and fat drain tubes) → two weaknesses → common collector (take the output from the valve outlet: no amplification, but no strain on the piston and it drives fat tubes) → common base (piston pushes in at the outlet: lots of amplification, same direction, best for extremely fast wiggles).',
   '回头看：三种组态是怎么来的？': 'Looking back: how did the three configurations come about?',
   '<b>共射</b>（电压增益大，但输入电阻小、输出电阻大）→ <b>短板</b>（没力气的源带不动、重负载被拉垮）→ <b>共集</b>（输出改从发射极取：A_u≈1，但输入电阻大、输出电阻小，专治这两个短板）→ <b>共基</b>（基极接地、发射极进：增益大且同相，输入电阻极小，高频最好）。': '<b>Common emitter</b> (large voltage gain, but small input resistance and large output resistance) → <b>weaknesses</b> (a weak source cannot drive it, a heavy load drags it down) → <b>common collector</b> (output taken from the emitter: A_u≈1, but large input resistance and small output resistance — cures both weaknesses) → <b>common base</b> (base grounded, emitter in: large gain and in phase, very small input resistance, best at high frequency).',
-  '同一只管子，换一个"公共端"，脾气就完全不同。': 'Same transistor, a different "common" terminal, and its character is completely different.'
+  '同一只管子，换一个"公共端"，脾气就完全不同。': 'Same transistor, a different "common" terminal, and its character is completely different.',
+  '淡线：接 C_e 之前的 u_o（同一倍率）': 'Faint line: u_o before adding C_e (same scale)',
+  '淡线：并旁路膜之前的输出（同一倍率）': 'Faint line: outlet level before the bypass membrane (same scale)',
+  '淡线：接粗泄水管之前的出口水位（同一倍率）': 'Faint line: outlet level before the thick drain pipe (same scale)',
+  '淡线：接 100 Ω 之前的 u_o（同一倍率）': 'Faint line: u_o before the 100 Ω load (same scale)',
+  '淡线：换接法之前（共射）的出口水位（同一倍率）': 'Faint line: outlet level of the previous wiring (common emitter), same scale',
+  '淡线：换之前共射的 u_o（同一倍率）': 'Faint line: u_o of the common-emitter stage before (same scale)',
+  /* 对比柱与参考线 */
+  '真实 I_C 的柱子（从 0 画起）': 'True I_C as bars (drawn from 0)',
+  '真实 I_D 的柱子（从 0 画起）': 'True I_D as bars (drawn from 0)',
+  '灯泡亮度（= I_C，从 0 画起）': 'Lamp brightness (= I_C, drawn from 0)',
+  '灯泡亮度（= I_D，从 0 画起）': 'Lamp brightness (= I_D, drawn from 0)',
+  '最亮': 'brightest',
+  '最暗': 'dimmest',
 });

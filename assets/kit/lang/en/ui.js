@@ -47,7 +47,7 @@ I18N.add({
   '3D 库没有加载成功（assets/vendor/three.min.js 未找到）。下面的 2D 交互图不受影响。': 'The 3D library did not load (assets/vendor/three.min.js was not found). The 2D interactive diagrams below are unaffected.',
   '续流二极管': 'Freewheeling diode', '旁路单向阀': 'Bypass check valve', '开关两端电压': 'Voltage across the switch', '阀门两端压差': 'Pressure difference across the valve', '开关': 'Switch', '阀门': 'Valve', '二极管': 'Diode', '单向阀': 'Check valve', '电感电流': 'Inductor current', '长水管流量': 'Long-pipe flow', '电流': 'Current', '流量': 'Flow',
   '上母线': 'Upper DC bus', '上总管': 'Upper main', '下母线': 'Lower DC bus', '下总管': 'Lower main', '母线': 'DC bus', '总管': 'Main', '电压': 'Voltage', '压力': 'Pressure', '输出': 'Output', '出水': 'Outflow',
-  '暂停 / 继续': 'Pause / resume', '复位视角': 'Reset view', '左键拖动：旋转 · Shift + 左键拖动：平移 · Ctrl + 滚轮：缩放': 'Drag: rotate · Shift + drag: pan · Ctrl + wheel: zoom', '正在载入 3D…': 'Loading 3D…', '3D 讲解': '3D explanation', '上一步': 'Previous step', '下一步': 'Next step', '接着拖下面的交互图，验证一下 ↓': 'Drag the interactive diagram below to check it for yourself ↓', '点这里看下一步': 'Click here to see the next step',
+  '暂停 / 继续': 'Pause / resume', '复位视角': 'Reset view', '光带越粗，电流越大': 'Thicker band = more current', '水流越粗，电流越大': 'Thicker stream = more current', '左键拖动：旋转 · Shift + 左键拖动：平移 · Ctrl + 滚轮：缩放': 'Drag: rotate · Shift + drag: pan · Ctrl + wheel: zoom', '正在载入 3D…': 'Loading 3D…', '3D 讲解': '3D explanation', '上一步': 'Previous step', '下一步': 'Next step', '接着拖下面的交互图，验证一下 ↓': 'Drag the interactive diagram below to check it for yourself ↓', '点这里看下一步': 'Click here to see the next step',
   '⏱ 现在是 ${0}× 倍速：动画比上面写的再慢 ${1} 倍。': '⏱ Now at ${0}× speed: the animation is another ${1} times slower than stated above.', '⏱ 现在是 ${0}× 倍速：动画比上面写的快 ${1} 倍。': '⏱ Now at ${0}× speed: the animation is ${1} times faster than stated above.',
   '常见误解：': 'Common misconception: ', '学它有什么用': 'What it is good for', '这一步要回答：': 'This step answers: ', '比喻不准的地方：': 'Where the analogy falls short: ', '这一步简化了什么：': 'What this step simplifies: ', '回顾这 ${0} 步（点标题可回到那一步）：': 'Review these ${0} steps (click a title to go back): ',
   '先猜一猜：': 'Guess first: ', '猜完再看动画和讲解。': 'Guess, then watch the animation and explanation.', '你猜的：': 'Your guess: ', '对了': 'Correct', '正确答案：': 'Correct answer: ',
@@ -57,5 +57,20 @@ I18N.add({
   '本章要用的公式：先自己回忆，忘了再点开': 'Formulas for this chapter: try to recall them first, open if you need to',
   '选一章开始': 'Pick a chapter',
   '每张卡片下面写着题数和你做对了几题；一章全部做对，卡片上会出现 ✓（只记在这台设备的浏览器里）。': 'Each card shows how many problems there are and how many you have solved. Once a whole chapter is solved, a ✓ appears (stored only in this browser).',
-  '${0} 题，已做对 ${1} 题': '${0} problems, ${1} solved'
+  '${0} 题，已做对 ${1} 题': '${0} problems, ${1} solved',
+
+  /* control engineering figures (ctl.js) */
+  '信号曲线': 'Signal curves',
+  '控制器': 'Controller',
+  '固定油门': 'Fixed throttle',
+  '对象': 'Plant',
+  '传感器': 'Sensor',
+  '给定、控制器、扰动、对象和测量反馈的方框图': 'Block diagram with reference, controller, disturbance, plant and measurement feedback',
+  's 平面的共轭极点': 'Complex conjugate poles in the s-plane',
+  '方框图': 'Block diagram',
+  '幅值 / dB': 'Magnitude / dB',
+  '相位 / °': 'Phase / °',
+  '实部': 'Real part',
+  '虚部': 'Imaginary part',
+  '奈奎斯特图，红点 −1，箭头表示沿曲线前进的方向': 'Nyquist plot, red dot at −1, arrows show the direction along the curve'
 });

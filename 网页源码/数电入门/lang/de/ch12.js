@@ -63,7 +63,7 @@ I18N.add({
   '样本': 'Abtastwert',
   '台阶 = 1 LSB': 'Stufe = 1 LSB',
   '待测 11': 'zu messen: 11',
-  '砝码和 ': 'Gewichtssumme',
+  '砝码和 ': 'Gewichtssumme ',
   '比较器梯子': 'Komparatorleiter',
   '样本数': 'Abtastwerte',
   '步长': 'Schrittweite',
@@ -422,5 +422,9 @@ I18N.add({
   '${0} × 2 = ${1} 字节/秒。': '${0} × 2 = ${1} Byte/s.',
   '时间指标定 f_s，幅值指标定 N。': 'Die Zeitanforderung bestimmt f_s, die Amplitudenanforderung N.',
   '位数向下取整。': 'Die Bitzahl abrunden.',
-  '这里归到最近的台阶（四舍五入），最大误差是半个 LSB。只舍不入的 ADC 最大误差接近 1 个 LSB；实际芯片常把台阶错开半个 LSB，来减小它。': 'Hier wird auf die nächste Stufe gerundet, der größte Fehler ist ein halbes LSB. Ein ADC, der nur abschneidet, hat bis zu fast 1 LSB Fehler; echte Bausteine verschieben die Stufen deshalb oft um ein halbes LSB.'
+  '这里归到最近的台阶（四舍五入），最大误差是半个 LSB。只舍不入的 ADC 最大误差接近 1 个 LSB；实际芯片常把台阶错开半个 LSB，来减小它。': 'Hier wird auf die nächste Stufe gerundet, der größte Fehler ist ein halbes LSB. Ein ADC, der nur abschneidet, hat bis zu fast 1 LSB Fehler; echte Bausteine verschieben die Stufen deshalb oft um ein halbes LSB.',
+  '红色段 = 量化误差': 'Roter Abschnitt = Quantisierungsfehler',
+  '刚好平': 'Genau im Gleichgewicht',
+  '比 11 少 ${0}': '${0} weniger als 11',
+  '比 11 多 ${0}': '${0} mehr als 11'
 });

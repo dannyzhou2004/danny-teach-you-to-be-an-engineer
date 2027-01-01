@@ -485,5 +485,12 @@ I18N.add({
   '最后求畸变率，看谐波占多大分量：按题目要求用谐波有效值除以基波有效值': 'Zuletzt der Klirrfaktor als Maß für die Oberschwingungen: Teile wie verlangt ihren Effektivwert durch den der Grundschwingung.',
   '先求直流分量：半波整流电压的平均值是 U_m/π，直流下电感短路，只除以电阻': 'Zuerst der Gleichanteil: Die Einweg-Spannung hat den Mittelwert U_m/π; die Spule ist für ihn ein Kurzschluss, also nur durch R teilen.',
   '再求基波：级数里基波电压幅值是 U_m/2，除以电阻和感抗合成的阻抗模': 'Dann die Grundschwingung: Laut Reihe ist die Spannungsamplitude U_m/2; teile sie durch den Impedanzbetrag aus R und Blindwiderstand.',
-  '顺便看看其余偶次项：题目没让算，但要明白为什么它们常常可以忽略': 'Noch ein Blick auf die übrigen geraden Glieder: nicht gefragt, aber du solltest verstehen, warum man sie oft weglassen kann.'
+  '顺便看看其余偶次项：题目没让算，但要明白为什么它们常常可以忽略': 'Noch ein Blick auf die übrigen geraden Glieder: nicht gefragt, aber du solltest verstehen, warum man sie oft weglassen kann.',
+  '绿：电源电压（一个周期）': 'Grün: Quellenspannung (eine Periode)',
+  '绿：泵口水位（一个周期）': 'Grün: Pumpenpegel (eine Periode)',
+  '绿：电源电压　红：电阻电压': 'Grün: Quelle · Rot: Widerstand',
+  '绿：泵口水位　红：细管水位差': 'Grün: Pumpe · Rot: dünnes Rohr',
+  '电阻功率 p(t)，横线是平均值': 'Leistung p(t) am Widerstand; Linie = Mittelwert',
+  '细管的功率，横线是平均值': 'Leistung im dünnen Rohr; Linie = Mittelwert',
+  '平均 ${0}': 'Mittel ${0}'
 });

@@ -12,6 +12,8 @@
     };
     /* 先用硬核的方式设好仿真（同一个 sim），再设比喻场景 */
     function mset(o, mv) { setup(Object.assign({ warm: 2 }, o)); W.V.circuit = false; W.V.board = 0; M.defaults(); Object.assign(V, mv || {}); M.compare = 0; M.resetCounts(); ctx.label('bB', $t('窄桥：桥面有坑（基区 B）')); }
+    /* 按真实比例的柱子用：这只管子在给定电压下的集电极（漏极）电流 */
+    const icAt = (u, v) => { const a = sim.UBE, b = sim.UCE; sim.UBE = u; if (v != null) sim.UCE = v; const I = sim.real().IC; sim.UBE = a; sim.UCE = b; return I; };
     const S = [], wrap = (i, x) => Object.assign({}, P[i], { phys: [i] }, x || {});
     const BL = ['bE', 'bB', 'bC', 'bBump', 'bCliff', 'bJ1', 'bJ2', 'bHero'];
 
@@ -106,6 +108,7 @@
       note: '比喻不准的地方：真实里千斤顶①每压低 60 mV，出发人数就多 10 倍；画面里没这么陡。',
       labels: BL.concat(['bWorker']), cam: cams.slide,
       enter() { mset({ UBE: 0.55, UCE: 5, warm: 3, speed: 2, hero: true }, { gate: true }); this.k = -1; this.st = [0.55, 0.6, 0.65, 0.7]; this.rows = []; },
+      side() { return { title: $t('真实 I_C 的柱子（从 0 画起）'), max: icAt(0.7, 5), items: this.rows.filter(x => x && x.R).map(x => ({ label: x.V.toFixed(2) + ' V', v: x.R.IC, text: W.fmtI(x.R.IC) })) }; },
       tick(t) {
         const k = Math.min(3, Math.floor(t / 12));
         if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE, c0: sim.stats.IE, t0: t }; }
@@ -179,6 +182,7 @@
       note: '比喻不准的地方：晃得太大，流量就不再按比例跟着晃，声音会变形（失真）。',
       labels: BL.concat(['bLamp']), cam: cams.wide,
       enter() { mset({ UBE: 0.64, UCE: 5, warm: 3, hero: true }, { gate: true, lamp: true }); Object.assign(W.circ, { RC: 2e3 }); },
+      side() { const I = sim.real().IC, hi = icAt(0.64 + 0.008, 5), lo = icAt(0.64 - 0.008, 5); return { title: $t('灯泡亮度（= I_C，从 0 画起）'), max: hi * 1.08, items: [{ label: $t('现在') + ' ' + W.fmtI(I), v: I, text: '' }], lines: [{ v: hi, label: $t('最亮') + ' ' + W.fmtI(hi) }, { v: lo, label: $t('最暗') + ' ' + W.fmtI(lo), below: true }] }; },
       tick(t) { sim.UBE = 0.64 + 0.008 * Math.sin(2 * Math.PI * t / 4); const R = sim.real(); W.info = `u_BE = <b>${(sim.UBE * 1000).toFixed(0)} mV</b> · i_B = ${fI(R.IB)} · i_C = <b>${fI(R.IC)}</b>`; }
     });
     S.push({

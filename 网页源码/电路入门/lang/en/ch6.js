@@ -486,5 +486,17 @@ I18N.add({
   '电容放电': 'Capacitor discharge',
   '电感合闸': 'Inductor on',
   '电感放电': 'Inductor discharge',
-  'RL 合闸与放电电路': 'RL switch-on and discharge circuit'
+  'RL 合闸与放电电路': 'RL switch-on and discharge circuit',
+  '不接旁路': 'No bypass',
+  '接上旁路': 'With bypass',
+  '约 1000 V': 'About 1000 V',
+  '约 12.7 V': 'About 12.7 V',
+  '开关处峰值电压（同一比例）': 'Peak switch voltage (same scale)',
+  '阀门前最高水位（同一比例）': 'Highest level at the valve (same scale)',
+  'u_C 随时间（0–12 s）': 'u_C over time (0–12 s)',
+  '水位随时间（0–12 秒）': 'Level over time (0–12 s)',
+  '虚线：R = 3 kΩ': 'Dashed: R = 3 kΩ',
+  '虚线：R = 1 kΩ': 'Dashed: R = 1 kΩ',
+  '导线高度只画到 14.5 V': 'Wire height drawn only up to 14.5 V',
+  '水位只画到这么高': 'Level is only drawn this high'
 });

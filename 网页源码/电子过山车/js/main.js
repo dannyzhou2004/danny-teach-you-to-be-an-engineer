@@ -141,7 +141,7 @@
   /* 网址里记着章、步和语言：?step=N&lang=en#chN。刷新、分享、换语言都回到同一步 */
   const syncUrl = () => { try { history.replaceState(null, '', I18N.link(location.pathname + '?step=' + (idx + 1) + '#ch' + CH)); } catch (e) { } };
   function go(i) {
-    idx = Math.max(0, Math.min(steps.length - 1, i)); stepT = 0; W.autoHero = false;
+    idx = Math.max(0, Math.min(steps.length - 1, i)); stepT = 0; W.autoHero = false; W._Iref = 0;
     const st = steps[idx]; OV.hide(); st.enter.call(st);
     /* 先猜再看：没猜之前把电流表、测压读数、计数器先藏起来（猜完恢复） */
     W._gHide = null; if (guessing() && W.V) { W._gHide = {}; ['ammeterOn', 'probes', 'counters'].forEach(k => { if (W.V[k]) { W._gHide[k] = W.V[k]; W.V[k] = false; } }); }
@@ -149,6 +149,7 @@
     if (!fp) ctx.goCam(st.cam);
     render(); $('card').scrollTop = 0; store.set('pos' + CH + level, idx);
     $('cSpeed').textContent = W.timeScale > 1.01 && !st.play ? $t`快进 ${W.timeScale}×` : '';
+    drawSide(st);
     syncUrl();
   }
   $('bPrev').onclick = () => go(idx - 1);
@@ -183,6 +184,24 @@
   function shift() { const w = innerWidth, h = innerHeight; ctx.setShift(w > 760 ? -0.12 * $('stage').clientWidth : 0, w > 760 ? -h * (CIRC ? 0.12 : 0.03) : h * 0.18); }
   addEventListener('resize', shift); shift();
 
+  /* ---------- 按真实比例的对比柱（步骤里写 side() → { title, items: [{ label, v, text }], max, lines: [{ v, label }] }），从 0 画起 ---------- */
+  const side = document.createElement('div'); side.id = 'cmpBars'; side.hidden = true;
+  side.style.cssText = 'position:fixed;right:16px;top:184px;z-index:4;pointer-events:none;background:rgba(255,253,248,.95);color:#1d1b19;border:1px solid #d9cfbd;border-radius:12px;padding:8px 12px 6px;font:600 12px/1.3 system-ui,sans-serif';
+  document.body.appendChild(side);
+  let sideHtml = '';
+  function drawSide(st) {
+    const d = !guessing() && !OV.state && st.side ? st.side.call(st) : null;
+    side.hidden = !d; if (!d) return;
+    const H = 110, max = d.max || Math.max(1e-30, ...d.items.map(x => x.v)), h = v => (H * Math.max(0, Math.min(1, v / max))).toFixed(1);
+    const html = `<div style="max-width:250px">${d.title}</div><div style="display:flex;align-items:flex-end;gap:10px;justify-content:center;position:relative;height:${H + 40}px;min-width:${d.lines ? 190 : 140}px">` +
+      d.items.map(x => `<div style="text-align:center;min-width:44px"><div>${x.text}</div><div style="margin:0 auto;width:26px;height:${h(x.v)}px;background:#d97706"></div><div style="border-top:2px solid #1d1b19;height:16px">${x.label}</div></div>`).join('') +
+      (d.lines || []).map(l => `<div style="position:absolute;left:0;right:0;bottom:${(+h(l.v) + 18).toFixed(1)}px;border-top:2px dashed #dc2626;color:#dc2626;text-align:right;height:0"><span style="position:relative;top:${l.below ? 2 : -16}px">${l.label}</span></div>`).join('') + '</div>';
+    if (html !== sideHtml) side.innerHTML = sideHtml = html;
+    const top = innerWidth <= 760 ? Math.min($('card').getBoundingClientRect().top, ($('spdBox') && $('spdBox').getBoundingClientRect().top) || 1e9) : 0;   // 手机：卡片在下面，柱子放在卡片上沿之上
+    side.style.top = top > 220 || d.low ? 'auto' : '184px'; side.style.bottom = top > 220 ? (innerHeight - top + 6) + 'px' : d.low ? '76px' : 'auto'; side.style.right = top > 220 ? '6px' : '16px';
+    side.style.transform = top > 220 ? 'scale(.7)' : ''; side.style.transformOrigin = 'right bottom';
+  }
+
   /* ---------- 主循环 ---------- */
   let last = performance.now(), it = 0;
   function loop(t) {
@@ -201,6 +220,7 @@
         W.fpDir = W.fpDir == null ? d : W.fpDir + (d - W.fpDir) * Math.min(1, dt * 1.2);
         ctx.camera.position.set(p.x - W.fpDir * 1.8, p.y + 0.8, p.z + 0.4); ctx.camera.lookAt(p.x + W.fpDir * 4, 0.1, p.z);
       } else { if (fp) setFp(false); ctx.stepCam(dt); ctx.applyCam(); }
+      if ((it & 7) === 0) drawSide(st);
       if ((it++ & 7) === 0) $('cInfo').innerHTML = guessing() ? '' : W.info || '';
     }
     ctx.render();

@@ -836,5 +836,164 @@ window.MAP_TERMS = {
   "Blockkommutierung",
   "EC-Motor / BLDC|BLDC",
   "feldorientierte Regelung (FOC)"
+ ],
+ "r1": [
+  "Steuerung",
+  "Regelung",
+  "Rückführung",
+  "Regler",
+  "Stellglied",
+  "Regelstrecke",
+  "Verstärkung",
+  "Führungsgröße",
+  "Störgröße"
+ ],
+ "r2": [
+  "Sprung",
+  "Trägheitsmoment",
+  "Zeitkonstante",
+  "Arbeitspunkt"
+ ],
+ "r3": [
+  "Hüllkurve",
+  "komplexe Zahl",
+  "Polstelle"
+ ],
+ "r4": [
+  "Anfangswert",
+  "Partialbruch",
+  "Endwertsatz",
+  "Laplace-Transformation"
+ ],
+ "r6": [
+  "Dämpfungsgrad",
+  "Überschwingweite",
+  "Einschwingzeit"
+ ],
+ "r7": [
+  "asymptotische Stabilität",
+  "Routh-Schema"
+ ],
+ "r8": [
+  "PI-Regler",
+  "bleibende Regelabweichung",
+  "Nachstellzeit",
+  "Systemtyp"
+ ],
+ "r10": [
+  "Fourierreihe",
+  "Grundschwingung",
+  "Harmonische",
+  "Bode-Diagramm",
+  "Dezibel",
+  "Frequenzgang"
+ ],
+ "r11": [
+  "Nyquist-Kriterium",
+  "Durchtrittsfrequenz",
+  "Totzeit",
+  "Phasenrand",
+  "Amplitudenrand"
+ ],
+ "r12": [
+  "PID-Regler",
+  "Begrenzung",
+  "Differentiation der Messgröße",
+  "Integrator-Windup"
+ ],
+ "r5": [
+  "Übertragungsfunktion",
+  "Nullstelle"
+ ],
+ "r9": [
+  "Wurzelortskurve"
+ ],
+ "r13": [
+  "Phasenvorhalt",
+  "Phasenverzögerung",
+  "Vorsteuerung",
+  "Kaskadenregelung"
+ ],
+ "r14": [
+  "Phasenebene",
+  "Hysterese",
+  "Grenzzyklus",
+  "Beschreibungsfunktion"
+ ],
+ "r16": [
+  "Differenzengleichung",
+  "z-Transformation",
+  "Pulsübertragungsfunktion"
+ ],
+ "r17": [
+  "Einheitskreis",
+  "Jury-Kriterium"
+ ],
+ "r18": [
+  "Inkrementalform",
+  "Timer-Interrupt",
+  "Zeitjitter"
+ ],
+ "r19": [
+  "Deadbeat-Regelung",
+  "Smith-Prädiktor",
+  "Dahlin-Regler"
+ ],
+ "r20": [
+  "Zustandsraum",
+  "Steuerbarkeit",
+  "Beobachtbarkeit",
+  "Zustandsbeobachter"
+ ],
+ "r15": [
+  "Abtastung",
+  "Aliasing",
+  "Quantisierung",
+  "Halteglied nullter Ordnung"
+ ],
+ "t1": [
+  "komplexe Zahl",
+  "konjugiert komplex",
+  "Eulersche Formel",
+  "Radiant"
+ ],
+ "t2": [
+  "komplexe Funktion",
+  "holomorph",
+  "Polstelle",
+  "Nullstelle"
+ ],
+ "t3": [
+  "Argumentprinzip",
+  "Nyquist-Kriterium"
+ ],
+ "t4": [
+  "geschlossener Weg",
+  "Integralsatz von Cauchy",
+  "Residuum",
+  "Residuensatz"
+ ],
+ "t5": [
+  "Spektrum",
+  "Fourierreihe",
+  "Fourier-Transformation",
+  "Bandbreite"
+ ],
+ "t6": [
+  "Laplace-Transformation",
+  "Konvergenzbereich",
+  "Partialbruch",
+  "einseitige Transformation"
+ ],
+ "t7": [
+  "Abtastung",
+  "z-Transformation",
+  "Einheitskreis",
+  "Aliasing"
+ ],
+ "t8": [
+  "diskrete Fourier-Transformation",
+  "schnelle Fourier-Transformation",
+  "Leck-Effekt"
  ]
 };

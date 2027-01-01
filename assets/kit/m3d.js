@@ -285,7 +285,7 @@ var M3D = (function () {
     /* labels：文字，或 { h: 硬核写法, s: 软核写法 } */
     const lab = (t, m) => KIT.sub($t(t && typeof t === 'object' ? (m === 'soft' ? t.s || t.h : t.h) : String(t)));
     const v = new T.Vector3();
-    W.label = (id, text, pos, cls) => { let l = W.labels[id]; if (!l) { l = W.labels[id] = { el: document.createElement('div'), pos: new T.Vector3(), on: true }; l.el.style.display = 'none'; p.ui.lbls.appendChild(l.el); } l.el.className = 'm3d-l ' + (cls || '') + (l.isNew ? ' m3d-new' : ''); if (text != null) { l.el.innerHTML = lab(text, W.mode); const n = l.el.textContent.length + (cls || ''); if (n !== l.key) { l.key = n; l.w = l.age = 0; } } l.raw = text; if (pos) l.pos.fromArray(pos); l.on = true; return l; };
+    W.label = (id, text, pos, cls) => { let l = W.labels[id]; if (!l) { l = W.labels[id] = { el: document.createElement('div'), pos: new T.Vector3(), on: true, part: /^[pn]_/.test(id) }; l.el.style.display = 'none'; p.ui.lbls.appendChild(l.el); } l.el.className = 'm3d-l ' + (cls || '') + (l.isNew ? ' m3d-new' : ''); if (text != null) { l.el.innerHTML = lab(text, W.mode); const n = l.el.textContent.length + (cls || ''); if (n !== l.key) { l.key = n; l.w = l.age = 0; } } l.raw = text; if (pos) l.pos.fromArray(pos); l.on = true; return l; };
     W.clearLabels = () => { for (const k in W.labels) { W.labels[k].el.remove(); } W.labels = {}; };
     /* 标签先按三维位置投影；叠在一起时，靠上的那个再往上让，让位平滑过渡，不跳动 */
     W.placeLabels = () => {
@@ -306,15 +306,18 @@ var M3D = (function () {
       /* 和已经画好的标签比（o.cy 是真正画出来的高度），返回撞上的那个 */
       const hit = (l, y, i) => { for (let j = 0; j < i; j++) { const o = vis[j]; if (Math.abs(l.x - o.x) < (l.w + o.w) / 2 + 2 && Math.abs(y - o.cy) < (l.h + o.h) / 2 + 1.5) return o; } return null; };
       const seek = (l, i, s, y) => { let o; while ((o = hit(l, y, i))) y = o.cy + s * ((l.h + o.h) / 2 + 2); return y; };     // 只朝一个方向让，所以一定会停
+      /* 手机上地方小：元件和节点的标签要是会压到曲线板、对比柱上，就先收起来，数值看读数表。退出时多留 8 像素，免得一闪一闪 */
+      const keep = w < 520 ? (W.panels || []).filter(q => q.g.visible).map(q => { const r = [1e9, 1e9, -1e9, -1e9]; q.box.forEach(c => { v.fromArray(c); q.g.localToWorld(v); v.project(camera); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; r[0] = Math.min(r[0], x); r[1] = Math.min(r[1], y); r[2] = Math.max(r[2], x); r[3] = Math.max(r[3], y); }); return r; }) : [];
       vis.sort((a, b) => b.y - a.y).forEach((l, i) => {
         const top = (W.tb && l.x - l.w / 2 < W.tb[0] + 2 ? W.tb[1] : 0) + l.h / 2 + 2; let y = seek(l, i, -1, l.y);     // 左上角留给播放按钮
         if (y < top && l.y > 0) { const q = seek(l, i, 1, Math.max(l.y, top)); y = q > h - l.h / 2 - 2 ? l.y : q; }     // 上面没地方了，改往下找
+        if (keep.length && l.part) { const m = l.hid ? 8 : 0; l.hid = keep.some(r => l.x + l.w / 2 > r[0] - m && l.x - l.w / 2 < r[2] + m && y + l.h / 2 > r[1] - m && y - l.h / 2 < r[3] + m); if (l.hid) { l.el.style.display = 'none'; l.cy = -1e6; l.dy = null; return; } } else l.hid = false;
         const d = y - l.y, near = l.dy == null || Math.abs(d - l.dy) < 0.5 ? d : l.dy + (d - l.dy) * 0.25;
         l.dy = hit(l, l.y + near, i) ? d : near; l.cy = l.y + l.dy;     // 平滑途中会压住别人，就直接到位
         l.el.style.transform = `translate(${l.x.toFixed(1)}px,${l.cy.toFixed(1)}px) translate(-50%,-50%)`;
       });
     };
-    W.hud = html => { html = KIT.sub($t(html)); const s = W.mode === 'soft' && softRe(p.def); if (s) html = html.replace(s.re, k => s.m[k]); p.ui.hud.innerHTML = html; };
+    W.hud = html => { html = KIT.sub($t(html)); const s = W.mode === 'soft' && softRe(p.def); if (s) html = html.replace(s.re, k => s.m[k]); p.ui.hud.innerHTML = html + (html && W.note ? `<div class="m3d-note">${KIT.sub($t(typeof W.note === 'string' ? W.note : W.note[W.mode === 'soft' ? 's' : 'h']))}</div>` : ''); };
     W.skin = m => {
       W.mode = m;
       scene.background = new T.Color(m === 'soft' ? 0xf4ede2 : 0x0d1320);
@@ -331,9 +334,71 @@ var M3D = (function () {
     /* material helpers */
     W.mat = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.1 }, o || {}));
     W.add = (o, parent) => { (parent || scene).add(o); return o; };
-    W.arrow = (col, parent) => { const a = new T.ArrowHelper(new T.Vector3(1, 0, 0), new T.Vector3(), 1, col, 0.35, 0.22); a.line.material.linewidth = 2; (parent || scene).add(a); return a; };
-    W.setArrow = (a, from, vec, minLen) => { const L = Math.hypot(vec[0], vec[1], vec[2] || 0); a.visible = L > (minLen || 0.02); if (!a.visible) return; a.position.fromArray(from); a.setDirection(new T.Vector3(vec[0] / L, vec[1] / L, (vec[2] || 0) / L)); a.setLength(L, Math.min(0.4, L * 0.35), Math.min(0.26, L * 0.22)); };
+    W.arrow = (col, parent) => { const a = new T.ArrowHelper(new T.Vector3(1, 0, 0), new T.Vector3(), 1, col, 0.35, 0.22); /* 自带的箭杆只有一像素宽，套一根细圆柱 */ const c = new T.CylinderGeometry(1, 1, 1, 10); c.translate(0, 0.5, 0); a.shaft = new T.Mesh(c, a.cone.material); a.shaft.scale.set(0.02, 1, 0.02); a.line.add(a.shaft); (parent || scene).add(a); return a; };
+    W.setArrow = (a, from, vec, minLen) => { const L = Math.hypot(vec[0], vec[1], vec[2] || 0); a.visible = L > (minLen || 0.02); if (!a.visible) return; a.position.fromArray(from); a.setDirection(new T.Vector3(vec[0] / L, vec[1] / L, (vec[2] || 0) / L)); a.setLength(L, Math.min(0.4, L * 0.35), Math.min(0.26, L * 0.22)); const r = Math.min(0.06, L * 0.035); a.shaft.scale.set(r, 1, r); };
     W.field = opts => { const f = fieldLines(W, opts); W.fields.push(f); return f; };
+    /* 让差别看得出来的三件东西，用法见 docs/courses/kit.md 第 6 节 */
+    /* 参照影子：照着 obj 复制一个半透明的，摆在“本来应该在的地方” */
+    W.ghost = (obj, op, col) => { const g = obj.clone(true); g.traverse(n => { if (n.material) n.material = new T.MeshBasicMaterial({ color: col || 0xf5df9b, transparent: true, opacity: op || 0.28, depthWrite: false }); }); (obj.parent || scene).add(g); return g; };
+    /* 差距标尺：从 a 到 b 拉一根粗条，两头带挡板；短于 min 就藏起来 */
+    W.gap = (col, o) => {
+      o = Object.assign({ w: 0.07, end: 0.26, min: 0.03 }, o); const g = new T.Group(), m = new T.MeshBasicMaterial({ color: col || 0xff5a4f }), mk = (x, y) => { const q = new T.Mesh(new T.BoxGeometry(x, y, o.w), m); g.add(q); return q; };
+      const bar = mk(1, o.w), e = [mk(o.w * 0.7, o.end), mk(o.w * 0.7, o.end)], d = new T.Vector3(), X = new T.Vector3(1, 0, 0); (o.parent || scene).add(g);
+      g.set = (a, b) => { d.set(b[0] - a[0], b[1] - a[1], (b[2] || 0) - (a[2] || 0)); const L = d.length(); g.visible = L > o.min; if (!g.visible) return L; g.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, ((a[2] || 0) + (b[2] || 0)) / 2); g.quaternion.setFromUnitVectors(X, d.divideScalar(L)); bar.scale.x = L; e[0].position.x = -L / 2; e[1].position.x = L / 2; return L; };
+      return g;
+    };
+    /* 角度差：在 z = 某处的竖直平面里，从角 a0 到 a1 涂一块扇环。w.set(a0, a1) */
+    W.wedge = (col, r1, r2, op, parent) => { const m = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op || 0.6, side: T.DoubleSide, depthWrite: false })); (parent || scene).add(m); let k = ''; m.set = (a0, a1) => { const d = a1 - a0, q = a0.toFixed(3) + '|' + d.toFixed(3); m.visible = Math.abs(d) > 0.01; if (q === k || !m.visible) return; k = q; m.geometry.dispose(); m.geometry = new T.RingGeometry(r1, r2, Math.max(3, Math.ceil(Math.abs(d) * 10)), 1, Math.min(a0, a1), Math.min(2 * Math.PI, Math.abs(d))); }; return m; };
+    /* 有粗细的折线（浏览器自带的线只有一像素宽）：t.draw([[x,y,z],…])，t.line 是网格，可改 visible、material.color。dash = 每几段断一次 */
+    W.tube = (color, cap, r, dash) => {
+      const N = 7; cap = Math.max(2, cap || 181); r = r || 0.016; const xyz = new Float32Array(cap * N * 3), idx = [], g = new T.BufferGeometry(), at = new T.BufferAttribute(xyz, 3);
+      for (let i = 0; i < cap - 1; i++) if (!dash || Math.floor(i / dash) % 2 === 0) for (let k = 0; k < N; k++) { const a = i * N + k, b = i * N + (k + 1) % N; idx.push(a, a + N, b, b, a + N, b + N); }
+      const per = i => { let n = 0; for (let j = 0; j < i; j++) if (!dash || Math.floor(j / dash) % 2 === 0) n++; return n * N * 6; };
+      g.setAttribute('position', at); g.setIndex(idx); g.setDrawRange(0, 0);
+      const line = new T.Mesh(g, new T.MeshBasicMaterial({ color, side: T.DoubleSide })); line.frustumCulled = false; scene.add(line);
+      const t = new T.Vector3(), u = new T.Vector3(), v = new T.Vector3(), cs = Array.from({ length: N }, (_, k) => [Math.cos(k * 2 * Math.PI / N) * r, Math.sin(k * 2 * Math.PI / N) * r]);
+      return { line, draw(p) {
+        const n = Math.min(p.length, cap); u.set(0, 0, 0);
+        for (let i = 0; i < n; i++) {
+          const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)]; t.set(b[0] - a[0], b[1] - a[1], (b[2] || 0) - (a[2] || 0)); if (t.lengthSq() < 1e-14) t.set(1, 0, 0); t.normalize();
+          u.addScaledVector(t, -u.dot(t)); if (u.lengthSq() < 1e-6) { u.set(Math.abs(t.y) < 0.9 ? 0 : 1, Math.abs(t.y) < 0.9 ? 1 : 0, 0); u.addScaledVector(t, -u.dot(t)); } u.normalize(); v.crossVectors(t, u);
+          for (let k = 0; k < N; k++) { const o = (i * N + k) * 3, [c, s] = cs[k]; xyz[o] = p[i][0] + u.x * c + v.x * s; xyz[o + 1] = p[i][1] + u.y * c + v.y * s; xyz[o + 2] = (p[i][2] || 0) + u.z * c + v.z * s; }
+        }
+        /* 没用到的点收到最后一点上，取景才不会算到原点 */
+        for (let i = n * N; i < cap * N; i++) { const o = i * 3, q = n ? p[n - 1] : [0, 0, 0]; xyz[o] = q[0]; xyz[o + 1] = q[1]; xyz[o + 2] = q[2] || 0; }
+        at.needsUpdate = true; g.setDrawRange(0, n > 1 ? per(n - 1) : 0);
+      } };
+    };
+    /* 对比柱：几根并排的柱子，从 0 画起、同一比例。o = { at: [x, y, z] 第一根的脚, h: max 对应的高度, max, gap: 间距, w: 柱宽, items: [{ id, t: 文字, col }], ref: 参照线的数值 }
+       step(i) 里先 b.show(开关)，开着才放标签；update 里 b.set([数值…], [淡影数值…])，淡影 = 用来比的另一种情况，可省 */
+    W.bars = o => {
+      const g = new T.Group(), w = o.w || 0.4, d = o.gap || 0.75, k = o.h / o.max, n = o.items.length; g.position.fromArray(o.at); (o.parent || scene).add(g);
+      const mk = (c, op, s) => { const m = new T.Mesh(new T.BoxGeometry(w * s, 1, w * s), new T.MeshStandardMaterial({ color: c, roughness: 0.5, transparent: op < 1, opacity: op, depthWrite: op >= 1 })); g.add(m); return m; };
+      const cols = o.items.map((q, i) => ({ m: mk(q.col, 1, 1), s: mk(q.col, 0.25, 1.18), x: i * d })), foot = new T.Mesh(new T.BoxGeometry((n - 1) * d + w * 1.6, 0.03, w * 1.6), new T.MeshBasicMaterial({ color: 0x8899aa })); foot.position.x = (n - 1) * d / 2; g.add(foot);
+      const line = new T.Mesh(new T.BoxGeometry((n - 1) * d + w * 2, 0.045, w * 1.5), new T.MeshBasicMaterial({ color: 0xffd866 })); line.position.x = foot.position.x; g.add(line); line.visible = o.ref != null; if (o.ref != null) line.position.y = o.ref * k;
+      const put = (m, x, v) => { const y = v == null ? 0 : Math.max(-1.25 * o.h, Math.min(1.25 * o.h, v * k)); m.visible = v != null && Math.abs(y) > 0.004; m.scale.y = Math.max(0.004, Math.abs(y)); m.position.set(x, y / 2, 0); return y; };
+      const b = { group: g, ref(v) { line.visible = v != null; if (v != null) line.position.y = v * k; }, show(on) { g.visible = !!on; if (on) o.items.forEach((q, i) => W.label('bar_' + q.id, q.t, [o.at[0] + i * d, o.at[1] - 0.28, o.at[2]], q.cls || 'dim')); },
+        set(v, was) { cols.forEach((c, i) => { put(c.m, c.x, v[i]); put(c.s, c.x, was && was[i]); }); } };
+      const X = (n - 1) * d + w; (W.panels = W.panels || []).push({ g, box: [[-w, 0, 0], [X, 0, 0], [-w, o.h, 0], [X, o.h, 0]] });
+      b.set(o.items.map(() => 0)); return b;
+    };
+    /* 曲线板：立在 3D 里的一块坐标板。o = { at: [左下角], w, h, xr: [小, 大], yr: [小, 大], lines: [{ col, r: 粗细, dash }] }
+       p.draw(第几条, [[x, y]…])；p.dot(第几个, x, y, 颜色)；p.level(y) 横参照线；p.show(开关)。数值超出范围会被截在边上 */
+    W.board2 = o => {
+      const g = new T.Group(); g.position.fromArray(o.at); (o.parent || scene).add(g); const [x0, x1] = o.xr, [y0, y1] = o.yr;
+      const pt = (x, y, z) => [(Math.max(x0, Math.min(x1, x)) - x0) / (x1 - x0) * o.w, (Math.max(y0, Math.min(y1, y)) - y0) / (y1 - y0) * o.h, z || 0];
+      const back = new T.Mesh(new T.PlaneGeometry(o.w + 0.2, o.h + 0.2), new T.MeshBasicMaterial({ color: 0x1b2738, transparent: true, opacity: 0.82, side: T.DoubleSide })); back.position.set(o.w / 2, o.h / 2, -0.03); g.add(back);
+      const bar = (w, h, x, y, c) => { const m = new T.Mesh(new T.BoxGeometry(w, h, 0.02), new T.MeshBasicMaterial({ color: c })); m.position.set(x, y, 0); g.add(m); return m; };
+      bar(o.w, 0.02, o.w / 2, pt(x0, Math.max(y0, 0))[1], 0x9db0c8); bar(0.02, o.h, pt(Math.max(x0, 0), y0)[0], o.h / 2, 0x9db0c8);
+      const ref = bar(o.w, 0.03, o.w / 2, 0, 0xffd866); ref.visible = false; const dots = [];
+      (W.panels = W.panels || []).push({ g, box: [[0, 0, 0], [o.w, 0, 0], [0, o.h, 0], [o.w, o.h, 0]] });
+      const lines = o.lines.map((l, i) => { const t = W.tube(l.col, l.n || 241, l.r || 0.025, l.dash); g.add(t.line); t.z = 0.03 + i * 0.012; return t; });
+      return { group: g, pt, show(on) { g.visible = !!on; }, draw(i, p) { lines[i].line.visible = p.length > 1; lines[i].draw(p.map(q => pt(q[0], q[1], lines[i].z))); }, level(y) { ref.visible = y != null; if (y != null) ref.position.y = pt(x0, y)[1]; },
+        dot(i, x, y, c) { const m = dots[i] || (dots[i] = (() => { const q = new T.Mesh(new T.SphereGeometry(0.075, 14, 10), new T.MeshBasicMaterial({ color: c || 0xffffff })); g.add(q); return q; })()); m.visible = x != null; if (x != null) m.position.fromArray(pt(x, y, 0.07)); },
+        at: (x, y) => { const q = pt(x, y, 0.1); return [q[0] + o.at[0], q[1] + o.at[1], q[2] + o.at[2]]; } };
+    };
+    /* 起动的那一下最抓眼：重点出现时让它鼓一下再回到原来大小。跟着动画时间走，暂停就停 */
+    W.pop = (obj, k) => { const s0 = obj.userData.pop0 || (obj.userData.pop0 = obj.scale.clone()); let t = 0; const f = { skin() { }, update(d) { t += d; const q = Math.min(1, t / 0.6); obj.scale.copy(s0).multiplyScalar(1 + (k || 0.35) * Math.sin(Math.PI * q) * (1 - q * 0.3)); if (q >= 1) { obj.scale.copy(s0); W.fields.splice(W.fields.indexOf(f), 1); } } }; W.fields.push(f); };
     W.flow = opts => { const f = flowParticles(W, opts); W.fields.push(f); return f; };
     W.ring = (r1, r2, len, col, op, seg) => { const s = new T.Shape(); s.absarc(0, 0, r2, 0, Math.PI * 2, false); const hole = new T.Path(); hole.absarc(0, 0, r1, 0, Math.PI * 2, true); s.holes.push(hole); const g = new T.ExtrudeGeometry(s, { depth: len, bevelEnabled: false, curveSegments: seg || 64 }); g.translate(0, 0, -len / 2); return new T.Mesh(g, W.mat(col, { transparent: op < 1, opacity: op, depthWrite: op >= 1 })); };
     W.sector = (r1, r2, a0, a1, len, col, op) => { const s = new T.Shape(); s.absarc(0, 0, r2, a0, a1, false); s.absarc(0, 0, r1, a1, a0, true); const g = new T.ExtrudeGeometry(s, { depth: len, bevelEnabled: false, curveSegments: 24 }); g.translate(0, 0, -len / 2); return new T.Mesh(g, W.mat(col, { transparent: op < 1, opacity: op })); };
@@ -475,6 +540,11 @@ M3D.board = function (W, spec) {
   /* flows */
   const flows = {}; let total = 0;
   (spec.flows || []).forEach(f => { const L2 = f.pts.reduce((s, q, i) => i ? s + Math.hypot(q[0] - f.pts[i - 1][0], q[1] - f.pts[i - 1][1]) : 0, 0); const n = Math.max(2, Math.round(L2 * (spec.per || 1.4))); flows[f.id] = { f, n, off: total, u: Array.from({ length: n }, (_, k) => (k + Math.random() * 0.4) / n), amp: 0, pts: f.pts.map(q => [q[0], 0, q[1]]) }; total += n; });
+  /* 电流带：每段一根半透明的管子，直径和电流成正比、从 0 开始。快慢差很难比，粗细差一眼就看得出 */
+  const nSeg = Object.values(flows).reduce((s, F) => s + F.pts.length - 1, 0), bandR = spec.band != null ? spec.band : 0.23;
+  if (nSeg && bandR) W.note = { h: '光带越粗，电流越大', s: '水流越粗，电流越大' };
+  const bMat = new T.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.45 }), bm = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 14), bMat, Math.max(1, nSeg)); bm.frustumCulled = false; g.add(bm);
+  const Y = new T.Vector3(0, 1, 0), qb = new T.Quaternion();
   const pGeoH = new T.SphereGeometry(0.075, 10, 8), pGeoS = new T.SphereGeometry(0.085, 10, 8);
   const pMat = new T.MeshBasicMaterial({ color: 0xffd166 });
   const pm = new T.InstancedMesh(pGeoH, pMat, Math.max(1, total)); pm.frustumCulled = false; g.add(pm);
@@ -504,11 +574,18 @@ M3D.board = function (W, spec) {
       if (p.gate) p.gate.visible = !!st.fire;
     }
     /* particles */
+    let seg = 0;
     for (const k in flows) {
       const F = flows[k], amp = visible(k) ? (B.I[k] || 0) : 0, pts = F.pts;
       F.f.pts.forEach((q, i) => { pts[i][1] = h(V(q[2])) + 0.15; });
       const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]));
       const Lt = c[c.length - 1] || 1, s = Math.min(1, Math.abs(amp) * 1.5);
+      const R = Math.abs(amp) < 0.02 ? 0 : bandR * Math.min(1.5, Math.abs(amp));
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i]; d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = d.length();
+        if (L < 1e-4 || !R) sc.set(0, 0, 0); else { qb.setFromUnitVectors(Y, d.divideScalar(L)); sc.set(R, L + R * 0.5, R); }
+        pos.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m4.compose(pos, qb, sc); bm.setMatrixAt(seg++, m4);
+      }
       for (let j = 0; j < F.n; j++) {
         F.u[j] = ((F.u[j] + dt * (spec.speed || 1.6) * amp / Lt) % 1 + 1) % 1;
         const dd = F.u[j] * Lt; let lo = 0; while (lo < c.length - 2 && c[lo + 1] < dd) lo++;
@@ -517,13 +594,13 @@ M3D.board = function (W, spec) {
         const z = Math.abs(amp) < 0.02 ? 0 : 0.5 + 0.5 * s; sc.set(z, z, z); m4.compose(pos, q0, sc); pm.setMatrixAt(F.off + j, m4);
       }
     }
-    pm.instanceMatrix.needsUpdate = true;
+    pm.instanceMatrix.needsUpdate = bm.instanceMatrix.needsUpdate = true;
     /* part labels follow heights */
     spec.parts.forEach(p => { const l = W.labels['p_' + p.id]; if (!l) return; l.on = visible(p.id); const ya = h(V(p.a)), yb = h(V(p.b)); l.pos.set((p.pa[0] + p.pb[0]) / 2 + (p.lo ? p.lo[0] : 0), Math.max(ya, yb) + 0.55, (p.pa[1] + p.pb[1]) / 2 + (p.lo ? p.lo[1] : 0)); });
     (spec.nodeLabels || []).forEach(nl => { const l = W.labels['n_' + nl.n]; if (!l) return; l.on = visible(nl.n); const v = V(nl.n); l.el.innerHTML = KIT.sub($t(W.mode === 'soft' ? (nl.s || nl.h) : nl.h)) + ' ' + (nl.fmt ? nl.fmt(v) : (Math.abs(v * hs) > hMax ? (v > 0 ? '> ' : '< ') + (Math.sign(v) * hMax / hs).toFixed(0) : U.f(v, 0)) + ' V'); l.pos.set(nl.at[0], h(v) + 0.45, nl.at[1]); });
   };
   B.labels = () => { spec.parts.forEach(p => { if (p.lbl) W.label('p_' + p.id, p.lbl, [0, 0, 0], 'dim'); }); (spec.nodeLabels || []).forEach(nl => W.label('n_' + nl.n, '', [0, 0, 0], 'volt')); };
-  B.skin = m => { B.mode = m; pMat.color.set(m === 'soft' ? 0x2f8fe8 : 0xffd166); pm.geometry = m === 'soft' ? pGeoS : pGeoH; plane.material.color.set(m === 'soft' ? 0x6aa8d8 : 0x8899aa); };
+  B.skin = m => { B.mode = m; pMat.color.set(m === 'soft' ? 0x2f8fe8 : 0xffd166); bMat.color.set(m === 'soft' ? 0x2f8fe8 : 0xffd166); pm.geometry = m === 'soft' ? pGeoS : pGeoH; plane.material.color.set(m === 'soft' ? 0x6aa8d8 : 0x8899aa); };
   W.fields.push(B);
   return B;
 };

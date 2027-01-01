@@ -1609,5 +1609,18 @@ I18N.add({
   '共射（晃得最大，但怕细管推水、怕粗泄水管）→ 两个短板 → 共集（改从阀门出口取：不放大，但不费活塞的劲、带得动粗管）→ 共基（活塞从出口推进来：放大得多、方向相同，最适合极快的晃动）。': 'Emitterschaltung (schwankt am stärksten, fürchtet aber dünne Druckrohre und dicke Ablassrohre) → zwei Schwächen → Kollektorschaltung (Ausgang jetzt am Ventilauslass: keine Verstärkung, aber schont den Kolben und treibt dicke Rohre) → Basisschaltung (der Kolben drückt am Auslass hinein: viel Verstärkung, gleiche Richtung, am besten für sehr schnelle Welligkeit).',
   '回头看：三种组态是怎么来的？': 'Schau zurück: Wie entstehen die drei Grundschaltungen?',
   '<b>共射</b>（电压增益大，但输入电阻小、输出电阻大）→ <b>短板</b>（没力气的源带不动、重负载被拉垮）→ <b>共集</b>（输出改从发射极取：A_u≈1，但输入电阻大、输出电阻小，专治这两个短板）→ <b>共基</b>（基极接地、发射极进：增益大且同相，输入电阻极小，高频最好）。': '<b>Emitterschaltung</b> (große Spannungsverstärkung, aber kleiner Eingangs- und großer Ausgangswiderstand) → <b>Schwächen</b> (eine kraftlose Quelle wird nicht losgeladen, eine schwere Last bricht den Ausgang ein) → <b>Kollektorschaltung</b> (Ausgang jetzt am Emitter: A_u≈1, aber großer Eingangs- und kleiner Ausgangswiderstand – genau das behebt beide Schwächen) → <b>Basisschaltung</b> (Basis an Masse, Eingang am Emitter: große Verstärkung und phasengleich, sehr kleiner Eingangswiderstand, am besten für hohe Frequenzen).',
-  '同一只管子，换一个"公共端"，脾气就完全不同。': 'Derselbe Transistor, ein anderer „gemeinsamer Anschluss“ – und sein Charakter ist ein ganz anderer.'
+  '同一只管子，换一个"公共端"，脾气就完全不同。': 'Derselbe Transistor, ein anderer „gemeinsamer Anschluss“ – und sein Charakter ist ein ganz anderer.',
+  '淡线：接 C_e 之前的 u_o（同一倍率）': 'Blasse Linie: u_o vor dem Einbau von C_e (gleicher Maßstab)',
+  '淡线：并旁路膜之前的输出（同一倍率）': 'Blasse Linie: Ausgang vor der Überbrückungsmembran (gleicher Maßstab)',
+  '淡线：接粗泄水管之前的出口水位（同一倍率）': 'Blasse Linie: Ausgang vor dem dicken Ablaufrohr (gleicher Maßstab)',
+  '淡线：接 100 Ω 之前的 u_o（同一倍率）': 'Blasse Linie: u_o vor der 100-Ω-Last (gleicher Maßstab)',
+  '淡线：换接法之前（共射）的出口水位（同一倍率）': 'Blasse Linie: Ausgang der alten Schaltung (Emitterschaltung), gleicher Maßstab',
+  '淡线：换之前共射的 u_o（同一倍率）': 'Blasse Linie: u_o der Emitterschaltung vorher (gleicher Maßstab)',
+  /* 对比柱与参考线 */
+  '真实 I_C 的柱子（从 0 画起）': 'Echtes I_C als Balken (ab 0 gezeichnet)',
+  '真实 I_D 的柱子（从 0 画起）': 'Echtes I_D als Balken (ab 0 gezeichnet)',
+  '灯泡亮度（= I_C，从 0 画起）': 'Lampenhelligkeit (= I_C, ab 0 gezeichnet)',
+  '灯泡亮度（= I_D，从 0 画起）': 'Lampenhelligkeit (= I_D, ab 0 gezeichnet)',
+  '最亮': 'am hellsten',
+  '最暗': 'am dunkelsten',
 });

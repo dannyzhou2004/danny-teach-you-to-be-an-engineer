@@ -145,7 +145,7 @@ I18N.add({
   '单电源里"零点"是 V_CC/2。': 'With a single supply the "zero point" is V_CC/2.',
   '输入高通看到的电阻是两只偏置电阻并联。': 'The input high-pass sees the two bias resistors in parallel.',
   '偏置': 'Bias',
-  '<span class="f">U_B = V_{CC}/2 = ${0} V</span>电容 C_b 把这个点的交流接地。': '<span class="f">U_B = V_{CC}/2 = ${0} V</span>The capacitor C_b grounds this point for AC.',
+  '<span class="f">U_B = V_{CC}/2 = ${0} V</span>信号经 C_i 也接到这个点。': '<span class="f">U_B = V_{CC}/2 = ${0} V</span>The signal also reaches this point through C_i.',
   '理想范围': 'Ideal range',
   '直流增益 1，交流增益 ${0}：<span class="f">u_O = ${1} ± ${2} V</span>': 'DC gain 1, AC gain ${0}: <span class="f">u_O = ${1} ± ${2} V</span>',
   '摆幅限制': 'Swing limit',

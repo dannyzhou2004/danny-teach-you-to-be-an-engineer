@@ -78,7 +78,7 @@
       one: '负反馈让放大倍数几乎只由反馈网络决定，不受器件参数影响。', oneS: '倍数看细管比例，不看阀门脾气。',
       next: '还有别的好处吗？比如频率响应？',
       hard: 'dA_f/A_f = (dA/A)/(1 + AF)：相对变化缩小为 1/(1+AF)。怎么来的：对 A_f = A/(1 + AF) 求导得 dA_f/dA = 1/(1 + AF)²，两边再除以 A_f = A/(1 + AF) 即得。AF = 10⁴ 时，A 变 80%，A_f 只变约 0.04%。',
-      labels: LBL(), enter() { setup({ P: { mode: 'ni' }, view: { scope: 1 } }); },
+      labels: LBL(), enter() { setup({ P: { mode: 'ni' }, view: { scope: 1, scopeMode: 'abar' } }); },
       tick(t) { P.AOL = 1e5 - 8e4 * seg(t, 1, 6); sync(); W.info = $t`开环 A = <b>${Math.round(P.AOL)}</b> · 闭环 A_f = A/(1+AF) = <b>${Af().toFixed(4)}</b>`; }
     });
     S.push({

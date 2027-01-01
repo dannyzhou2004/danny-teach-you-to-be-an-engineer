@@ -8,7 +8,7 @@
     W.fmtI = I => { const a = Math.abs(I); return a >= 1e-4 ? (I * 1e3).toFixed(2) + ' mA' : a >= 1e-6 ? (I * 1e6).toFixed(1) + ' µA' : a >= 1e-7 ? (I * 1e6).toFixed(2) + ' µA' : '0 mA'; };
     const fI = I => W.fmtI(I), fV = v => v.toFixed(2) + ' V';
     const cams = { board: { target: [-2.4, 1.0, 0.8], r: 25, th: 0, ph: 0.6 }, scope: { target: [-1.6, 4.6, -0.8], r: 30, th: 0, ph: 0.3 } };
-    const BASE = { RG1: 200e3, RG2: 100e3, RD: 10e3, RS: 2e3, RL: 10e3, A: 0.1, Rsig: 50, ggnd: false, div: false, rs: false, cs: false, sig: false, c1: false, c2: false, loadOn: false, cd: false, fault: null, isNew: null };
+    const BASE = { RG1: 200e3, RG2: 100e3, RD: 10e3, RS: 2e3, RL: 10e3, A: 0.1, Rsig: 50, ggnd: false, div: false, rs: false, cs: false, sig: false, c1: false, c2: false, loadOn: false, cd: false, fault: null, isNew: null, eq: false };
     const DIV = { div: true }, RS = { div: true, rs: true }, SIG = { div: true, rs: true, sig: true, c1: true, c2: true }, FULL = { div: true, rs: true, sig: true, c1: true, c2: true, cs: true };
     let key = '';
     function sync(force) {
@@ -117,7 +117,7 @@
       one: 'C_1、C_2 隔直通交：交流信号进得来、出得去，Q 点不被打扰。', oneS: '橡皮膜隔开水流、传递晃动：平时的水位不动，信号能进能出。',
       next: '放大了 3.3 倍。这个倍数由什么决定？',
       hard: '耦合电容的容抗 X_C = 1/(2πfC) = 1/(2π × 1 kHz × 10 µF) ≈ 16 Ω，远小于 R_i = 66.7 kΩ，信号几乎全部通过。<br>怎么来的：电容对频率 f 的交流相当于一个 1/(2πfC) 欧的电阻；f 越高、C 越大，越像一根导线；直流（f = 0）时它是无穷大，等于断开。',
-      labels: LBL(), enter() { setup({ P: Object.assign({}, RS, { sig: true }), view: { scope: 1 } }); this.done = false; },
+      labels: LBL(), enter() { setup({ P: Object.assign({}, RS, { sig: true, eq: true }), view: { scope: 1 } }); this.done = false; },
       tick(t) { if (t > 2 && !this.done) { this.done = true; P.c1 = P.c2 = true; P.isNew = 'C1'; sync(); W.scope = []; } const a = amp(); W.info = $t`${(this.done ? $t('C_1、C_2 已接上 · ') : $t('信号源接着，但还没经电容连通 · ')) + (a && this.done ? `A_u ≈ <b>−${gain(a).toFixed(2)}</b>` : '')}<br>Q 点没变：${dc()}`; }
     });
     S.push({
@@ -149,8 +149,8 @@
       one: 'C_s：直流上 R_s 稳 Q 点，交流上被短路，A_u 回到 −g_m R_d = −10。', oneS: '旁路膜：平时的水流照管，晃动绕道泄走，放大回到 10 倍。',
       next: '放大倍数只有 10，比第 4 章的 −234 小得多，MOS 放大器的价值在哪？',
       hard: '有 C_s：A_u = −g_m R_d = −10；接负载：A_u = −g_m (R_d ∥ R_L) = −5。<br>怎么来的：C_s 让源极交流接地，上一步分母里的 g_m R_s 就消失了（u_gs = u_i）；有负载时，漏极电流 i_d 要同时流过 R_d 和 R_L 并联，等效的交流负载电阻是 R_d ∥ R_L。',
-      labels: LBL(), enter() { setup({ P: SIG, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 3 && !this.done) { this.done = true; P.cs = true; P.isNew = 'CS'; sync(); W.scope = []; } const a = amp(); W.info = $t`${(this.done ? $t('已加 C_s · ') : $t('还没加 C_s · ')) + (a ? `A_u ≈ <b>−${gain(a).toFixed(1)}</b>` : $t('正在测量…', 'story-mosamp'))}<br>Q 点：${dc()}`; }
+      labels: LBL(), enter() { setup({ P: Object.assign({ eq: true }, SIG), view: { scope: 1 } }); this.done = false; },
+      tick(t) { if (t > 3 && !this.done) { this.done = true; W.holdGhost(soft => soft ? $t('淡线：并旁路膜之前的输出（同一倍率）') : $t('淡线：接 C_s 之前的 u_o（同一倍率）')); P.cs = true; P.isNew = 'CS'; sync(); W.scope = []; } const a = amp(); W.info = $t`${(this.done ? $t('已加 C_s · ') : $t('还没加 C_s · ')) + (a ? `A_u ≈ <b>−${gain(a).toFixed(1)}</b>` : $t('正在测量…', 'story-mosamp'))}<br>Q 点：${dc()}`; }
     });
 
     /* ================= D 特点与失真 ================= */
@@ -254,9 +254,9 @@
       one: '共漏：A_u = g_m R_s′/(1 + g_m R_s′) ≈ 0.67，R_o ≈ 1/g_m ∥ R_s ≈ 0.67 kΩ：不放大电压，带负载强。', oneS: '共漏：水位跟着走约 0.67 倍，出口阻力小（约 0.67 kΩ），带得动重负载。',
       next: '回放整章。',
       hard: 'A_u = g_m R_s′/(1 + g_m R_s′)，R_s′ = R_s ∥ R_L；R_o ≈ (1/g_m) ∥ R_s。<br>怎么来的：u_gs = u_i − u_o，u_o = g_m u_gs·R_s′，解出 u_o/u_i；输出电阻：令输入为 0、在源极加一个电压 u，管子吸入电流 g_m·u，R_s 再吸 u/R_s，总电流 (g_m + 1/R_s)·u，倒数就是 R_o = 1/(g_m + 1/R_s) = (1/g_m) ∥ R_s。',
-      labels: LBL(), enter() { setup({ P: Object.assign({}, SIG, { cd: true }), view: { scope: 1 } }); this.s = 0; this.anl = null; },
+      labels: LBL(), enter() { setup({ P: Object.assign({}, SIG, { cd: true, eq: true }), view: { scope: 1 } }); this.s = 0; this.anl = null; },
       tick(t) {
-        if (this.s === 0 && t > 6) { this.anl = gain(amp()); P.RL = 1e3; P.loadOn = true; this.s = 1; sync(); W.scope = []; }
+        if (this.s === 0 && t > 6) { this.anl = gain(amp()); W.holdGhost(soft => soft ? $t('淡线：接负载之前的出口水位（同一倍率）') : $t('淡线：接 R_L 之前的 u_o（同一倍率）')); P.RL = 1e3; P.loadOn = true; this.s = 1; sync(); W.scope = []; }
         const a = amp(), g = gain(a);
         W.info = $t`Q 点：U_S = <b>${fV(W.qpt.us)}</b> · U_D = <b>${fV(W.qpt.ud)}</b> · A_u ≈ <b>${a ? g.toFixed(2) : '…'}</b>（手算 ${this.s === 1 ? '0.40' : '0.67'}）${this.s === 1 ? $t` · 已接 R_L = 1 kΩ${this.anl && a && t > 9 ? $t`<br>反算 R_o = R_L(A_空载/A_带载 − 1) ≈ <b>${(1e3 * (this.anl / g - 1) / 1e3).toFixed(2)} kΩ</b>（手算 0.67 kΩ）` : ''}` : ''}`;
       }

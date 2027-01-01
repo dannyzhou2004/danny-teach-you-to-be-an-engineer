@@ -412,5 +412,8 @@ I18N.add({
   '最后和共轭匹配比一比：那时电抗能完全抵消，得到的是这个信号源能给出的最大功率': 'Zum Schluss der Vergleich mit konjugiert komplexer Anpassung: Dort hebt sich die Reaktanz ganz auf, mehr Leistung kann die Quelle nicht liefern'
 });
 I18N.add({
-  '车间两个负载并联：负载 1 为 ${0} kW、cos φ = ${1}；负载 2 为 ${2} kW、cos φ = ${3}。求总的无功功率、视在功率和功率因数。': 'In einer Werkstatt sind zwei Lasten parallelgeschaltet: Last 1 mit ${0} kW bei cos φ = ${1}, Last 2 mit ${2} kW bei cos φ = ${3}. Bestimme die gesamte Blindleistung, die Scheinleistung und den Leistungsfaktor.'
+  '车间两个负载并联：负载 1 为 ${0} kW、cos φ = ${1}；负载 2 为 ${2} kW、cos φ = ${3}。求总的无功功率、视在功率和功率因数。': 'In einer Werkstatt sind zwei Lasten parallelgeschaltet: Last 1 mit ${0} kW bei cos φ = ${1}, Last 2 mit ${2} kW bei cos φ = ${3}. Bestimme die gesamte Blindleistung, die Scheinleistung und den Leistungsfaktor.',
+  '首尾相接：线路电流 ${0}': 'Spitze an Fuß: Netzstrom ${0}',
+  '虚线，直接相加：1 + 2 = 3 A': 'Einfach addiert: 3 A',
+  '多算了 ${0}': '${0} zu viel'
 });

@@ -485,5 +485,12 @@ I18N.add({
   '最后求畸变率，看谐波占多大分量：按题目要求用谐波有效值除以基波有效值': 'Finally the distortion, showing how large the harmonics are: as asked, divide the harmonic RMS value by the fundamental RMS value.',
   '先求直流分量：半波整流电压的平均值是 U_m/π，直流下电感短路，只除以电阻': 'First the DC component: the half-wave voltage averages U_m/π, and the inductor is a short for DC, so divide by R only.',
   '再求基波：级数里基波电压幅值是 U_m/2，除以电阻和感抗合成的阻抗模': 'Then the fundamental: the series gives a voltage amplitude of U_m/2; divide it by the impedance magnitude of R and the reactance.',
-  '顺便看看其余偶次项：题目没让算，但要明白为什么它们常常可以忽略': 'A look at the remaining even terms: not asked for, but you should understand why they can often be neglected.'
+  '顺便看看其余偶次项：题目没让算，但要明白为什么它们常常可以忽略': 'A look at the remaining even terms: not asked for, but you should understand why they can often be neglected.',
+  '绿：电源电压（一个周期）': 'Green: source voltage (one period)',
+  '绿：泵口水位（一个周期）': 'Green: pump level (one period)',
+  '绿：电源电压　红：电阻电压': 'Green: source · Red: resistor',
+  '绿：泵口水位　红：细管水位差': 'Green: pump · Red: thin pipe',
+  '电阻功率 p(t)，横线是平均值': 'Resistor power p(t); line = average',
+  '细管的功率，横线是平均值': 'Power in the thin pipe; line = average',
+  '平均 ${0}': 'Average ${0}'
 });

@@ -6,7 +6,8 @@
   function ensure() {
     if (box) return;
     box = document.createElement('div'); box.id = 'schem'; box.innerHTML = $t('<div class="sh"><b>电路图</b><span class="shint">每一步新加的零件会闪一下 · 点击放大</span><button type="button" class="fullbtn" aria-pressed="false">显示完全体</button><button type="button" class="minbtn" aria-label="收起电路图" title="收起 / 展开电路图">−</button></div>');
-    try { if (JSON.parse(localStorage.getItem('coaster2.schemMin')) === true) box.classList.add('min'); } catch (e) { }
+    let m0 = null; try { m0 = JSON.parse(localStorage.getItem('coaster2.schemMin')); } catch (e) { }
+    if (m0 == null ? innerWidth <= 760 : m0 === true) box.classList.add('min');   // 手机上电路图会盖住水位记录仪，没选过就先收起
     { const mb = box.querySelector('.minbtn'), ms = () => { const m = box.classList.contains('min'); mb.textContent = m ? '+' : '−'; mb.setAttribute('aria-label', m ? $t('展开电路图') : $t('收起电路图')); }; ms();
       mb.addEventListener('click', e => { e.stopPropagation(); box.classList.toggle('min'); big = false; box.classList.remove('big'); try { localStorage.setItem('coaster2.schemMin', JSON.stringify(box.classList.contains('min'))); } catch (er) { } ms(); }); }
     try { S.full = JSON.parse(localStorage.getItem('coaster2.schemFull')) === true; } catch (e) { }

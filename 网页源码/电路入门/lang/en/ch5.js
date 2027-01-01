@@ -515,5 +515,6 @@ I18N.add({
   '大泵换直管': 'Pump → straight pipe',
   '只开大泵时的端口': 'Port, big pump only',
   '只开恒流泵时的端口': 'Port, flow pump only',
-  '运放是一块小芯片：两个输入端、一个输出端，把两个输入端的电压差放大几十万倍。负反馈就是把输出接回减号端，输出一高，差值就变小，自己稳下来。这样接的理想运放满足"虚短"（两输入端电位相等）和"虚断"（输入端不取电流）。换四种接法，验证输出只由电阻比决定。': 'An op-amp is a small chip with two inputs and one output that amplifies the voltage between the inputs several hundred thousand times. Negative feedback means connecting the output back to the minus input: when the output rises, the difference shrinks and it settles by itself. An ideal op-amp wired like this obeys the “virtual short” (both inputs at the same potential) and draws no input current. Try four circuits and check that only the resistor ratio sets the output.'
+  '运放是一块小芯片：两个输入端、一个输出端，把两个输入端的电压差放大几十万倍。负反馈就是把输出接回减号端，输出一高，差值就变小，自己稳下来。这样接的理想运放满足"虚短"（两输入端电位相等）和"虚断"（输入端不取电流）。换四种接法，验证输出只由电阻比决定。': 'An op-amp is a small chip with two inputs and one output that amplifies the voltage between the inputs several hundred thousand times. Negative feedback means connecting the output back to the minus input: when the output rises, the difference shrinks and it settles by itself. An ideal op-amp wired like this obeys the “virtual short” (both inputs at the same potential) and draws no input current. Try four circuits and check that only the resistor ratio sets the output.',
+  '淡影：R_L = 8 Ω 时 2 W': 'Faint: 2 W at R_L = 8 Ω'
 });

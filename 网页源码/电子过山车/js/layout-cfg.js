@@ -106,7 +106,7 @@
       { node: 'out', pt: [5.7, 1.0], label: 'u_o', soft: '输出处水位', dz: 0.4, cond: is('cc') },
       { node: 'in', pt: [-6.8, 0], label: 'u_i', soft: '输入处水位', dz: 0.4, cond: not('cb') }
     ],
-    outGain: () => P.cfg === 'cc' ? 100 : 1,
+    outGain: () => P.og || (P.cfg === 'cc' ? 100 : 1),
     probe(net, W) { const ui = P.cfg === 'cb' ? net.v('e') - (W.qe || 0) : net.v('in'); return [W.t, ui, net.v('out')]; }
   };
   function fr(r) { return r >= 1e3 ? (r / 1e3).toFixed(r >= 1e4 ? 0 : 1) + ' kΩ' : r.toFixed(0) + ' Ω'; }

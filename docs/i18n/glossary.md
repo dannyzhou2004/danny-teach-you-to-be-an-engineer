@@ -408,3 +408,130 @@
 | 两级同步器 | two-stage synchronizer | 2-stufiger Synchronisierer |
 | 数据通路 / 控制器 | datapath / control unit | Datenpfad (Operationswerk) / Steuerwerk |
 | 程序计数器 / 指令寄存器 / 累加器 | program counter / instruction register / accumulator | Befehlszähler / Befehlsregister / Akkumulator |
+
+## 8. 控制入门（第 1–20 章，以该课 `js/setup.js` 的德/英名称为准）
+
+| 中文 | English | Deutsch |
+|---|---|---|
+| 开环 | open-loop control | Steuerung |
+| 闭环 | closed-loop control | Regelung |
+| 反馈 | feedback | Rückführung |
+| 控制器 | controller | Regler |
+| 执行器 | actuator | Stellglied |
+| 被控对象 | plant | Regelstrecke |
+| 增益 | gain | Verstärkung |
+| 阶跃 / 阶跃输入 | step | Sprung |
+| 包络 | envelope | Hüllkurve |
+| 初值 | initial value | Anfangswert |
+| 部分分式 | partial fraction | Partialbruch |
+| 终值定理 | final value theorem | Endwertsatz |
+| 阻尼比 | damping ratio | Dämpfungsgrad |
+| 渐近稳定 | asymptotic stability | asymptotische Stabilität |
+| PI / PI 控制器 | PI controller | PI-Regler |
+| 傅里叶级数 | Fourier series | Fourierreihe |
+| 基波 | fundamental component | Grundschwingung |
+| 谐波 | harmonic | Harmonische |
+| 波特图 / 伯德图 | Bode plot | Bode-Diagramm |
+| 分贝 | decibel | Dezibel |
+| 奈奎斯特判据 | Nyquist criterion | Nyquist-Kriterium |
+| 增益交越频率 | gain crossover frequency | Durchtrittsfrequenz |
+| PID / PID 控制器 | PID controller | PID-Regler |
+| 纯滞后 | pure delay | Totzeit |
+| 限幅 | saturation | Begrenzung |
+| 给定 | reference | Führungsgröße |
+| 扰动 | disturbance | Störgröße |
+| 复数 | complex number | komplexe Zahl |
+| 极点 | pole | Polstelle |
+| 拉普拉斯变换 | Laplace transform | Laplace-Transformation |
+| 转动惯量 | moment of inertia | Trägheitsmoment |
+| 时间常数 | time constant | Zeitkonstante |
+| 工作点 | operating point | Arbeitspunkt |
+| 传递函数 | transfer function | Übertragungsfunktion |
+| 零点 | zero | Nullstelle |
+| 超调 | overshoot | Überschwingweite |
+| 调节时间 | settling time | Einschwingzeit |
+| 劳斯表 | Routh table | Routh-Schema |
+| 稳态误差 / 静差 | steady-state error | bleibende Regelabweichung |
+| 积分时间 | integral time | Nachstellzeit |
+| 系统型别 | system type | Systemtyp |
+| 根轨迹 | root locus | Wurzelortskurve |
+| 频率响应 | frequency response | Frequenzgang |
+| 相位裕度 | phase margin | Phasenrand |
+| 幅值裕度 | gain margin | Amplitudenrand |
+| 测量微分 | derivative on measurement | Differentiation der Messgröße |
+| 积分饱和 | integral windup | Integrator-Windup |
+| 超前校正 | lead compensation | Phasenvorhalt |
+| 滞后校正 | lag compensation | Phasenverzögerung |
+| 前馈 | feedforward | Vorsteuerung |
+| 串级 | cascade control | Kaskadenregelung |
+| 相平面 | phase plane | Phasenebene |
+| 回差 | hysteresis | Hysterese |
+| 极限环 | limit cycle | Grenzzyklus |
+| 描述函数 | describing function | Beschreibungsfunktion |
+| 差分方程 | difference equation | Differenzengleichung |
+| Z 变换 | Z-transform | z-Transformation |
+| 脉冲传递函数 | pulse transfer function | Pulsübertragungsfunktion |
+| 单位圆 | unit circle | Einheitskreis |
+| 朱利判据 | Jury stability test | Jury-Kriterium |
+| 增量式 | incremental form | Inkrementalform |
+| 定时中断 | timer interrupt | Timer-Interrupt |
+| 抖动 | timing jitter | Zeitjitter |
+| 最少拍 | deadbeat control | Deadbeat-Regelung |
+| 史密斯预估 | Smith predictor | Smith-Prädiktor |
+| 大林算法 | Dahlin algorithm | Dahlin-Regler |
+| 状态空间 | state space | Zustandsraum |
+| 能控性 | controllability | Steuerbarkeit |
+| 能观性 | observability | Beobachtbarkeit |
+| 观测器 | state observer | Zustandsbeobachter |
+| 采样 | sampling | Abtastung |
+| 混叠 | aliasing | Aliasing |
+| 量化 | quantization | Quantisierung |
+| 零阶保持 | zero-order hold | Halteglied nullter Ordnung |
+| 误差 | error | Regeldifferenz |
+| 控制量 | control input | Stellgröße |
+| 输出（被控量） | output (controlled variable) | Regelgröße |
+| 微分时间 | derivative time | Vorhaltezeit |
+| 一拍 | one sample | Abtastschritt（短处写 Takt） |
+| 方框图 | block diagram | Blockschaltbild |
+| 平衡车 | balancing robot | Balancierroboter |
+
+## 9. 变换小课（第 1–8 章，以该课 `js/setup.js` 的德/英名称为准）
+
+| 中文 | 英文 | 德文 |
+|---|---|---|
+| 变换小课 | Transforms Mini-Course | Transformationen kompakt |
+| 控制入门（主课） | Introduction to Control Engineering（the main course） | Einführung in die Regelungstechnik（der Hauptkurs） |
+| 会转的数 | Numbers that rotate | Zahlen, die sich drehen |
+| 平面搬到平面 | Mapping one plane to another | Abbildung der Ebene |
+| 数圈 | Counting turns | Umläufe zählen |
+| 绕一圈的积分 | Integrating around a loop | Einmal herum integrieren |
+| 傅里叶变换 / 拉普拉斯变换 / Z 变换 | Fourier transform / Laplace transform / Z-transform | Fourier-Transformation / Laplace-Transformation / z-Transformation |
+| 三种变换一张图 | Three transforms in one picture | Drei Transformationen in einem Bild |
+| 奈奎斯特与裕度 | Nyquist and stability margins | Nyquist und Stabilitätsreserven |
+| 差分方程与 Z 变换 | Difference equations and the Z-transform | Differenzengleichungen und z-Transformation |
+| 箭头（会转会伸缩的） | arrow | Pfeil（电工里的相量写 Zeiger） |
+| 转和伸 | rotate and stretch | drehen und strecken |
+| 帐篷杆、帐篷、杆 | tent pole, tent, pole（避免和 pole＝极点混淆：软核里写 tent pole） | Zeltstange, Zelt |
+| 坑 | dip | Mulde |
+| 地形 | landscape | Landschaft |
+| 圈、路（闭合） | loop, path | Weg, Umlauf |
+| 绕 −1 的圈数 | encirclements of −1 | Umläufe um −1 |
+| 净圈数 | net number of turns | Netto-Umlaufzahl |
+| 映像、像 | image | Bild |
+| 链子（首尾相接的小箭头） | chain (of arrows) | Kette (aus Pfeilen) |
+| 缺口（链子没接上的一截） | gap | Lücke |
+| 对得上 | match | passen |
+| 压一压、压住（乘 e^{−σt}） | damp | dämpfen |
+| 刀、切口 | cut, cross-section | Schnitt, Schnittkurve |
+| 收敛域 | region of convergence | Konvergenzbereich |
+| 谱线、线距、包络 | spectral line, line spacing, envelope | Spektrallinie, Linienabstand, Hüllkurve |
+| 主瓣、过冲 | main lobe, overshoot | Hauptkeule, Überschwinger |
+| 一拍、每拍 | one sample, every sample | ein Takt, jeder Takt |
+| 右边序列、左边序列 | right-sided, left-sided sequence | rechtsseitige, linksseitige Folge |
+| 长除法、部分分式、留数 | long division, partial fractions, residue | Polynomdivision, Partialbruchzerlegung, Residuum |
+| 格、格距（DFT） | bin, bin spacing | Frequenzlinie（短处写 Linie）, Linienabstand |
+| 泄漏 | leakage | Leck-Effekt |
+| 指针电机、小电机 | pointer motor, small motor | Zeigermotor, kleiner Motor |
+| 递推 | recursion | Rekursion |
+| 反变换 | inverse transform | Rücktransformation |
+| 零点 | zero | Nullstelle |

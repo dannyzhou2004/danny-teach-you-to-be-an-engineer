@@ -47,7 +47,7 @@
         g: { q: '把 R_L 调小（负载加重），电源两端的电压会？', o: ['保持 12 V', '下降', '上升'], a: 1, why: '电流变大，内阻上的压降 I·R_i 变大，端口电压 U = U_s − I·R_i 就下降。' },
         hard: '<p>实际电源可以看成理想电压源串内阻 R_i：U = U_s − R_i·I。</p><p>把 R_L 调小，内阻吃掉的高度变多，端口电压下降。</p>',
         soft: '<p>水泵自己的出水口也有点堵。取水越多，堵在口上的落差越大，送出去的水位就越低。</p>',
-        ctl: [{ k: 'ri', label: '内阻 R_i', min: 0.2, max: 4, step: 0.2, v: 1, fmt: v => +v.toFixed(1) + ' Ω' }, { k: 'rl', label: '负载 R_L', min: 0.5, max: 20, step: 0.5, v: 5, fmt: v => v + ' Ω' }],
+        ctl: [{ k: 'ri', label: '内阻 R_i', min: 0.2, max: 4, step: 0.2, v: 2, fmt: v => +v.toFixed(1) + ' Ω' }, { k: 'rl', label: '负载 R_L', min: 0.5, max: 20, step: 0.5, v: 4, fmt: v => v + ' Ω' }],
         k: 'U = U_s − R_i·I：电流越大，端电压越低。', ks: '取水越多，出口水位越低。', hl: 'R_L',
         yt: '内阻', y: { w: '电池标着 12 V，一带负载却不到。', d: '一个内阻参数就解释了掉压和发热。', u: '日常：手电筒电池快没电时内阻变大，灯发暗。工厂：长电缆供电的设备启动时电压跌落。' } }
     ],
@@ -73,17 +73,20 @@
         nodeLabels: [{ n: 'u', at: [-3.6, -2.8], h: 'V_u =', s: '水位 u' }, { n: 'a', at: [1.8, -2.7], h: 'V_a =', s: '水位 a', fmt: v => +v.toFixed(2) + ' V' }, { n: 'o', at: [-1.6, 2.6], h: 'V_0 =', s: '地面' }]
       });
       const SHOW = [['a', 'R1', 'R2', 'a3', 'o3', 'R3', 'i1', 'i2', 'i3'], ['a', 'R1', 'R23', 'i1', 'i2'], ['uq', 'Req', 'iq'], ['a', 'R1', 'R23', 'i1', 'i2'], ['a', 'R1', 'R2', 'a3', 'o3', 'R3', 'i1', 'i2', 'i3'], ['a', 'R1', 'R23', 'i1', 'i2']];
+      /* 内阻步：虚线是“没有内阻时应有的 12 V”，红色那一段就是内阻吃掉的高度 */
+      const want = W.tube(0xf5df9b, 41, 0.03, 2), drop = W.gap(0xff4a3a, { w: 0.14, end: 0.5 }), GX = 2, GY = 12 * 0.22;
+      want.draw(Array.from({ length: 41 }, (_, j) => [-2.6 + j / 40 * (GX + 2.6), GY, -2]));
       let step = 0, sig = '';
       return {
-        step(i) { step = i; sig = ''; B.labels(); B.show(['u', 'o', 'U', 'i0'].concat(SHOW[i])); },
+        step(i) { step = i; sig = ''; B.labels(); B.show(['u', 'o', 'U', 'i0'].concat(SHOW[i])); want.line.visible = drop.visible = i === 5; },
         update() {
           let r1 = 4, r2 = 6, r3 = 3, rl = 0;
           if (step === 3) r1 = P.r1 || 4;
           if (step === 4) r3 = P.r3 || 3;
           let r23 = par(r2, r3);
-          if (step === 5) { r1 = P.ri || 1; rl = P.rl || 5; r23 = rl; }
+          if (step === 5) { r1 = P.ri || 2; rl = P.rl || 4; r23 = rl; }
           const i = 12 / (r1 + r23), va = i * r23, i2 = va / r2, i3 = va / r3, merged = step === 1 || step === 3 || step === 5;
-          const amp = x => Math.min(4, x / 1.5);   /* 只限小球显示速度，读数不限 */
+          const amp = x => Math.min(4, x / (step === 5 ? 11.5 : 2.7));   /* 前几步最大 4 A，内阻步最大约 17 A，各按最大电流归一，光带不会顶到上限 */
           B.set({ u: 12, a: va, a3: va, uq: 12, o: 0, o3: 0 }, { i1: amp(i), i2: amp(merged ? i : i2), i3: amp(i3), iq: amp(i), i0: amp(i) });
           const key = [step, r1, r3, rl].join();
           if (key !== sig) {
@@ -94,6 +97,12 @@
             if (step === 1 || step === 3) W.label('p_R23', { h: 'R_{23} = 2 Ω', s: '打包管 2 Ω' });
           }
           const V = x => U.f(x, 2, 'V'), A = x => U.f(x, 2, 'A');
+          if (step === 5) {
+            drop.set([GX, va * 0.22, -2], [GX, GY, -2]);
+            W.label('drop', $t`内阻吃掉 ${V(12 - va)}`, [GX + 0.9, (va * 0.22 + GY) / 2, -2], 'red');
+            W.label('want', '没有内阻时应有 12 V', [-1, GY + 0.35, -2]);
+            W.label('band', { h: '这一步光带按最大约 17 A 画，比前几步细', s: '这一步的水带整体画得细' }, [1.8, 0.2, 2.6]);
+          }
           let rows;
           if (step === 0) rows = [['总电流 I', A(i), i / 3], ['V_a', V(va), va / 12]];
           else if (step === 1) rows = [['R_{23}', '2 Ω'], ['总电流 I', A(i), i / 3], ['V_a', V(va), va / 12]];

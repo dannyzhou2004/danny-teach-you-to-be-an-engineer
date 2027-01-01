@@ -427,5 +427,9 @@ I18N.add({
   '用 i = C·du/dt 求电流，它在 t = 1/α 时停止上涨，代入这一刻得最大值': 'Hole den Strom aus i = C·du/dt; bei t = 1/α steigt er nicht mehr, dort eingesetzt ergibt sich das Maximum',
   '过冲只和 ζ 有关，代入允许的过冲值，两边取对数把 ζ 从指数上拿下来': 'Das Überschwingen hängt nur von ζ ab: Setze den erlaubten Wert ein und logarithmiere, um ζ aus dem Exponenten zu holen',
   '把 ζ 单独解出来（M 是允许过冲写成小数），这是满足要求的最小阻尼比': 'Löse nach ζ auf (M ist das erlaubte Überschwingen als Dezimalzahl): Das ist der kleinste zulässige Dämpfungsgrad',
-  '最后把 ζ 换算成电阻：L 和 C 已经给定，能调的只有回路总电阻': 'Rechne ζ zum Schluss in R um: L und C sind vorgegeben, ändern kannst du nur den Gesamtwiderstand'
+  '最后把 ζ 换算成电阻：L 和 C 已经给定，能调的只有回路总电阻': 'Rechne ζ zum Schluss in R um: L und C sind vorgegeben, ändern kannst du nur den Gesamtwiderstand',
+  'u_C 随时间（0–2.56 ms）': 'u_C über der Zeit (0–2,56 ms)',
+  '水位随时间': 'Pegel über der Zeit',
+  '6 V 目标': 'Ziel 6 V',
+  '虚线：临界阻尼 20 Ω': 'Gestrichelt: aperiodischer Grenzfall 20 Ω'
 });

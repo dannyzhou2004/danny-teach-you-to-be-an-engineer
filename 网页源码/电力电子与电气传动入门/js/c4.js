@@ -71,7 +71,7 @@ App.def('ch4', root => {
   /* ---- (b) SVM ---- */
   const sb = U.controls(document.getElementById('c4b'), 'c4b', [
     { k: 'r', label: '|u*| / (Ud/√3)', min: 0, max: 1.15, step: 0.01, v: 0.8, fmt: v => v.toFixed(2) },
-    { k: 'sp', label: '旋转速度', min: 0, max: 1, step: 0.05, v: 0.25, fmt: v => v === 0 ? '暂停' : v.toFixed(2) }
+    { k: 'sp', label: '旋转速度', min: 0, max: 1, step: 0.05, v: 0.25, fmt: v => v === 0 ? $t('暂停') : v.toFixed(2) }
   ], () => pb.redraw());
   const states = ['100', '110', '010', '011', '001', '101'];
   let th = 0.4;

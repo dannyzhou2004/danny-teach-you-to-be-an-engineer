@@ -515,5 +515,6 @@ I18N.add({
   '大泵换直管': 'Pumpe → gerades Rohr',
   '只开大泵时的端口': 'Klemme, nur große Pumpe',
   '只开恒流泵时的端口': 'Klemme, nur Konstantpumpe',
-  '运放是一块小芯片：两个输入端、一个输出端，把两个输入端的电压差放大几十万倍。负反馈就是把输出接回减号端，输出一高，差值就变小，自己稳下来。这样接的理想运放满足"虚短"（两输入端电位相等）和"虚断"（输入端不取电流）。换四种接法，验证输出只由电阻比决定。': 'Ein OP ist ein kleiner Chip mit zwei Eingängen und einem Ausgang, der die Spannung zwischen den Eingängen einige hunderttausend Mal verstärkt. Gegenkopplung heißt: Der Ausgang wird auf den Minus-Eingang zurückgeführt. Steigt der Ausgang, wird die Differenz kleiner, und die Schaltung stabilisiert sich selbst. Für so beschaltete ideale OPs gelten der „virtuelle Kurzschluss“ (beide Eingänge auf gleichem Potential) und stromlose Eingänge. Probier vier Schaltungen und prüfe, dass nur das Widerstandsverhältnis den Ausgang bestimmt.'
+  '运放是一块小芯片：两个输入端、一个输出端，把两个输入端的电压差放大几十万倍。负反馈就是把输出接回减号端，输出一高，差值就变小，自己稳下来。这样接的理想运放满足"虚短"（两输入端电位相等）和"虚断"（输入端不取电流）。换四种接法，验证输出只由电阻比决定。': 'Ein OP ist ein kleiner Chip mit zwei Eingängen und einem Ausgang, der die Spannung zwischen den Eingängen einige hunderttausend Mal verstärkt. Gegenkopplung heißt: Der Ausgang wird auf den Minus-Eingang zurückgeführt. Steigt der Ausgang, wird die Differenz kleiner, und die Schaltung stabilisiert sich selbst. Für so beschaltete ideale OPs gelten der „virtuelle Kurzschluss“ (beide Eingänge auf gleichem Potential) und stromlose Eingänge. Probier vier Schaltungen und prüfe, dass nur das Widerstandsverhältnis den Ausgang bestimmt.',
+  '淡影：R_L = 8 Ω 时 2 W': 'Blass: 2 W bei R_L = 8 Ω'
 });

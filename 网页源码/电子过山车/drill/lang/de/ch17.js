@@ -145,7 +145,7 @@ I18N.add({
   '单电源里"零点"是 V_CC/2。': 'Bei Einfachversorgung ist der "Nullpunkt" V_CC/2.',
   '输入高通看到的电阻是两只偏置电阻并联。': 'Der Eingangshochpass sieht die beiden Vorspannwiderstände parallel.',
   '偏置': 'Vorspannung',
-  '<span class="f">U_B = V_{CC}/2 = ${0} V</span>电容 C_b 把这个点的交流接地。': '<span class="f">U_B = V_{CC}/2 = ${0} V</span>C_b legt diesen Punkt wechselstrommäßig an Masse.',
+  '<span class="f">U_B = V_{CC}/2 = ${0} V</span>信号经 C_i 也接到这个点。': '<span class="f">U_B = V_{CC}/2 = ${0} V</span>Auch das Signal kommt über C_i an diesen Punkt.',
   '理想范围': 'Idealer Bereich',
   '直流增益 1，交流增益 ${0}：<span class="f">u_O = ${1} ± ${2} V</span>': 'Gleichverstärkung 1, Wechselverstärkung ${0}: <span class="f">u_O = ${1} ± ${2} V</span>',
   '摆幅限制': 'Aussteuergrenze',

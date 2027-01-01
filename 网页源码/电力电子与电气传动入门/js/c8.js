@@ -6,7 +6,7 @@ App.def('ch8', root => {
   let mode = 'sym', rev = false, dec = false, th = 0;
   U.chips(document.getElementById('k8a'), [{ k: 'sym', label: '三相对称' }, { k: 'unb', label: '三相不对称' }, { k: 'one', label: '单相' }], k => { mode = k; }, 'sym');
   const sa = U.controls(document.getElementById('c8a'), 'c8a', [
-    { k: 'sp', label: '播放速度', min: 0, max: 1, step: 0.05, v: 0.3, fmt: v => v === 0 ? '暂停' : v.toFixed(2) },
+    { k: 'sp', label: '播放速度', min: 0, max: 1, step: 0.05, v: 0.3, fmt: v => v === 0 ? $t('暂停') : v.toFixed(2) },
     { k: 'ab', label: 'L2 电流幅值（不对称时）', min: 0, max: 1, step: 0.05, v: 0.5, fmt: v => (v * 100).toFixed(0) + ' %' }
   ], () => { });
   U.check(document.getElementById('c8k1'), '相序反转（对调 L2、L3）', false, v => rev = v);

@@ -3,8 +3,33 @@
 (function () {
   const P = { mode: 'a', A: 3, f: 1000, RL: 8, RE: 16, isNew: null };
   const OPEN = 1e12, m = k => () => P.mode === k, push = () => P.mode !== 'a';
+  /* 功率账：甲类 / 乙类 / 甲乙类各单独仿真 2 个周期取平均（同一输入幅度、同一喇叭） */
+  const cache = {};
+  function measure(mode, A, RL) {
+    const key = [mode, A, RL].join(); if (cache[key]) return cache[key];
+    const keep = [P.mode, P.A, P.RL]; P.mode = mode; P.A = A; P.RL = RL;
+    const n = new CNet(); CircuitLayouts.pa.build(n); CircuitLayouts.pa.apply(n); n.op(0);
+    const h = 1e-5, N = 200; let po = 0, pv = 0;
+    for (let i = 1; i <= N; i++) { n.solve(h, i * h); const vo = n.v('out'); po += vo * vo / RL; pv += 12 * n.by.VCC.i + 12 * n.by.VEE.i; }
+    [P.mode, P.A, P.RL] = keep; return cache[key] = { po: po / N, pv: pv / N };
+  }
+  function bars(c, g, W) {
+    const { X0, Y0, PW, ink, soft } = g, A = Math.round(P.A * 4) / 4, f = p => p >= 1 ? p.toFixed(1) + ' W' : (p * 1e3).toFixed(0) + ' mW';
+    const R = [['a', $t('甲类', 'layout-pa')], ['b', $t('乙类', 'layout-pa')], ['ab', $t('甲乙类', 'layout-pa')]].map(([m, name]) => ({ name, d: measure(m, A, P.RL) }));
+    const max = Math.max(...R.map(r => r.d.pv)), H = Y0 - 190;
+    c.font = '800 36px sans-serif'; c.fillStyle = ink; c.textAlign = 'left'; c.fillText($t`功率账：喇叭得到 + 变成热（输入 ${A.toFixed(2)} V，喇叭 ${P.RL} Ω）`, X0 - 60, 40);
+    c.font = '800 44px sans-serif'; c.fillStyle = '#0f9f6e'; c.fillText(soft ? $t('绿：喇叭得到') : $t('绿：给喇叭'), X0 - 60, 100); c.fillStyle = '#d97706'; c.fillText(soft ? $t('橙：变成热') : $t('橙：发热'), X0 + 420, 100);
+    R.forEach((r, i) => {
+      const x = X0 - 40 + i * (PW + 60) / 3, hs = r.d.po / max * H, ht = Math.max(0, r.d.pv - r.d.po) / max * H, y = Y0 - hs - ht;
+      c.fillStyle = '#0f9f6e'; c.fillRect(x, Y0 - hs, 150, hs); c.fillStyle = '#d97706'; c.fillRect(x, y, 150, ht);
+      c.textAlign = 'left'; c.font = '800 48px sans-serif'; const tx = x + 164, yg = Y0 - 6, yo = Math.min(y + 40, yg - 56);
+      c.fillStyle = '#d97706'; c.fillText(f(r.d.pv - r.d.po), tx, yo); c.fillStyle = '#0f9f6e'; c.fillText(f(r.d.po), tx, yg);
+      c.textAlign = 'center'; c.fillStyle = ink; c.fillText(r.name, x + 75, Y0 + 54);
+    });
+    c.textAlign = 'left';
+  }
   CircuitLayouts.pa = {
-    P, vmax: 12, voff: 12, scopeAmp: 12, inGain: 1,
+    P, vmax: 12, voff: 12, get scopeAmp() { return P.amp || 12; }, inGain: 1,
     build(net) {
       net.add({ type: 'V', id: 'VCC', a: 'vcc', b: 'gnd', v: 12, Rs: 0.02 });
       net.add({ type: 'V', id: 'VEE', a: 'gnd', b: 'vee', v: 12, Rs: 0.02 });
@@ -78,6 +103,7 @@
     probe(net, W) { return [W.t, net.v('mid'), net.v('out')]; },
     /* 传输特性：u_O 对 u_I（乙类的"死区"一眼可见） */
     loadLine(c, g, net, W) {
+      if (W.V.scopeMode === 'pbar') return bars(c, g, W);
       const { X0, Y0, PW, PH, mut, soft } = g, R = 3, X = u => X0 + (u + R) / (2 * R) * PW, Y = v => Y0 - (v + R) / (2 * R) * PH;
       c.fillText(soft ? $t('入口水位—出口水位（中间一段）') : $t('传输特性 u_O–u_I（放大看 ±3 V 这一段）'), X0, 34);
       c.font = '600 24px sans-serif'; c.fillStyle = mut; [-3, -2, -1, 0, 1, 2, 3].forEach(u => { c.fillText(u + ' V', X(u) - 18, Y0 + 28); c.fillText(u + ' V', X0 - 70, Y(u) + 8); });

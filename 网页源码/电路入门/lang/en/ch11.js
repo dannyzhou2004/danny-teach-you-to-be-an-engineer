@@ -485,5 +485,11 @@ I18N.add({
 });
 I18N.add({
   '对称三相负载用两表法测量，读数 P_1 = ${0} W，P_2 = ${1} W。求总有功功率、无功功率和功率因数。': 'A balanced three-phase load is measured with the two-wattmeter method; the readings are P_1 = ${0} W and P_2 = ${1} W. Find the total active power, reactive power and power factor.',
-  '线电压 ${0} V、线电流 ${1} A、阻抗角 ${2}° 的对称负载。功率表接在 A、B 线，电压参考 C 线，正序供电。求两只表读数。': 'A balanced load has line voltage ${0} V, line current ${1} A and impedance angle ${2}°. The wattmeters are in lines A and B with line C as voltage reference, and the supply has positive phase sequence. Find both readings.'
+  '线电压 ${0} V、线电流 ${1} A、阻抗角 ${2}° 的对称负载。功率表接在 A、B 线，电压参考 C 线，正序供电。求两只表读数。': 'A balanced load has line voltage ${0} V, line current ${1} A and impedance angle ${2}°. The wattmeters are in lines A and B with line C as voltage reference, and the supply has positive phase sequence. Find both readings.',
+  '多出来': 'Extra',
+  '横线 = 额定 10 V': 'Line = rated 10 V',
+  '相电压 ${0}': 'Phase ${0}',
+  '线电压 ${0}': 'Line ${0}',
+  '多出来 ${0}': 'Extra ${0}',
+  '三相总功率 ${0}': 'Total ${0}'
 });

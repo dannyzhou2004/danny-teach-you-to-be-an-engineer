@@ -141,7 +141,6 @@
       net.add({ type: 'C', id: 'CLN', a: 'out', b: 'gnd', C: 1e-18, vp: 0 });
       net.add({ type: 'R', id: 'RB1', a: 'vcc', b: 'inp', R: OPEN });
       net.add({ type: 'R', id: 'RB2', a: 'inp', b: 'gnd', R: OPEN });
-      net.add({ type: 'C', id: 'CB', a: 'inp', b: 'gnd', C: 1e-18, vp: 0 });
       net.add({ type: 'V', id: 'VPN', a: 'vp', b: 'gnd', v: () => P.mode === 'dec' ? P.vpv : P.VCC, Rs: 0.01 });
       net.add({ type: 'R', id: 'RLK', a: 'vcc', b: 'gr', R: OPEN });
       net.add({ type: 'R', id: 'RLG', a: 'gr', b: 'inn', R: OPEN });
@@ -155,15 +154,15 @@
       by.D1.Is = by.D2.Is = P.prot ? 1e-14 : 1e-30;
       by.RF.R = lk ? P.RFleak : Math.max(0.01, (P.gain - 1) * 1e3); by.R1.R = lk ? OPEN : 1e3; by.GW.R = P.bias ? OPEN : 0.01; by.CG.C = P.bias ? 10e-6 : 1e-18;
       by.RISO.R = P.riso > 0 ? P.riso : 0.01; by.RL.R = P.load ? 10e3 : 1e9;
-      by.RB1.R = P.bias ? 10e3 : OPEN; by.RB2.R = P.bias && !P.rb2open ? 10e3 : OPEN; by.CB.C = P.bias ? 10e-6 : 1e-18;
+      by.RB1.R = P.bias ? 10e3 : OPEN; by.RB2.R = P.bias && !P.rb2open ? 10e3 : OPEN;
       by.RLK.R = lk ? P.Rleak : OPEN; by.RLG.R = lk ? (P.guard ? P.Rleak : 0.01) : OPEN; by.GRG.R = lk && P.guard ? 0.01 : OPEN; by.IPH.I = lk ? P.Iph : 0;
     },
     wires: [
       /* 地线 */
       { node: 'gnd', pts: [[-7, 2.0], [-7, 3.0], [-4.0, 3.0]], cur: n => -n.by.VS.i },
-      { node: 'gnd', pts: [[-4.0, 3.0], [-1.8, 3.0]], cur: n => -n.by.VS.i + n.by.RB2.i + n.by.CB.i },
-      { node: 'gnd', pts: [[-1.8, 3.0], [4.6, 3.0]], cur: n => -n.by.VS.i + n.by.RB2.i + n.by.CB.i + n.by.R1.i },
-      { node: 'gnd', pts: [[4.6, 3.0], [7, 3.0]], cur: n => -n.by.VS.i + n.by.RB2.i + n.by.CB.i + n.by.R1.i + n.by.RL.i + (P.dec ? P.iLoad + P.iCd : 0) },
+      { node: 'gnd', pts: [[-4.0, 3.0], [-1.8, 3.0]], cur: n => -n.by.VS.i + n.by.RB2.i },
+      { node: 'gnd', pts: [[-1.8, 3.0], [4.6, 3.0]], cur: n => -n.by.VS.i + n.by.RB2.i + n.by.R1.i },
+      { node: 'gnd', pts: [[4.6, 3.0], [7, 3.0]], cur: n => -n.by.VS.i + n.by.RB2.i + n.by.R1.i + n.by.RL.i + (P.dec ? P.iLoad + P.iCd : 0) },
       { node: 'gnd', pts: [[7, 3.0], [8.4, 3.0]], cur: n => n.by.VEE.i, cond: dual },
       { node: 'gnd', pts: [[7, 1.6], [7, 3.0]], cur: n => -n.by.VCC.i },
       { node: 'gnd', pts: [[8.4, 3.0], [8.4, 3.2]], cur: n => n.by.VEE.i, cond: dual },
@@ -187,10 +186,8 @@
       { node: 'inp', pts: [[-2.6, 1.1], [-2.6, -0.5]], cur: n => n.by.D2.i, cond: () => P.prot },
       /* 偏置网络（单电源） */
       { node: 'inp', pts: [[-4.0, -1.4], [-4.0, -0.5]], cur: n => n.by.RB1.i, cond: () => P.bias },
-      { node: 'inp', pts: [[-4.0, -0.5], [-4.0, 0.3]], cur: n => n.by.RB2.i + n.by.CB.i, cond: () => P.bias },
-      { node: 'inp', pts: [[-4.0, 0.3], [-3.4, 0.3]], cur: n => n.by.CB.i, cond: () => P.bias },
+      { node: 'inp', pts: [[-4.0, -0.5], [-4.0, 0.3]], cur: n => n.by.RB2.i, cond: () => P.bias },
       { node: 'gnd', pts: [[-4.0, 2.3], [-4.0, 3.0]], cur: n => n.by.RB2.i, cond: () => P.bias },
-      { node: 'gnd', pts: [[-3.4, 2.3], [-3.4, 3.0]], cur: n => n.by.CB.i, cond: () => P.bias },
       /* 运放、反馈 */
       { node: 'inn', pts: [[-1.8, 0.5], [-1, 0.5]], cur: () => 0 },
       { node: 'inn', pts: [[-1.4, -1.6], [-1.8, -1.6], [-1.8, 0.9]], cur: n => n.by.RF.i },
@@ -233,7 +230,6 @@
       { id: 'D2', sym: 'D_2', kind: 'D', na: 'vee', pa: [-2.6, 3.7], nb: 'inp', pb: [-2.6, 1.1], label: '钳位二极管 D_2（到 −V）', soft: '单向阀 D_2', lp: [-2.6, 2.4], lnode: 'vee', ldx: -0.4, lcls: 'left', cond: () => P.prot },
       { id: 'RB1', sym: 'R_b1', sside: -1, kind: 'R', na: 'vcc', pa: [-4.0, -3.4], nb: 'inp', pb: [-4.0, -1.4], label: 'R_b1（10 kΩ）', soft: '分压细管 R_b1', lp: [-4.0, -2.4], lnode: 'inp', ldx: -0.4, lcls: 'left', cond: () => P.bias },
       { id: 'RB2', sym: 'R_b2', sside: -1, kind: 'R', na: 'inp', pa: [-4.0, 0.3], nb: 'gnd', pb: [-4.0, 2.3], label: 'R_b2（10 kΩ）', soft: '泄水细管 R_b2', lp: [-4.0, 1.3], lnode: 'inp', ldx: -0.4, lcls: 'left', cond: () => P.bias },
-      { id: 'CB', sym: 'C_b', kind: 'C', na: 'inp', pa: [-3.4, 0.3], nb: 'gnd', pb: [-3.4, 2.3], label: '旁路电容 C_b（10 µF）', soft: '旁路橡皮膜 C_b', lp: [-3.4, 1.3], lnode: 'inp', ldx: 0.35, cond: () => P.bias },
       { id: 'OA', kind: 'A', sym: 'A', np: 'inp', pp: [-1, -0.5], nn: 'inn', pn: [-1, 0.5], no: 'oa', po: [1.2, 0], pos: [0, 0], label: '运放', soft: '超级阀门（运放）', lnode: 'oa', ldx: 0.5, ldz: 0.95 },
       { id: 'RF', sym: 'R_f', kind: 'R', na: 'oa', pa: [1.4, -1.6], nb: 'inn', pb: [-1.4, -1.6], label: () => isLeak() ? $t('R_f（1 GΩ）') : $t`R_f（${P.gain - 1} kΩ）`, soft: () => isLeak() ? $t('极细回流管 R_f') : $t('回流细管 R_f'), lp: [0, -1.6], lnode: 'oa', ldx: 0, ldz: -0.5, lcls: 'left' },
       { id: 'R1', sym: 'R_1', sside: -1, kind: 'R', na: 'inn', pa: [-1.8, 0.9], nb: 'g1', pb: [-1.8, 1.9], label: 'R_1（1 kΩ）', soft: '接地细管 R_1', lp: [-1.8, 1.4], lnode: 'inn', ldx: -0.4, lcls: 'left', cond: () => !isLeak() },

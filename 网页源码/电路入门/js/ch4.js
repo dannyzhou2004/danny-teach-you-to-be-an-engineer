@@ -62,9 +62,11 @@
         ],
         nodeLabels: [{ n: 'a', at: [0, -2.9], h: 'V_a =', s: '三通水位', fmt: v => +v.toFixed(2) + ' V' }, { n: 'o', at: [-2, 2.7], h: '0 V 参考', s: '地面', fmt: () => '' }]
       });
+      /* 猜高度步：节点旁边的“流进 / 流出”两根柱，红色一段是账差 */
+      const BK = 3 / 8, book = W.bars({ at: [5.8, 0, 0], h: 3, max: 8, gap: 1.5, w: 0.55, items: [{ id: 'in', t: '流进', col: 0x2e9e5b }, { id: 'out', t: '流出', col: 0x1c5fd4 }] }), res_ = W.gap(0xff4a3a, { w: 0.14, end: 0.5 });
       let step = 0, sig = '';
       return {
-        step(i) { step = i; sig = ''; B.labels(); B.show(['u1', 'a', 'u2', 'o', 'U1', 'R1', 'R2', 'U2', 'R3', 'i1', 'i2', 'i3', 'r1', 'r2']); },
+        step(i) { step = i; sig = ''; B.labels(); B.show(['u1', 'a', 'u2', 'o', 'U1', 'R1', 'R2', 'U2', 'R3', 'i1', 'i2', 'i3', 'r1', 'r2']); book.show(i === 2); res_.visible = false; },
         update() {
           const u2 = step === 3 || step === 4 ? (P.u2 != null ? P.u2 : 6) : 6;
           const va = step === 2 ? (P.va != null ? P.va : 10) : va3(12, 2, u2, 4, 4);
@@ -79,6 +81,13 @@
           else if (step === 2) rows = [['流进 I_1+I_2', A(i1 + i2)], ['流出 I_3', A(i3)], ['账差', A(res), Math.min(1, Math.abs(res) / 6)]];
           else if (step === 3) rows = [['V_a', U.f(va, 2, 'V'), va / 12], ['I_1', A(i1)], ['I_2', A(i2)], ['I_3', A(i3)]];
           else rows = [['I_{m1}', A(i1)], ['I_{m2}', A(-i2)], ['I_3 = I_{m1} − I_{m2}', A(i3)]];
+          if (step === 2) {
+            const fin = i1 + i2;
+            book.set([fin, i3]);
+            W.label('bar_in', $t`流进 ${A(fin)}`, [5.8, -0.3, 0.6], 'volt'); W.label('bar_out', $t`流出 ${A(i3)}`, [7.3, -0.3, 0.6], 'volt');
+            res_.set([6.55, fin * BK, 0], [6.55, i3 * BK, 0]);
+            W.label('gapA', Math.abs(res) < 0.005 ? '账平了' : $t`账差 ${A(Math.abs(res))}`, [6.55, Math.max(fin, i3, 0) * BK + 0.45, 0], 'red');
+          }
           W.hud(M3D.rows(rows));
         },
         skin: m => B.skin(m)

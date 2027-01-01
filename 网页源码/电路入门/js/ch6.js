@@ -89,10 +89,26 @@ Gloss.add([
       /* 第 6 步不接二极管时，电流硬挤过断开处：沿小球路径画一段发亮的电弧 */
       const arc = W.add(new W.T.Mesh(new W.T.CylinderGeometry(0.05, 0.05, 1, 8), new W.T.MeshBasicMaterial({ color: 0x8fe8ff }))), up = new W.T.Vector3(0, 1, 0), gap = new W.T.Vector3();
       arc.visible = false;
+      /* 第 6 步：两种接法的开关处峰值，同一比例、从 0 画起（1000 V 对 12.7 V，不截断） */
+      const PK = [0.1 * 10000, 12.7], bar = W.bars({ at: [5.6, 0, -0.4], h: 3.5, max: 1000, gap: 1.7, w: 0.55, items: [{ id: 'hv', t: { h: '不接二极管', s: '不接旁路' }, col: 0xd9480f }, { id: 'fw', t: { h: '接续流二极管', s: '接上旁路' }, col: 0x2e9e5b }] });
+      /* 第 2、3、5 步：电路后面立一块 u_C(t) 波形板；虚线是固定 R 的参照 */
+      const bd = W.board2({ at: [-3, 3.3, -3.9], w: 6, h: 2.2, xr: [0, 12], yr: [0, 13], lines: [{ col: 0x9db0c8, r: 0.025, dash: 4 }, { col: 0xff5a4a, r: 0.045 }] });
+      const curve = (rk, dis) => Array.from({ length: 241 }, (_, k) => { const t = k * 0.05, e = Math.exp(-t / rk); return [t, dis ? 12 * e : 12 * (1 - e)]; });
       let step = 0, tt = 0, sig = '';
       return {
         step(i) {
           step = i; tt = 0; sig = ''; arc.visible = false; B.labels();
+          bar.show(i === 5); bd.show(i === 1 || i === 2 || i === 4);
+          if (i === 5) {
+            bar.set(PK);
+            W.label('v_hv', '约 1000 V', [5.6, 3.85, -0.4], 'red'); W.label('v_fw', '约 12.7 V', [7.3, 0.9, -0.4], 'volt');
+            W.label('bars', { h: '开关处峰值电压（同一比例）', s: '阀门前最高水位（同一比例）' }, [6.4, 4.5, -0.4]).part = true;
+          }
+          if (i === 1 || i === 2 || i === 4) {
+            W.label('bd', { h: 'u_C 随时间（0–12 s）', s: '水位随时间（0–12 秒）' }, bd.at(6, 13.9));
+            W.label('bd12', '12 V', bd.at(12.6, 12));
+            if (i !== 2) W.label('bdref', i === 4 ? '虚线：R = 3 kΩ' : '虚线：R = 1 kΩ', bd.at(9.5, i === 4 ? 9.5 : 4));
+          }
           B.show(i === 5 ? ['s', 'k', 'o', 'U', 'Lc', 'K3', 'D', 'coil', 'fw'] : i === 4 ? ['s', 'm', 'c', 'o', 'U', 'K', 'K2', 'R', 'C', 'dis'] : ['s', 'm', 'c', 'o', 'U', 'K', 'K2', 'R', 'C', 'ch']);
         },
         update(dt) {
@@ -109,17 +125,22 @@ Gloss.add([
             if (arc.visible) {
               const top = Math.max(-3.2, Math.min(3.2, vk * 0.22)) + 0.15, len = Math.hypot(top - 0.15, 2.4), w = 1 + 0.35 * Math.sin(W.time * 45);
               gap.set(0, 0.15 - top, 2.4).normalize(); arc.quaternion.setFromUnitVectors(up, gap); arc.position.set(3, (top + 0.15) / 2, 0); arc.scale.set(w, len, w);
-              W.label('arc', { h: '电弧 / 漏电路径（按 10 kΩ 算）', s: '水硬挤过关死的阀门' }, [3.3, (top + 0.15) / 2 + 0.35, 0], 'red');
+              W.label('arc', { h: '电弧 / 漏电路径（按 10 kΩ 算）', s: '水硬挤过关死的阀门' }, [3.3, (top + 0.15) / 2 + 0.35, 0], 'red').part = true;
             } else if (W.labels.arc) W.labels.arc.on = false;
+            if (open && !d && vk * 0.22 > 3.2) W.label('cut', { h: '导线高度只画到 14.5 V', s: '水位只画到这么高' }, [0.6, 3.75, -2], 'red').part = true; else if (W.labels.cut) W.labels.cut.on = false;
             W.hud(M3D.rows([['开关', open ? '断开' : '闭合'], ['线圈电流', A(i), i / 0.1], ['开关处电压', U.f(vk, vk > 100 ? 0 : 1, 'V'), Math.min(1, vk / 1000)]]));
             return;
           }
           const rk = step === 1 ? (P.r != null ? P.r : 2) : step === 4 ? (P.r != null ? P.r : 1.5) : step === 2 ? 2 : 1.5, tau = rk;
           const key = [step, rk].join(); if (key !== sig) { sig = key; tt = 0; W.label('p_R', { h: $t`R = ${n(rk, 1)} kΩ`, s: $t`细管 ${n(rk, 1)} kΩ` }); }
           const t = step === 2 ? 0 : step === 3 ? 20 : tt % (step === 0 ? 6 : Math.max(4, 5 * tau));
-          const e = Math.exp(-t / tau), dis = step === 4, uc = dis ? 12 * e : 12 * (1 - e), i = 12 * e / (rk * 1000), norm = i / (12 / (rk * 1000));
+          const e = Math.exp(-t / tau), dis = step === 4, uc = dis ? 12 * e : 12 * (1 - e), i = 12 * e / (rk * 1000), norm = i / 0.016;   /* 按固定的 16 mA 归一，换 R 时光带粗细能直接比 */
+          if (step === 1 || step === 2 || step === 4) {
+            const bk = [step, rk].join(); if (bk !== bd.key) { bd.key = bk; bd.draw(0, step === 2 ? [] : curve(dis ? 3 : 1, dis)); bd.draw(1, curve(rk, dis)); }
+            bd.level(12); bd.dot(0, Math.min(12, t), uc, 0xffffff);
+          }
           B.set({ s: 12, m: dis ? 0 : 12, c: uc, o: 0 }, { ch: dis ? 0 : norm, dis: dis ? norm : 0 }, { K: { on: !dis }, K2: { on: dis } });
-          W.hud(M3D.rows([['时间 t', step === 2 ? '0+' : step === 3 ? '∞' : U.f(t, 1, 's')], ['u_C', Vv(uc), uc / 12], ['i', A(i), norm], ['τ = RC', U.f(tau, 1, 's')]]));
+          W.hud(M3D.rows([['时间 t', step === 2 ? '0+' : step === 3 ? '∞' : U.f(t, 1, 's')], ['u_C', Vv(uc), uc / 12], ['i', A(i), norm / 1.5], ['τ = RC', U.f(tau, 1, 's')]]));
         },
         skin: m => B.skin(m)
       };

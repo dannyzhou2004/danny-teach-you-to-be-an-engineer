@@ -6,7 +6,7 @@
     W.fmtI = I => { const a = Math.abs(I); return a >= 1e-3 ? (I * 1e3).toFixed(2) + ' mA' : a >= 1e-6 ? (I * 1e6).toFixed(1) + ' µA' : '0'; };
     const fr = r => r >= 1e3 ? (r / 1e3).toFixed(r >= 1e4 ? 0 : 1) + ' kΩ' : r.toFixed(0) + ' Ω';
     const cams = { board: { target: [-2.4, 1.0, 0.8], r: 25, th: 0, ph: 0.6 }, scope: { target: [-1.6, 4.6, -0.8], r: 30, th: 0, ph: 0.3 } };
-    const DEF = { cfg: 'ce', RB1: 30e3, RB2: 10e3, Rs: 50, RL: 3e3, A: 0.01, bf: 100, isNew: null };
+    const DEF = { cfg: 'ce', RB1: 30e3, RB2: 10e3, Rs: 50, RL: 3e3, A: 0.01, bf: 100, isNew: null, og: 0 };
     let key = '';
     function sync(force) { const k = [P.cfg, P.RB1, P.RB2, P.Rs, P.RL, P.bf].join(); if (k === key && !force) return; key = k; net.by.RB1.R = P.RB1; net.by.RB2.R = P.RB2; L.apply(net); W.ts = 0, net.op(0); W.qe = net.v('e'); W.scope = []; W.scopeDirty = true; }
     function setup(o) { Object.assign(P, DEF, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); net.Tc = 27; W.restart(); key = ''; sync(true); W.info = ''; W.timeScale = 1; }
@@ -62,7 +62,7 @@
       next: '能不能换个接法，专治这两个毛病？',
       hard: 'A_u = −β(R_C ∥ R_L)/r_be；R_o ≈ R_C。<br>怎么来的：集电极对信号是一个受控电流源 β·i_b（自身电阻极大），从输出端往回看只剩 R_C；这股电流同时流过 R_C 和 R_L 两条路，所以乘的是两者的并联。',
       labels: LBL(), enter() { setup({ view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2 && !this.done) { this.done = true; P.RL = 100; sync(); } W.info = $t`负载 R_L = <b>${fr(P.RL)}</b><br>${mtxt()}`; }
+      tick(t) { if (t > 2 && !this.done) { this.done = true; W.holdGhost(soft => soft ? $t('淡线：接粗泄水管之前的出口水位（同一倍率）') : $t('淡线：接 100 Ω 之前的 u_o（同一倍率）')); P.RL = 100; sync(); } W.info = $t`负载 R_L = <b>${fr(P.RL)}</b><br>${mtxt()}`; }
     });
 
     S.push({
@@ -90,8 +90,8 @@
       one: '共集输出电阻很小，重负载也带得动。', oneS: '出口有阀门撑着，下游再粗也晃得起来。',
       next: '另一个短板（信号源没力气）呢？',
       hard: 'R_o = R_e ∥ [(r_be + R_s′)/(1+β)]，这里约 15 Ω。<br>怎么来的：基极一侧的电阻（r_be 加上信号源内阻与偏置电阻的并联 R_s′）上流的是基极电流，折到发射极这一侧要除以 (1+β)；它和 R_e 是从发射极到地的两条路，所以并联。',
-      labels: LBL(), enter() { setup({ P: { RL: 100 }, view: { scope: 1 } }); this.done = false; this.rows = {}; },
-      tick(t) { const m = meas(); if (m && t > 2 && !this.done) { this.rows.ce = m.au; this.done = true; P.cfg = 'cc'; sync(); } if (this.done && m && t > 5) this.rows.cc = m.au; W.info = $t`负载 100 Ω · 共射 A_u ≈ <b>${this.rows.ce ? this.rows.ce.toFixed(1) : '…'}</b> · 共集 A_u ≈ <b>${this.rows.cc ? this.rows.cc.toFixed(2) : '…'}</b>`; }
+      labels: LBL(), enter() { setup({ P: { RL: 100, og: 100 }, view: { scope: 1 } }); this.done = false; this.rows = {}; },
+      tick(t) { const m = meas(); if (m && t > 2 && !this.done) { this.rows.ce = m.au; this.done = true; W.holdGhost(soft => soft ? $t('淡线：换接法之前（共射）的出口水位（同一倍率）') : $t('淡线：换之前共射的 u_o（同一倍率）')); P.cfg = 'cc'; sync(); } if (this.done && m && t > 5) this.rows.cc = m.au; W.info = $t`负载 100 Ω · 共射 A_u ≈ <b>${this.rows.ce ? this.rows.ce.toFixed(1) : '…'}</b> · 共集 A_u ≈ <b>${this.rows.cc ? this.rows.cc.toFixed(2) : '…'}</b>`; }
     });
     S.push({
       sec: 'B 共集', title: '共集的本事：不费信号源的力气', cam: cams.scope,

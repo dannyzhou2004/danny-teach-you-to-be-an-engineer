@@ -87,7 +87,7 @@ Gloss.add([
             i2 = step >= 4 ? u2 / rl : 0; i1 = step >= 4 ? i2 / 2 : 0.25 * Math.sin(th - Math.PI / 2);
             rows = step >= 4 ? [['原边电流', A_(i1), Math.abs(i1)], ['副边电流', A_(i2), Math.abs(i2) / 2], ['折算到原边的电阻', U.f(4 * rl, 0, 'Ω'), 4 * rl / 160], ['负载功率', U.f(u2 * i2, 1, 'W'), u2 * i2 / 13]] : [['原边电压', V_(u1), Math.abs(u1) / 12], ['副边电压', V_(u2), Math.abs(u2) / 12]];
           }
-          B.set({ s: us, a: u1, o: 0, c: u2, d: 0 }, { i1: i1 * 1.2, i2: i2 * 1.2 }, {});
+          B.set({ s: us, a: u1, o: 0, c: u2, d: 0 }, { i1: i1 * (step === 4 ? 0.6 : 1.2), i2: i2 * (step === 4 ? 0.6 : 1.2) }, {});   /* 带负载步系数减半，1 : 2 不被截断 */
           const flip = step === 2 && (P.d || 0) > 0.5, hy = v => Math.max(-2.4, Math.min(2.4, v * 0.11)) + 0.25;
           [[-1.05, hy(u1), -1.05], [1.05, hy(flip ? 0 : u2), flip ? 1.05 : -1.05]].forEach((q, k) => { dots[k].position.fromArray(q); if (dotTips[k]) dotTips[k].pos.set(q[0], q[1] + 0.3, q[2]); });
           W.hud(M3D.rows(rows));

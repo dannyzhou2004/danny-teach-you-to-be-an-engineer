@@ -100,12 +100,15 @@ Gloss.add([
         ],
         nodeLabels: [{ n: 'a', at: [3.1, -2.9], h: 'U =', s: '出水口水位', fmt: v => +v.toFixed(2) + ' V' }, { n: 'o', at: [-2, 2.7], h: '0 V 参考', s: '地面', fmt: () => '' }]
       });
+      /* 最后一步：R_L 上的功率柱；淡影是 R_L = 8 Ω 时的峰值 2 W */
+      const pw = W.bars({ at: [5.8, 0, 0.4], h: 2.8, max: 2, w: 0.6, items: [{ id: 'PL', t: 'P_L', col: 0xd9480f }] });
       let step = 0, sig = '';
       const BASE = ['s', 'm', 'a', 'o', 'U', 'R1', 'R2', 'R3', 'i1', 'i2', 'i3', 'ret'];
       return {
         step(i) {
           step = i - 1; sig = ''; B.labels();
           const k = step;
+          pw.show(k === 5); if (k === 5) W.label('pk', '淡影：R_L = 8 Ω 时 2 W', [5.8, 3.25, 0.4]);
           B.show(k < 0 ? BASE.concat('J', 'j', 'j1', 'j2') : k === 0 ? BASE.concat('RL', 'il') : k === 1 ? BASE : k === 2 ? BASE.concat('K', 'ik') : k === 3 ? BASE.concat('RL', 'il') : ['q', 'a', 'o', 'E', 'Req', 'RL', 'e1', 'il', 'ret']);
         },
         update() {
@@ -132,6 +135,7 @@ Gloss.add([
           else if (step === 3) rows = [['U', Vv(u), u / 12], ['I', A(i), i], ['8 − 8·I', Vv(8 - 8 * i)]];
           else if (step === 4) rows = [['U', Vv(u), u / 12], ['I', A(i), i], ['等效电源功率', U.f(8 * i, 2, 'W')], ['原电源功率', U.f(12 * (12 - (u + 4 * i)) / 6, 2, 'W')]];
           else rows = [['P_L', U.f(u * i, 2, 'W'), u * i / 2], ['效率（按等效电路）', Math.round(100 * rl / (rl + 8)) + ' %', rl / (rl + 8)]];
+          if (step === 5) { pw.set([u * i], [2]); W.label('bar_PL', $t`P_L = ${U.f(u * i, 2, 'W')}`, [5.8, -0.28, 0.4], 'red'); }
           W.hud(M3D.rows(rows));
         },
         skin: m => B.skin(m)

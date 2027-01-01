@@ -6,7 +6,7 @@
     W.fmtI = I => { const a = Math.abs(I); return a >= 1 ? I.toFixed(2) + ' A' : a >= 1e-3 ? (I * 1e3).toFixed(0) + ' mA' : a >= 1e-6 ? (I * 1e6).toFixed(0) + ' µA' : '0'; };
     const fV = v => (v <= -0.005 ? '−' : '') + Math.abs(v).toFixed(2) + ' V', fW = p => p >= 1 ? p.toFixed(2) + ' W' : (p * 1e3).toFixed(0) + ' mW';
     const cams = { board: { target: [-0.4, 2.6, 0.4], r: 31, th: 0, ph: 0.6 }, scope: { target: [-2.4, 6.2, -0.6], r: 35, th: 0, ph: 0.3 } };
-    const DEF = { mode: 'a', A: 3.5, f: 1000, RL: 8, isNew: null };
+    const DEF = { mode: 'a', A: 3.5, f: 1000, RL: 8, amp: 0, isNew: null };
     let key = '', pw = { o: 0, v: 0, t: 0 };
     function sync(force) { const k = [P.mode, P.RL].join(); if (k === key && !force) return; key = k; L.apply(net); W.scope = []; W.scopeDirty = true; pw = { o: 0, v: 0, t: -1 }; }
     function setup(o) { Object.assign(P, DEF, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); key = ''; sync(true); W.restart(); W.info = ''; W.timeScale = 1; }
@@ -68,7 +68,7 @@
       mis: '"把输入加大就没有交越失真了"——死区仍然在，只是在大信号里占的比例小一些，小音量时照样明显。',
       one: '交越失真：输入在 ±U_on 之间时两管都截止，输出出现死区。', oneS: '交接班的空档：两个阀门都没开。',
       next: '怎样消除死区？',
-      labels: LBL(), enter() { setup({ P: { mode: 'b', A: 1 }, view: { scope: 1 } }); this.sw = false; }, tick(t) { if (t > 5 && !this.sw) { this.sw = true; W.V.scopeMode = 'load'; } W.scopeDirty = true; W.info = `u_I = <b>${fV(net.v('mid'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
+      labels: LBL(), enter() { setup({ P: { mode: 'b', A: 1, amp: 2 }, view: { scope: 1 } }); this.sw = false; }, tick(t) { if (t > 5 && !this.sw) { this.sw = true; W.V.scopeMode = 'load'; } W.scopeDirty = true; W.info = `u_I = <b>${fV(net.v('mid'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
     });
     S.push({
       sec: 'B 推挽', title: '甲乙类：两只二极管让管子"微微开着"', cam: cams.scope,
@@ -83,10 +83,13 @@
       noteS: '单向阀上的“0.68 落差”当成固定的；真实二极管的落差随温度和电流变，平时那一点点水流也会跟着变。',
       next: '最后算一笔功率账。',
       hard: '二极管和三极管发射结是同一种 PN 结，温度变化时两者 U_BE 一起变，静态电流比较稳。功率管还常在发射极串零点几欧的电阻，防止发热→电流增大→更热的"热失控"。',
-      labels: LBL(), enter() { setup({ P: { mode: 'ab', A: 1, isNew: 'D1' }, view: { scope: 1, scopeMode: 'load' } }); }, tick(t) { if (t > 5) W.V.scopeMode = 'wave'; W.scopeDirty = true; W.info = $t`静态电流 ≈ <b>17 mA</b> · u_I = <b>${fV(net.v('mid'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
+      labels: LBL(), enter() {
+        W.ghostFrom(() => setup({ P: { mode: 'b', A: 1, amp: 2 }, view: { scope: 1 } }), () => setup({ P: { mode: 'ab', A: 1, amp: 2, isNew: 'D1' }, view: { scope: 1, scopeMode: 'load' } }),
+          soft => soft ? $t('淡线：上一步两个阀门轮流开时的出口水位（同一量程）') : $t('淡线：上一步乙类的 u_O（同一量程）'));
+      }, tick(t) { if (t > 5) W.V.scopeMode = 'wave'; W.scopeDirty = true; W.info = $t`静态电流 ≈ <b>17 mA</b> · u_I = <b>${fV(net.v('mid'))}</b> · u_O = <b>${fV(net.v('out'))}</b>`; }
     });
     S.push({
-      sec: 'B 推挽', title: '功率账：甲类、乙类、甲乙类', cam: cams.scope,
+      sec: 'B 推挽', title: '功率账：甲类、乙类、甲乙类', cam: { target: [-0.4, 8.4, -3], r: 27, th: 0, ph: 0.2 },
       q: '最后算一笔功率账。',
       body: '输入都是 3.5 V（喇叭拿到零点几瓦）时：<br><table class="stair"><tr><th></th><th>静态电流</th><th>喇叭得到</th><th>电源付出</th><th>效率</th></tr><tr><td>甲类</td><td>0.73 A</td><td>0.74 W</td><td>18.4 W</td><td>4%</td></tr><tr><td>乙类</td><td>0</td><td>0.42 W（有死区）</td><td>2.3 W</td><td>18%</td></tr><tr><td>甲乙类</td><td>17 mA</td><td>0.70 W</td><td>4.5 W</td><td>16%</td></tr></table>甲乙类比乙类多花的一点，是二极管偏置电路和静态电流的代价。输出越大效率越高（这里拖到 8 V，甲乙类约 44%）。电源付出、喇叭没拿走的功率都变成了<b>管子的热</b>（管耗），所以功放管都装在<b>散热片</b>上。',
       bodyS: '同样让活塞推 3.5 V，算算三种接法的水账（表格）：甲类一直哗哗流，付出 18 W；乙类只要两瓦多，但有死区；甲乙类多付一点点，换来没有死区。<br>水泵付出的、喇叭没拿走的，全变成阀门的热，所以大阀门都要装散热片。',
@@ -96,7 +99,7 @@
       hard: '乙类：P_V = 2V_CC·U_om/(πR_L)（怎么来的：每管电流是半个正弦，平均值 U_om/(πR_L)，乘 V_CC 再乘两管）；每管最大管耗约 0.2P_om，出现在 U_om ≈ 0.64V_CC 时（不是满输出时）。怎么来的：两管总管耗 P_T = P_V − P_o = 2V_CC·U_om/(πR_L) − U_om²/(2R_L)，对 U_om 求导令其为 0，得 U_om = 2V_CC/π ≈ 0.64V_CC；代回得 P_T = (4/π²)·P_om ≈ 0.4P_om，每管一半。',
       note: '表中数字是仿真按几个周期平均出来的，读数会小幅跳动；电源当成理想的 ±12 V。喇叭得到的电功率也不全变成声音，大部分在喇叭里变成了热。',
       noteS: '“没给喇叭的都变成热”这一点比喻是准的；但水路里很难看出热在哪——电路里热主要在两个阀门（功率管）上，所以散热片装在管子上。',
-      labels: LBL(), enter() { setup({ P: { mode: 'ab', A: 3.5 }, view: { scope: 1 } }); }, tick(t) { P.A = 3.5 + 4.5 * seg(t, 6, 11); W.info = power(t); }
+      labels: [], enter() { setup({ P: { mode: 'ab', A: 3.5 }, view: { scope: 1, scopeMode: 'pbar' } }); }, tick(t) { P.A = 3.5 + 4.5 * seg(t, 6, 11); W.scopeDirty = true; W.info = power(t); }
     });
     S.push({
       sec: 'B 推挽', title: '自己玩：三种功放', cam: cams.scope, play: 'B',

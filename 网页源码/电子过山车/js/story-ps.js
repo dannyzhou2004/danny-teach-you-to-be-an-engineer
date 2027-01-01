@@ -12,6 +12,9 @@
     function setup(o) { Object.assign(P, DEF, o.P || {}); W.defaults(); Object.assign(W.V, o.view || {}); key = ''; sync(true); W.restart(); W.info = ''; W.timeScale = 1; }
     /* 输出的平均值、最小、最大（滑动约 2 个周期） */
     function stats() { const S = W.recent(1.15); if (!S) return $t('正在测量…'); let mn = 1e9, mx = -1e9, av = 0; S.forEach(x => { mn = Math.min(mn, x[2]); mx = Math.max(mx, x[2]); av += x[2]; }); return $t`U_O 平均 ≈ <b>${(av / S.length).toFixed(2)} V</b> · 波动（纹波）≈ <b>${(mx - mn).toFixed(2)} V</b>`; }   // 最近约 1 个周期
+    /* 一个周期（画面 1 秒 = 20 ms）里输出的平均值 */
+    const avg = () => { const S = W.recent(1, 0.9); return S ? S.reduce((t, x) => t + x[2], 0) / S.length : null; };
+    const avgMark = (v, label, color) => ({ v, color: color || '#0f766e', label: label(v.toFixed(1)) });
     const dI = () => ['D1', 'D2', 'D3', 'D4'].filter(k => net.by[k].i > 5e-3).map(k => k.replace('D', 'D_')).join($t('、')) || $t('都不导通');
     const LBL = () => W.labelIds();
     const S = [];
@@ -42,7 +45,7 @@
       noteS: '单向阀好像一推就开；真实二极管要先克服约 0.7 V 的门槛，所以“鼓包”的顶比 u_2 的峰值低一截。',
       one: '半波整流：U_O(AV) ≈ 0.45 U_2，负半周被浪费。', oneS: '单向阀：只放一半过去。',
       next: '能不能把负半周也"翻"过来用？',
-      labels: LBL(), enter() { setup({ P: { mode: 'hw', isNew: 'D1' }, view: { scope: 1 } }); }, tick(t) { W.info = $t`${stats(t)} · 导通的二极管：<b>${dI()}</b>`; }
+      labels: LBL(), enter() { setup({ P: { mode: 'hw', isNew: 'D1' }, view: { scope: 1 } }); W.marks = soft => { const a = avg(); return a == null ? [] : [avgMark(a, v => soft ? $t`平均水位 ${v}` : $t`平均 ${v} V`)]; }; }, tick(t) { W.info = $t`${stats(t)} · 导通的二极管：<b>${dI()}</b>`; }
     });
     S.push({
       sec: 'A 整流', title: '桥式整流：四个二极管，正负半周都用上', cam: cams.board,
@@ -54,7 +57,11 @@
       mis: '"桥式整流的输出电压是半波的两倍峰值"——峰值差不多（还少一个二极管压降），翻倍的是平均值：0.9 U_2 对 0.45 U_2。<br>"四个二极管同时导通"——不对。任何时刻只有对角的一对导通，另一对截止。', misS: '"桥式整流的峰值比半波高一倍"——不是。峰值差不多，翻倍的是平均水位。<br>"四个阀同时开"——不对，任何时刻只有对角的一对开着。', note: '变压器当成理想的电压源（只有 0.5 Ω 内阻），二极管导通压降约 0.7–0.9 V。', noteS: '来回推的活塞当成力气无限大；真实变压器推得越猛，自己掉得越多。',
       one: '桥式整流：U_O(AV) ≈ 0.9 U_2，两组二极管轮流导通。', oneS: '四个单向阀：推也好拉也好，都从上往下流。',
       next: '还是一个个鼓包，怎样把它填平？',
-      labels: LBL(), enter() { setup({ P: { mode: 'fw', isNew: 'D2' }, view: { scope: 1 } }); }, tick(t) { W.info = $t`${stats(t)} · 导通的二极管：<b>${dI()}</b>`; }
+      labels: LBL(), enter() {
+        setup({ P: { mode: 'hw' }, view: { scope: 1 } }); for (let i = 0; i < 90; i++) W.advance(1 / 30); const half = avg();
+        setup({ P: { mode: 'fw', isNew: 'D2' }, view: { scope: 1 } });
+        W.marks = soft => { const a = avg(), m = half == null ? [] : [avgMark(half, v => soft ? $t`半波时平均水位 ${v}` : $t`半波时平均 ${v} V`, '#8a7f74')]; if (a != null) m.push(avgMark(a, v => soft ? $t`平均水位 ${v}` : $t`平均 ${v} V`)); return m; };
+      }, tick(t) { W.info = $t`${stats(t)} · 导通的二极管：<b>${dI()}</b>`; }
     });
     S.push({
       sec: 'B 滤波稳压', title: '电容滤波：在鼓包之间"续上"', g: { q: '桥式整流后并上一个大电容。输出的直流电压会怎样？', o: ['升高到接近峰值', '还是约 0.9·U_2，只是平滑了', '降低：电容分走了一部分'], a: 0, why: '电容在峰值附近被充满，然后靠放电撑到下一个峰值，所以输出贴着<b>峰值</b>（约 1.2·U_2 甚至更高），不再是没电容时的平均值 0.9·U_2。' }, cam: cams.scope,
@@ -94,8 +101,13 @@
       noteS: '细管“最多只能过 125 mA”，是由两头的水位差和细管的阻力定的，不是管子的容量。溢流阀“被冲坏”，在电路里是稳压管发热烧坏。',
       one: '稳压管稳压的输出电流小，负载变化范围有限。', oneS: '细管挤不过那么多水，溢流阀失效。',
       next: '能不能让一个"大阀门"来出力，稳压管只管"定标准"？',
-      labels: LBL(), enter() { setup({ P: { mode: 'zr' }, view: { scope: 1 } }); this.done = false; },
-      tick(t) { if (t > 2 && !this.done) { this.done = true; P.RL = 50; P.isNew = 'RL'; sync(); } W.info = $t`负载 <b>${P.RL} Ω</b> · 负载电流 <b>${W.fmtI(net.by.RL.i)}</b> · 稳压管电流 <b>${W.fmtI(Math.max(0, -net.by.DZ.i))}</b> · ${stats(t)}`; }
+      labels: LBL(), enter() { setup({ P: { mode: 'zr' }, view: { scope: 1 } }); this.done = false; this.held = null; },
+      tick(t) {
+        if (t > 2 && !this.done) {
+          const held = avg(); this.done = true; P.RL = 50; P.isNew = 'RL'; sync();
+          if (held != null) W.marks = soft => { const a = avg(); return [Object.assign(avgMark(held, v => soft ? $t`稳住时 ${v}` : $t`稳压时 ${v} V`), a == null ? {} : { from: a, gap: soft ? $t`差 ${(held - a).toFixed(1)}` : $t`差 ${(held - a).toFixed(1)} V` })]; };
+        }
+        W.info = $t`负载 <b>${P.RL} Ω</b> · 负载电流 <b>${W.fmtI(net.by.RL.i)}</b> · 稳压管电流 <b>${W.fmtI(Math.max(0, -net.by.DZ.i))}</b> · ${stats(t)}`; }
     });
     S.push({
       sec: 'B 滤波稳压', title: '串联型稳压：稳压管定标准，三极管出力气', cam: cams.board,

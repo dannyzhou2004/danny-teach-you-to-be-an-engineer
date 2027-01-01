@@ -63,7 +63,7 @@ I18N.add({
   '样本': 'Sample',
   '台阶 = 1 LSB': 'step = 1 LSB',
   '待测 11': 'to weigh: 11',
-  '砝码和 ': 'Sum of weights',
+  '砝码和 ': 'Sum of weights ',
   '比较器梯子': 'Comparator ladder',
   '样本数': 'Samples',
   '步长': 'Step size',
@@ -422,5 +422,9 @@ I18N.add({
   '${0} × 2 = ${1} 字节/秒。': '${0} × 2 = ${1} bytes/s.',
   '时间指标定 f_s，幅值指标定 N。': 'The time requirement sets f_s, the amplitude requirement sets N.',
   '位数向下取整。': 'Rounding the bit count down.',
-  '这里归到最近的台阶（四舍五入），最大误差是半个 LSB。只舍不入的 ADC 最大误差接近 1 个 LSB；实际芯片常把台阶错开半个 LSB，来减小它。': 'Here each sample is rounded to the nearest step, so the largest error is half an LSB. An ADC that only truncates can be off by almost 1 LSB; real chips often shift the steps by half an LSB to reduce this.'
+  '这里归到最近的台阶（四舍五入），最大误差是半个 LSB。只舍不入的 ADC 最大误差接近 1 个 LSB；实际芯片常把台阶错开半个 LSB，来减小它。': 'Here each sample is rounded to the nearest step, so the largest error is half an LSB. An ADC that only truncates can be off by almost 1 LSB; real chips often shift the steps by half an LSB to reduce this.',
+  '红色段 = 量化误差': 'Red segment = quantisation error',
+  '刚好平': 'Just balanced',
+  '比 11 少 ${0}': '${0} short of 11',
+  '比 11 多 ${0}': '${0} over 11'
 });

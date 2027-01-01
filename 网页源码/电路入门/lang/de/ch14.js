@@ -515,8 +515,6 @@ I18N.add({
   '用 s 写出阻碍，照样分水位；地图上的几个点说明水位会怎么走。': 'Schreib die Widerstände mit s und teile die Wasserhöhen wie gewohnt auf; ein paar Punkte auf der Karte zeigen, wie sich der Stand bewegt.'
 });
 I18N.add({
-  'σ 实部': 'σ Realteil',
-  '左右：快慢': 'links–rechts: Tempo',
   'jω 虚部': 'jω Imag.-Teil',
   '上下：晃动': 'oben–unten: Schwingen',
   '越晃越大': 'wächst an'
@@ -555,5 +553,8 @@ I18N.add({
   '先求 Z_{11}：让右口开路，右臂没有电流，从左口看进去只剩左臂和中间臂串联': 'Zuerst Z_{11}: Bei offenem rechtem Tor ist der rechte Zweig stromlos; links siehst du linken Zweig und Querzweig in Reihe.',
   '再让左口开路求 Z_{22} 和 Z_{12}：左臂没电流，左口电压就是中间臂上的电压': 'Dann für Z_{22} und Z_{12} das linke Tor öffnen: Der linke Zweig ist stromlos, links liegt die Spannung des Querzweigs.',
   '接着换算成传输参数：级联时用它最方便，可由刚得到的 Z 参数直接换算': 'Rechne nun in Kettenparameter um: Sie sind für die Kettenschaltung am bequemsten und folgen direkt aus den Z-Parametern.',
-  '最后做级联：两级首尾相接时传输矩阵相乘，总的 A 由第一行乘第一列得到': 'Zuletzt die Kette: Hintereinander werden die Kettenmatrizen multipliziert; das gesamte A ist erste Zeile mal erste Spalte.'
+  '最后做级联：两级首尾相接时传输矩阵相乘，总的 A 由第一行乘第一列得到': 'Zuletzt die Kette: Hintereinander werden die Kettenmatrizen multipliziert; das gesamte A ist erste Zeile mal erste Spalte.',
+  'σ 实部（横向放大 3 倍）': 'σ Realteil (3× gestreckt)',
+  '左右：快慢（放大 3 倍）': 'Links–rechts: wie schnell (3×)',
+  '这个点更靠左，已画到板边': 'Punkt liegt weiter links, am Rand gezeichnet'
 });

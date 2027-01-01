@@ -464,5 +464,10 @@ I18N.add({
   '中间那根管子两圈都经过，水流是两圈之差。左圈 ${0} A，右圈 ${1} A，中间就是 ${2} A。': 'Both loops run through the middle pipe, so its flow is their difference. Left loop ${0} A, right loop ${1} A, middle ${2} A.'
 });
 I18N.add({
-  '理想电压源支路的电流不能用电位表示。受控源（菱形符号）的大小不是固定的，由电路别处的某个电压或电流决定，第 5 章细讲。两种情况节点法各有固定处理办法。': 'The current in an ideal voltage source branch cannot be written with node potentials. A controlled source (diamond symbol) has no fixed value: some voltage or current elsewhere in the circuit sets it, see Chapter 5. Node analysis has a fixed procedure for each case.'
+  '理想电压源支路的电流不能用电位表示。受控源（菱形符号）的大小不是固定的，由电路别处的某个电压或电流决定，第 5 章细讲。两种情况节点法各有固定处理办法。': 'The current in an ideal voltage source branch cannot be written with node potentials. A controlled source (diamond symbol) has no fixed value: some voltage or current elsewhere in the circuit sets it, see Chapter 5. Node analysis has a fixed procedure for each case.',
+  '流进': 'In',
+  '流进 ${0}': 'In ${0}',
+  '流出 ${0}': 'Out ${0}',
+  '账平了': 'Balanced',
+  '账差 ${0}': 'Mismatch ${0}'
 });

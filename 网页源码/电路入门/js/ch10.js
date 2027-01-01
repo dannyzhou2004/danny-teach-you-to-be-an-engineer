@@ -46,7 +46,7 @@ Gloss.add([
       { t: '摩擦大了，峰就矮而宽', q: '增大电阻，会怎样？',
         hard: '<p>拖 R。Q = 100/R，带宽 Δf = f_0/Q。R 越大，峰越低，范围越宽，选频能力越差。</p>',
         soft: '<p>细管越细摩擦越大，秋千荡不高，但节拍稍偏一点也差不多。</p>',
-        ctl: [{ k: 'r', label: '电阻 R', min: 10, max: 200, step: 10, v: 20, fmt: v => v + ' Ω' }],
+        ctl: [{ k: 'r', label: '电阻 R', min: 10, max: 200, step: 10, v: 60, fmt: v => v + ' Ω' }],
         k: 'Δf = f_0/Q。', ks: '尖和宽只能选一个。', hl: 'R',
         yt: '通频带', y: { w: '信号不是单一频率，需要留一定宽度。', d: '电流不小于最大值 0.707 倍的范围。', u: '日常：电台占用一段频带。工厂：滤波器按带宽指标设计。' } }
     ],
@@ -63,14 +63,24 @@ Gloss.add([
         flows: [{ id: 'i', pts: [[-4, 1.6, 'o'], [-4, 0, 'o'], [-4, 0, 's'], [-4, -2, 's'], [-2.6, -2, 's'], [-0.6, -2, 'a'], [0.8, -2, 'a'], [2.8, -2, 'b'], [4, -2, 'b'], [4, -1.1, 'b'], [4, 1.2, 'o'], [4, 1.6, 'o'], [-4, 1.6, 'o']] }],
         nodeLabels: [{ n: 'b', at: [4, -2.8], h: '电容电压', s: '水箱水位', fmt: v => +v.toFixed(1) + ' V' }]
       });
-      let step = 0, tt = 0;
+      /* 第 5 步：电流随频率的曲线；虚线固定是 R = 20 Ω */
+      const bd = W.board2({ at: [-2.8, 2.8, -3.6], w: 6, h: 3.4, xr: [0.2, 3], yr: [0, 200], lines: [{ col: 0x9db0c8, r: 0.025, dash: 4 }, { col: 0xff5a4a, r: 0.045 }] });
+      const res = r => Array.from({ length: 241 }, (_, j) => { const x = 0.2 + j / 240 * 2.8; return [x, 2000 / Math.hypot(r, 100 * (x - 1 / x))]; });
+      let step = 0, tt = 0, key = '';
       return {
-        step(i) { step = i; tt = 0; B.labels(); B.show(['s', 'a', 'b', 'o', 'U', 'R', 'L', 'C', 'i']); },
+        step(i) {
+          step = i; tt = 0; key = ''; B.labels(); B.show(['s', 'a', 'b', 'o', 'U', 'R', 'L', 'C', 'i']); bd.show(i === 4);
+          if (i === 4) { W.label('bd', '电流有效值随 f/f_0（虚线：R = 20 Ω）', bd.at(1.6, 222)); W.label('bdx', 'f/f_0 = 1', bd.at(1, -24)).part = true; }
+        },
         update(dt) {
           tt += dt;
-          const th = tt * TAU / 4, x = [0.5, 2, 1, 1, 1][step], r = step === 4 && P.r != null ? P.r : 20, X = 100 * (x - 1 / x);
+          const th = tt * TAU / 4, x = [0.5, 2, 1, 1, 1][step], r = step === 4 ? (P.r != null ? P.r : 60) : 20, X = 100 * (x - 1 / x);
           const Im = 2 / Math.hypot(r, X), ph = Math.atan2(X, r), us = 2 * RT2 * Math.sin(th), i = Im * RT2 * Math.sin(th - ph), uc = Im * 100 / x * RT2 * Math.sin(th - ph - Math.PI / 2), ul = Im * 100 * x * RT2 * Math.sin(th - ph + Math.PI / 2);
-          B.set({ s: us, a: uc + ul, b: uc, o: 0 }, { i: i * 7 }, {});
+          B.set({ s: us, a: uc + ul, b: uc, o: 0 }, { i: i * 5.25 }, {});   /* 5.25：所有滑块范围内不超过 1.5 */
+          if (step === 4) {
+            if (key !== 'r' + r) { key = 'r' + r; bd.draw(0, res(20)); bd.draw(1, res(r)); }
+            bd.dot(0, 1, 2000 / r, 0xffffff); W.label('pk', $t`峰值 ${U.f(2000 / r, 1, 'mA')}`, bd.at(2.4, 150), 'red');
+          }
           const I = Im;
           W.hud(M3D.rows([['频率比 f/f_0', String(x), x / 2], ['电流有效值', U.f(I * 1000, 1, 'mA'), I / 0.2], ['电容电压', U.f(I * 100 / x, 2, 'V'), I * 100 / x / 20], ['电感电压', U.f(I * 100 * x, 2, 'V'), I * 100 * x / 20]]));
         },

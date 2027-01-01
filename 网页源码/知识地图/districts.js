@@ -12,7 +12,7 @@
    连到的课没有装，那条线、那个目标就不出现，不报错。 */
 (function () {
   'use strict';
-  const LIST = ['c', 'a', 'e', 'd'], all = [];
+  const LIST = ['c', 'a', 'e', 'd', 'r', 't'], all = [];
   function build() {
     const M = { courses: {}, nodes: {}, NEED: [], HELP: [], goals: [] }, has = {};
     all.sort((a, b) => a.order - b.order).forEach(d => { M.courses[d.id] = { dir: d.dir, name: d.name, q: d.q, first: d.first, color: d.color }; M.nodes[d.id] = d.stops; d.stops.forEach(s => { has[d.id + s[0]] = 1; }); });

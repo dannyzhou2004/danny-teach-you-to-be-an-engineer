@@ -16,7 +16,7 @@
 | 内容 | 中文 | English | Deutsch |
 |---|---|---|---|
 | 仓库 README | `README.md` | `README.en.md` | `README.de.md` |
-| 首页“全城来电”（`网页源码/知识地图/`），约 680 条 | 代码内 | `lang/en/` | `lang/de/` |
+| 首页“全城来电”（`网页源码/知识地图/`），约 2600 条 | 代码内 | `lang/en/` | `lang/de/` |
 | 课程列表页（宣传片、讲义） | `zh/index.html` | `en/index.html` | `de/index.html` |
 | 术语对照表（中-英-德） | — | [glossary.md](glossary.md) | — |
 | 公共框架的界面文字 | 代码内 | `assets/kit/lang/en/` | `assets/kit/lang/de/` |
@@ -26,6 +26,8 @@
 | 《LE-EA 入门》11 章 + 习题，约 6800 条 | 代码内 | `lang/en/` | `lang/de/` |
 | 《电路入门》14 章 + 实验台 + 习题，约 6800 条 | 代码内 | `lang/en/` | `lang/de/` |
 | 《数电入门》14 章 + 实验台 + 习题 + 小游戏，约 7000 条 | 代码内 | `lang/en/` | `lang/de/` |
+| 《控制入门》20 章 + 实验台 + 习题，约 8000 条 | 代码内 | `lang/en/` | `lang/de/` |
+| 《变换小课》8 章 + 习题，约 3150 条 | 代码内 | `lang/en/` | `lang/de/` |
 | 讲义 20 篇 + 答案 11 篇 | `模电讲义/`、`模电答案/` | `en/…` | `de/…` |
 
 翻译规则：

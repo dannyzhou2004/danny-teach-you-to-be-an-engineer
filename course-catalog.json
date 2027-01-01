@@ -110,6 +110,116 @@
           "cta": "Digitaltechnik öffnen"
         }
       }
+    },
+    {
+      "id": "control",
+      "status": "live",
+      "order": 30,
+      "tone": "gold",
+      "links": {
+        "zh": "网页源码/控制入门/index.html",
+        "en": "网页源码/控制入门/index.html",
+        "de": "网页源码/控制入门/index.html"
+      },
+      "text": {
+        "zh": {
+          "tags": [
+            "自动控制",
+            "20 章 · 实验台"
+          ],
+          "title": "控制入门",
+          "desc": "怎样让机器自己到位、站稳、不乱晃：从反馈和建模，走到 PID、采样、数字控制和平衡车。",
+          "bullets": [
+            "20 章分步讲解，不需要先学复变函数",
+            "指针电机、热水器、平衡车都是真仿真：改一个参数，马上看到停不停得住",
+            "软核讲直觉，硬核给推导；每章带分级习题和逐步解答"
+          ],
+          "cta": "进入控制入门"
+        },
+        "en": {
+          "tags": [
+            "Control engineering",
+            "20 chapters · bench"
+          ],
+          "title": "Introduction to Control Engineering",
+          "desc": "How do you get a machine to arrive, stand firm and not wobble? From feedback and modeling to PID, sampling, digital control and a balancing robot.",
+          "bullets": [
+            "20 step-by-step chapters, no complex analysis needed first",
+            "The pointer motor, water heater and balancing robot are real simulations: change one setting and see whether it settles",
+            "Soft-core builds intuition, hard-core gives derivations; every chapter has graded problems with worked solutions"
+          ],
+          "cta": "Open Introduction to Control Engineering"
+        },
+        "de": {
+          "tags": [
+            "Regelungstechnik",
+            "20 Kapitel · Messplatz"
+          ],
+          "title": "Einführung in die Regelungstechnik",
+          "desc": "Wie kommt eine Maschine von selbst ans Ziel und steht stabil? Von Rückführung und Modellbildung bis zu PID, Abtastung, digitaler Regelung und Balancierroboter.",
+          "bullets": [
+            "20 Kapitel Schritt für Schritt, ohne Vorwissen in Funktionentheorie",
+            "Zeigermotor, Warmwasserbereiter und Balancierroboter werden wirklich simuliert: Ändere einen Wert und sieh, ob es zur Ruhe kommt",
+            "Soft-Core für die Anschauung, Hard-Core mit Herleitungen; zu jedem Kapitel gestufte Aufgaben mit ausführlichen Lösungen"
+          ],
+          "cta": "Regelungstechnik öffnen"
+        }
+      }
+    },
+    {
+      "id": "transforms",
+      "status": "live",
+      "order": 40,
+      "tone": "blue",
+      "links": {
+        "zh": "网页源码/变换小课/index.html",
+        "en": "网页源码/变换小课/index.html",
+        "de": "网页源码/变换小课/index.html"
+      },
+      "text": {
+        "zh": {
+          "tags": [
+            "复变函数",
+            "8 章 · 三种变换"
+          ],
+          "title": "变换小课",
+          "desc": "傅里叶、拉普拉斯、Z：控制课里查表就能用，这里回答为什么可以那样算。",
+          "bullets": [
+            "不需要先学过复变函数，从一支会转的箭头讲起",
+            "每个变换都变过去、再变回来，和直接解叠在一起核对",
+            "软核讲直觉，硬核给推导；每章带分级习题和逐步解答"
+          ],
+          "cta": "进入变换小课"
+        },
+        "en": {
+          "tags": [
+            "Complex functions",
+            "8 chapters · 3 transforms"
+          ],
+          "title": "Transforms Mini-Course",
+          "desc": "Fourier, Laplace, Z: the control course lets you use the tables; here you find out why they work.",
+          "bullets": [
+            "No complex analysis needed first; it starts from an arrow that rotates",
+            "Every transform goes there and back, and is checked against the direct solution",
+            "Soft-core builds intuition, hard-core gives derivations; every chapter has graded problems with worked solutions"
+          ],
+          "cta": "Open the Transforms Mini-Course"
+        },
+        "de": {
+          "tags": [
+            "Komplexe Funktionen",
+            "8 Kapitel · 3 Transformationen"
+          ],
+          "title": "Transformationen kompakt",
+          "desc": "Fourier, Laplace, z: In der Regelungstechnik benutzt du die Tabellen, hier erfährst du, warum sie stimmen.",
+          "bullets": [
+            "Ohne Vorwissen in Funktionentheorie, los geht es mit einem Zeiger, der sich dreht",
+            "Jede Transformation geht hin und zurück und wird mit der direkten Lösung verglichen",
+            "Soft-Core für die Anschauung, Hard-Core mit Herleitungen; zu jedem Kapitel gestufte Aufgaben mit ausführlichen Lösungen"
+          ],
+          "cta": "Transformationen öffnen"
+        }
+      }
     }
   ]
 }

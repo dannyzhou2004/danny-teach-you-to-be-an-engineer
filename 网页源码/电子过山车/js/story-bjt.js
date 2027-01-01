@@ -26,6 +26,8 @@
     }
     const fI = I => W.fmtI(I);
     const counts = () => { const s = sim.stats, d = k => s[k] - W.cnt0[k]; return { IE: d('IE'), IB: d('IB'), IC: d('IC'), rec: d('rec') }; };
+    /* 按真实比例的柱子用：这只管子在给定电压下的集电极（漏极）电流 */
+    const icAt = (u, v) => { const a = sim.UBE, b = sim.UCE; sim.UBE = u; if (v != null) sim.UCE = v; const I = sim.real().IC; sim.UBE = a; sim.UCE = b; return I; };
     const S = [];
     const LB = ['E', 'B', 'C', 'jE', 'jC', 'bAxE', 'bump', 'cliff', 'hero'];
     const LC = ['vbb', 'vcc', 'rail', 'amE', 'amB', 'amC', 'flowC', 'flowB'];
@@ -157,6 +159,7 @@
       why: ['上一步：β 只管怎么分，还缺一个东西决定一共出发多少电子。', 'U_BE 改一点点，电流就成倍变化——这就是控制三极管的"把手"。', '日常：话筒放大器里，信号叠在 U_BE 上被放大，估算常取硅管 U_BE ≈ 0.7 V｜工业现场：传感器变送器的前级放大，信号也是叠在 U_BE 上'],
       labels: LB.concat(LC), cam: cams.all,
       enter() { setup({ UBE: 0.55, UCE: 5, warm: 3, speed: 2, hero: true }); this.st = [0.55, 0.6, 0.65, 0.7]; this.k = -1; this.rows = []; },
+      side() { return { low: true, title: $t('真实 I_C 的柱子（从 0 画起）'), max: icAt(0.7, 5), items: this.rows.filter(x => x && x.R).map(x => ({ label: x.V.toFixed(2) + ' V', v: x.R.IC, text: W.fmtI(x.R.IC) })) }; },
       tick(t) {
         const k = Math.min(3, Math.floor(t / 12)); const cnt = () => sim.stats.IE;
         if (k !== this.k) { this.k = k; sim.UBE = this.st[k]; this.rows[k] = { V: sim.UBE, c0: cnt(), t0: t }; }

@@ -836,5 +836,164 @@ window.MAP_TERMS = {
   "六步换相|Blockkommutierung|six-step commutation",
   "无刷直流电机|BLDC|EC-Motor / BLDC|brushless DC motor",
   "FOC|矢量控制|feldorientierte Regelung (FOC)|field-oriented control"
+ ],
+ "r1": [
+  "开环|Steuerung|open-loop control",
+  "闭环|Regelung|closed-loop control",
+  "反馈|Rückführung|feedback",
+  "控制器|Regler|controller",
+  "执行器|Stellglied|actuator",
+  "被控对象|Regelstrecke|plant",
+  "增益|Verstärkung|gain",
+  "给定|Führungsgröße|reference",
+  "扰动|Störgröße|disturbance"
+ ],
+ "r2": [
+  "阶跃|阶跃输入|Sprung|step",
+  "转动惯量|Trägheitsmoment|moment of inertia",
+  "时间常数|Zeitkonstante|time constant",
+  "工作点|Arbeitspunkt|operating point"
+ ],
+ "r3": [
+  "包络|Hüllkurve|envelope",
+  "复数|komplexe Zahl|complex number",
+  "极点|Polstelle|pole"
+ ],
+ "r4": [
+  "初值|Anfangswert|initial value",
+  "部分分式|Partialbruch|partial fraction",
+  "终值定理|Endwertsatz|final value theorem",
+  "拉普拉斯变换|Laplace-Transformation|Laplace transform"
+ ],
+ "r6": [
+  "阻尼比|Dämpfungsgrad|damping ratio",
+  "超调|Überschwingweite|overshoot",
+  "调节时间|Einschwingzeit|settling time"
+ ],
+ "r7": [
+  "渐近稳定|asymptotische Stabilität|asymptotic stability",
+  "劳斯表|Routh-Schema|Routh table"
+ ],
+ "r8": [
+  "PI|PI 控制器|PI-Regler|PI controller",
+  "稳态误差|静差|bleibende Regelabweichung|steady-state error",
+  "积分时间|Nachstellzeit|integral time",
+  "系统型别|Systemtyp|system type"
+ ],
+ "r10": [
+  "傅里叶级数|Fourierreihe|Fourier series",
+  "基波|Grundschwingung|fundamental component",
+  "谐波|Harmonische|harmonic",
+  "波特图|伯德图|Bode-Diagramm|Bode plot",
+  "分贝|Dezibel|decibel",
+  "频率响应|Frequenzgang|frequency response"
+ ],
+ "r11": [
+  "奈奎斯特判据|Nyquist-Kriterium|Nyquist criterion",
+  "增益交越频率|Durchtrittsfrequenz|gain crossover frequency",
+  "纯滞后|Totzeit|pure delay",
+  "相位裕度|Phasenrand|phase margin",
+  "幅值裕度|Amplitudenrand|gain margin"
+ ],
+ "r12": [
+  "PID|PID 控制器|PID-Regler|PID controller",
+  "限幅|Begrenzung|saturation",
+  "测量微分|Differentiation der Messgröße|derivative on measurement",
+  "积分饱和|Integrator-Windup|integral windup"
+ ],
+ "r5": [
+  "传递函数|Übertragungsfunktion|transfer function",
+  "零点|Nullstelle|zero"
+ ],
+ "r9": [
+  "根轨迹|Wurzelortskurve|root locus"
+ ],
+ "r13": [
+  "超前校正|Phasenvorhalt|lead compensation",
+  "滞后校正|Phasenverzögerung|lag compensation",
+  "前馈|Vorsteuerung|feedforward",
+  "串级|Kaskadenregelung|cascade control"
+ ],
+ "r14": [
+  "相平面|Phasenebene|phase plane",
+  "回差|Hysterese|hysteresis",
+  "极限环|Grenzzyklus|limit cycle",
+  "描述函数|Beschreibungsfunktion|describing function"
+ ],
+ "r16": [
+  "差分方程|Differenzengleichung|difference equation",
+  "Z 变换|z-Transformation|Z-transform",
+  "脉冲传递函数|Pulsübertragungsfunktion|pulse transfer function"
+ ],
+ "r17": [
+  "单位圆|Einheitskreis|unit circle",
+  "朱利判据|Jury-Kriterium|Jury stability test"
+ ],
+ "r18": [
+  "增量式|Inkrementalform|incremental form",
+  "定时中断|Timer-Interrupt|timer interrupt",
+  "抖动|Zeitjitter|timing jitter"
+ ],
+ "r19": [
+  "最少拍|Deadbeat-Regelung|deadbeat control",
+  "史密斯预估|Smith-Prädiktor|Smith predictor",
+  "大林算法|Dahlin-Regler|Dahlin algorithm"
+ ],
+ "r20": [
+  "状态空间|Zustandsraum|state space",
+  "能控性|Steuerbarkeit|controllability",
+  "能观性|Beobachtbarkeit|observability",
+  "观测器|Zustandsbeobachter|state observer"
+ ],
+ "r15": [
+  "采样|Abtastung|sampling",
+  "混叠|Aliasing|aliasing",
+  "量化|Quantisierung|quantization",
+  "零阶保持|Halteglied nullter Ordnung|zero-order hold"
+ ],
+ "t1": [
+  "复数|komplexe Zahl|complex number",
+  "共轭|konjugiert komplex|complex conjugate",
+  "欧拉公式|Eulersche Formel|Euler's formula",
+  "弧度|Radiant|radian"
+ ],
+ "t2": [
+  "复变函数|komplexe Funktion|complex function",
+  "解析|解析函数|holomorph|analytic",
+  "极点|Polstelle|pole",
+  "零点|Nullstelle|zero"
+ ],
+ "t3": [
+  "辐角原理|Argumentprinzip|argument principle",
+  "奈奎斯特判据|Nyquist-Kriterium|Nyquist criterion"
+ ],
+ "t4": [
+  "围线|geschlossener Weg|contour",
+  "柯西积分定理|Integralsatz von Cauchy|Cauchy's integral theorem",
+  "留数|Residuum|residue",
+  "留数定理|Residuensatz|residue theorem"
+ ],
+ "t5": [
+  "频谱|Spektrum|spectrum",
+  "傅里叶级数|Fourierreihe|Fourier series",
+  "傅里叶变换|Fourier-Transformation|Fourier transform",
+  "带宽|Bandbreite|bandwidth"
+ ],
+ "t6": [
+  "拉普拉斯变换|Laplace-Transformation|Laplace transform",
+  "收敛域|Konvergenzbereich|region of convergence",
+  "部分分式|Partialbruch|partial fraction",
+  "单边变换|einseitige Transformation|one-sided transform"
+ ],
+ "t7": [
+  "采样|Abtastung|sampling",
+  "Z 变换|z-Transformation|Z-transform",
+  "单位圆|Einheitskreis|unit circle",
+  "混叠|Aliasing|aliasing"
+ ],
+ "t8": [
+  "离散傅里叶变换|DFT|diskrete Fourier-Transformation|discrete Fourier transform",
+  "快速傅里叶变换|FFT|schnelle Fourier-Transformation|fast Fourier transform",
+  "频谱泄漏|Leck-Effekt|spectral leakage"
  ]
 };

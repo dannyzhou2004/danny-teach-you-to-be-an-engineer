@@ -54,7 +54,23 @@
     ],
     inLabel: () => 'u_I', outLabel: () => 'u_O',
     probe(net, W) { return [W.t, net.v('inp'), net.v('out')]; },
-    loadLine(c, g, net, W) { if (!P.bode) return; Bode.draw(c, g, P.bode, P.bopt || {}); }
+    loadLine(c, g, net, W) {
+      if (W.V.scopeMode === 'abar') return aBars(c, g);
+      if (!P.bode) return; Bode.draw(c, g, P.bode, P.bopt || {});
+    }
   };
+  /* 运放自己的倍数和接成负反馈后的倍数，各以 A = 10 万时为 100%，从 0 画起 */
+  function aBars(c, g) {
+    const { X0, Y0, PW, ink, mut, soft } = g, F = P.R1 / (P.R1 + P.RF), af = a => a / (1 + a * F), H = Y0 - 170;
+    c.font = '800 34px sans-serif'; c.fillStyle = ink; c.textAlign = 'left'; c.fillText($t('每组都从 0 画起，A = 10 万时的高度当作 100%'), X0, 34);
+    [[soft ? $t('阀门自己的倍数（光着用）') : $t('运放自己（开环 A）'), 1e5, P.AOL, v => Math.round(v), '#c2410c'],
+     [soft ? $t('接了回流细管以后') : $t('接成负反馈以后（A_f）'), af(1e5), af(P.AOL), v => v.toFixed(4), '#1f5fe0']].forEach(([name, a, b, fmt, col], i) => {
+      const x = X0 + 130 + i * PW / 2, h = b / a * H;
+      c.fillStyle = 'rgba(122,112,104,.35)'; c.fillRect(x, Y0 - H, 130, H); c.fillStyle = col; c.fillRect(x + 170, Y0 - h, 130, h);
+      c.textAlign = 'center'; c.font = '800 30px sans-serif'; c.fillStyle = mut; c.fillText(fmt(a), x + 65, Y0 - H - 14); c.fillStyle = col; c.fillText(fmt(b), x + 235, Y0 - h - 14); c.fillText((b / a * 100).toFixed(b / a > 0.99 ? 2 : 0) + ' %', x + 235, Y0 - h - 52);
+      c.fillStyle = ink; c.fillText(name, x + 150, Y0 + 40);
+    });
+    c.textAlign = 'left';
+  }
   CircuitLayouts.fb.full = { mode: 'ni' };   // 电路图"完全体"：这一章最后长成的电路
 })();

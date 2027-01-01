@@ -476,5 +476,9 @@ I18N.add({
   '没放水时量到的水位': 'Level measured with no water flowing',
   '启动那一下的流量': 'Flow at the moment of starting',
   '启动时还剩多高的水位': 'Level left while starting',
-  '电瓶自己发的热': 'Heat inside the battery itself'
+  '电瓶自己发的热': 'Heat inside the battery itself',
+  '内阻吃掉 ${0}': 'Inner resistance takes ${0}',
+  '没有内阻时应有 12 V': 'Without inner resistance: 12 V',
+  '这一步光带按最大约 17 A 画，比前几步细': 'Band here is scaled to about 17 A max, so thinner',
+  '这一步的水带整体画得细': 'Water bands are drawn thinner in this step'
 });

@@ -476,5 +476,9 @@ I18N.add({
   '没放水时量到的水位': 'Wasserstand, solange nichts fließt',
   '启动那一下的流量': 'Durchfluss beim Start',
   '启动时还剩多高的水位': 'Restlicher Wasserstand beim Start',
-  '电瓶自己发的热': 'Wärme in der Batterie selbst'
+  '电瓶自己发的热': 'Wärme in der Batterie selbst',
+  '内阻吃掉 ${0}': 'Innenwiderstand schluckt ${0}',
+  '没有内阻时应有 12 V': 'Ohne Innenwiderstand: 12 V',
+  '这一步光带按最大约 17 A 画，比前几步细': 'Band hier auf max. ca. 17 A skaliert, daher dünner',
+  '这一步的水带整体画得细': 'Wasserbänder hier insgesamt dünner'
 });

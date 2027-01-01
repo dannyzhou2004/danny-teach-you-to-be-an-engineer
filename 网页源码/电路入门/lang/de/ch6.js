@@ -488,5 +488,17 @@ I18N.add({
   '电容放电': 'Kondensator entladen',
   '电感合闸': 'Spule einschalten',
   '电感放电': 'Spule entladen',
-  'RL 合闸与放电电路': 'RL-Ein- und Ausschaltkreis'
+  'RL 合闸与放电电路': 'RL-Ein- und Ausschaltkreis',
+  '不接旁路': 'Ohne Umweg',
+  '接上旁路': 'Mit Umweg',
+  '约 1000 V': 'Etwa 1000 V',
+  '约 12.7 V': 'Etwa 12,7 V',
+  '开关处峰值电压（同一比例）': 'Spitzenspannung (gleicher Maßstab)',
+  '阀门前最高水位（同一比例）': 'Spitzenpegel (gleicher Maßstab)',
+  'u_C 随时间（0–12 s）': 'u_C über der Zeit (0–12 s)',
+  '水位随时间（0–12 秒）': 'Pegel über der Zeit (0–12 s)',
+  '虚线：R = 3 kΩ': 'Gestrichelt: R = 3 kΩ',
+  '虚线：R = 1 kΩ': 'Gestrichelt: R = 1 kΩ',
+  '导线高度只画到 14.5 V': 'Leiterhöhe nur bis 14,5 V gezeichnet',
+  '水位只画到这么高': 'Pegel nur bis hier gezeichnet'
 });

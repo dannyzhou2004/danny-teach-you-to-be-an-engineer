@@ -119,6 +119,12 @@
   const starRow = g => `<span class="stars" role="img" aria-label="${$t`三颗星里拿到 ${g.filter(Boolean).length} 颗`}">${g.map(x => `<i${x ? ' class="on"' : ''}>★</i>`).join('')}</span>`;
   const nextOf = L => `<a class="btn main" href="${I18N.link('index.html#lit/' + L.id)}">${$t('回城里看灯亮')}</a>`;
 
+  /* 控制街区的关：不接电路，调一个控制器。画面和操作在 control.js */
+  function control(L) {
+    title.textContent = L.t; document.title = L.t + ' · ' + $t('全城来电'); document.getElementById('back').href = I18N.link('index.html#2/' + L.id[0]); document.body.className = 'level control';
+    live = CtlPlay.open(L, { main, read, esc, stars: starRow, home: nextOf, save: (id, got) => { try { const a = read(); a[id] = got; localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { } } }); window.PLAY = { ctl: live, L };
+  }
+
   /* ---------- 工坊 ---------- */
   const ALL = ['R', 'C', 'L', 'D', 'LED', 'BULB', 'SW', 'ZD', 'NPN', 'PNP', 'NMOS', 'OA', 'PWR', 'GND', 'V', 'S', 'TR', 'SPK', 'A', 'IN', 'GT', 'INV', 'FA', 'DSP', 'CK', 'FF', 'CNT', 'FS', 'ROM', 'T5', 'LUT', 'ACC', 'CH', 'SCR', 'PQ', 'WR', 'DM', 'SR', 'CR', 'IM', 'FC', 'PM', 'PC'];
   function lab(id) {
@@ -139,6 +145,6 @@
     main.onclick = e => { const b = e.target.closest('[data-t]'); if (b) location.hash = 'lab/' + b.dataset.t; };
   }
 
-  function go() { timers.forEach(clearTimeout); timers = []; clearInterval(tick); if (live) live.end(); live = null; const [a, b] = location.hash.slice(1).split('/'), L = LevelKit.by(a); L ? level(L) : lab(b); scrollTo(0, 0); }
+  function go() { timers.forEach(clearTimeout); timers = []; clearInterval(tick); if (live) live.end(); live = null; const [a, b] = location.hash.slice(1).split('/'), L = LevelKit.by(a), C = CtlPlay.by(a); C ? control(C) : L ? level(L) : lab(b); scrollTo(0, 0); }
   addEventListener('hashchange', go); go();
 })();

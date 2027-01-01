@@ -440,5 +440,7 @@ I18N.add({
   '再求电感：降到 0.707 倍的两个频率之差就是带宽，它等于 R/(2πL)，反解出 L': 'Next, the inductance: the gap between the two 0.707 frequencies is the bandwidth, which equals R/(2πL), so solve for L',
   '最后求电容：电流最大处就是谐振频率，电感已经知道，由谐振条件解出 C': 'Finally, the capacitance: the current peaks at the resonant frequency and L is now known, so the resonance condition gives C',
   '先求角频率：端口呈纯电阻就是总导纳没有虚部，并联支路的导纳可以直接相加': 'First find the angular frequency: a purely resistive port means the total admittance has no imaginary part, and parallel admittances simply add',
-  '再求端口阻抗：虚部已经抵消，导纳只剩实部，取倒数即可，还能化简成 L/(rC)': 'Next, the port impedance: the imaginary part has cancelled, so take the reciprocal of the remaining real admittance; it simplifies to L/(rC)'
+  '再求端口阻抗：虚部已经抵消，导纳只剩实部，取倒数即可，还能化简成 L/(rC)': 'Next, the port impedance: the imaginary part has cancelled, so take the reciprocal of the remaining real admittance; it simplifies to L/(rC)',
+  '电流有效值随 f/f_0（虚线：R = 20 Ω）': 'RMS current vs f/f_0 (dashed: R = 20 Ω)',
+  '峰值 ${0}': 'Peak ${0}'
 });

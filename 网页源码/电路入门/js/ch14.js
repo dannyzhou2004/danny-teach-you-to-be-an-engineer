@@ -89,7 +89,7 @@ Gloss.add([
       });
       /* 立在电路后面的 s 平面：左右 = σ，上下 = jω，1 个长度单位 = 1 /s；只在第 4、5 步出现 */
       const T3 = W.T, sp = new T3.Group(); W.scene.add(sp);
-      const X0 = 2.2, Y0 = 3.5, Z = -3.8, sx = a => X0 + a, sy = b => Y0 + b;
+      const X0 = 2.2, Y0 = 3.5, Z = -3.8, KS = 3, sx = a => X0 + a, sy = b => Y0 + b;
       const flat = (w, h, col, x, y, op) => { const m = new T3.Mesh(new T3.BoxGeometry(w, h, 0.02), new T3.MeshBasicMaterial({ color: col, transparent: op < 1, opacity: op, depthWrite: op >= 1 })); m.position.set(x, y, Z); sp.add(m); };
       flat(6, 3.2, 0x2e9e5b, sx(-3), Y0, 0.16); flat(1.5, 3.2, 0xd9480f, sx(0.75), Y0, 0.34);
       flat(7.5, 0.035, 0x7f8c9c, sx(-2.25), Y0, 1); flat(0.05, 3.2, 0x7f8c9c, sx(0), Y0, 1);
@@ -103,7 +103,7 @@ Gloss.add([
           if (!sp.visible) { B.labels(); return; }
           /* 看 s 平面时电路上只留电阻一个标签，免得挡住 × */
           W.label('p_R', { h: 'R', s: '细管' }, [0, 0, 0], 'dim');
-          W.label('sp_re', { h: 'σ 实部', s: '左右：快慢' }, [sx(-4.8), sy(-1.95), Z]);
+          W.label('sp_re', { h: 'σ 实部（横向放大 3 倍）', s: '左右：快慢（放大 3 倍）' }, [sx(-4.4), sy(-1.95), Z]);
           W.label('sp_im', { h: 'jω 虚部', s: '上下：晃动' }, [sx(-0.1), sy(1.95), Z]);
           W.label('sp_rhp', { h: '不稳定', s: '越晃越大' }, [sx(2.4), sy(0), Z], 'red');
         },
@@ -116,7 +116,8 @@ Gloss.add([
           if (Math.abs(u) > 30) { tt = 0; u = u0; i = 0; }   /* 发散到阈值：重新起振 */
           B.set({ s: on ? 10 : u0, a: on ? 10 - r * i : u0, b: u, o: 0 }, { i: Math.max(-1, Math.min(1, i / 6)) }, {});
           const d = r * r - 4, re1 = d < 0 ? -r / 2 : (-r + Math.sqrt(d)) / 2, re2 = d < 0 ? -r / 2 : (-r - Math.sqrt(d)) / 2, im = d < 0 ? Math.sqrt(-d) / 2 : 0;
-          x1.position.set(sx(Math.max(-6, re1)), sy(im), Z + 0.06); x2.position.set(sx(Math.max(-6, re2)), sy(-im), Z + 0.06);
+          x1.position.set(sx(Math.max(-6, KS * re1)), sy(im), Z + 0.06); x2.position.set(sx(Math.max(-6, KS * re2)), sy(-im), Z + 0.06);
+          if (step >= 3 && KS * re2 < -6) W.label('sp_off', '这个点更靠左，已画到板边', [sx(-4.4), sy(-0.6), Z], 'red'); else if (W.labels.sp_off) W.labels.sp_off.on = false;
           const sep = I18N.lang === 'zh' ? '，' : '; ';
           const pole = sk === 'soft' ? (im ? $t`左右 ${n(re1, 2)}，上下 ±${n(im, 2)}` : $t`左右 ${n(re1, 1)} 和 ${n(re2, 1)}，上下 0`)
             : im ? n(re1, 2) + ' ± j' + n(im, 2) : n(re1, 1) + sep + n(re2, 1);

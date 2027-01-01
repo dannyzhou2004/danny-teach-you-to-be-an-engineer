@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-course="kongzhi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>控制入门</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/kit/kit.css">
+<link rel="stylesheet" href="lab-local.css">
+<link rel="icon" href="../../favicon.ico">
+<style>
+  .ctl-grid{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0;color:var(--ink);font-variant-numeric:tabular-nums}
+  .ctl-grid th,.ctl-grid td{border:1px solid var(--line);padding:4px;text-align:center;overflow-wrap:anywhere}
+  .ctl-grid th{background:var(--panel)}
+  .ctl-grid td{background:var(--bg)}
+  .ctl-grid button{display:block;width:100%;min-height:36px;padding:2px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+  form>button[type=submit]:not([class]){min-height:40px;padding:6px 16px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+  .ctl-grid button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+  .m3d-l.ctl-balance{background:#237a52;color:#fff;border:0}
+  .ctl-grid button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .ctl-code { padding: .6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow: auto }
+  .ctl-code code { display: block; white-space: pre; padding: 2px 6px; color: var(--ink) }
+  .ctl-code .ctl-active, .ctl-grid tr.ctl-active td { background: var(--blue); color: var(--bg); font-weight: 700 }
+  .ctl-vars { display: grid; grid-template-columns: repeat(auto-fit,minmax(7rem,1fr)); gap: .45rem; margin-block: .5rem }
+  .ctl-vars div { padding: .35rem; background: var(--panel); overflow-wrap: anywhere }
+  .ctl-vars dt { color: var(--mut) }
+  .ctl-vars dd { margin: 0; font-variant-numeric: tabular-nums }
+  .ctl-code-table { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.65rem; align-items:start }
+  .ctl-program{display:block;box-sizing:border-box;width:100%;margin-top:.5rem;padding:.75rem;resize:vertical;font:16px/1.6 Consolas,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--mut);border-radius:8px}
+  .ctl-program:focus{outline:2px solid var(--blue);outline-offset:2px}
+  .ctl-program[aria-invalid=true]{border-color:var(--red)}
+  #pi-practice [data-ui=note]{overflow-wrap:anywhere}
+  #pi-practice td{font-size:clamp(12px,3vw,16px);padding-inline:1px}
+  #pi-practice .pi-state .ctl-vars{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  #pi-practice .pi-state .ctl-vars div{padding:6px 2px;border:1px solid var(--line);border-radius:6px;text-align:center;font-size:clamp(13px,3.55vw,16px)}
+  #pi-practice .pi-state .ctl-vars dd{font-weight:600}
+  #pi-practice .pi-state .ctl-vars .pi-write{border-color:var(--blue);box-shadow:inset 0 -3px var(--blue)}
+  @media(max-width:350px){#pi-practice .pi-state .ctl-vars{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  #pi-practice .pi-state code{white-space:pre-wrap;overflow-wrap:anywhere}
+  #pi-practice [data-pi=debug] button{padding-inline:10px}
+  #pi-practice [aria-live]{overflow-wrap:anywhere}
+  .ctl-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:.75rem}
+  .ctl-fields label{display:grid;gap:.3rem;min-width:0;font-size:15px}
+  .ctl-fields input,.ctl-fields select{box-sizing:border-box;width:100%;min-width:0;padding:8px;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--mut);border-radius:6px;font:inherit;font-size:16px}
+  .ctl-fields [aria-invalid=true]{outline:2px solid var(--red)}
+  [id^="practice-"] form{width:100%;min-width:0}
+  #practice-limit .ctl-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+</style>
+<script src="../../assets/js/i18n.js" data-packs="../../assets/kit/lang/*/ui.js lang/*/page.js lang/*/ch1.js lang/*/ch2.js lang/*/ch3.js lang/*/ch4.js lang/*/ch5.js lang/*/ch6.js lang/*/ch7.js lang/*/ch8.js lang/*/ch9.js lang/*/ch10.js lang/*/ch11.js lang/*/ch12.js lang/*/ch13.js lang/*/ch14.js lang/*/ch15.js lang/*/ch16.js lang/*/ch17.js lang/*/ch18.js lang/*/ch19.js lang/*/ch20.js"></script>
+</head>
+<body>
+<script src="../../assets/kit/core.js"></script>
+<script src="../../assets/kit/draw.js"></script>
+<script src="../../assets/kit/net.js"></script>
+<script src="../../assets/kit/sch.js"></script>
+<script src="../../assets/kit/m3d.js"></script>
+<script src="../../assets/kit/gloss.js"></script>
+<script src="../../assets/kit/drill.js"></script>
+<script src="../../assets/kit/course.js"></script>
+<script src="../../assets/kit/ctl.js"></script>
+<script src="js/setup.js"></script>
+<script src="js/transfer.js"></script>
+<script src="js/transform-lab.js"></script>
+<script src="js/ch1.js"></script>
+<script src="js/d1.js"></script>
+<script src="js/ch2.js"></script>
+<script src="js/d2.js"></script>
+<script src="js/ch3.js"></script>
+<script src="js/d3.js"></script>
+<script src="js/ch4.js"></script>
+<script src="js/d4.js"></script>
+<script src="js/ch5.js"></script>
+<script src="js/d5.js"></script>
+<script src="js/ch6.js"></script>
+<script src="js/d6.js"></script>
+<script src="js/ch7.js"></script>
+<script src="js/d7.js"></script>
+<script src="js/ch8.js"></script>
+<script src="js/d8.js"></script>
+<script src="js/ch9.js"></script>
+<script src="js/d9.js"></script>
+<script src="js/wave-phase.js"></script>
+<script src="js/ch10.js"></script>
+<script src="js/d10.js"></script>
+<script src="js/ch11.js"></script>
+<script src="js/d11.js"></script>
+<script src="js/ch12.js"></script>
+<script src="js/d12.js"></script>
+<script src="js/ch13.js"></script>
+<script src="js/d13.js"></script>
+<script src="js/ch14.js"></script>
+<script src="js/d14.js"></script>
+<script src="js/ch15.js"></script>
+<script src="js/d15.js"></script>
+<script src="js/ch16.js"></script>
+<script src="js/d16.js"></script>
+<script src="js/ch17.js"></script>
+<script src="js/d17.js"></script>
+<script src="js/pi-practice.js"></script>
+<script src="js/pi-trial.js"></script>
+<script src="js/ch18.js"></script>
+<script src="js/d18.js"></script>
+<script src="js/ch19.js"></script>
+<script src="js/d19.js"></script>
+<script src="js/ch20.js"></script>
+<script src="js/d20.js"></script>
+<script src="js/workbench.js"></script>
+<script src="js/street.js"></script>
+<script src="js/lab.js"></script>
+<script>Course.start();</script>
+</body>
+</html>

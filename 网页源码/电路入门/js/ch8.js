@@ -39,7 +39,7 @@ Gloss.add([
         k: '电容：电压滞后电流 90°。', ks: '先有水流，后有水位。', hl: 'u_C',
         mis: '"电容的电压和电流像电阻一样同时到最大。" 它们差四分之一个周期。',
         yt: '电容的相位', y: { w: '储能元件里的变化有先后。', d: '微分关系对应 90° 的相位差。', u: '日常：风扇电容利用相位差帮电机起转。工厂：无功补偿用电容抵消电感的相位。' } },
-      { t: '瞬时值能相加，有效值不能', q: 'U_R = 6 V，U_C = 8 V，电源是多少伏？',
+      { t: '瞬时值能相加，有效值不能', q: 'U_R = 6 V，U_C = 8 V，电源是多少伏？', cam: { target: [0.4, 2.3, -1.6], r: 16.5, th: 0.08, ph: 0.24 },
         g: { q: '三个表分别量电源、电阻、电容的有效值。U_R = 6 V、U_C = 8 V，U_s = ？', o: ['10 V', '14 V', '2 V'], a: 0, why: '两个电压相差 90°，按直角三角形合成：√(6² + 8²) = 10。' },
         hard: '<p>每一瞬间 u_s = u_R + u_C 都成立（KVL）。但两者的峰值不在同一时刻，所以有效值要按相位合成：√(6² + 8²) = 10 V。</p>',
         soft: '<p>两段落差每一刻都能相加。可它们不是同时到最大，所以"最大加最大"会算多。</p>',
@@ -71,10 +71,18 @@ Gloss.add([
       const arr = [W.arrow(0x2e9e5b), W.arrow(0xd9480f), W.arrow(0x1c5fd4)];
       const names = [{ h: 'U_s', s: '电源' }, { h: 'U_C', s: '软膜' }, { h: 'U_R', s: '细管' }];
       let step = 0, tt = 0, sk = 'hard', tips = [];
+      /* 第 4、5 步：表盘旁立两根长度对照条。实线 = 首尾相接得到的 10 V，虚线 = 直接相加的 14 V，红色是多算出来的 4 V */
+      const CX = O[0] + RA + 1.3, Y0 = O[1] - 2, kv = RT2 * ha, cmp = new W.T.Group(); W.scene.add(cmp);
+      const stick = (x, v, col, dash) => { const t = W.tube(col, 29, 0.07, dash); cmp.add(t.line); t.draw(Array.from({ length: 29 }, (_, j) => [x, Y0 + j / 28 * v * kv, O[2]])); };
+      stick(CX, 10, 0x2e9e5b); stick(CX + 0.9, 14, 0x9db0c8, 2);
+      const over = W.gap(0xff4a3a, { w: 0.14, end: 0.5, parent: cmp }); over.set([CX + 0.45, Y0 + 10 * kv, O[2]], [CX + 0.45, Y0 + 14 * kv, O[2]]);
       return {
         step(i) {
-          step = i; tt = 0; B.show(['s', 'm', 'o', 'U', 'R', 'C', 'i']); arr.forEach(a => a.visible = false); dial.visible = i === 4; tips = [];
-          if (i !== 4) { B.labels(); return; }
+          step = i; tt = 0; B.show(['s', 'm', 'o', 'U', 'R', 'C', 'i']); arr.forEach(a => a.visible = false); dial.visible = cmp.visible = i >= 3; tips = [];
+          if (i < 3) { B.labels(); return; }
+          W.label('cmp10', '首尾相接：10 V', [CX - 0.2, Y0 - 0.35, O[2]], 'volt');
+          W.label('cmp14', '虚线，直接相加：6 + 8 = 14 V', [CX + 1.4, Y0 + 14 * kv + 0.35, O[2]]);
+          W.label('cmp4', '多算了 4 V', [CX + 1.6, Y0 + 12 * kv, O[2]], 'red');
           W.label('ph', { h: '相量', s: '指针' }, [O[0], O[1] + RA + 0.55, O[2]]);
           tips = names.map((t, k) => W.label('tip' + k, t, O, k === 1 ? 'red' : ''));
         },
@@ -82,7 +90,12 @@ Gloss.add([
           tt += dt;
           const th = tt * 2 * Math.PI / 4, us = 10 * RT2 * Math.sin(th - 53.13 * D2R), uc = 8 * RT2 * Math.sin(th - 90 * D2R), i = RT2 * Math.sin(th), ur = us - uc;
           B.set({ s: us, m: uc, o: 0 }, { i: i / 1.5 });
-          if (step === 4) [[10, -53.13], [8, -90], [6, 0]].forEach(([a, p], k) => { const len = a * RT2 * ha, ang = th + p * D2R, c = Math.cos(ang), sn = Math.sin(ang); W.setArrow(arr[k], O, [len * c, len * sn, 0]); if (tips[k]) tips[k].pos.set(O[0] + (len + 0.4) * c, O[1] + (len + 0.4) * sn, O[2]); });
+          if (step >= 3) {
+            /* 首尾相接：U_R 从圆心出发，U_C 接在它的尖上，终点正好是 U_s 的尖 */
+            const vec = [[10, -53.13], [8, -90], [6, 0]].map(([a, p]) => { const len = a * RT2 * ha, ang = th + p * D2R; return [len * Math.cos(ang), len * Math.sin(ang), 0]; });
+            const from = [O, [O[0] + vec[2][0], O[1] + vec[2][1], O[2]], O];
+            vec.forEach((v3, k) => { W.setArrow(arr[k], from[k], v3); if (!tips[k]) return; const m = k === 0 ? 1.14 : k === 1 ? 0.5 : 0.6; tips[k].pos.set(from[k][0] + v3[0] * m + (k === 1 ? 0.35 : 0), from[k][1] + v3[1] * m, O[2]); });
+          }
           const v = x => U.f(x, 1, 'V'), bar = x => Math.abs(x) / 14.2;
           W.hud(M3D.rows(step === 0 ? [['u_s', v(us), bar(us)], ['有效值', '10 V'], ['幅值', '14.1 V']]
             : step === 1 ? [['u_R', v(ur), bar(ur)], ['i', U.f(i, 2, 'A'), Math.abs(i) / 1.5]]

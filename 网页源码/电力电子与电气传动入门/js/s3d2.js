@@ -17,7 +17,7 @@
         hard: '把电压调成负的。重物往下走（转速为负），但电机转矩仍然朝"提升"方向（为正）：电机在<b>拉住</b>重物，让它慢慢下放，相当于发电机。左边的能量箭头反了过来：重物的势能变成电能送回电源。转速和转矩异号，这就是<b>第 IV 象限</b>。', soft: '水桶往井里放，人没有松手，而是一直往上拽着让它慢慢下去。人手上的力还是向上，可水桶在往下走：这时是水桶在"带"着人，能量反过来流。' },
       { t: '换成风机：负载跟着转速变', ctl: [{ k: 'U', label: '电枢电压 U', min: -220, max: 220, step: 1, v: 150, fmt: v => v + ' V' }],
         hard: '把重物换成风扇。风扇的负载转矩随转速的平方增大（M<sub>L</sub> ∝ n²），而且总是和转动方向相反：正转时阻碍正转，反转时阻碍反转。所以风机负载不会拖着电机反转，只会出现第 I、III 象限的电动运行。', soft: '辘轳换成风车。摇得越快，风的阻力越大；不管往哪个方向摇，风都挡着你，它不会自己把辘轳往回拽。' },
-      { t: '自己调：走遍四个象限', ctl: [{ k: 'U', label: '电枢电压 U', min: -220, max: 220, step: 1, v: 120, fmt: v => v + ' V' }, { k: 'ML', label: '负载大小', min: 0, max: 30, step: 0.5, v: 15, fmt: v => v + ' N·m' }, { k: 'fan', label: '负载类型', min: 0, max: 1, step: 1, v: 0, fmt: v => v ? '风机' : '重物' }],
+      { t: '自己调：走遍四个象限', ctl: [{ k: 'U', label: '电枢电压 U', min: -220, max: 220, step: 1, v: 120, fmt: v => v + ' V' }, { k: 'ML', label: '负载大小', min: 0, max: 30, step: 0.5, v: 15, fmt: v => v + ' N·m' }, { k: 'fan', label: '负载类型', min: 0, max: 1, step: 1, v: 0, fmt: v => $t(v ? '风机' : '重物') }],
         hard: '自己组合电压和负载。判断象限只要看两个符号：转速（往哪转）和电机转矩（往哪使劲）。同号是电动，异号是制动。读数表会告诉你现在在第几象限。', soft: '自己试：什么时候是人摇着辘轳（电动），什么时候是水桶带着人（制动）？' }
     ],
     build(W) {
@@ -45,16 +45,21 @@
       /* curved torque arrows around the shaft axis (x) */
       function curved(col, r, x) {
         const g = new T.Group(); g.position.set(x, Y, 0); W.add(g);
-        const arc = 1.3 * PI, tor = new T.TorusGeometry(r, 0.06, 8, 48, arc); tor.rotateY(PI / 2);
+        const tor = new T.BufferGeometry();
         const m = new T.Mesh(tor, new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.25 })); g.add(m);
-        const cone = new T.Mesh(new T.ConeGeometry(0.16, 0.38, 12), m.material); const t = arc;
-        cone.position.set(0, r * Math.sin(t), -r * Math.cos(t));
-        cone.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(0, Math.cos(t), Math.sin(t)).normalize());
-        g.add(cone);
+        const cone = new T.Mesh(new T.ConeGeometry(0.2, 0.42, 14), m.material); g.add(cone);
+        /* 弧长从 0 起、和转矩成正比（42 N·m = 1.5π），箭头尖的位置不动，弧往后长 */
+        const tipA = 1.3 * PI, perNm = 1.5 * PI / 42; let was = null;
         /* 箭头尖放在靠观众、也就是绳子所在的一侧：正转矩朝上（提升），负转矩朝下，和绳子的走向一眼就能对上 */
-        return { g, set(v) { g.visible = Math.abs(v) > 0.3; const s = 0.75 + Math.min(0.5, Math.abs(v) / 60); g.scale.set(1, v >= 0 ? -s : s, s); } };
+        return { g, set(v) {
+          g.visible = Math.abs(v) > 0.3; const arc = Math.max(0.05, Math.min(1.6 * PI, Math.abs(v) * perNm)); g.scale.set(1, v >= 0 ? -1 : 1, 1);
+          if (!g.visible || (was != null && Math.abs(was - arc) < 0.01)) return; was = arc;
+          m.geometry.dispose(); const q = new T.TorusGeometry(r, 0.085, 8, Math.max(4, Math.ceil(arc * 12)), arc); q.rotateZ(tipA - arc); q.rotateY(PI / 2); m.geometry = q;
+          cone.position.set(0, r * Math.sin(tipA), -r * Math.cos(tipA)); cone.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(0, Math.cos(tipA), Math.sin(tipA)).normalize());
+        } };
       }
-      const aM = curved(0xff4a4a, 1.0, -2.0), aL = curved(0x9aa3ad, 0.85, 2.35);
+      const aM = curved(0xff4a4a, 1.0, -2.0), aL = curved(0x9aa3ad, 1.0, 2.35), aD = curved(0x2fd36b, 1.3, -0.35);   /* 绿色 = 两者之差，就是它在加速 */
+      const wG = W.arrow(0x8fa2ba); let wg = 0;   /* 第 4 步的参照：同样的电压，没有飞轮时的速度 */
       const pArrow = W.arrow(0xffcc00);
       let st = 0, w = 0, th = 0, mPos = 0, cfg = {};
       const k = 1.4, R = 1;
@@ -67,6 +72,8 @@
         W.label('ml', lbl($t('负载转矩 M<sub>L</sub>'), $t('水桶 / 风的阻力')), [2.4, Y + 1.25, 0], 'dim');
         W.label('mo', lbl($t('电机'), $t('摇辘轳的人')), [-2.9, Y - 1.0, 0.8], 'dim');
         W.label('sr', lbl($t('电源'), $t('体力（能量来源）')), [-4.6, Y + 1.0, 0], 'dim');
+        wg = 0; W.label('md', lbl($t('转矩差 M<sub>M</sub> − M<sub>L</sub>'), $t('多出来的力')), [-0.35, Y + 1.75, 0], 'ok');
+        if (cfg.J) W.label('gv', lbl($t('没有飞轮时的速度'), $t('没有大轮子时')), [3.3, ropeBot + 1.2, 0.5], 'dim');
         if (cfg.J) W.label('fl', lbl($t('飞轮（J 大）'), $t('沉重的大轮子')), [-1.0, Y - 1.4, 0.8], 'dim');
       };
       S.update = (dt, P) => {
@@ -83,6 +90,7 @@
           ML = fanMode ? 0.0015 * w * Math.abs(w) * (ML0 / 15) : ML0;
           if (cfg.mode === 'hold') { w = 0; break; }
           w += (MM - ML) / J * h;
+          if (cfg.J) wg += (Math.max(-42, Math.min(42, k * ((P.U != null ? P.U : 150) - k * wg) / R)) - ML0) / 1.2 * h;
         }
         if (cfg.mode === 'const' && Math.abs(w) > 160) w = 0;
         th += w / 30 * dt;
@@ -93,7 +101,8 @@
         marks.forEach((m, i) => { const L = ropeTop - ropeBot; m.position.set(1.6, ropeBot + ((mPos + i * L / 6) % L + L) % L, 0.5); });
         W.setArrow(vArrow, [2.25, weight.position.y, 0.5], [0, Math.max(-1.4, Math.min(1.4, w / 80)), 0], 0.06);
         if (fanMode) vArrow.visible = false;
-        aM.set(MM); aL.set(-(fanMode ? ML : ML));
+        wG.visible = false; if (cfg.J) W.setArrow(wG, [2.75, weight.position.y, 0.5], [0, Math.max(-1.4, Math.min(1.4, wg / 80)), 0], 0.06);
+        aM.set(MM); aL.set(-ML); aD.set(MM - ML); if (W.labels.md) W.labels.md.on = Math.abs(MM - ML) > 0.6;
         /* 电功率 = 机械功率 + 铜耗 I²R。重物拖着电机转，但电源还在往里送电时，两边的能量都变成热 */
         const Pm = MM * w, Im = MM / k, Pe = cfg.mode === 'dc' ? Pm + Im * Im * R : Pm, burn = Pm < 0 && Pe >= 0;
         W.setArrow(pArrow, Pe >= 0 ? [-4.1, Y + 0.25, 0.75] : [-3.6, Y + 0.25, 0.75], [Pe >= 0 ? 0.5 : -0.5, 0, 0], 0.05); pArrow.visible = Math.abs(Pm) > 30;

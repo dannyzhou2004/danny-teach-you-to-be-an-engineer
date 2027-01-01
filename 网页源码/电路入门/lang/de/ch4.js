@@ -464,5 +464,10 @@ I18N.add({
   '中间那根管子两圈都经过，水流是两圈之差。左圈 ${0} A，右圈 ${1} A，中间就是 ${2} A。': 'Durch das mittlere Rohr laufen beide Maschen, sein Strom ist die Differenz. Linke Masche ${0} A, rechte ${1} A, Mitte ${2} A.'
 });
 I18N.add({
-  '理想电压源支路的电流不能用电位表示。受控源（菱形符号）的大小不是固定的，由电路别处的某个电压或电流决定，第 5 章细讲。两种情况节点法各有固定处理办法。': 'Der Strom in einem Zweig mit idealer Spannungsquelle lässt sich nicht durch Knotenpotentiale ausdrücken. Eine gesteuerte Quelle (Raute) hat keinen festen Wert: Eine Spannung oder ein Strom an anderer Stelle bestimmt ihn, mehr in Kapitel 5. Für beide Fälle hat die Knotenanalyse ein festes Vorgehen.'
+  '理想电压源支路的电流不能用电位表示。受控源（菱形符号）的大小不是固定的，由电路别处的某个电压或电流决定，第 5 章细讲。两种情况节点法各有固定处理办法。': 'Der Strom in einem Zweig mit idealer Spannungsquelle lässt sich nicht durch Knotenpotentiale ausdrücken. Eine gesteuerte Quelle (Raute) hat keinen festen Wert: Eine Spannung oder ein Strom an anderer Stelle bestimmt ihn, mehr in Kapitel 5. Für beide Fälle hat die Knotenanalyse ein festes Vorgehen.',
+  '流进': 'Zufluss',
+  '流进 ${0}': 'Zu ${0}',
+  '流出 ${0}': 'Ab ${0}',
+  '账平了': 'Bilanz stimmt',
+  '账差 ${0}': 'Fehlbetrag ${0}'
 });

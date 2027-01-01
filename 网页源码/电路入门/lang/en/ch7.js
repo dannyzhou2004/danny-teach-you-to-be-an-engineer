@@ -427,5 +427,9 @@ I18N.add({
   '用 i = C·du/dt 求电流，它在 t = 1/α 时停止上涨，代入这一刻得最大值': 'Get the current from i = C·du/dt; it stops rising at t = 1/α, so insert that instant for the maximum',
   '过冲只和 ζ 有关，代入允许的过冲值，两边取对数把 ζ 从指数上拿下来': 'Overshoot depends only on ζ: insert the allowed value and take logs on both sides to get ζ out of the exponent',
   '把 ζ 单独解出来（M 是允许过冲写成小数），这是满足要求的最小阻尼比': 'Solve for ζ (M is the allowed overshoot as a decimal): this is the smallest damping ratio that meets the limit',
-  '最后把 ζ 换算成电阻：L 和 C 已经给定，能调的只有回路总电阻': 'Finally convert ζ into a resistance: L and C are given, so only the total loop resistance can be adjusted'
+  '最后把 ζ 换算成电阻：L 和 C 已经给定，能调的只有回路总电阻': 'Finally convert ζ into a resistance: L and C are given, so only the total loop resistance can be adjusted',
+  'u_C 随时间（0–2.56 ms）': 'u_C over time (0–2.56 ms)',
+  '水位随时间': 'Level over time',
+  '6 V 目标': '6 V target',
+  '虚线：临界阻尼 20 Ω': 'Dashed: critical damping 20 Ω'
 });
