@@ -28,9 +28,12 @@
       U.chips(document.getElementById(p + 'm'), [{ k: 'm', label: '电动（加速、带负载）' }, { k: 'b', label: '制动（减速、下放重物）' }], k => { mode = k; cv.redraw(); }, 'm');
       const C = U.C, NODE = [['grid', $t('电网'), .1], ['rect', $t('整流', 'extra2'), .3], ['cap', $t('母线'), .5], ['inv', $t('逆变', 'extra2'), .7], ['motor', $t('电机'), .9]];
       const cv = U.canvas(document.getElementById(p + 'f'), w => w < 480 ? 210 : 190, o => {
-        const ctx = o.ctx, w = o.w, y0 = 62, bw = Math.min(62, w * .15), bh = 40, px = f => w * f;
+        const ctx = o.ctx, w = o.w, y0 = 62, bw = Math.min(62, w * .17), bh = 40, px = f => w * f;
         ctx.save(); ctx.font = '700 13px ' + U.FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const rect = (k, x, y, t, wd) => { const on = k === sel; ctx.fillStyle = C.panel; ctx.strokeStyle = on ? C.gold : C.line; ctx.lineWidth = on ? 4 : 2; ctx.beginPath(); ctx.rect(x - (wd || bw) / 2, y - bh / 2, wd || bw, bh); ctx.fill(); ctx.stroke(); ctx.fillStyle = C.ink; ctx.fillText(t, x, y); };
+        /* 框里的字放不下就分两行：在空格或译文给的断词处（\u00AD）断开 */
+        const font = w < 480 ? 11 : 13, LH = font + 2, plain = t => t.replace(/\u00AD/g, '');
+        const rect = (k, x, y, t, wd) => { const on = k === sel; ctx.font = `700 ${font}px ` + U.FONT; let lines = [plain(t)];
+          if (ctx.measureText(lines[0]).width > (wd || bw) - 4) { const i = Math.max(t.indexOf('\u00AD'), t.indexOf(' ')); if (i > 0) lines = [t.slice(0, i) + (t[i] === ' ' ? '' : '-'), plain(t.slice(i + 1))]; else wd = Math.max(wd || bw, ctx.measureText(lines[0]).width + 8); } ctx.fillStyle = C.panel; ctx.strokeStyle = on ? C.gold : C.line; ctx.lineWidth = on ? 4 : 2; ctx.beginPath(); ctx.rect(x - (wd || bw) / 2, y - bh / 2, wd || bw, bh); ctx.fill(); ctx.stroke(); ctx.fillStyle = C.ink; lines.forEach((s, i) => ctx.fillText(s, x, y + (i - (lines.length - 1) / 2) * LH)); };
         ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
         for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(px(NODE[i][2]) + bw / 2, y0); ctx.lineTo(px(NODE[i + 1][2]) - bw / 2, y0); ctx.stroke(); }
         ctx.beginPath(); ctx.moveTo(px(.5), y0 + bh / 2); ctx.lineTo(px(.5), y0 + 62); ctx.stroke();

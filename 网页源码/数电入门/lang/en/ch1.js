@@ -436,7 +436,7 @@ I18N.add({
   '模拟和数字各能忍多大噪声': 'How much noise can analog and digital take',
   '要在 0–3.3 V 的线路上传一个有 ${0} 种取值的量。方案一：一根线，${1} 个电压台阶等间距分布在 0 到 3.3 V 之间。方案二：若干根线传二进制，每根 0 V 或 3.3 V，门限 1.65 V。两种方案各能忍多大的噪声幅度？方案二要几根线？': 'A quantity with ${0} possible values is to be sent over 0–3.3 V lines. Option 1: one wire, ${1} voltage steps spread evenly from 0 to 3.3 V. Option 2: several binary wires, each 0 V or 3.3 V, threshold 1.65 V. How much noise amplitude can each take? How many wires does option 2 need?',
   '一根线，${0} 个台阶': 'One wire, ${0} steps',
-  '每根线只分两级': 'Each wire has just two levels',
+  '每根线只分两级': 'Two levels per wire',
   '方案一能忍 ±': 'Option 1 tolerates ±',
   '方案二能忍 ±': 'Option 2 tolerates ±',
   '方案二的线数 =': 'Wires in option 2 =',

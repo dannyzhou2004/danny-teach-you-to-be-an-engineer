@@ -44,7 +44,7 @@ Course.setup({
     ['模最佳', 'Betragsoptimum (BO)', 'modulus optimum', 7],
     ['对称最佳', 'Symmetrisches Optimum (SO)', 'symmetrical optimum', 7],
     ['最大转矩 / 临界转差率', 'Kippmoment / Kippschlupf', 'breakdown torque / slip', 9],
-    ['逆变角 β = π − α', 'β = 180° − α（德国教材少单独命名，常直接用 α）', 'advance angle', 2],
+    ['逆变角 β = π − α', 'β = 180° − α (selten eigens benannt, meist direkt α)', 'advance angle', 2],
     ['载波比 / 调制比', 'Pulszahl / Modulationsgrad', 'frequency ratio / modulation index', 4],
     ['过调制', 'Übermodulation', 'overmodulation', 4],
     ['静差率 / 调速范围', 'statische Drehzahlabweichung / Stellbereich', 'speed regulation / speed range', 6],

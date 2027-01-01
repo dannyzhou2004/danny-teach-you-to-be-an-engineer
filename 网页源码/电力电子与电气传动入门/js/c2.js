@@ -66,7 +66,7 @@ App.def('ch2', root => {
     U.path(ctx, F, p, C.blue, 2.8); U.hline(ctx, F, avg, C.blue, [6, 4], 1.8);
     for (let k = 0; k < 6; k++) { const t = mod(30 + a + 60 * k, 360); U.path(ctx, F, [[t, 560], [t, 600]], C.red, 3); }
     F.unclip();
-    U.text(ctx, '红色刻度 = 触发脉冲', box.x + box.w - 4, box.y + box.h - 10, C.red, 'right', 12, 600);
+    U.text(ctx, '红色刻度 = 触发脉冲', box.x + box.w - 4, box.y + box.h - 26, C.red, 'right', 12, 600);
   });
   const pc = U.canvas(document.getElementById('p2c'), w => Math.max(160, Math.min(200, w * 0.42)), o => {
     const ctx = o.ctx, box = { x: 44, y: 10, w: o.w - 56, h: o.h - 34 }, a = sb.a;

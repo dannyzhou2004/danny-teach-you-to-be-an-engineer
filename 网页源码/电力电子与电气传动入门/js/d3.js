@@ -254,7 +254,7 @@
       stem: v => $t`H 桥（双极性 PWM）母线 ${v.Ud} V，电机正转时反电动势 ${v.E} V，电枢电阻 ${v.R} Ω。需要 +${v.I} A 驱动和 −${v.I} A 制动。分别求占空比。制动持续 ${v.tb} s（转速近似不变），回到母线的功率多大？如果母线只有 ${v.C} mF 电容、电源不能吸收能量，母线电压会升到多少？`,
       fig: (el, v) => Dfig.both(el, e => Dfig.xy(e, {
         xr: [-v.I * 1.7, v.I * 1.7], yr: [-v.Ud * 1.15, v.Ud * 1.15], xl: 'I_a / A', yl: 'U_a / V', h: 200, lg: [['驱动点', 'blue'], ['制动点', 'red']],
-        tx: [{ x: v.I * 0.9, y: v.Ud * 0.95, t: 'I：正转驱动' }, { x: -v.I * 0.9, y: v.Ud * 0.95, t: 'II：正转制动' }, { x: -v.I * 0.9, y: -v.Ud * 0.95, t: 'III：反转驱动' }, { x: v.I * 0.9, y: -v.Ud * 0.95, t: 'IV：反转制动' }],
+        tx: [{ x: v.I * 0.9, y: v.Ud * 0.95, t: 'I：正转驱动' }, { x: -v.I * 0.9, y: v.Ud * 0.95, t: $t('II：正转制动', '图') }, { x: -v.I * 0.9, y: -v.Ud * 0.95, t: 'III：反转驱动' }, { x: v.I * 0.9, y: -v.Ud * 0.95, t: $t('IV：反转制动', '图') }],
         hl: [{ y: v.E, c: 'mut', at: 0 }],
         pt: [{ x: v.I, y: v.E + v.R * v.I, c: 'blue', at: 0, l: '驱动', dy: -12 }, { x: -v.I, y: v.E - v.R * v.I, c: 'red', at: 1, l: '制动', al: 'right', dx: -8 }],
         ar: [{ x0: v.I * 0.8, y0: v.E + v.R * v.I, x1: -v.I * 0.8, y1: v.E - v.R * v.I, c: 'gold', at: 1 }]

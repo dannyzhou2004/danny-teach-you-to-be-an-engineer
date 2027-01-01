@@ -91,7 +91,11 @@ const Fig = typeof U === 'undefined' ? null : (() => {
       });
       F.unclip();
       /* 文字最后画；靠右边的写到左侧，免得被裁 */
-      const tag = (p, label, color, dy = -12) => { const X = F.X(p[0]), Y = F.Y(p[1]); if (X < x - 2 || X > x + iw + 2 || Y < y - 2 || Y > y + ih + 2) return; const right = X > x + iw * 0.72; U.text(ctx, $t(label), X + (right ? -10 : 10), Math.max(y + 8, Math.min(y + ih - 8, Y + dy)), U.C[color] || color, right ? 'right' : 'left', 12, 600); };
+      /* 标签互相让位：先放原来的位置，压到别的标签就换到另一侧、另一面或者再远一行 */
+      const placed = [], free = b => b[0] >= 2 && b[1] <= w - 2 && !placed.some(q => b[0] < q[1] && q[0] < b[1] && Math.abs(b[2] - q[2]) < 12);
+      const tag = (p, label, color, dy = -12) => { const X = F.X(p[0]), Y = F.Y(p[1]); if (X < x - 2 || X > x + iw + 2 || Y < y - 2 || Y > y + ih + 2) return; ctx.font = '600 12px ' + U.FONT; const tw = ctx.measureText(String($t(label)).replace(/[_{}^]/g, '')).width, right = X + 12 + tw > w;      /* 右边放不下才翻到左边 */
+        const far = dy < 0 ? dy - 14 : dy + 14, tries = [[dy, right], [-dy, right], [far, right], [-far, right], [dy, !right], [-dy, !right], [far, !right], [-far, !right]].map(([d, r]) => { const at = X + (r ? -10 : 10); return { at, r, b: [r ? at - tw : at, r ? at : at + tw, Math.max(y + 8, Math.min(y + ih - 8, Y + d))] }; });
+        const pick = tries.find(t => free(t.b)) || tries[0]; placed.push(pick.b); U.text(ctx, $t(label), pick.at, pick.b[2], U.C[color] || color, pick.r ? 'right' : 'left', 12, 600); };
       arrows.forEach(a => a.label && tag(xy(a.to), a.label, a.color || 'blue', a.dy)); marks.forEach(m => m.label && tag([m.re, m.im], m.label, m.color || (m.kind === 'x' ? 'red' : 'blue'), m.dy));
     });
     const cv = view.cv; cv.setAttribute('aria-label', $t('复平面图'));

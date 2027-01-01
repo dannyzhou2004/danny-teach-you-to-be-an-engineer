@@ -135,13 +135,20 @@ var U = (function () {
     const xl = !!o.xlog, yl = !!o.ylog;
     const tx = v => xl ? Math.log10(v) : v, ty = v => yl ? Math.log10(v) : v;
     const x0 = tx(o.xr[0]), x1 = tx(o.xr[1]), y0 = ty(o.yr[0]), y1 = ty(o.yr[1]);
+    const fmt = v => (o.fx || fnum)(v).replace('-', '−'), fmty = v => (o.fy || fnum)(v).replace('-', '−');
+    const xt = o.xticks || ticks(o.xr, xl, o.nx), yt = o.yticks || ticks(o.yr, yl, o.ny);
+    /* 刻度数字放不进画布时，把图框往里缩；边距本来就够的图不变。直接改 box，调用者手里的那份跟着变 */
+    const M = ctx.getTransform(), high = (ctx.canvas.height - M.f) / (M.d || 1);
+    if (!o.noylab && yt.length && box.x < 60) {
+      ctx.save(); ctx.font = '12px ' + FONT; const need = 8 + Math.max(...yt.map(v => ctx.measureText(fmty(v)).width)) - box.x; ctx.restore();
+      if (need > 1) { box.x += need; box.w -= need; }
+    }
+    if (!o.noxlab && xt.length) { const over = box.y + box.h + 17 - high; if (over > 1) box.h -= over; }
     const X = v => box.x + (tx(v) - x0) / (x1 - x0) * box.w;
     const Y = v => box.y + box.h - (ty(v) - y0) / (y1 - y0) * box.h;
     const sc = !!o.scope;
-    const fmt = v => (o.fx || fnum)(v).replace('-', '−'), fmty = v => (o.fy || fnum)(v).replace('-', '−');
     ctx.save();
     ctx.font = '12px ' + FONT; ctx.lineWidth = 1;
-    const xt = o.xticks || ticks(o.xr, xl, o.nx), yt = o.yticks || ticks(o.yr, yl, o.ny);
     if (!o.nogrid) {
       ctx.strokeStyle = sc ? SC.grid : C.grid;
       xt.forEach(v => { const p = Math.round(X(v)) + .5; ctx.beginPath(); ctx.moveTo(p, box.y); ctx.lineTo(p, box.y + box.h); ctx.stroke(); });
@@ -187,6 +194,18 @@ var U = (function () {
     ctx.beginPath(); ctx.arc(F.X(x), F.Y(y), r || 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
   }
   /* 画布上的一行字，认识下标、上标、上划线。颜色、基线由调用者先设好 */
+  function richWidth(ctx, s, size, weight) {
+    const at = (t, sm) => { ctx.font = (weight || 400) + ' ' + (sm ? Math.round(size * 0.74) : size) + 'px ' + FONT; return ctx.measureText(t).width; };
+    const sum = (t, sm) => KIT.seg(t).reduce((w, [k, v]) => w + (k === 'ov' ? sum(v, sm) : at(v, sm || !!k)), 0);
+    return /_[A-Za-z0-9{α-ω]|\^\{|!\{/.test(s) ? sum(s, false) : at(s, false);
+  }
+  /* 字的起点在画布里、另一头伸出去了：往回挪到刚好放得下 */
+  function inside(ctx, s, x, align, size, weight) {
+    const M = ctx.getTransform(); if (M.b || M.c || !(M.a > 0)) return x;
+    const lo = 2 - M.e / M.a, hi = (ctx.canvas.width - M.e) / M.a - 2; if (x < lo - 2 || x > hi + 2) return x;
+    const w = richWidth(ctx, String(s), size, weight), l = align === 'right' || align === 'end' ? x - w : align === 'center' ? x - w / 2 : x;
+    return w > hi - lo ? x : x + Math.max(0, lo - l) - Math.max(0, l + w - hi);
+  }
   function rich(ctx, s, x, y, align, size, weight) {
     s = String(s);
     if (!/_[A-Za-z0-9{α-ω]|\^\{|!\{/.test(s)) { ctx.textAlign = align; ctx.fillText(s, x, y); return; }
@@ -203,8 +222,8 @@ var U = (function () {
     });
   }
   function text(ctx, s, x, y, color, align, size, weight, base) {
-    s = $t(s); ctx.save(); ctx.fillStyle = color || C.ink; ctx.textAlign = align || 'left'; ctx.textBaseline = base || 'middle';
-    ctx.font = (weight || 400) + ' ' + (size || 12) + 'px ' + FONT; rich(ctx, s, x, y, align || 'left', size || 12, weight); ctx.restore();
+    s = String($t(s)).replace(/\u00AD/g, ''); ctx.save(); ctx.fillStyle = color || C.ink; ctx.textAlign = align || 'left'; ctx.textBaseline = base || 'middle';
+    x = inside(ctx, s, x, align, size || 12, weight); ctx.font = (weight || 400) + ' ' + (size || 12) + 'px ' + FONT; rich(ctx, s, x, y, align || 'left', size || 12, weight); ctx.restore();
   }
   function hline(ctx, F, y, color, dash, w) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 1.5; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(F.box.x, F.Y(y)); ctx.lineTo(F.box.x + F.box.w, F.Y(y)); ctx.stroke(); ctx.restore(); }
   function vline(ctx, F, x, color, dash, w) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 1.5; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(F.X(x), F.box.y); ctx.lineTo(F.X(x), F.box.y + F.box.h); ctx.stroke(); ctx.restore(); }

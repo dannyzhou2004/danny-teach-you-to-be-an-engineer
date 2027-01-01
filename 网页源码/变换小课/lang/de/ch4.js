@@ -356,7 +356,7 @@ I18N.add({
   '把取共轭当成普通解析函数。': 'Die Konjugierte wie eine holomorphe Funktion behandeln.',
   '两个极点的留数和': 'Residuensumme zweier Pole',
   'F(s) = (${0}s + ${1}) / [s(s + ${2})]。求两个极点的留数。': 'F(s) = (${0}s + ${1}) / [s(s + ${2})]. Bestimme die Residuen beider Pole.',
-  '留数 ${0}': 'Residuum ${0}',
+  '留数 ${0}': 'Res. ${0}',
   '0 处的留数': 'Residuum bei 0',
   '另一个极点处的留数': 'Residuum am anderen Pol',
   '0 处盖住 s，代入 s = 0': 'Bei 0: s zuhalten, s = 0 einsetzen',

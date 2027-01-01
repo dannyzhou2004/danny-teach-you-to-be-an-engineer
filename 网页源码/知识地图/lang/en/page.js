@@ -2279,7 +2279,7 @@ I18N.add({
   '第三处：这只飞快的开关，通的时间没调好。': 'Fault three: this very fast switch is on for the wrong share of the time.',
   '接到对面松着的脚': 'Join it to the loose pin opposite',
   '慢慢拖，看电池的电流': 'Drag slowly and watch the battery current',
-  '线和内阻': 'Cable + inner R',
+  '线和内阻': 'Cable + Ri',
   '车的电池': 'Car battery',
   '三处都修好，充电电流在 4 到 6 A 之间': 'Fix all three faults so the charging current is between 4 and 6 A',
   '再让电流稳下来，上下不超过 1 A，电池少发热': 'Now steady the current: swing no more than 1 A, so the battery heats up less',

@@ -10,9 +10,10 @@
     if (o.more) o.more(c, F, s);
   });
   const bars = (el, list, unit) => DL.cfig(el, 210, (o, s) => {
-    const x = o.ctx, max = Math.max(...list.map(a => a[1])) * 1.2, base = o.h - 24, w = o.w / list.length;
+    const x = o.ctx, max = Math.max(...list.map(a => a[1])) * 1.2, w = o.w / list.length;
+    x.font = '700 12px ' + U.FONT; const two = list.some(a => x.measureText($t(a[0])).width > w - 6), base = o.h - (two ? 40 : 24);      /* 名字放不下一行时，单双数错开两行 */
     x.strokeStyle = U.C.mut; x.beginPath(); x.moveTo(0, base); x.lineTo(o.w, base); x.stroke();
-    list.forEach(([l, v, at, hot], i) => { U.text(x, l, w * i + w / 2, o.h - 10, U.C.ink, 'center', 12, 700); if (s < (at || 0)) return; const h = v / max * (base - 24); x.fillStyle = hot ? U.C.red : U.C.blue; x.fillRect(w * i + w * 0.28, base - h, w * 0.44, h); U.text(x, n(v, 2) + ' ' + unit, w * i + w / 2, base - h - 9, U.C.ink, 'center', 12, 700); });
+    list.forEach(([l, v, at, hot], i) => { U.text(x, l, w * i + w / 2, o.h - (two && i % 2 === 0 ? 26 : 10), U.C.ink, 'center', 12, 700); if (s < (at || 0)) return; const h = v / max * (base - 24); x.fillStyle = hot ? U.C.red : U.C.blue; x.fillRect(w * i + w * 0.28, base - h, w * 0.44, h); U.text(x, n(v, 2) + ' ' + unit, w * i + w / 2, base - h - 9, U.C.ink, 'center', 12, 700); });
   });
 
   Drill.add('ch13', [

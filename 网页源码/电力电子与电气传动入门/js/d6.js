@@ -114,7 +114,7 @@
           lg: [['磁通和最大转矩', 'red', null, 0], ['电压和最大功率', 'blue', null, 1]],
           tr: [{ f: rel, c: 'red', at: 0 }, { f: n => Math.min(1, n / v.nN), c: 'blue', at: 1, w: 2 }],
           vl: [{ x: v.n, c: 'ink' }], pt: [{ x: v.n, y: 1 / x, c: 'red', l: f(100 / x, 0) + ' %', at: 0, dy: -12 }],
-          tx: [{ x: v.nN * 0.45, y: 1.22, t: '恒转矩区', al: 'center' }, { x: v.nN * 1.55, y: 1.22, t: '恒功率区', al: 'center' }]
+          tx: [{ x: v.nN * 0.45, y: 1.22, t: $t('恒转矩区', '图'), al: 'center' }, { x: v.nN * 1.55, y: 1.22, t: $t('恒功率区', '图'), al: 'center' }]
         });
       },
       ask: [{ l: 'kΦ =', a: v => v.k, u: 'V·s' }, { l: 'M_{max} =', a: v => v.M, u: 'N·m' }, { l: 'P =', a: v => v.P, u: 'kW' }, { l: 'I =', a: v => v.Ib, u: 'A' },

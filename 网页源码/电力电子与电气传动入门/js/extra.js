@@ -151,7 +151,7 @@ var X = (function () {
         const pts = []; for (let t = 25; t <= 150; t += 1) pts.push([t, idmax(t)]);
         F.clip(); U.path(ctx, F, pts, C.blue, 2.6); F.unclip();
         U.dot(ctx, F, st.tc, st.i, tj(st.tc, st.i) > 150 ? C.red : C.gold, 6);
-        U.text(ctx, '首页大字 20 A', F.X(28), F.Y(20) - 10, C.mut, 'left', 12, 700);
+        U.text(ctx, '首页大字 20 A', F.X(46), F.Y(20) - 10, C.mut, 'left', 12, 700);
       });
       function draw() {
         const T = tj(st.tc, st.i), P = st.i * st.i * Rds(T);
@@ -277,7 +277,7 @@ App.def('cheat', () => {
         const pts = [], pu = [];
         for (let t = 0; t <= 40; t += 0.2) { const x = w0 * t; pu.push([t, 2.2 * Math.sin(x)]); const i = Math.SQRT2 * (r.I * r.df) * (Math.sin(x - ph) + st.thd * (0.8 * Math.sin(5 * x - 5 * ph) + 0.6 * Math.sin(7 * x - 7 * ph))); pts.push([t, i / 8]); }
         F.clip(); U.path(ctx, F, pu, C.mut, 2, [5, 4]); U.path(ctx, F, pts, C.red, 2.6); F.unclip();
-        U.text(ctx, '电压', box.x + 8, F.Y(2.3), C.mut, 'left', 12, 700); U.text(ctx, '电流 / 8（A）', box.x + 60, F.Y(2.3), C.red, 'left', 12, 700);
+        U.text(ctx, '电压', box.x + 8, F.Y(2.3), C.mut, 'left', 12, 700); ctx.font = '700 12px ' + U.FONT; U.text(ctx, '电流 / 8（A）', Math.max(box.x + 60, box.x + 20 + ctx.measureText($t('电压')).width), F.Y(2.3), C.red, 'left', 12, 700);
       });
       function draw() {
         const r = calc();

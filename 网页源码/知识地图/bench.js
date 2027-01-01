@@ -213,7 +213,7 @@ window.Bench = (function () {
     function full() { if (ext) return { ...ext }; const b = C.parts.map(box), x0 = free && b.length ? Math.min(...b.map(q => q[0])) - 3 : 0, y0 = free && b.length ? Math.min(...b.map(q => q[1])) - 3 : 0, x1 = free && b.length ? Math.max(...b.map(q => q[2])) + 4 : W, y1 = free && b.length ? Math.max(...b.map(q => q[3])) + 3 : H; return { x: x0, y: y0, w: Math.max(free ? 16 : 1, x1 - x0), h: Math.max(free ? 12 : 1, y1 - y0) }; }
     const fit = () => { view = full(); };
     /* 名字的长短每种语言不同：画出来量一量，伸到画面外就把画面放宽 */
-    const roomy = () => { let a = view.x, z = view.x + view.w; svg.querySelectorAll('.lb').forEach(t => { const b = t.getBBox(); a = Math.min(a, b.x / U - 0.3); z = Math.max(z, (b.x + b.width) / U + 0.3); }); if (a < view.x || z > view.x + view.w) { view = { ...view, x: a, w: z - a }; ext = { ...view }; paint(); } };
+    const roomy = (gap = 0.3, left = 4) => { let a = view.x, z = view.x + view.w; svg.querySelectorAll('.lb').forEach(t => { const b = t.getBBox(); a = Math.min(a, b.x / U - gap); z = Math.max(z, (b.x + b.width) / U + gap); }); if (a < view.x || z > view.x + view.w) { view = { ...view, x: a, w: z - a }; ext = { ...view }; paint(); if (left > 1) roomy(0, left - 1); } };      /* 视野放宽以后字会跟着变大：还有露在外面的就再放宽一点 */
     /* 关卡里最远看到整块板，最近看到十来格；画面不拖出板子 */
     const keep = () => { if (free) return; const a = full(), f = Math.max(Math.min(1, 10 / a.w), Math.min(1, view.w / a.w)); view.w = a.w * f; view.h = a.h * f; view.x = Math.max(a.x, Math.min(a.x + a.w - view.w, view.x)); view.y = Math.max(a.y, Math.min(a.y + a.h - view.h, view.y)); };
     const near = () => free || view.w < full().w - 0.01;
