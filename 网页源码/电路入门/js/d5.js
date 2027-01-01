@@ -22,9 +22,9 @@
     return lit(DL.sch(el, Object.assign(base, { wires, parts })), light);
   };
   /* 分压型二端网络 */
-  const div = (el, v, mode, light) => {
+  const div = (el, v, mode, light, ask) => {                /* ask：题干状态，R_L 还不能写出来 */
     const wires = [[[3, 2], [5, 2]], [[10, 2], [19, 2]], [[3, 12], [19, 12]]], parts = [R('R1', [5, 2, 10, 2], 'R_1', v.R1), R('R2', [12, 2, 12, 12], 'R_2', v.R2),
-      mode === 'load' ? R('RL', [19, 2, 19, 12], 'R_L', P(v.RL), { side: -1 }) : O([19, 2, 19, 12], mode === 'zero' ? 'R_{eq}' : 'U_{oc}')];
+      mode === 'load' ? R('RL', [19, 2, 19, 12], 'R_L', P(v.RL), ask ? { side: -1, txt: '?' } : { side: -1 }) : O([19, 2, 19, 12], mode === 'zero' ? 'R_{eq}' : 'U_{oc}')];
     if (mode === 'zero') wires.push([[3, 2], [3, 12]]); else parts.push(V('U', [3, 2, 3, 12], 'U', v.U));
     return lit(DL.sch(el, { w: 24, h: 14, min: 10, color: false, gnd: [[3, 12]], wires, parts }), light);
   };
@@ -96,7 +96,7 @@
       vars: { U: [12, 18, 24], R1: [4, 6, 8], R2: [12, 3, 8] },
       calc: v => { const Uoc = v.U * v.R2 / (v.R1 + v.R2), Req = par(v.R1, v.R2); return { Uoc: P(Uoc), Req: P(Req), RL: P(Req), Pm: P(Uoc * Uoc / (4 * Req)) }; },
       stem: v => $t`U = ${v.U} V，R_1 = ${v.R1} Ω、R_2 = ${v.R2} Ω 组成分压器。在 R_2 两端接一个可调负载，R_L 取多大时负载功率最大？最大功率是多少？`,
-      fig: (el, v) => DL.fig(i => div(el, v, i === 0 ? 'oc' : i === 1 ? 'zero' : 'load', [['R2'], ['R1', 'R2'], ['RL']][i])),
+      fig: (el, v) => DL.fig(i => div(el, v, i === 0 ? 'oc' : i === 1 ? 'zero' : 'load', [['R2'], ['R1', 'R2'], ['RL']][i], i < 0)),
       ask: [{ l: 'R_L =', a: v => v.RL, u: 'Ω' }, { l: 'P_{max} =', a: v => v.Pm, u: 'W' }],
       hint: ['先把分压器化成戴维南等效。'],
       sol: [['开路电压', v => $t`<span class="f">U_{oc} = ${n(v.Uoc)} V</span>`], ['等效电阻：电压源短路后两个电阻并联', v => $t`<span class="f">R_{eq} = R_1∥R_2 = ${n(v.Req)} Ω</span>`], ['匹配：R_L = R_{eq}', v => $t`<span class="f">P_{max} = U_{oc}²/(4R_{eq}) = ${n(v.Pm)} W</span>`]],

@@ -271,7 +271,7 @@ I18N.add({
   '术语：德语里占空比是 Tastgrad（0…1），另有 Tastverhältnis 一词历史上含义不一，读资料时看它的定义。引脚名 TRIG、THRES、DISCH、CTRL 各地通用。': 'Terms: in German the duty cycle is Tastgrad (0…1); the word Tastverhältnis has had different meanings historically, so check its definition when reading. The pin names TRIG, THRES, DISCH and CTRL are universal.',
   'RC 给出时间，门限给出时刻': 'RC gives the time, the threshold gives the moment',
   '555 = 两个比较器 + 锁存器 + 放电管': '555 = two comparators + latch + discharge transistor',
-  't_W ≈ 1.1RC，f ≈ 1.44/((R_A+2R_B)C)': 't_W ≈ 1.1RC, f ≈ 1.44/((R_A+2R_B)C)',
+  '亮多久、闪多快，都由 R 和 C 的乘积定': 'How long it stays on and how fast it blinks: the product of R and C decides both',
   'RC 充放电按指数规律；施密特用两个门限抗噪；单稳态给固定脉宽；多谐振荡器在两门限间往复；555 把这些集成在一起。': 'RC charging follows an exponential; the Schmitt trigger uses two thresholds against noise; the monostable gives a fixed pulse width; the multivibrator swings between the thresholds; the 555 integrates all of this.',
   '水桶加两条线，就能整形、定时、打拍子。': 'A bucket plus two lines can shape, time and beat a rhythm.',
   'RC 通式': 'General RC formula',

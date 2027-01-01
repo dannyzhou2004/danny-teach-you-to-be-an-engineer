@@ -271,7 +271,7 @@ I18N.add({
   '术语：德语里占空比是 Tastgrad（0…1），另有 Tastverhältnis 一词历史上含义不一，读资料时看它的定义。引脚名 TRIG、THRES、DISCH、CTRL 各地通用。': 'Begriffe: Der Tastgrad liegt zwischen 0…1; das Wort Tastverhältnis wurde historisch verschieden verwendet, also auf die Definition achten. Die Pinnamen TRIG, THRES, DISCH und CTRL gelten überall.',
   'RC 给出时间，门限给出时刻': 'RC liefert die Dauer, die Schwelle den Zeitpunkt',
   '555 = 两个比较器 + 锁存器 + 放电管': '555 = zwei Komparatoren + Latch + Entladetransistor',
-  't_W ≈ 1.1RC，f ≈ 1.44/((R_A+2R_B)C)': 't_W ≈ 1.1RC, f ≈ 1.44/((R_A+2R_B)C)',
+  '亮多久、闪多快，都由 R 和 C 的乘积定': 'Wie lange es leuchtet und wie schnell es blinkt, bestimmt das Produkt aus R und C',
   'RC 充放电按指数规律；施密特用两个门限抗噪；单稳态给固定脉宽；多谐振荡器在两门限间往复；555 把这些集成在一起。': 'RC-Laden verläuft exponentiell; der Schmitt-Trigger unterdrückt Störungen mit zwei Schwellen; das Monoflop liefert feste Impulsbreite; der Multivibrator pendelt zwischen den Schwellen; der 555 vereint alles.',
   '水桶加两条线，就能整形、定时、打拍子。': 'Ein Eimer mit zwei Strichen kann formen, Zeit messen und den Takt schlagen.',
   'RC 通式': 'Allgemeine RC-Formel',

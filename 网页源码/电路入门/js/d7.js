@@ -5,7 +5,7 @@
   const L_ = (at, h) => ({ id: 'L', k: 'L', at, l: 'L', txt: DL.eng(h, 'H'), v: h }), C_ = (at, f, more) => Object.assign({ id: 'C', k: 'C', at, l: 'C', txt: DL.eng(f, 'F'), v: f, side: -1 }, more || {});
   /* 串联 RLC；v: { U, R, L, C }（国际单位） */
   const ser = (el, v, light) => lit(DL.sch(el, { w: 25, h: 13, min: 10, color: false, gnd: [[3, 11]], wires: [[[3, 2], [4, 2]], [[7, 2], [8, 2]], [[13, 2], [14, 2]], [[19, 2], [21, 2]], [[3, 11], [21, 11]]],
-    parts: [V('U', [3, 2, 3, 11], 'U', v.U), { id: 'S1', k: 'S', at: [4, 2, 7, 2], l: 'S', on: true }, R('R', [8, 2, 13, 2], 'R', v.R), L_([14, 2, 19, 2], v.L), C_([21, 2, 21, 11], v.C)] }, false), light);
+    parts: [V('U', [3, 2, 3, 11], 'U', v.U), { id: 'S1', k: 'S', at: [4, 2, 7, 2], l: 'S', on: true }, R('R', [8, 2, 13, 2], 'R', v.R, v.ask ? { txt: '?' } : null), L_([14, 2, 19, 2], v.L), C_([21, 2, 21, 11], v.C)] }, false), light);
   const parl = (el, v, light) => lit(DL.sch(el, { w: 27, h: 13, min: 10, color: false, gnd: [[3, 11]], wires: [[[3, 2], [22, 2]], [[3, 11], [22, 11]]],
     parts: [{ id: 'J', k: 'I', at: [3, 11, 3, 2], l: 'J', txt: '', v: 1 }, R('R', [9, 2, 9, 11], 'R', v.R), L_([15, 2, 15, 11], v.L), C_([22, 2, 22, 11], v.C, { side: 1 })] }, false), light);
   const lcF = (el, v, light) => lit(DL.sch(el, { w: 19, h: 13, min: 10, color: false, gnd: [[4, 11]], wires: [[[4, 2], [6, 2]], [[9, 2], [14, 2]], [[4, 11], [14, 11]]],
@@ -34,7 +34,7 @@
       vars: { L: [1, 10, 0.5], C: [10, 1, 2] },
       calc: v => ({ R: P(2 * Math.sqrt(v.L * 1e-3 / (v.C * 1e-6))) }),
       stem: v => $t`串联电路 L = ${n(v.L)} mH、C = ${v.C} µF。要使合闸时不振荡，回路总电阻至少多大？`,
-      fig: (el, v) => DL.fig(i => ser(el, { U: 10, R: P(2 * Math.sqrt(v.L * 1e-3 / (v.C * 1e-6))), L: v.L * 1e-3, C: v.C * 1e-6 }, [['L', 'C'], ['R']][i])),
+      fig: (el, v) => DL.fig(i => ser(el, { U: 10, ask: i < 1, R: P(2 * Math.sqrt(v.L * 1e-3 / (v.C * 1e-6))), L: v.L * 1e-3, C: v.C * 1e-6 }, [['L', 'C'], ['R']][i])),
       ask: [{ l: 'R_{min} =', a: v => v.R, u: 'Ω' }],
       hint: ['临界条件 α = ω_0。'],
       sol: [['刚好不振荡的分界是临界阻尼，所以先让 α 和 ω_0 相等，写出这个条件', '<span class="f">R/(2L) = 1/√(LC)</span>'], ['从等式里解出 R：电阻比它小就会振荡，所以它就是要求的最小总电阻', v => $t`<span class="f">R = 2√(L/C) = ${n(v.R)} Ω</span>√(L/C) 叫特性阻抗。`]],

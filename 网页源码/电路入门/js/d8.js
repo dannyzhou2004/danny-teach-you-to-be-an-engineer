@@ -1,6 +1,7 @@
 /* 第 8 章习题：有效值、相量、阻抗导纳、相量图 */
 (function () {
   const { n, R, V, I } = DL, P = x => +x.toFixed(6), PI = Math.PI, D2R = PI / 180, RT2 = Math.SQRT2;
+  const plus = x => (x < 0 ? '− ' : '+ ') + n(Math.abs(x));      /* 接在式子后面的带号数：+ 30、− 45 */
   const lit = (S, list) => { S.light(list || []); return S; };
   const ac = (at, v) => ({ id: 'U', k: 'AC', at, l: 'U', txt: DL.eng(v, 'V'), v });
   const X = (id, k, at, l, txt, more) => Object.assign({ id, k, at, l, txt, v: 1 }, more || {});
@@ -26,7 +27,7 @@
     { id: 'rms', lv: 1, kp: ['正弦量三要素与有效值'], t: '从表达式读出有效值和频率',
       vars: { Um: [311, 17, 141.4], w: [314, 1000, 628], p: [30, -45, 60] },
       calc: v => ({ U: P(v.Um / RT2), f: P(v.w / 2 / PI), T: P(2 * PI / v.w * 1000) }),
-      stem: v => $t`正弦电压 u = ${n(v.Um)}·sin(${v.w}t + ${n(v.p)}°) V。求有效值、频率和周期。`,
+      stem: v => $t`正弦电压 u = ${n(v.Um)}·sin(${v.w}t ${plus(v.p)}°) V。求有效值、频率和周期。`,
       fig: (el, v) => sine(el, t => v.Um * Math.sin(v.w * t / 1000 + v.p * D2R), 2 * PI / v.w * 1000, v.Um * 1.2, 'u / V'),
       ask: [{ l: 'U =', a: v => v.U, u: 'V' }, { l: 'f =', a: v => v.f, u: 'Hz' }, { l: 'T =', a: v => v.T, u: 'ms' }],
       hint: ['sin 前面是幅值，t 前面是角频率。'],
@@ -36,7 +37,7 @@
     { id: 'lead', lv: 1, kp: ['相量表示'], t: '谁超前谁',
       vars: { a: [30, -20, 100], b: [-30, 40, -140], U: [220, 110, 36], I: [5, 2, 3] },
       calc: v => { let d = v.a - v.b; while (d > 180) d -= 360; while (d < -180) d += 360; return { d, k: d > 0 ? 0 : 1 }; },
-      stem: v => $t`u = ${v.U}√2·sin(ωt + ${n(v.a)}°) V，i = ${v.I}√2·sin(ωt + ${n(v.b)}°) A。求电压与电流的相位差 φ = φ_u − φ_i（取 −180° 到 180°），并判断谁超前。`,
+      stem: v => $t`u = ${v.U}√2·sin(ωt ${plus(v.a)}°) V，i = ${v.I}√2·sin(ωt ${plus(v.b)}°) A。求电压与电流的相位差 φ = φ_u − φ_i（取 −180° 到 180°），并判断谁超前。`,
       fig: (el, v) => zg(el, [[{ re: 6 * Math.cos(v.a * D2R), im: 6 * Math.sin(v.a * D2R), c: 'red', l: 'U' }, -1], [{ re: 4 * Math.cos(v.b * D2R), im: 4 * Math.sin(v.b * D2R), c: 'blue', l: 'I' }, -1]], 7.5),
       ask: [{ l: 'φ =', a: v => v.d, u: '°', abs: 0.5 }, { q: '哪个超前？', o: ['电压超前电流', '电流超前电压'], a: v => v.k, why: ['φ 为正才是电压超前。', 'φ 为负才是电流超前。'] }],
       hint: ['超过 180° 要加减 360°。'],

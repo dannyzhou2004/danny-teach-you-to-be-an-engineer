@@ -199,17 +199,18 @@
         guess: { q: 'R = 100 kΩ，C = 100 µF，灯大约亮多久？', o: ['1 秒', '11 秒', '110 秒'], a: 1, why: '1.1 × 100 kΩ × 100 µF = 11 s。' },
         try: [['按触发，看波形走到 2/3。', '到达那一刻输出回 0，电容瞬间放空。'], ['把 R 加倍。', '脉宽也加倍。']],
         why3: ['单稳态', ['需要"固定长度"的脉冲或延时。', '要亮固定的一段时间。'], ['把任意短的触发变成确定宽度的脉冲。', '轻点一下，亮足时间。'], ['感应水龙头、楼道灯。', '脉冲展宽、延时启动、超时检测。']],
-        init(ui) {
+        init(ui, api) {
           const st = U.controls(ui.ctls, ui.id, [{ k: 'r', label: 'R', min: 10, max: 1000, step: 10, v: 100, fmt: v => v + ' kΩ' }, { k: 'c', label: 'C', min: 1, max: 100, step: 1, v: 100, fmt: v => v + ' µF' }], () => go());
-          let fired = false;
+          let fired = true, p = 1;                       /* 打开时先放好一次触发的完整波形；再按触发就从头走一遍，p 是走到了几成 */
           ui.row.classList.add('chips'); ui.row.innerHTML = `<button type="button" data-a="t">${$t('触发')}</button><button type="button" data-a="r">${$t('复位')}</button>`;
-          const P = U.canvas(ui.plot, 230, o => {
+          const P = U.canvas(ui.plot, 270, o => {
             const x = o.ctx, tau = st.r * 1e3 * st.c * 1e-6, tw = tau * Math.log(3), X = Math.max(tw * 1.6, 1e-3), t0 = X * 0.12;
-            const F = U.frame(x, { x: 6, y: 6, w: o.w - 12, h: o.h - 12 }, { xr: [0, X], yr: [-0.75, 1.1], xlabel: 't / s', ylabel: 'u / U_{CC}' });
-            const uc = [], q = [], tr = [];
-            for (let i = 0; i <= 500; i++) { const t = X * i / 500, on = fired && t >= t0 && t < t0 + tw; uc.push([t, on ? 1 - Math.exp(-(t - t0) / tau) : 0]); q.push([t, on ? -0.15 : -0.65]); tr.push([t, fired && t >= t0 && t < t0 + X * 0.03 ? 0.85 : 1]); }
+            const F = U.frame(x, { x: 6, y: 6, w: o.w - 12, h: o.h - 12 }, { xr: [0, X], yr: [-0.95, 1.35], xlabel: 't / s', ylabel: 'u / U_{CC}' });
+            const uc = [], q = [], tr = [], n = fired ? Math.round(500 * p) : 500;
+            for (let i = 0; i <= n; i++) { const t = X * i / 500, on = fired && t >= t0 && t < t0 + tw; uc.push([t, on ? 1 - Math.exp(-(t - t0) / tau) : 0]); q.push([t, on ? -0.15 : -0.65]); tr.push([t, fired && t >= t0 && t < t0 + X * 0.03 ? 0.85 : 1]); }
             U.hline(x, F, 2 / 3, U.C.mut, [4, 4], 1);
             U.path(x, F, tr, U.C.mut, 1.6); U.path(x, F, uc, U.C.blue, 2.4); U.path(x, F, q, U.C.red, 2.2);
+            if (fired && p < 1) { U.dot(x, F, ...uc[n], U.C.blue, 5); U.dot(x, F, ...q[n], U.C.red, 5); }
             U.text(x, $t('触发'), F.X(X * 0.99), F.Y(0.92), U.C.mut, 'right', 12, 800); U.text(x, 'u_C', F.X(X * 0.99), F.Y(0.1), U.C.blue, 'right', 12, 800); U.text(x, 'OUT', F.X(X * 0.99), F.Y(-0.4), U.C.red, 'right', 12, 800);
           });
           function go() {
@@ -217,7 +218,8 @@
             const tau = st.r * 1e3 * st.c * 1e-6;
             U.stats(ui.stats, [{ l: '时间常数', v: si(tau, 's') }, { l: '脉冲宽度', v: si(tau * Math.log(3), 's'), cls: 'hot' }]);
           }
-          ui.row.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; fired = b.dataset.a === 't'; go(); });
+          ui.row.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; fired = b.dataset.a === 't'; p = App.reduced ? 1 : 0; go(); });
+          api.anim(dt => { if (fired && p < 1) { p = Math.min(1, p + dt / 2.5); P.redraw(); } });
           go();
         } },
       { title: 'RC 通式：任意起点到任意终点', adv: true, ui: 'ctls / plot / stats / take',
@@ -267,7 +269,7 @@
       en: '"Electronics / Digital Design" 的 multivibrators and timers：Schmitt trigger, monostable and astable operation of the 555, duty cycle, RC timing。',
       diff: '术语：德语里占空比是 Tastgrad（0…1），另有 Tastverhältnis 一词历史上含义不一，读资料时看它的定义。引脚名 TRIG、THRES、DISCH、CTRL 各地通用。'
     },
-    key: [['RC 给出时间，门限给出时刻', 'w2'], ['555 = 两个比较器 + 锁存器 + 放电管', 'w1'], ['t_W ≈ 1.1RC，f ≈ 1.44/((R_A+2R_B)C)', 'w2']],
+    key: [['RC 给出时间，门限给出时刻', 'w2'], ['555 = 两个比较器 + 锁存器 + 放电管', 'w1'], ['亮多久、闪多快，都由 R 和 C 的乘积定', 'w2']],
     sum: 'RC 充放电按指数规律；施密特用两个门限抗噪；单稳态给固定脉宽；多谐振荡器在两门限间往复；555 把这些集成在一起。',
     sumS: '水桶加两条线，就能整形、定时、打拍子。',
     cheat: [['t = τ·ln[(U_∞−U_0)/(U_∞−U_1)]', 'RC 通式'], ['t_W ≈ 1.1RC', '单稳态'], ['t_H = 0.69(R_A+R_B)C，t_L = 0.69R_B C', '多谐'], ['f ≈ 1.44/((R_A+2R_B)C)', ''], ['D = (R_A+R_B)/(R_A+2R_B)', ''], ['门限 U_{CC}/3、2U_{CC}/3', '5 脚可改变']],

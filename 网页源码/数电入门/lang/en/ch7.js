@@ -279,7 +279,7 @@ I18N.add({
   '74 系列器件号通用。德国教材常用 DIN 方框符号描述计数器和寄存器，和数据手册里的逻辑图画法不同，内容一致。': 'The 74-series part numbers are universal. German textbooks often draw counters and registers with DIN box symbols, which look different from the logic diagrams in datasheets but mean the same.',
   '所有位用同一个时钟沿更新': 'All bits update on the same clock edge',
   '异步计数器有过渡值': 'Ripple counters have transient values',
-  '清零法译 M，置数法译 M−1': 'Clear method decodes M, load method M−1',
+  '做 M 进制：清零法数到 M 立刻清，置数法数到 M−1 等下一拍': 'Modulo M: clear acts at once at M, load waits at M−1 for the next clock edge',
   '寄存器同时锁存多位；移位寄存器做串并转换；同步计数器同时翻转，异步逐级传递；清零或置数得到任意进制，计数器同时是分频器。': 'A register latches several bits at once; a shift register converts serial and parallel; synchronous counters toggle together, ripple counters stage by stage; clear or load gives any modulus, and a counter is also a frequency divider.',
   '一排触发器：能一起记，能依次传，能一下一下数。': 'A row of flip-flops can remember together, pass things along, and count step by step.',
   '同步加法': 'Synchronous up count',

@@ -118,7 +118,7 @@ Gloss.add([
   });
 
   const rlSpec = (wl, more) => Object.assign({ w: 21, h: 13, min: 10, color: false, gnd: [[3, 11]], wires: [[[3, 2], [5, 2]], [[11, 2], [17, 2]], [[3, 11], [17, 11]]],
-    parts: [{ id: 'U', k: 'AC', at: [3, 2, 3, 11], l: 'u', txt: '方波 10 V', v: 10 }, { id: 'L', k: 'L', at: [5, 2, 11, 2], l: 'L', txt: 'ω_{1}L = ' + wl + ' Ω', v: 1 }, R('R', [17, 2, 17, 11], 'R', 10, { side: -1 })] }, more || {});
+    parts: [{ id: 'U', k: 'AC', wf: 'sq', at: [3, 2, 3, 11], l: 'u', txt: '方波 10 V', v: 10 }, { id: 'L', k: 'L', at: [5, 2, 11, 2], l: 'L', txt: 'ω_{1}L = ' + wl + ' Ω', v: 1 }, R('R', [17, 2, 17, 11], 'R', 10, { side: -1 })] }, more || {});
   const exFig = el => { const S = DL.sch(el, rlSpec(10), false); return { tick: S.tick }; };
   const spectrum = (o, box, w, N) => {
     const x = o.ctx, max = Math.max(w.dc, amp(w, 1), amp(w, 2)) * 1.1, base = box.y + box.h - 16, bw = box.w / 16;

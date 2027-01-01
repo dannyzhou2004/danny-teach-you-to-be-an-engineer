@@ -4,7 +4,7 @@
   const lit = (S, list) => { S.light(list || []); return S; };
   const X = (id, k, at, l, txt, more) => Object.assign({ id, k, at, l, txt, v: 1 }, more || {});
   const series = (el, u, parts, light) => lit(DL.sch(el, { w: 22, h: 13, min: 10, color: false, gnd: [[3, 11]], wires: [[[3, 2], [5, 2]], [[11, 2], [17, 2]], [[3, 11], [17, 11]]],
-    parts: [{ id: 'U', k: 'AC', at: [3, 2, 3, 11], l: 'u', txt: u, v: 1 }, X(parts[0][0], parts[0][1], [5, 2, 11, 2], parts[0][2], parts[0][3]), X(parts[1][0], parts[1][1], [17, 2, 17, 11], parts[1][2], parts[1][3], { side: -1 })] }, false), light);
+    parts: [{ id: 'U', k: 'V', at: [3, 2, 3, 11], l: 'u', txt: u, v: 1 }, X(parts[0][0], parts[0][1], [5, 2, 11, 2], parts[0][2], parts[0][3]), X(parts[1][0], parts[1][1], [17, 2, 17, 11], parts[1][2], parts[1][3], { side: -1 })] }, false), light);
   const wave = (el, f, o) => DL.cfig(el, 210, (c, s) => {
     const F = DL.plot(c, { xr: [0, 720], yr: o.yr, xl: 'ωt / °', yl: o.yl || '', c: [{ f: x => f(x * D2R), col: U.C.red, m: 600 }] });
     if (o.more) o.more(c, F, s);

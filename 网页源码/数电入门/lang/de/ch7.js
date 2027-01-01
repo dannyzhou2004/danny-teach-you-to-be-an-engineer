@@ -279,7 +279,7 @@ I18N.add({
   '74 系列器件号通用。德国教材常用 DIN 方框符号描述计数器和寄存器，和数据手册里的逻辑图画法不同，内容一致。': 'Die Typennummern der 74er-Reihe gelten überall. Deutsche Lehrbücher zeichnen Zähler und Register oft mit DIN-Blocksymbolen; sie sehen anders aus als die Logikpläne im Datenblatt, der Inhalt ist derselbe.',
   '所有位用同一个时钟沿更新': 'Alle Stellen ändern sich mit derselben Flanke',
   '异步计数器有过渡值': 'Asynchrone Zähler haben Zwischenwerte',
-  '清零法译 M，置数法译 M−1': 'Rücksetzen decodiert M, Laden M−1',
+  '做 M 进制：清零法数到 M 立刻清，置数法数到 M−1 等下一拍': 'Modulo M: Rücksetzen wirkt bei M sofort, Laden wartet bei M−1 auf den nächsten Takt',
   '寄存器同时锁存多位；移位寄存器做串并转换；同步计数器同时翻转，异步逐级传递；清零或置数得到任意进制，计数器同时是分频器。': 'Ein Register speichert mehrere Bits gleichzeitig; ein Schieberegister wandelt seriell und parallel; synchrone Zähler kippen gemeinsam, asynchrone nacheinander; Rücksetzen oder Laden ergibt jeden Modulus, und ein Zähler ist zugleich Frequenzteiler.',
   '一排触发器：能一起记，能依次传，能一下一下数。': 'Eine Reihe Flipflops kann gemeinsam merken, weiterreichen und Schritt für Schritt zählen.',
   '同步加法': 'Synchron vorwärts',

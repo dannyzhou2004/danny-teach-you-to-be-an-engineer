@@ -127,7 +127,7 @@
   });
 
   /* ---------- 正文 ---------- */
-  (window.SOFTSTAT = window.SOFTSTAT || {}).ch3 = { '最简与或式': '最短说法（列亮的情况）', '最简或与式': '最短说法（排除灭的情况）', '圈了几格': '框住几格', '判定': '这个框行不行', '圈的个数': '用了几个框', '变量出现次数': '一共要接几根线', '质蕴涵项总数': '能画的最大框有几个', '其中必要的': '非用不可的框', '输出 Y': '灯亮不亮', '门的总数': '用几个零件', '用到的门': '零件种类' };
+  (window.SOFTSTAT = window.SOFTSTAT || {}).ch3 = { '最简与或式': '最短说法（列亮的情况）', '最简或与式': '最短说法（排除灭的情况）', '圈了几格': '框住几格', '判定': '这个框行不行', '圈的个数': '用了几个框', '变量出现次数': '一共要接几根线', '不能再扩大的圈（质蕴涵项）': '能画的最大框有几个', '其中少不了的（必要的）': '非用不可的框', '输出 Y': '灯亮不亮', '门的总数': '用几个零件', '用到的门': '零件种类' };
   const V3 = ['A', 'B', 'C'], V4 = ['A', 'B', 'C', 'D'];
   const vals = (n, ones, dc) => [...Array(1 << n)].map((_, i) => ones.includes(i) ? 1 : (dc || []).includes(i) ? 'x' : 0);
   const SEG7 = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
@@ -198,7 +198,7 @@
             const r = KMap.minimize(4, K.vals, zero);
             K.groups(r.terms.map((t, i) => ({ m: t.m, v: t.v, c: i })));
             const e = KMap.expr(V4, r.terms, zero);
-            U.stats(ui.stats, [{ l: '圈的个数', v: String(r.terms.length), cls: 'hot' }, { l: '变量出现次数', v: String(KMap.literals(r.terms)) }, { l: '质蕴涵项总数', v: String(r.primes.length) }, { l: '其中必要的', v: String(r.essential.length), cls: 'ok' }]);
+            U.stats(ui.stats, [{ l: '圈的个数', v: String(r.terms.length), cls: 'hot' }, { l: '变量出现次数', v: String(KMap.literals(r.terms)) }, { l: '不能再扩大的圈（质蕴涵项）', v: String(r.primes.length) }, { l: '其中少不了的（必要的）', v: String(r.essential.length), cls: 'ok' }]);
             ui.take.innerHTML = KIT.sub(`<b>${zero ? $t('最简或与式') : $t('最简与或式')}</b>　Y = ${e}` + (r.terms.length ? '<br>' + r.terms.map((t, i) => `<span style="color:${KMap.color(i)};font-weight:700">■ ${KMap.text(V4, t, zero)}</span>`).join('　') : ''));
           }
           go();
