@@ -51,7 +51,7 @@ var M3D = (function () {
       else if (b.dataset.a === 'next') go(p, p.step + 1);
       else if (b.dataset.a === 'play') { p.playing = !p.playing; b.textContent = p.playing ? '❚❚' : '▶'; }
       else if (b.dataset.a === 'cam' && p.W) p.W.camTo(def.steps[p.step].cam || def.cam);
-      else if (b.classList.contains('m3d-go')) { const sec = el.closest('section'), w = sec && sec.querySelector('.w'); if (w) w.scrollIntoView({ behavior: App.reduced ? 'auto' : 'smooth', block: 'start' }); }
+      else if (b.classList.contains('m3d-go')) { const sec = el.closest('section'), w = sec && [...sec.querySelectorAll('.w')].find(x => x.getClientRects().length); if (w) w.scrollIntoView({ behavior: App.reduced ? 'auto' : 'smooth', block: 'start' }); }
     });
     ui.play.textContent = p.playing ? '❚❚' : '▶';
     const seen = KIT.get('hint3d') === '1';
@@ -73,12 +73,12 @@ var M3D = (function () {
     /* 文中"放慢了 N 倍"随倍速换算；不是 1× 时再加一句说明 */
     const sp = App.speed, slow = h => sp === 1 || !SLOW ? h : h.replace(SLOW, (x, a, n, b) => a + Math.round(n / sp) + b);
     p.ui.body.innerHTML = slow(sub((m === 'soft' ? s.soft : s.hard) || s.hard)) + (sp === 1 ? '' : '<p class="m3d-spd">' + (sp < 1 ? $t`⏱ 现在是 ${sp}× 倍速：动画比上面写的再慢 ${Math.round(1 / sp)} 倍。` : $t`⏱ 现在是 ${sp}× 倍速：动画比上面写的快 ${sp} 倍。`) + '</p>');
-    const mi = m === 'soft' ? (s.misS || s.mis) : s.mis; p.ui.mis.innerHTML = mi ? '<b>' + $t('常见误解：') + '</b>' + sub(mi) : '';
+    const lite = m === 'soft' && !!p.el.closest('.lite'), mi = lite ? s.misS : m === 'soft' ? (s.misS || s.mis) : s.mis; p.ui.mis.innerHTML = mi ? '<b>' + $t('常见误解：') + '</b>' + sub(mi) : '';
     const q = m === 'soft' ? (s.qs || s.q) : s.q, k = m === 'soft' ? (s.ks || s.k) : s.k, nt = m === 'soft' ? s.noteS : s.note, y = m === 'soft' ? (s.ys || s.y) : s.y;
     /* y: a string (one line) or {w: why we need it, d: what it does, u: where it is used} */
     const why = !y ? '' : typeof y === 'string' ? '<span class="why"><span>' + $t('为什么需要它：') + '</span>' + sub(y) + '</span>'
       : [['w', '为什么需要它：'], ['d', '它能做什么：'], ['u', '用在哪：']].map(([f, l]) => y[f] ? `<span class="why"><span>${$t(l)}</span>${sub(y[f])}</span>` : '').join('');
-    p.ui.why.innerHTML = why && `<h4>${$t('学它有什么用')} · ${sub(s.yt || s.t)}</h4>` + why;
+    p.ui.why.innerHTML = !why || (lite && !s.ys) ? '' : `<h4>${$t('学它有什么用')} · ${sub(s.yt || s.t)}</h4>` + why;
     p.ui.q.innerHTML = q ? '<span>' + $t('这一步要回答：') + '</span>' + sub(q) : '';
     p.ui.k.innerHTML = k ? '<b>' + $t('一句话记住：') + '</b>' + sub(k) : '';
     p.ui.note.innerHTML = nt ? '<b>' + $t(m === 'soft' ? '比喻不准的地方：' : '这一步简化了什么：') + '</b>' + sub(nt) : '';

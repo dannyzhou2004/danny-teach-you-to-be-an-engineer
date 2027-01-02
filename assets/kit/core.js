@@ -7,7 +7,7 @@ KIT.put = (k, v) => { try { localStorage.setItem(KIT.key + k, v); } catch (e) { 
 /* 行内记号：U_1、R_{ab} 下标；10^{-3}、2^N、e^(−t/τ) 上标；!{AB} 上划线（逻辑非）。HTML、画布、电路图用同一套写法。
    简写的上标只认一个字母、一个数或一对括号，前面要紧挨着底数；代码里的 a ^ b（异或）不受影响 */
 KIT.seg = s => {
-  const out = [], re = /_\{([^}]*)\}|([A-Za-zα-ωΑ-ΩℓİÎ][\u0300-\u036f′]*)_(\d+(?=[A-ZΑ-Ω][\u0300-\u036f′]*_)|[A-Za-z0-9α-ω]+)|\^\{((?:[^{}]|\{[^{}]*\})*)\}|!\{((?:[^{}]|_\{[^}]*\})*)\}|([0-9A-Za-zα-ω)\]])\^(?:(\d+|[A-Za-zα-ω])(?![A-Za-z0-9])|\(([^()]*)\))/g; let i = 0, m;
+  const out = [], re = /_\{([^}]*)\}|([A-Za-zα-ωΑ-ΩℓİÎ][\u0300-\u036f′]*)_(\d+(?=[A-ZΑ-Ω][\u0300-\u036f′]*_)|[A-Za-z0-9α-ω]+|∞)|\^\{((?:[^{}]|\{[^{}]*\})*)\}|!\{((?:[^{}]|_\{[^}]*\})*)\}|([0-9A-Za-zα-ω)\]])\^(?:(\d+|[A-Za-zα-ω])(?![A-Za-z0-9])|\(([^()]*)\))/g; let i = 0, m;
   while ((m = re.exec(s))) {
     if (m[2]) { out.push(['', s.slice(i, m.index) + m[2]], ['sub', m[3]]); }
     else if (m[6]) { out.push(['', s.slice(i, m.index) + m[6]], ['sup', m[7] || m[8]]); }
@@ -197,7 +197,7 @@ var U = (function () {
   function richWidth(ctx, s, size, weight) {
     const at = (t, sm) => { ctx.font = (weight || 400) + ' ' + (sm ? Math.round(size * 0.74) : size) + 'px ' + FONT; return ctx.measureText(t).width; };
     const sum = (t, sm) => KIT.seg(t).reduce((w, [k, v]) => w + (k === 'ov' ? sum(v, sm) : at(v, sm || !!k)), 0);
-    return /_[A-Za-z0-9{α-ω]|\^\{|!\{/.test(s) ? sum(s, false) : at(s, false);
+    return /_[A-Za-z0-9{α-ω∞]|\^\{|!\{/.test(s) ? sum(s, false) : at(s, false);
   }
   /* 字的起点在画布里、另一头伸出去了：往回挪到刚好放得下 */
   function inside(ctx, s, x, align, size, weight) {
@@ -208,7 +208,7 @@ var U = (function () {
   }
   function rich(ctx, s, x, y, align, size, weight) {
     s = String(s);
-    if (!/_[A-Za-z0-9{α-ω]|\^\{|!\{/.test(s)) { ctx.textAlign = align; ctx.fillText(s, x, y); return; }
+    if (!/_[A-Za-z0-9{α-ω∞]|\^\{|!\{/.test(s)) { ctx.textAlign = align; ctx.fillText(s, x, y); return; }
     const big = (weight || 400) + ' ' + size + 'px ' + FONT, small = (weight || 400) + ' ' + Math.round(size * 0.74) + 'px ' + FONT, flat = [];
     const walk = (t, ov) => KIT.seg(t).forEach(([k, v]) => k === 'ov' ? walk(v, true) : flat.push([k, v, ov]));
     walk(s, false); let w = 0;
@@ -232,7 +232,7 @@ var U = (function () {
   /* sliders: defs [{k,label,min,max,step,v,log,fmt}] */
   function controls(el, pre, defsArr, onChange) {
     const st = {}, ins = {}, outs = {};
-    el.innerHTML = defsArr.map(d => `<label class="ctl" for="${pre}-${d.k}"><span>${KIT.sub($t(d.label))}</span><input type="range" id="${pre}-${d.k}" min="0" max="1000" step="1"><output id="${pre}-${d.k}-o"></output></label>`).join('');
+    el.innerHTML = defsArr.map(d => `<label class="ctl${d.hard ? ' hard' : ''}" for="${pre}-${d.k}"><span>${KIT.sub($t(d.label))}</span><input type="range" id="${pre}-${d.k}" min="0" max="1000" step="1"><output id="${pre}-${d.k}-o"></output></label>`).join('');
     const toPos = (d, v) => d.log ? 1000 * Math.log(v / d.min) / Math.log(d.max / d.min) : 1000 * (v - d.min) / (d.max - d.min);
     const fromPos = (d, p) => { let v = d.log ? d.min * Math.pow(d.max / d.min, p / 1000) : d.min + (d.max - d.min) * p / 1000; if (d.step) { const n = (d.max - d.min) / d.step, b = !d.log && Math.abs(n - Math.round(n)) < 1e-6 ? d.min : 0; v = b + Math.round((v - b) / d.step) * d.step; }     // 从最小值起一格一格数，1、3、5 这样的滑块才不会变成 2、4、6
       return +v.toPrecision(6); };
@@ -256,7 +256,9 @@ var U = (function () {
     arr = arr.map(s => ({ ...s, k: s.k || s.l, l: $t(s.l), v: $t(s.v) }));
     const sec = el.closest('[data-view]'), map = window.SOFTSTAT && sec && SOFTSTAT[sec.dataset.view];
     const soft = l => { if (!map) return null; let best = null; for (const k in map) if (l.startsWith(k) && (!best || k.length > best.length)) best = k; return best ? $t(map[best]) : null; };
-    el.innerHTML = arr.map(s => { const t = soft(s.k); return `<div class="stat ${s.cls || ''}"><b>${KIT.sub(s.v)}</b><i>${t ? `<span class="hard">${KIT.sub(s.l)}</span><span class="soft">${KIT.sub(t)}<small>${KIT.sub(s.l)}</small></span>` : KIT.sub(s.l)}</i></div>`; }).join('');
+    const box = el.closest('.w'); if (box && !box.lite && box.dataset.lite) box.lite = JSON.parse(box.dataset.lite);      /* 静态写好的页面：<div class="w" data-lite='{"stat":[…]}'> */
+    const keep = box && box.lite && box.lite.stat;      /* 轻软核只留点了名的读数 */
+    el.innerHTML = arr.map(s => { const t = soft(s.k); return `<div class="stat ${s.cls || ''}${keep && !keep.some(k => s.k.startsWith(k)) ? ' hard' : ''}"><b>${KIT.sub(s.v)}</b><i>${t ? `<span class="hard">${KIT.sub(s.l)}</span><span class="soft">${KIT.sub(t)}<small>${KIT.sub(s.l)}</small></span>` : KIT.sub(s.l)}</i></div>`; }).join('');
   }
   /* 记录仪：一张 T 秒长的"记录纸"。所有操作接着往下画，不重来；每次操作编号，下面列出操作和结果。
      时间只在转速变化时走，稳定 0.4 s 后停表，不浪费纸；纸满了停笔，由读者手动复位。
@@ -335,16 +337,17 @@ var U = (function () {
     el.innerHTML = `<label class="chk"><input type="checkbox" ${on ? 'checked' : ''}><span>${KIT.sub($t(label))}</span></label>`;
     const i = el.querySelector('input'); i.addEventListener('change', () => cb(i.checked)); return i;
   }
-  /* quiz: [{q, o:[...], a, why}] */
+  /* quiz: [{q, o:[...], a, why, hard}]；hard: true 的题只在硬核出现，放在最后 */
   function quiz(el, items) {
     const sb = t => KIT.sub($t(t));
     const h = t => { let x = 7; for (const c of t) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
     items = items.map(it => {
       const idx = it.o.map((_, j) => j); let r = h(it.q);
       for (let j = idx.length - 1; j > 0; j--) { r = (r * 1103515245 + 12345) >>> 0; const k = r % (j + 1); [idx[j], idx[k]] = [idx[k], idx[j]]; }
-      return { ...it, q: sb(it.q), o: idx.map(j => sb(it.o[j])), a: idx.indexOf(it.a), why: sb(it.why) };
+      const two = v => Array.isArray(v) ? `<span class="hard">${sb(v[0])}</span><span class="soft">${sb(v[1])}</span>` : sb(v);      /* 题目和理由可以写成 [硬核, 软核] */
+      return { ...it, q: two(it.q), o: idx.map(j => sb(it.o[j])), a: idx.indexOf(it.a), why: two(it.why) };
     });
-    el.innerHTML = '<h3>' + $t('自测') + '</h3>' + items.map((it, i) => `<div class="qz" data-i="${i}"><p class="qq">${i + 1}. ${it.q}</p><div class="qo">${it.o.map((o, j) => `<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="qw" hidden></p></div>`).join('');
+    el.innerHTML = '<h3>' + $t('自测') + '</h3>' + items.map((it, i) => `<div class="qz${it.hard ? ' hard' : ''}" data-i="${i}"><p class="qq">${i + 1}. ${it.q}</p><div class="qo">${it.o.map((o, j) => `<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="qw" hidden></p></div>`).join('');
     el.addEventListener('click', e => {
       const b = e.target.closest('.qo button'); if (!b) return;
       const box = b.closest('.qz'), it = items[+box.dataset.i], j = +b.dataset.j;
@@ -352,7 +355,7 @@ var U = (function () {
       b.dataset.r = j === it.a ? 'ok' : 'no';
       if (j !== it.a) box.querySelectorAll('.qo button')[it.a].dataset.r = 'hint';
       box.dataset.ok = j === it.a ? '1' : '';
-      if ([...el.querySelectorAll('.qz')].every(z => z.dataset.ok === '1')) el.dispatchEvent(new Event('quizdone'));
+      if ([...el.querySelectorAll('.qz')].every(z => z.dataset.ok === '1' || (document.documentElement.dataset.mode === 'soft' && z.classList.contains('hard')))) el.dispatchEvent(new Event('quizdone'));
       const w = box.querySelector('.qw'); w.hidden = false;
       w.innerHTML = '<b>' + $t(j === it.a ? '对。' : '不对。') + '</b>' + it.why;
     });

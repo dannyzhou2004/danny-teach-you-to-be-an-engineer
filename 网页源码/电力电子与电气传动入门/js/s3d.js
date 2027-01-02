@@ -74,7 +74,7 @@
         soft: '骑得越快，踏板就越往回顶你的脚（反电动势）。刚起步时踏板很轻，一脚就踩出很大的力；越骑越快，能"踩进去"的力越小，最后力气刚好抵住阻力，速度就稳定了。',
         mis: '反电动势不是坏事：正是它让电机自动限流，并把电能变成机械能（P = E·I）。' },
       { t: '自己调：电压、负载、磁通', cam: { r: 13, th: 0.55, ph: 0.32 },
-        ctl: [{ k: 'U', label: '电枢电压 U', min: 0, max: 220, step: 1, v: 220, fmt: v => v + ' V' }, { k: 'ML', label: '负载转矩 M<sub>L</sub>', min: 0, max: 30, step: 0.5, v: 10, fmt: v => v + ' N·m' }, { k: 'phi', label: '磁通 Φ/Φ<sub>N</sub>', min: 0.4, max: 1, step: 0.01, v: 1, fmt: v => (v * 100).toFixed(0) + ' %' }],
+        ctl: [{ k: 'U', label: '电枢电压 U', min: 0, max: 220, step: 1, v: 220, fmt: v => v + ' V' }, { k: 'ML', label: '负载转矩 M<sub>L</sub>', min: 0, max: 30, step: 0.5, v: 10, hard: true, fmt: v => v + ' N·m' }, { k: 'phi', label: '磁通 Φ/Φ<sub>N</sub>', min: 0.4, max: 1, step: 0.01, v: 1, hard: true, fmt: v => (v * 100).toFixed(0) + ' %' }],
         hard: '这就是第 6 章那台电机（U<sub>N</sub> = 220 V，R<sub>A</sub> = 1 Ω，kΦ<sub>N</sub> = 1.4 V·s）。降电压：转速下降；加负载：电流变大、转速略降；减磁通：磁感线变稀（看定子），转速反而升高、同样负载下电流更大。为了看清楚，动画里的转动比真实转速放慢了约 40 倍。',
         soft: '电压是电池有多"足"，负载是坡有多陡，磁通是换档：磁感线水流变稀（换高速档）时，车转得更快，但同样的坡要费更大的力（电流）。动画转速比真实慢了约 40 倍。' }
     ],
@@ -364,7 +364,7 @@
       { t: 'dq 坐标：i<sub>q</sub> 出转矩', ctl: [{ k: 'iq', label: '交轴电流 i<sub>q</sub>', min: -1, max: 1, step: 0.05, v: 0.7, fmt: v => v.toFixed(2) }],
         hard: '用磁场定向控制时，逆变器根据转子位置，把定子电流矢量（金色）直接放到想要的位置。以转子磁极为 <b>d 轴</b>、垂直方向为 <b>q 轴</b>：电流放在 q 轴上时，每安培产生的转矩最大，M = 1.5·p·ψ<sub>PM</sub>·i<sub>q</sub>。拖动 i<sub>q</sub>，金箭头沿 q 轴伸缩；变负就是制动。',
         soft: '现在换成"聪明的牵狗人"：始终站在狗的正侧面拉（q 轴），一点力都不浪费在"往前推狗的鼻子"上。拉得越用力（i<sub>q</sub> 越大），拖得越重。' },
-      { t: '弱磁：负 i<sub>d</sub> 抵消一部分磁铁', ctl: [{ k: 'iq', label: 'i<sub>q</sub>', min: 0, max: 1, step: 0.05, v: 0.5, fmt: v => v.toFixed(2) }, { k: 'id', label: 'i<sub>d</sub>', min: -1, max: 0, step: 0.05, v: -0.6, fmt: v => v.toFixed(2) }],
+      { t: '弱磁：负 i<sub>d</sub> 抵消一部分磁铁', ctl: [{ k: 'iq', label: 'i<sub>q</sub>', min: 0, max: 1, step: 0.05, v: 0.5, hard: true, fmt: v => v.toFixed(2) }, { k: 'id', label: 'i<sub>d</sub>', min: -1, max: 0, step: 0.05, v: -0.6, fmt: v => v.toFixed(2) }],
         hard: '给一个负的 d 轴电流：定子磁场的这一部分和转子磁铁<b>反向</b>，合成的气隙磁链变小，磁感线变稀、变暗。端电压约为 ω·|ψ|，于是电机能在同样的电压下转得更快。代价是电流额度被 i<sub>d</sub> 占掉一部分，能出的转矩变小。',
         soft: '狗跑得太快，自己的冲劲（反电动势）太大，人的力气跟不上了。于是人往后拽一点绳子（负 i<sub>d</sub>），抵消一部分狗的冲劲，就能继续跟着跑得更快，只是能拉的货少了。' }
     ],

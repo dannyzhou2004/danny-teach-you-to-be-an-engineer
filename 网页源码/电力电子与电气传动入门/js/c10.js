@@ -22,22 +22,22 @@ App.def('ch10', root => {
     { k: 'n', label: '转速 n', min: 0, max: 10000, step: 50, v: 5000, fmt: v => v + ' r/min' }
   ], () => pa.redraw());
   const pa = U.canvas(document.getElementById('p10a'), w => Math.max(360, Math.min(460, w * 0.45)), o => {
-    const ctx = o.ctx, H = (o.h - 24) / 3;
+    const ctx = o.ctx, soft = document.documentElement.dataset.mode === 'soft', H = (o.h - 24) / (soft ? 1 : 3);
     const pts = { M: [], P: [], id: [] };
     for (let n = 0; n <= 10000; n += 50) { const b = best(n, sa.Ud); pts.M.push([n, Kt * b.iq]); pts.P.push([n, Kt * b.iq * n * 2 * Math.PI / 60 / 1000]); pts.id.push([n, b.id]); }
     const base = nb(sa.Ud), cur = best(sa.n, sa.Ud);
     const strips = [
-      { k: 'M', yr: [0, 70], l: 'Mmax / N·m', c: C.red, yt: [0, 30, 60] },
+      { k: 'M', yr: [0, 70], l: soft ? $t('最多拉多重 / N·m') : 'Mmax / N·m', c: C.red, yt: [0, 30, 60] },
       { k: 'P', yr: [0, U.nice(Math.max(...pts.P.map(q => q[1])) * 1.2)], l: 'Pmax / kW', c: C.blue },
       { k: 'id', yr: [-110, 10], l: 'id / A', c: C.gold, yt: [-100, -50, 0] }
     ];
-    strips.forEach((s, j) => {
-      const F = U.frame(ctx, { x: 56, y: 8 + j * H, w: o.w - 68, h: H - 16 }, { xr: [0, 10000], yr: s.yr, noxlab: j < 2, xlabel: j === 2 ? 'n / (r/min)' : '', ylabel: s.l, yticks: s.yt, ny: 3, axes0: true });
+    strips.slice(0, soft ? 1 : 3).forEach((s, j) => {
+      const F = U.frame(ctx, { x: 56, y: 8 + j * H, w: o.w - 68, h: H - 16 }, { xr: [0, 10000], yr: s.yr, noxlab: !soft && j < 2, xlabel: soft || j === 2 ? 'n / (r/min)' : '', ylabel: s.l, yticks: s.yt, ny: 3, axes0: true });
       ctx.save(); ctx.fillStyle = C.gold; ctx.globalAlpha = .07; ctx.fillRect(F.X(Math.min(base, 10000)), F.box.y, F.X(10000) - F.X(Math.min(base, 10000)), F.box.h); ctx.restore();
       F.clip(); U.path(ctx, F, pts[s.k], s.c, 2.6); U.vline(ctx, F, base, C.mut, [4, 4], 1.2); U.vline(ctx, F, sa.n, C.ink, [2, 3], 1.2); F.unclip();
       const v = s.k === 'M' ? Kt * cur.iq : s.k === 'P' ? Kt * cur.iq * sa.n * 2 * Math.PI / 60 / 1000 : cur.id;
       U.dot(ctx, F, sa.n, v, s.c, 5);
-      if (j === 0) { U.text(ctx, '恒转矩区', F.X(base / 2), F.box.y + F.box.h - 12, C.mut, 'center', 12, 700); if (base < 9000) U.text(ctx, '弱磁区', F.X((base + 10000) / 2), F.box.y + 12, C.gold, 'center', 12, 700); }
+      if (j === 0) { U.text(ctx, soft ? $t('全力区') : '恒转矩区', F.X(base / 2), F.box.y + F.box.h - 12, C.mut, 'center', 12, 700); if (base < 9000) U.text(ctx, soft ? $t('力气变小区') : '弱磁区', F.X((base + 10000) / 2), F.box.y + 12, C.gold, 'center', 12, 700); }
     });
     U.stats(document.getElementById('r10a'), [
       { v: nb(sa.Ud).toFixed(0) + ' r/min', l: '基速' },
@@ -84,9 +84,19 @@ App.def('ch10', root => {
     ]);
   });
 
+  /* 软核：误解只留两条；六步换相默认看"一段一段地推"；切换模式后重画包络 */
+  const sec = document.getElementById('v-ch10');
+  sec.querySelectorAll('.mis>div').forEach((d, i) => { if (i > 1) d.classList.add('hard'); });
+  const mode = () => {
+    pa.redraw();
+    const on = sec.querySelector('#x-bldc button[data-k][aria-pressed="true"]');
+    if (document.documentElement.dataset.mode === 'soft' && on && on.dataset.k === 'bldc') sec.querySelector('#x-bldc button[data-k="six"]').click();
+  };
+  mode(); document.querySelectorAll('.mode button').forEach(b => b.addEventListener('click', mode));
+
   U.quiz(document.getElementById('q10'), [
-    { q: '表贴式永磁同步电机（L_d = L_q）的电磁转矩只取决于哪个量？', o: ['i_d', 'i_q', $t('电流幅值', 'c10'), '转速'], a: 1, why: 'M = 1.5·p·[ψ_PM·i_q + (L_d − L_q)·i_d·i_q]，L_d = L_q 时第二项为零，只剩 ψ_PM·i_q。' },
-    { q: '高速时为什么要注入负的 i_d？', o: ['增大转矩', '抵消一部分永磁磁链，降低端电压', '减小铜耗', '让电机反转'], a: 1, why: '端电压约为 ω·|ψ|，转速高到电源电压顶不住时，负 i_d 让 ψ_d = L_d·i_d + ψ_PM 变小，电压降下来，电机才能继续升速。' },
-    { q: '转速超过基速后，电机能输出的最大转矩会怎样？', o: [$t('保持不变', 'c10'), '下降', '上升', $t('变为零', 'c10')], a: 1, why: '负 i_d 占用了电流额度，留给 i_q 的变少，转矩下降；功率大致保持（恒功率区）。' }
+    { q: ['高速时为什么要注入负的 i_d？', '转得太快时，为什么要分一部分电流去顶磁铁？'], o: ['增大转矩', '抵消一部分永磁磁链，降低端电压', '减小铜耗', '让电机反转'], a: 1, why: ['端电压约为 ω·|ψ|，转速高到电源电压顶不住时，负 i_d 让 ψ_d = L_d·i_d + ψ_PM 变小，电压降下来，电机才能继续升速。', '磁铁顶回来的电压随转速升高。抵消掉它一部分磁力，电压才压得住，电机才能再快。'] },
+    { q: ['转速超过基速后，电机能输出的最大转矩会怎样？', '转到顶以后还想更快，最多能拉的货会怎样？'], o: [$t('保持不变', 'c10'), '下降', '上升', $t('变为零', 'c10')], a: 1, why: ['负 i_d 占用了电流额度，留给 i_q 的变少，转矩下降；功率大致保持（恒功率区）。', '一部分力气拿去抵消磁铁了，拉货的就少了。'] },
+    { q: '表贴式永磁同步电机（L_d = L_q）的电磁转矩只取决于哪个量？', o: ['i_d', 'i_q', $t('电流幅值', 'c10'), '转速'], a: 1, why: 'M = 1.5·p·[ψ_PM·i_q + (L_d − L_q)·i_d·i_q]，L_d = L_q 时第二项为零，只剩 ψ_PM·i_q。', hard: true }
   ]);
 });

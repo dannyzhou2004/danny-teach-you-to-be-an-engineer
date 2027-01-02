@@ -82,7 +82,7 @@ var Drill = (function () {
   }
 
   /* 在 box 里放一章的习题；view 用来挂动画 */
-  function mount(box, ch, view, kpAll) {
+  function mount(box, ch, view, kpAll, lite) {
     const list = D[ch]; if (!list || !list.length) return false;
     list.sort((a, b) => a.lv - b.lv); const n = [0, 0, 0, 0]; list.forEach(q => n[q.lv]++);
     const kps = kpAll && kpAll.length ? kpAll : [...new Set(list.flatMap(q => q.kp || []))];
@@ -92,7 +92,9 @@ var Drill = (function () {
     const L = box.querySelector('.dr-l'); let lv = '0', kp = null, cards = [];
     const live = () => {}; cards = list.map(q => { const c = card(ch, q, live); L.appendChild(c.el); return c; });
     const filt = () => cards.forEach(c => c.el.hidden = (lv !== '0' && String(c.q.lv) !== lv) || (kp != null && !(c.q.kp || []).includes(kps[kp])));
-    U.chips(box.querySelector('.lvc'), [{ k: '0', label: $t('全部难度') }, ...[1, 2, 3].filter(i => n[i]).map(i => ({ k: String(i), label: $t(LV[i], '难度') }))], k => { lv = k; filt(); }, '0');
+    const setLv = U.chips(box.querySelector('.lvc'), [{ k: '0', label: $t('全部难度') }, ...[1, 2, 3].filter(i => n[i]).map(i => ({ k: String(i), label: $t(LV[i], '难度') }))], k => { lv = k; picked = true; filt(); }, '0');
+    /* 轻软核的章：软核默认只列基础题，读者自己选过难度就不再动 */
+    let picked = false; if (lite && n[1]) { const auto = () => { if (picked) return; lv = document.documentElement.dataset.mode === 'soft' ? '1' : '0'; setLv(lv); filt(); }; auto(); new MutationObserver(auto).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] }); }
     const kb = box.querySelector('.dr-kp'), marks = () => { const d = done(); kb.querySelectorAll('button').forEach((b, i) => { const qs = list.filter(q => (q.kp || []).includes(kps[i])); b.classList.toggle('done', qs.length > 0 && qs.every(q => d[ch + '.' + q.id])); }); };
     kb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.k; kp = kp === i ? null : i; kb.querySelectorAll('button').forEach((x, j) => x.setAttribute('aria-pressed', j === kp)); filt(); });
     box.addEventListener('drilldone', marks); marks();

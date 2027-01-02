@@ -73,5 +73,8 @@ I18N.add({
   '相位 / °': 'Phase / °',
   '实部': 'Realteil',
   '虚部': 'Imaginärteil',
-  '奈奎斯特图，红点 −1，箭头表示沿曲线前进的方向': 'Nyquist-Ortskurve, roter Punkt bei −1, Pfeile zeigen die Durchlaufrichtung'
+  '奈奎斯特图，红点 −1，箭头表示沿曲线前进的方向': 'Nyquist-Ortskurve, roter Punkt bei −1, Pfeile zeigen die Durchlaufrichtung',
+  '想弄懂为什么一定是这样？': 'Willst du wissen, warum das so sein muss?',
+  '硬核里有公式、推导、例题和更多交互图，图和这里是同一套。': '„Fundiert“ enthält Formeln, Herleitungen, Beispielaufgaben und weitere interaktive Bilder, auf derselben Grundlage wie hier.',
+  '切到硬核': 'Zu „Fundiert“ wechseln'
 });

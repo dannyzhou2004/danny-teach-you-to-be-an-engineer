@@ -4,7 +4,8 @@ App.def('ch8', root => {
   const C = U.C, d2r = Math.PI / 180;
   const PC = () => [getComputedStyle(document.documentElement).colorScheme === 'dark' ? '#c98a4b' : '#8b5a2b', C.ink, '#8a8a8a'];
   let mode = 'sym', rev = false, dec = false, th = 0;
-  U.chips(document.getElementById('k8a'), [{ k: 'sym', label: '三相对称' }, { k: 'unb', label: '三相不对称' }, { k: 'one', label: '单相' }], k => { mode = k; }, 'sym');
+  const two = (h, s) => `<span class="hard">${h}</span><span class="soft">${s}</span>`;
+  U.chips(document.getElementById('k8a'), [{ k: 'sym', label: two($t('三相对称'), $t('三排一起')) }, { k: 'unb', label: '三相不对称' }, { k: 'one', label: two($t('单相'), $t('只剩一排')) }], k => { mode = k; }, 'sym');
   const sa = U.controls(document.getElementById('c8a'), 'c8a', [
     { k: 'sp', label: '播放速度', min: 0, max: 1, step: 0.05, v: 0.3, fmt: v => v === 0 ? $t('暂停') : v.toFixed(2) },
     { k: 'ab', label: 'L2 电流幅值（不对称时）', min: 0, max: 1, step: 0.05, v: 0.5, fmt: v => (v * 100).toFixed(0) + ' %' }
@@ -114,8 +115,8 @@ App.def('ch8', root => {
   info(); info2();
 
   U.quiz(document.getElementById('q8'), [
-    { q: '三相对称绕组通入三相对称电流，合成磁动势是什么样的？', o: ['沿一个方向脉振', '幅值恒定、匀速旋转', '幅值和转速都随时间变化', '为零'], a: 1, why: '三个脉振磁动势的正转分量同相叠加成 1.5 倍，反转分量互相抵消，得到幅值恒定的旋转磁动势。' },
-    { q: '一台 4 极电机接 50 Hz 电源，同步转速是多少？', o: ['750 r/min', '1500 r/min', '3000 r/min', '1440 r/min'], a: 1, why: '4 极即 p = 2，n_s = 60 × 50 / 2 = 1500 r/min。1440 r/min 是异步电机带负载时的典型实际转速。' },
-    { q: '三相对称正弦电流经 Park 变换到同步旋转坐标系后，i_d、i_q 变成什么？', o: ['仍是正弦量', '直流量（常数）', '两倍频的正弦量', '零'], a: 1, why: '坐标系和电流矢量同步旋转，两者的相对位置不变，投影就是常数。这正是磁场定向控制能用 PI 控制器的原因。' }
+    { q: ['三相对称绕组通入三相对称电流，合成磁动势是什么样的？', '三组线圈一起通电，合起来的磁场是什么样？'], o: ['沿一个方向脉振', '幅值恒定、匀速旋转', '幅值和转速都随时间变化', '为零'], a: 1, why: ['三个脉振磁动势的正转分量同相叠加成 1.5 倍，反转分量互相抵消，得到幅值恒定的旋转磁动势。', '三组接力，长度不变，一直匀速绕圈。'] },
+    { q: ['一台 4 极电机接 50 Hz 电源，同步转速是多少？', '四个极的电机接 50 Hz，磁场一分钟转几圈？'], o: ['750 r/min', '1500 r/min', '3000 r/min', '1440 r/min'], a: 1, why: ['4 极即 p = 2，n_s = 60 × 50 / 2 = 1500 r/min。1440 r/min 是异步电机带负载时的典型实际转速。', '两个极时一分钟 3000 圈。四个极，就慢一半：1500 圈。'] },
+    { q: '三相对称正弦电流经 Park 变换到同步旋转坐标系后，i_d、i_q 变成什么？', o: ['仍是正弦量', '直流量（常数）', '两倍频的正弦量', '零'], a: 1, why: '坐标系和电流矢量同步旋转，两者的相对位置不变，投影就是常数。这正是磁场定向控制能用 PI 控制器的原因。', hard: true }
   ]);
 });

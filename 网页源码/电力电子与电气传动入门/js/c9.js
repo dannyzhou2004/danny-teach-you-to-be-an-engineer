@@ -5,14 +5,15 @@ App.def('ch9', root => {
   let mode = 'f', boost = true, st;
   const mk = () => {
     const defs = {
-      f: [{ k: 'f', label: $t('频率 f<sub>1</sub>'), min: 5, max: 100, step: 1, v: 30, fmt: v => v + ' Hz' }],
-      u: [{ k: 'u', label: $t('电压 U/U<sub>N</sub>'), min: 0.4, max: 1, step: 0.01, v: 0.8, fmt: v => (v * 100).toFixed(0) + ' %' }],
-      r: [{ k: 'r', label: $t('转子电阻倍数 R<sub>2</sub>′'), min: 1, max: 8, step: 0.1, v: 3, fmt: v => '×' + v.toFixed(1) }]
+      f: [{ k: 'f', label: $t('频率 f<sub>1</sub>'), min: 5, max: 100, step: 1, v: 30, hard: true, fmt: v => v + ' Hz' }],
+      u: [{ k: 'u', label: $t('电压 U/U<sub>N</sub>'), min: 0.4, max: 1, step: 0.01, v: 0.8, hard: true, fmt: v => (v * 100).toFixed(0) + ' %' }],
+      r: [{ k: 'r', label: $t('转子电阻倍数 R<sub>2</sub>′'), min: 1, max: 8, step: 0.1, v: 3, hard: true, fmt: v => '×' + v.toFixed(1) }]
     }[mode].concat([{ k: 'ML', label: $t('负载转矩 M<sub>L</sub>'), min: 0, max: 200, step: 1, v: st ? st.ML : 72, fmt: v => v + ' N·m' }]);
     st = U.controls(document.getElementById('c9a'), 'c9a' + mode, defs, () => pa.redraw());
     document.getElementById('c9ak').style.display = mode === 'f' ? '' : 'none';
   };
-  U.chips(document.getElementById('k9a'), [{ k: 'f', label: '变频（U/f 恒定）' }, { k: 'u', label: '降低电压' }, { k: 'r', label: '转子串电阻（绕线式）' }], k => { mode = k; mk(); pa.redraw(); }, 'f');
+  const two = (h, s) => `<span class="hard">${h}</span><span class="soft">${s}</span>`;
+  U.chips(document.getElementById('k9a'), [{ k: 'f', label: two($t('变频（U/f 恒定）'), $t('换风速（变频）')) }, { k: 'u', label: two($t('降低电压'), $t('风变弱（降压）')) }, { k: 'r', label: '转子串电阻（绕线式）' }], k => { mode = k; mk(); pa.redraw(); }, 'f');
   U.check(document.getElementById('c9ak'), '低频电压补偿（Boost）', true, v => { boost = v; pa.redraw(); });
   const curve = () => {
     if (mode === 'f') {
@@ -135,9 +136,18 @@ App.def('ch9', root => {
       /* 记录表：真正到过 A、B 才填数，和实验课的记录表一样 */
       const col = k => { const n = seen[k]; if (n == null) return null; const q = (1500 - n) / 1500, Pd = s9.ML * WS; return { n, q, Pd, i: I(n) }; }, A = col('A'), B = col('B');
       const kW = x => (x / 1000).toFixed(2) + ' kW', row = (h, f, c) => `<tr class="${c || ''}"><th scope="row">${h}</th><td>${A ? f(A, 1) : '—'}</td><td>${B ? f(B, 0) : '—'}</td></tr>`;
-      $('t9x').innerHTML = $t`<table class="proto"><thead><tr><th>记录表</th><th>A 点</th><th>B 点</th></tr></thead><tbody>${row(hs($t('转速 n'), $t('船速')), c => c.n.toFixed(0) + ' r/min')}${row(hs($t('转差率 s'), $t('比风慢多少')), c => (c.q * 100).toFixed(1) + ' %')}${row(hs($t('负载转矩 M<sub>L</sub>'), $t('货的阻力')), () => s9.ML + ' N·m', 'same')}${row(hs($t('气隙功率 P<sub>δ</sub> = M·ω<sub>s</sub>'), $t('风给船的功率')), c => kW(c.Pd), 'same')}${row(hs($t('轴上输出 (1 − s)·P<sub>δ</sub>'), $t('推着船前进的')), c => kW((1 - c.q) * c.Pd))}${row(hs($t('转子发热 s·P<sub>δ</sub>'), $t('白白变成热的', 'c9')), c => kW(c.q * c.Pd))}${row(hs($t('定子电流 I<sub>1</sub>'), $t('绳子绷得多紧（电流）')), c => (c.i * IN).toFixed(0) + ' A = ' + c.i.toFixed(1) + ' × I<sub>N</sub>')}${row(hs($t('轻推一下以后'), $t('被浪推一下以后')), (c, a) => a ? $t('自己回来') : $t('跑到 A 点，或者停转'))}</tbody></table>`;
+      $('t9x').innerHTML = $t`<table class="proto"><thead><tr><th>记录表</th><th>A 点</th><th>B 点</th></tr></thead><tbody>${row(hs($t('转速 n'), $t('船速')), c => c.n.toFixed(0) + ' r/min')}${row(hs($t('转差率 s'), $t('比风慢多少')), c => (c.q * 100).toFixed(1) + ' %')}${row(hs($t('负载转矩 M<sub>L</sub>'), $t('货的阻力')), () => s9.ML + ' N·m', 'same hard')}${row(hs($t('气隙功率 P<sub>δ</sub> = M·ω<sub>s</sub>'), $t('风给船的功率')), c => kW(c.Pd), 'same hard')}${row(hs($t('轴上输出 (1 − s)·P<sub>δ</sub>'), $t('推着船前进的')), c => kW((1 - c.q) * c.Pd), 'hard')}${row(hs($t('转子发热 s·P<sub>δ</sub>'), $t('白白变成热的', 'c9')), c => kW(c.q * c.Pd))}${row(hs($t('定子电流 I<sub>1</sub>'), $t('绳子绷得多紧（电流）')), c => (c.i * IN).toFixed(0) + ' A = ' + c.i.toFixed(1) + ' × I<sub>N</sub>')}${row(hs($t('轻推一下以后'), $t('被浪推一下以后')), (c, a) => a ? $t('自己回来') : $t('跑到 A 点，或者停转'), 'hard')}</tbody></table>`;
       const f = B && A ? { i: (B.i / A.i).toFixed(1), q: (B.q / A.q).toFixed(1), h: (B.q * 100).toFixed(0) } : null, mk = (MK0 * s9.u ** 2).toFixed(0), ma = M(0).toFixed(0);
-      $('s9x').innerHTML = on && !rec.live && v === 0 && P.A != null ? $t`停转了。停着时电机只有 ${ma} N·m，比负载小，自己转不起来；电流却是额定的 ${i.toFixed(1)} 倍，真实电机要马上断电。点 ① 重新空载起动。`
+      const soft = on && !rec.live && v === 0 && P.A != null ? $t('停转了。拉不动，电流却很大，真实电机要马上断电。点 ① 重新开始。')
+        : f ? $t`两种船速拉的是同一船货。慢的那种电流是快的 ${f.i} 倍，发热是 ${f.q} 倍。`
+        : P.A == null ? $t('货比帆最大的推力还重，怎么都拉不动。')
+        : P.B == null ? $t('现在只有一种船速：停着时的推力就够拉货。')
+        : !on ? $t('还没通电。点 ①，让电机先空转起来。')
+        : rec.live && hold != null ? $t('把船速往下拽。看电流一直往上涨。')
+        : rec.live ? $t('看金点沿着红线走。')
+        : hold != null ? $t('到 B 点了：货一样重，电流却大得多。先点 ① 再点 ②，和 A 点比一比。')
+        : load ? $t('停在 A 点：只慢一点就拉得动了。点 ③ 看看另一种船速。') : $t('空着跑几乎和磁场一样快。点 ② 装货。');
+      const hard = on && !rec.live && v === 0 && P.A != null ? $t`停转了。停着时电机只有 ${ma} N·m，比负载小，自己转不起来；电流却是额定的 ${i.toFixed(1)} 倍，真实电机要马上断电。点 ① 重新空载起动。`
         : f ? $t`<b>同一个负载，两种状态。</b>两点的转矩一样，从定子送过气隙的功率也一样。可 B 点有 ${f.h} % 变成了转子里的热，是 A 点的 ${f.q} 倍；电流是 A 点的 ${f.i} 倍。只看转矩表分不出来，要看转速表和电流表。B 点还站不住：到 B 点后点 ④，往上、往下各推一次。`
         : P.A == null ? $t`负载 ${s9.ML} N·m 超过了最大转矩 ${mk} N·m：红线和负载线不相交，哪个转速都带不动。把电压调高，或者把负载调小。`
         : P.B == null ? $t`现在只有 A 点：停着时的转矩 ${ma} N·m 就比负载大，带着负载也能直接起动。想看 B 点，把负载加大或把电压降低。`
@@ -146,6 +156,7 @@ App.def('ch9', root => {
         : rec.live ? $t('转速正在变。看金点沿着红线走，同时看记录仪上的三条线。')
         : hold != null ? $t('到了 B 点：转矩又等于负载，可电流和发热大得多。再把 A 点也测一次来对比：先点 ①，再点 ②。')
         : load ? $t('停在 A 点：转速只掉了一点，转矩就等于负载了。点 ③，去找另一个转速。') : $t('空载时几乎和旋转磁场一样快（1500 r/min），转子几乎不发热。点 ② 加负载。');
+      $('s9x').innerHTML = hs(hard, soft);
     }
     points(); show();
     App.anim('ch9', dt => rec.run(dt));
@@ -171,6 +182,7 @@ App.def('ch9', root => {
       : s === 0 ? $t('同步转速：没有切割，没有电流，没有转矩。') : $t('<b>电动运行（0 &lt; s &lt; 1）。</b>气隙功率里 s 那一份成了转子铜耗，所以转差越大，转子效率越低：s = 0.5 时一半的气隙功率变成热。这就是低速时用降压或串电阻调速很浪费的原因。');
   }
   pf();
+  document.querySelectorAll('#v-ch9 .mis>div').forEach((d, i) => { if (i > 2) d.classList.add('hard'); });
 
   /* ---- starting methods ---- */
   const data = [[$t('直接起动'), 6.5, 2.2], [$t('Y–Δ 起动'), 2.2, 0.73], [$t('自耦变压器（65%）'), 2.7, 0.93], [$t('软起动器（约 60% 电压）'), 3.9, 0.79], [$t('变频器'), 1.5, 1.5]];
@@ -179,9 +191,9 @@ App.def('ch9', root => {
       <div style="display:flex;align-items:center;gap:8px;margin-top:3px"><div style="height:14px;width:${d[2] / 7 * 100}%;background:var(--blue)"></div><b>${d[2]}</b></div></div></div>`).join('')}<p class="cap">典型数值，不同电机差别较大。直接起动的转矩用的是笼型电机的典型实测值，而不是 Kloss 公式的估算值。</p>`;
 
   U.quiz(document.getElementById('q9'), [
-    { q: '同一台异步电机、同一个 45 N·m 的负载，实验里既能停在 1427 r/min，也能被按在 1054 r/min。哪句话对？', o: ['转矩一样，所以电流和发热也一样', '低速那点电流和转子发热大得多，而且一碰就跑', '低速那点更省电，因为转得慢', '低速那点是测量误差，实际不存在'], a: 1, why: '转矩相同，气隙功率 P_δ = M·ω_s 就相同；但低速点的转差率大约 6 倍，s·P_δ 全变成转子的热，电流约为 2.4 倍。它在最大转矩以下的那一段，转速一变就会跑掉。' },
-    { q: '一台 4 极、50 Hz 异步电机，转速 1440 r/min，转差率是多少？', o: ['0.04', '0.4', '0.96', '0.06'], a: 0, why: 'n_s = 1500 r/min，s = (1500 − 1440)/1500 = 0.04。' },
-    { q: '绕线式异步电机转子串电阻后，最大转矩 M_K 会怎样？', o: ['增大', '不变，但临界转差率 s_K 增大', '减小', $t('变为零', 'c9')], a: 1, why: 'M_K = 3U²/(2ω_s X_σ) 与 R_2′ 无关；s_K = R_2′/X_σ 随电阻成正比增大，所以曲线的峰往低速方向挪。' },
-    { q: '电源电压降到额定的 80%，最大转矩变为原来的多少？', o: ['80%', '64%', '89%', $t('不变', 'c9')], a: 1, why: 'M_K ∝ U²，0.8² = 0.64。这也是电网电压跌落时电机容易"失速"的原因。' }
+    { q: ['同一台异步电机、同一个 45 N·m 的负载，实验里既能停在 1427 r/min，也能被按在 1054 r/min。哪句话对？', '同一船货，快（1427）和慢（1054）两种转速都拉得动。哪句对？'], o: ['转矩一样，所以电流和发热也一样', '低速那点电流和转子发热大得多，而且一碰就跑', '低速那点更省电，因为转得慢', '低速那点是测量误差，实际不存在'], a: 1, why: ['转矩相同，气隙功率 P_δ = M·ω_s 就相同；但低速点的转差率大约 6 倍，s·P_δ 全变成转子的热，电流约为 2.4 倍。它在最大转矩以下的那一段，转速一变就会跑掉。', '货一样重，慢的那个电流大得多、热得多，而且碰一下就跑掉。'] },
+    { q: ['一台 4 极、50 Hz 异步电机，转速 1440 r/min，转差率是多少？', '磁场 1500 圈，转子 1440 圈。慢了多少（转差率）？'], o: ['0.04', '0.4', '0.96', '0.06'], a: 0, why: ['n_s = 1500 r/min，s = (1500 − 1440)/1500 = 0.04。', '慢了 60 圈，占 1500 圈的 0.04，也就是百分之四。'] },
+    { q: '绕线式异步电机转子串电阻后，最大转矩 M_K 会怎样？', o: ['增大', '不变，但临界转差率 s_K 增大', '减小', $t('变为零', 'c9')], a: 1, why: 'M_K = 3U²/(2ω_s X_σ) 与 R_2′ 无关；s_K = R_2′/X_σ 随电阻成正比增大，所以曲线的峰往低速方向挪。', hard: true },
+    { q: '电源电压降到额定的 80%，最大转矩变为原来的多少？', o: ['80%', '64%', '89%', $t('不变', 'c9')], a: 1, why: 'M_K ∝ U²，0.8² = 0.64。这也是电网电压跌落时电机容易"失速"的原因。', hard: true }
   ]);
 });

@@ -14,11 +14,13 @@ App.def('ch7', root => {
   const row = document.getElementById('c7ak'); row.innerHTML = '<span id="c7k1"></span><span id="c7k2"></span>'; row.style.display = 'flex'; row.style.gap = '4px 24px'; row.style.flexWrap = 'wrap';
   const ck1 = U.check(document.getElementById('c7k1'), '给定滤波 1/(1 + sT<sub>n</sub>)', false, v => { pf = v; run(); });
   const ck2 = U.check(document.getElementById('c7k2'), '只用 P（去掉积分）', false, v => { pOnly = v; run(); });
-  U.chips(document.getElementById('k7a'), [{ k: 'so', label: '按 BO / SO 整定' }, { k: 'sof', label: 'SO + 给定滤波' }, { k: 'hi', label: 'K_p 太大（×3）' }, { k: 'fast', label: '积分太快（T_n ×0.3）' }, { k: 'p', label: '只用 P' }, { k: 'big', label: '大阶跃：碰到限流' }], key => {
+  const two = (h, s) => `<span class="hard">${h}</span><span class="soft">${s}</span>`;
+  const pick = key => {
     const P = { so: [1, 1, 0, 0, 50], sof: [1, 1, 1, 0, 50], hi: [3, 1, 0, 0, 50], fast: [1, 0.3, 0, 0, 50], p: [1, 1, 0, 1, 50], big: [1, 1, 1, 0, 600] }[key];
     pf = !!P[2]; pOnly = !!P[3]; ck1.checked = pf; ck2.checked = pOnly;
     sa.set({ kp: P[0], tn: P[1], dn: P[4] });
-  }, 'so');
+  };
+  const mark = U.chips(document.getElementById('k7a'), [{ k: 'so', label: '按 BO / SO 整定' }, { k: 'sof', label: two($t('SO + 给定滤波'), $t('调好了')) }, { k: 'hi', label: 'K_p 太大（×3）' }, { k: 'fast', label: '积分太快（T_n ×0.3）' }, { k: 'p', label: two($t('只用 P'), $t('只用"多踩"')) }, { k: 'big', label: two($t('大阶跃：碰到限流'), $t('一下提速很多')) }], pick, 'so');
 
   let res;
   function sim() {
@@ -72,6 +74,10 @@ App.def('ch7', root => {
     U.text(ctx, '红：实际电流　金虚线：电流给定', F.box.x + F.box.w - 4, F.box.y + 10, C.mut, 'right', 12);
   });
   run();
+  /* 软核只留 3 个按钮：打开时选“调好了” */
+  const sec = document.getElementById('v-ch7'), soft = () => { const on = sec.querySelector('#k7a button[aria-pressed="true"]'); if (document.documentElement.dataset.mode === 'soft' && (!on || !['sof', 'p', 'big'].includes(on.dataset.k))) { mark('sof'); pick('sof'); } };
+  soft(); document.querySelector('.mode button[data-m=soft]').addEventListener('click', soft);
+  sec.querySelectorAll('.mis>div').forEach((d, i) => { if (i > 1) d.classList.add('hard'); });
 
   /* ---- current loop alone ---- */
   const sb = U.controls(document.getElementById('c7b'), 'c7b', [
@@ -96,8 +102,8 @@ App.def('ch7', root => {
   });
 
   U.quiz(document.getElementById('q7'), [
-    { q: '级联控制中，哪一个环应该更快？', o: ['外环（转速环）', '内环（电流环）', '一样快最好', '无所谓'], a: 1, why: '内环要明显快于外环，外环才能把内环当成一个理想的转矩源，整定公式里的近似才成立。' },
-    { q: '按模最佳（BO，典型 I 型系统 KT = 0.5）整定的电流环，阶跃响应超调约为多少？', o: ['0%', '约 4.3%', '约 16%', '约 43%'], a: 1, why: 'BO 对应阻尼比 0.707 的二阶系统，超调 e^(−π) ≈ 4.3%。43% 是 SO 不加给定滤波时的超调。' },
-    { q: '转速环只用 P 调节器，突加负载后会怎样？', o: ['转速完全恢复', '存在稳态转速误差', '电机停转', '电流为零'], a: 1, why: '负载需要一个持续的电流，P 调节器只有在偏差不为零时才能输出它，所以转速会稳定在略低于给定的值。积分环节能消除这个误差。' }
+    { q: ['级联控制中，哪一个环应该更快？', '两圈控制里，哪一圈要更快？'], o: ['外环（转速环）', '内环（电流环）', '一样快最好', '无所谓'], a: 1, why: ['内环要明显快于外环，外环才能把内环当成一个理想的转矩源，整定公式里的近似才成立。', '里圈快，外圈下的命令马上就到位，才不会越调越乱。'] },
+    { q: ['转速环只用 P 调节器，突加负载后会怎样？', '只用"慢多少踩多少"，上坡以后车速会怎样？'], o: ['转速完全恢复', '存在稳态转速误差', '电机停转', '电流为零'], a: 1, why: ['负载需要一个持续的电流，P 调节器只有在偏差不为零时才能输出它，所以转速会稳定在略低于给定的值。积分环节能消除这个误差。', '坡要靠一直多出的力扛着。只会"差多少踩多少"的话，得一直差着那么一点，才有这份力。'] },
+    { q: '按模最佳（BO，典型 I 型系统 KT = 0.5）整定的电流环，阶跃响应超调约为多少？', o: ['0%', '约 4.3%', '约 16%', '约 43%'], a: 1, why: 'BO 对应阻尼比 0.707 的二阶系统，超调 e^(−π) ≈ 4.3%。43% 是 SO 不加给定滤波时的超调。', hard: true }
   ]);
 });

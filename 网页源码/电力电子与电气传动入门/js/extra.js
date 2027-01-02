@@ -8,18 +8,19 @@ var X = (function () {
   /* 先猜再看：o = {q, opts:[...], a:正确下标, why} */
   const guess = o => Course.guess({ q: o.q, o: o.opts, a: o.a, why: o.why });
   const anchor = id => { const s = sec(id); return s && (s.querySelector('.derive') || s.querySelector('.ex') || s.querySelector('.mis')); };
-  /* 在章节里插一个 .w 块。o: title, tag('基础'|'进阶'), why3:[标题,w,d,u], how, ana(软核比喻), html(控件容器), after(尾部 html), init(ids) */
+  /* 在章节里插一个 .w 块。o: title, tag('基础'|'进阶'), why3:[标题,w,d,u], how, ana(软核比喻), html(控件容器), after(尾部 html), init(ids)；
+     only:'hard' 只在硬核出现；lite:{ctl,stat,chip} 软核只留点名的滑块、读数、选项 */
   function block(id, o) {
     const s = sec(id), a = anchor(id); if (!s || !a) { console.warn('extra: no anchor', id); return null; }
     const pre = 'x' + (uid++), w = document.createElement('div');
-    w.className = 'w' + (o.adv ? ' adv' : ''); w.id = o.id || pre;
-    w.innerHTML = `<h3>${T(o.title)}<span class="tag ${o.adv ? 'a' : 'b'}">${$t(o.adv ? $t('进阶') : $t('基础'))}</span></h3>${o.how ? `<p class="how">${T(o.how)}</p>` : ''}${o.ana ? `<p class="ana soft"><b>${$t('比喻：')}</b>${T(o.ana)}</p>` : ''}${o.html ? o.html(pre) : ''}${o.guess ? guess(o.guess) : ''}${Course.tryBox(o.tr)}${why3(...o.why3)}`;
+    w.className = 'w' + (o.adv ? ' adv' : '') + (o.only === 'hard' ? ' hard' : ''); if (o.lite) w.dataset.lite = JSON.stringify(o.lite); w.id = o.id || pre;
+    w.innerHTML = `<h3>${T(o.title)}<span class="tag ${o.adv ? 'a' : 'b'}">${$t(o.adv ? $t('进阶') : $t('基础'))}</span></h3>${o.how ? `<p class="how">${HS(o.how)}</p>` : ''}${o.ana ? `<p class="ana soft"><b>${$t('比喻：')}</b>${T(o.ana)}</p>` : ''}${o.html ? o.html(pre) : ''}${o.guess ? guess(o.guess) : ''}${Course.tryBox(o.tr)}${why3(...o.why3)}`;
     a.before(w);
     if (o.ex) w.insertAdjacentHTML('afterend', Course.exBox({ t: o.ex[0], stem: o.ex[1], sol: o.ex[2] }));
     if (o.init) o.init(pre, w);
     return w;
   }
-  function mis(id, arr) { const m = sec(id) && sec(id).querySelector('.mis'); if (m) arr.forEach(t => { const d = document.createElement('div'); d.innerHTML = T(t); m.appendChild(d); }); }
+  function mis(id, arr, cls) { const m = sec(id) && sec(id).querySelector('.mis'); if (m) arr.forEach(t => { const d = document.createElement('div'); d.innerHTML = T(t); if (cls) d.className = cls; m.appendChild(d); }); }
   function ref(id, html) { const r = sec(id) && sec(id).querySelector('.refs'); if (r) { const p = document.createElement('p'); p.innerHTML = T(html); const h = r.querySelector('.hard'); h ? h.before(p) : r.appendChild(p); } }
   return { sb: T, block, mis, ref, guess, tryBox: Course.tryBox, hs: HS };
 })();
@@ -68,7 +69,7 @@ var X = (function () {
     ex: ['这台电机能不能配 15 kW 的变频器？', '铭牌：11 kW，400 V Δ，21 A，cos φ 0.83，η = 91.4 %。变频器 A：额定输出 22 A（常见的 11 kW 规格）；变频器 B：额定输出 32 A（15 kW 规格）。选哪台？', ['按电流选，不是按功率：变频器的额定输出电流要 ≥ 电机额定电流 21 A。', '变频器 A（22 A）够用，B（32 A）也行，但贵、大，而且电机保护要按 21 A 设置，不是 32 A。', '电机是 Δ 接，所以变频器输出 400 V 时，电机绕组每相 400 V，正好对应铭牌。若误接 Y，每相只有 231 V，磁通不足，带不动额定负载。']]
   });
   X.block('ch5', {
-    id: 'x-duty', title: '工作制与温升：一直干、干一会儿、干干停停',
+    id: 'x-duty', only: 'hard', title: '工作制与温升：一直干、干一会儿、干干停停',
     why3: ['工作制与温升', ['铭牌写的额定值是"一直这样干"的前提；可现实里电机常常只是起重机吊几分钟、传送带干干停停。电机到底能不能多干一点？', '东西"干一会儿歇一会儿"，可以比"一直干"使更大的劲，只要在歇的时候能把热散掉。'], ['电机的限制是温度：损耗发热让绕组升温，超过绝缘等级就会老化。热的变化是慢的（时间常数几十分钟），所以短时或断续时可以按"多于额定"的负载用。', '发热是慢慢累积的，歇一会儿就凉下来；所以干得短，就可以使更大的力。'], ['日常：电梯曳引机、洗衣机电机（干干停停）<br>', '工厂／现场：起重机、冲压机（S3 断续）；阀门执行器（S2 短时）']],
     how: '热模型：温升按时间常数 20 分钟爬升，停转时散热更差（常数 40 分钟）；损耗按负载² 计（铜损为主），周期 10 分钟，限值是 F 级的 105 K。拖动"负载"和"通电占比"，看温度会不会超线。',
     ana: '电机像一壶水：通电就加热，停下来才凉；热的升降都慢。只开一会儿，水还没烧开就关了，所以可以开更大的火。',
@@ -109,7 +110,7 @@ var X = (function () {
   X.mis('ch5', [
     '<b>误解：铭牌上的功率就是电机从电网吃的功率。</b>11 kW 是轴上输出的机械功率；电网输入约 12.0 kW，视在功率约 14.5 kVA。',
     '<b>误解：只要不超过额定功率，电机想怎么用都行。</b>额定值对应的工作制是 S1（连续）；断续、短时工作可以用得更多，但频繁起停的场合，起动电流发热也要算进去，要按电机厂给的 S3、S4 额定值来选。'
-  ]);
+  ], 'hard');
   X.ref('ch5', '<b>新增：铭牌与工作制：</b>国内：李发海、汤蕴璆（电机的发热和冷却、额定值与工作方式）；德国：Fischer《Elektrische Maschinen》的发热与 Betriebsarten（S1–S9）、IEC 60034 额定值标准；英美：Chapman《Electric Machinery Fundamentals》电机额定值与发热一节。');
 })();
 
@@ -132,7 +133,7 @@ var X = (function () {
     { k: 'a', t: $t('安全工作区 SOA'), h: $t('图上画出电压–电流平面里管子能同时承受的区域，脉冲越短区域越大。开关过程的轨迹必须完全落在 SOA 之内，不能只看额定值。'), s: $t('不会坏的操作范围。又高压又大电流，不能撑太久。') }
   ];
   X.block('ch1', {
-    id: 'x-ds', title: '读一页数据手册：哪些数字能信，哪些要打折',
+    id: 'x-ds', only: 'hard', title: '读一页数据手册：哪些数字能信，哪些要打折',
     why3: ['数据手册', ['选管子、查故障，最后都要翻器件的数据手册（datasheet）。可首页那个大数字（如 20 A）不是你实际能用的电流。', '买东西看包装上的最大值，可它是在最理想的条件下测的。真用起来要打折。'], ['手册里每个数字都对应前面学过的一个量：耐压、导通电阻（导通损耗）、栅极电荷（驱动与开关速度）、热阻（结温）、SOA（安全范围）。点一下，知道每个数字在干什么、要不要打折。', '点一下每个数字，就知道它在说什么。也知道什么时候要按热天打折。'], ['日常：想自己换一个损坏的电源或充电器里的管子，要会看手册<br>', '工厂／现场：驱动器维修选型替换、变频器散热设计、查"为什么这只管子总是炸"']],
     how: '点左边手册的每一行，看它是什么、在哪章用到。右边拖"壳温"和"实际电流"：手册首页 20 A，到了壳温 100 °C 只能连续通过 12.8 A，而 10 A 工作在 90 °C 的壳温下，芯片已经到 116 °C。',
     ana: '手册首页的数字，像汽车的最高时速 250 km/h。只在最理想的路面、最凉快的天气里才成立。',
@@ -164,7 +165,7 @@ var X = (function () {
     tr: [['把"壳温"拖到 25 °C，"电流"拖到 20 A', '结温约 143 °C，刚好在 150 °C 以内：20 A 只有壳温 25 °C 时才成立。'], ['"壳温"拖到 100 °C，"电流"仍是 20 A', '结温会算到约 289 °C（红点，远超 150 °C，实际上管子早就坏了）；把电流拉回 12.8 A，结温才回到约 150 °C。']],
     ex: ['这只管子在你的散热器上会不会超温？', '壳温实测 90 °C，工作电流有效值 10 A，R_thJC = 0.8 K/W，R_DS(on) 随温度从 0.19 Ω（25 °C）线性升到 0.38 Ω（150 °C）。求结温。', ['先估 R_DS(on)：设 T_j = 100 °C，R = 0.19 × (1 + 75/125) = 0.304 Ω，P = 10² × 0.304 = 30.4 W。', 'T_j = 90 + 0.8 × 30.4 = 114 °C；用新的 T_j 再算 R = 0.19 × (1 + 89/125) = 0.325 Ω，P = 32.5 W，T_j = 90 + 26 = 116 °C；再迭代一次基本不变。', '所以 T_j ≈ 116 °C，离 150 °C 有 34 K 余量；这个余量是合理的（常要求 ≥ 20–30 K）。']]
   });
-  X.mis('ch1', ['<b>误解：数据手册首页的最大电流就是我能用的电流。</b>那个数字对应壳温 25 °C；真实工况要按壳温、开关损耗和热阻重新算结温（见上面这块）。']);
+  X.mis('ch1', ['<b>误解：数据手册首页的最大电流就是我能用的电流。</b>那个数字对应壳温 25 °C；真实工况要按壳温、开关损耗和热阻重新算结温（见上面这块）。'], 'hard');
   X.ref('ch1', '<b>新增：读数据手册：</b>国内：王兆安《电力电子技术》电力电子器件的主要参数；德国：Probst《Leistungselektronik für Bachelors》器件数据与降额；英美：Mohan《Power Electronics》器件特性与选型。');
 })();
 
@@ -194,7 +195,7 @@ var X = (function () {
   }
   window.RECT = rect;
   X.block('ch2', {
-    id: 'x-rc', title: '整流桥 + 电容：电流变成窄脉冲，PFC 把它拉回正弦',
+    id: 'x-rc', only: 'hard', title: '整流桥 + 电容：电流变成窄脉冲，PFC 把它拉回正弦',
     why3: ['整流桥加电容和 PFC', ['前面的整流都接电阻或大电感，输出是脉动的。可手机充电头、变频器母线都要"平稳的直流"，办法是整流后并一个大电容。', '想要稳定的水压，就在水管后面接一个大水箱。可水箱总是满的，只有水管压力比它高的那一小会儿，水才进得去。'], ['电容让直流电压变平，代价是二极管只在电网电压超过电容电压的那一小段（每半周几毫秒）导通，电流成了窄脉冲，THD 一百二三十个百分点以上。PFC 在整流桥和电容之间加一个升压斩波器（第 3 章），让输入电流跟着电压形状走。', '水箱让水压稳，代价是进水只在顶峰那一刻猛灌。PFC 像在水箱前面加了一个聪明阀门，让水平稳地进来。'], ['日常：手机和电脑电源、LED 灯驱动里的 PFC 电路<br>', '工厂／现场：变频器的整流桥 + 母线电容（常配进线电抗器）、服务器电源']],
     how: '电源 230 V / 50 Hz，线路阻抗约 0.4 mH + 0.5 Ω，整流桥后接母线电容和电阻负载。改变功率和电容大小，看输入电流的形状、THD 和功率因数。切到"有 PFC"，电流回到接近正弦。',
     ana: '大水箱让水压稳，可水只在水管压力高过水箱的那一小会儿冲进去。水箱越大，水越稳，冲进去的那一下就越猛。',
@@ -227,7 +228,7 @@ var X = (function () {
     tr: [['选"无 PFC"，功率 1000 W，电容从 220 µF 拖到 2200 µF', '母线电压纹波从约 117 V 降到约 11 V（更平了），但输入电流峰值仍有约 23 A（理想 PFC 只要约 6 A），THD 仍在 130 % 以上、功率因数只有 0.54–0.59：加大电容让母线变平，没有让电流变好。'], ['切到"有 PFC"，其余不动', '电流回到接近正弦，THD 约 10 %，功率因数约 0.99，电流有效值和理想值（P/U）几乎相等。']],
     ex: ['同样的 1 kW，电网要多出多少电流？', '230 V 单相，负载 1 kW。分别求理想负载（λ = 1）和上面的整流桥 + 470 µF（无 PFC）所需的电流有效值。', ['理想：I = P/U = 1000/230 = 4.35 A。', '整流桥 + 470 µF（仿真，线路 0.4 mH + 0.5 Ω）：电流有效值 8.2 A，功率因数 0.55，THD ≈ 149 %，峰值约 27 A。', '用 I = P/(U·λ) 验算：1033 W（含线路损耗）/(230 × 0.549) ≈ 8.2 A，比理想多约 88 %；加 PFC 后只有 4.37 A，功率因数 0.995。']]
   });
-  X.mis('ch2', ['<b>误解：母线电容加大，输入电流就会变好。</b>电容大只让母线电压更平；输入电流仍是窄脉冲（1 kW 时 THD 仍在 130 % 以上，功率因数不到 0.6）。要降低谐波，要用进线电抗器或 PFC。']);
+  X.mis('ch2', ['<b>误解：母线电容加大，输入电流就会变好。</b>电容大只让母线电压更平；输入电流仍是窄脉冲（1 kW 时 THD 仍在 130 % 以上，功率因数不到 0.6）。要降低谐波，要用进线电抗器或 PFC。'], 'hard');
   X.ref('ch2', '<b>新增：整流桥加电容与 PFC：</b>国内：王兆安《电力电子技术》不可控整流电路带电容负载、功率因数校正；德国：Probst《Leistungselektronik für Bachelors》B2U 带电容、Netzrückwirkungen；英美：Mohan《Power Electronics》diode-rectifier circuits 与 power-factor-correction。');
 })();
 
@@ -258,7 +259,7 @@ App.def('cheat', () => {
 /* ===== 谐波与功率因数（第 2 章） ===== */
 (function () {
   X.block('ch2', {
-    id: 'x-pf', title: '总功率因数 = 位移因数 × 畸变因数',
+    id: 'x-pf', only: 'hard', title: '总功率因数 = 位移因数 × 畸变因数',
     why3: ['畸变因数', ['前面只讲了电流晚了多少（位移因数）。可有的设备，电流的形状早就歪了，一样在浪费电网。', '同样用 2.3 kW 的电，形状歪得越厉害，线路里要跑的电流越大。多出来的那部分，并不干活。'], ['把总功率因数拆成两个因子：位移因数 cos φ（波形整体晚了多少），畸变因数 1/√(1+THD²)（波形歪了多少）。两个都要接近 1，缺一不可。', '总功率因数要看两样：晚了多少，歪了多少。晚了靠电容补偿，歪了只能换电路（PFC）或加滤波器。'], ['日常：手机充电头、电脑电源里的 PFC 电路<br>', '工厂／现场：变频器前的进线电抗器、变压器和电缆按含谐波的电流选、电费单上的功率因数考核']],
     how: '电流 = 基波（一个正弦）+ 5 次和 7 次谐波，THD 是谐波有效值与基波有效值之比。固定用 230 V、2.3 kW 的单相设备，看总功率因数和所需电流怎么变。',
     ana: '想把 10 桶水送到对面。搬运工要是挤成一团冲过来，路就得修得很宽。歪得越厉害，路越宽，可多出来的路，并没有多送一桶水。',
@@ -292,7 +293,7 @@ App.def('cheat', () => {
     tr: [['把 φ 拖到 0，THD 从 0 拖到 130 %', '总功率因数从 1.00 降到约 0.61，同样 2.3 kW 所需电流从 10 A 升到约 16.4 A：和"没有 PFC 的开关电源"差不多。'], ['把 THD 拖回 0，φ 拖到 45°', '总功率因数 0.71，和上一题一样低，但原因完全不同：这次是"晚了"，可以并联电容补偿；上一题是"歪了"，电容没用。']],
     ex: ['谐波多出多少电流？', '单相 230 V，要吃进 P = 2.3 kW。①理想负载：cos φ = 1，THD = 0；②无 PFC 的整流电源：cos φ ≈ 1，THD = 130 %；③加了 PFC：THD = 10 %。分别求所需电流。', ['①λ = 1：I = P/(U·λ) = 2300/230 = 10.0 A。', '②λ = 1/√(1 + 1.3²) = 0.61：I = 2300/(230 × 0.61) = 16.4 A，比理想值多 64 %。', '③λ = 1/√(1 + 0.1²) = 0.995：I ≈ 10.0 A，几乎和理想一样。']]
   });
-  X.mis('ch2', ['<b>误解：并联电容就能把功率因数补成 1。</b>电容只补"位移"（cos φ）；谐波造成的"歪"它补不了，谐波多时电容还可能和电网电感谐振，把谐波放大、过载烧坏。']);
+  X.mis('ch2', ['<b>误解：并联电容就能把功率因数补成 1。</b>电容只补"位移"（cos φ）；谐波造成的"歪"它补不了，谐波多时电容还可能和电网电感谐振，把谐波放大、过载烧坏。'], 'hard');
   X.ref('ch2', '<b>新增：谐波与功率因数：</b>国内：王兆安《电力电子技术》谐波和无功功率分析一节；德国：Probst《Leistungselektronik für Bachelors》电网反应；英美：Mohan《Power Electronics》电力电子对电网的影响与谐波标准。');
 })();
 
@@ -312,24 +313,27 @@ App.def('cheat', () => {
   X.block('ch10', {
     id: 'x-bldc', title: '无刷直流电机：六步换相，每次只有两相通电',
     why3: ['六步换相', ['前面把电机当一台"旋转的永磁体"，用电流把它拽着转。可最便宜的办法是什么？不必知道转子的精确角度，只要知道它大概转到了哪个 60° 区间。', '推秋千不用每一刻都推，只在对的位置推一下。给电机的"推"，也可以只在每一小段换一次。'], ['用 3 个霍尔传感器报告转子在 6 个 60° 区间中的哪一个，控制器据此每 60° 换一次通电的两相（每次一相接正、一相接负、第三相悬空）；电流是方块，不是正弦，所以电路最简单。', '三个哨兵报告"秋千现在在哪一段"。每一段换一个人去推，每次只推一下。简单，又省钱。'], ['日常：电脑散热风扇、电动工具、无人机电机<br>', '工厂／现场：输送线上的滚筒电机、小型冷却泵和风机']],
-    how: '左边是转子（红北极）和 6 个通电状态，右边从上到下是三个霍尔信号、三相电流和转矩。切换三种"反电势 + 电流"的组合，看转矩平不平。拖滑块或让它自己转，倍速按钮对它同样有效。',
+    how: ['左边是转子（红北极）和 6 个通电状态，右边从上到下是三个霍尔信号、三相电流和转矩。切换三种"反电势 + 电流"的组合，看转矩平不平。拖滑块或让它自己转，倍速按钮对它同样有效。', '点两个按钮换推法，看最下面那条"转矩"线平不平。'],
+    lite: { ctl: ['th'], stat: ['转矩脉动', '此刻通电', '通电相'], chip: ['six', 'foc'] },
     ana: '三个哨兵（霍尔）每隔 60° 换一次"谁推秋千"，每次只有两个人出力。这样推得简单，但换人的瞬间会有点不匀。让每个人都按"正弦"的力度推，就匀了，只是要更精细的哨兵。',
     html: p => $t`<div class="chips" id="${p}m"></div><div class="ctls" id="${p}c"></div><div class="stats" id="${p}s"></div><div class="g2b"><div><div class="cap">转子位置与通电状态</div><div class="plot" id="${p}a"></div></div><div><div class="cap">霍尔信号、相电流、转矩（竖线 = 当前位置）</div><div class="plot" id="${p}b"></div></div></div>`,
     init: p => {
       let mode = 'bldc', play = !App.reduced;
-      U.chips(document.getElementById(p + 'm'), Object.keys(MODES).map(k => ({ k, label: MODES[k][0] })), k => { mode = k; redraw(); }, 'bldc');
+      const two = (h, s) => s ? `<span class="hard">${h}</span><span class="soft">${s}</span>` : h, SOFT = { six: $t('一段一段地推（六步）'), foc: $t('平滑地推（正弦）') };
+      U.chips(document.getElementById(p + 'm'), Object.keys(MODES).map(k => ({ k, label: two(MODES[k][0], SOFT[k]) })), k => { mode = k; redraw(); }, 'bldc');
       const st = U.controls(document.getElementById(p + 'c'), p, [{ k: 'th', label: '转子电角度', min: 0, max: 359, step: 0, v: 75, fmt: v => Math.round(v) + '°' }], redraw);
       const C = U.C;
       const A = U.canvas(document.getElementById(p + 'a'), w => Math.min(300, Math.max(240, w * 0.9)), o => {
-        const ctx = o.ctx, cx = o.w / 2, cy = o.h / 2, R = Math.min(o.w, o.h) / 2 - 48, th = st.th, s = sector(th);
+        const ctx = o.ctx, cx = o.w / 2, cy = o.h / 2, R = Math.min(o.w, o.h) / 2 - 48, th = st.th, s = mode === 'foc' ? -1 : sector(th);   /* FOC 的磁场连续转，不分区间 */
         ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = C.line; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
         SECT.forEach((n, k) => { const a = -(150 + 60 * k) * rad, x = cx + (R + 22) * Math.cos(a), y = cy + (R + 22) * Math.sin(a); ctx.font = (k === s ? '800 13px ' : '600 12px ') + U.FONT; ctx.fillStyle = k === s ? C.gold : C.mut; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(n, x, y); if (k === s) { ctx.strokeStyle = C.gold; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + (R - 4) * Math.cos(a), cy + (R - 4) * Math.sin(a)); ctx.stroke(); } });
+        if (mode === 'foc') { const a = -(th + 90) * rad; ctx.strokeStyle = C.gold; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + (R - 4) * Math.cos(a), cy + (R - 4) * Math.sin(a)); ctx.stroke(); }
         const rr = -th * rad, ux = Math.cos(rr), uy = Math.sin(rr), w = R * 0.55;
         ctx.lineWidth = 16; ctx.lineCap = 'butt'; ctx.strokeStyle = C.red; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + ux * w, cy + uy * w); ctx.stroke();
         ctx.strokeStyle = C.blue; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - ux * w, cy - uy * w); ctx.stroke();
         ctx.fillStyle = '#fff'; ctx.font = '700 12px ' + U.FONT; ctx.textAlign = 'center'; ctx.fillText('N', cx + ux * w * .55, cy + uy * w * .55); ctx.fillText('S', cx - ux * w * .55, cy - uy * w * .55);
         ctx.restore();
-        U.text(ctx, '金色 = 此刻通电的两相，磁场领先转子约 90°', cx, o.h - 6, C.mut, 'center', 11, 600);
+        U.text(ctx, mode === 'foc' ? $t('金色 = 合成磁场，一直领先转子 90°') : '金色 = 此刻通电的两相，磁场领先转子约 90°', cx, o.h - 6, C.mut, 'center', 11, 600);
       });
       const B = U.canvas(document.getElementById(p + 'b'), w => Math.max(300, Math.min(380, w * 0.9)), o => {
         const ctx = o.ctx, [, e, i] = MODES[mode], pad = { x: 40, w: o.w - 50 }, hh = (o.h - 34) / 3;
@@ -356,7 +360,7 @@ App.def('cheat', () => {
       const pb = document.createElement('div'); pb.className = 'chips'; pb.innerHTML = $t('<button type="button" aria-pressed="true">自动转动</button>');
       pb.firstChild.addEventListener('click', e => { play = !play; e.currentTarget.setAttribute('aria-pressed', play); }); document.getElementById(p + 'm').after(pb);
     },
-    guess: { q: '六步换相时，三相绕组里任一时刻有几相在通电？', opts: ['1 相', '2 相（第三相悬空）', '3 相'], a: 1, why: '每个 60° 区间，一相接正、一相接负，第三相不通电（悬空）。悬空的那一相正好用来检测它的反电势，这就是"无霍尔传感器"六步控制的原理。' },
+    guess: { q: '六步换相时，三相绕组里任一时刻有几相在通电？', opts: ['1 相', '2 相（第三相悬空）', '3 相'], a: 1, why: ['每个 60° 区间，一相接正、一相接负，第三相不通电（悬空）。悬空的那一相正好用来检测它的反电势，这就是"无霍尔传感器"六步控制的原理。', '每一段只有两相在推，第三相歇着。过了这一段，换另一对。'] },
     tr: [['选"梯形反电势 + 方波电流"，看最下面的转矩', '转矩脉动 0.0 %：电流方块正好落在反电势的平顶上，转矩是一条直线。'], ['切到"正弦反电势 + 方波电流"', '转矩脉动约 14 %：每 60° 一个小"波浪"，这就是六步驱动 PMSM 时低速容易抖的原因。'], ['再切到"正弦反电势 + 正弦电流（FOC）"', '转矩脉动 0 %：电流也是正弦，三相同时出力；代价是要知道转子的精确角度（编码器或观测器）。']],
     ex: ['换相有多快？', '一台 4 对极的 BLDC 以 3000 r/min 运行，求电频率、每秒换相次数和换相间隔。', ['电频率 f = p·n/60 = 4 × 3000/60 = 200 Hz。', '每个电周期换相 6 次：6 × 200 = 1200 次/s。', '换相间隔 = 1/1200 ≈ 0.83 ms（也就是每 60° 电角度）。霍尔信号 3 路，每个电周期共 6 个边沿。']]
   });

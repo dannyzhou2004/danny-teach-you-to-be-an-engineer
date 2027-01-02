@@ -36,7 +36,7 @@ const PulseLab=(()=>{
     ui.row.after(bar);
     const anchor=root.querySelector('.keys')||root.querySelector('.lede');
     if(anchor){
-      const row=document.createElement('div');row.className='ctl-actions pulse-jump';
+      const row=document.createElement('div');row.className='ctl-actions pulse-jump hard';     // 三组短电压实验都只在硬核里，章首的按钮跟着收
       anchor.after(row);
       button(row,$t`短电压实验 · ${$t(stations[j][2])}`,jump);
     }
@@ -61,7 +61,7 @@ const PulseLab=(()=>{
     });
   }
   const laplace={
-    id:'pulse-l',title:'同一段短电压 ① · 松开按钮，转速会立刻归零吗？',
+    id:'pulse-l',only:'hard',title:'同一段短电压 ① · 松开按钮，转速会立刻归零吗？',
     ui:'chips / ctls / plot + plot2 / stats / row',
     how:['给 0.5v′+v=u 加 1 V，按住 h 秒。把电压写成两个单位阶跃之差。第一项现在接通，第二项从 h 秒开始扣掉。先看灰虚线电压和蓝线速度，再看两条阶跃响应如何相减。时间滑块控制金点。',
       '给电机通一小会儿电。把金点拖到松手的一刻，再向右走一点。第一张图里灰虚线是电压，蓝线是转速。第二张图里蓝线是一直按住的效果，红线是松手后要扣掉的那一份。'],
@@ -90,7 +90,7 @@ const PulseLab=(()=>{
     }
   };
   const fourier={
-    id:'pulse-f',title:'同一段短电压 ② · 只按一次，能测到哪些节奏？',
+    id:'pulse-f',only:'hard',title:'同一段短电压 ② · 只按一次，能测到哪些节奏？',
     ui:'chips / ctls / plot + plot2 / stats / row',
     how:['把第 4 章的单次脉冲投到 cos(2πft) 和 −sin(2πft) 上。这次在整条时间轴上积分，得到连续频谱 U(f)。左图只在有电压时累计蓝、红两条线各自的有符号面积，右图画两数合成的模。f 用 Hz，ω=2πf。',
       '这次只按一下。第一张图的灰虚线是电压，蓝线和红线是两把相差四分之一圈的尺子乘上电压。分别数各条线在零线上下的面积，上面算正，下面算负。第二张图的金点显示两个读数合起来有多大。'],
@@ -123,7 +123,7 @@ const PulseLab=(()=>{
     }
   };
   const z={
-    id:'pulse-z',title:'同一段短电压 ③ · 哪一拍读到最高转速？',
+    id:'pulse-z',only:'hard',title:'同一段短电压 ③ · 哪一拍读到最高转速？',
     ui:'chips / ctls / plot / stats / row',
     how:['固定周期 T=0.1 s，先读 v[k] 再写 u[k]。短按的 U(z)=1+z⁻¹，长按则多出三项，整段推迟一拍就再乘 z⁻¹。蓝点按差分方程递推，灰虚线按第 4 章的连续解独立计算。移动滑块核对关断前后。',
       '每 0.1 秒记一次速度，记完才改电压。灰虚线是电机实际走过的曲线，蓝点是电脑记下的值。短按只通两拍，猜猜读数最高时，这一拍的电压是开着还是关着。'],

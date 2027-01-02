@@ -147,7 +147,6 @@ I18N.add({
   'S、R 同时从 1 撤到 0': 'S, R gleichzeitig von 1 auf 0',
   '按键抖动：锁存器怎样消抖': 'Prellen: so entprellt das Latch',
   '切换开关有常开、常闭两个触点。按下时常闭先断开（弹几下），动片飞过去，常开再接通（又弹几下）。比较直接数常开触点和经过 SR 锁存器两种做法。': 'Ein Wechsler hat Schließer und Öffner. Beim Drücken öffnet zuerst der Öffner (prellt), die Zunge fliegt hinüber, dann schließt der Schließer (prellt wieder). Vergleiche direktes Zählen am Schließer mit dem Weg über ein SR-Latch.',
-  '一次按键，电路看到的是一串"啪啪啪"。加一个记忆单元，只认第一下。': 'Ein Tastendruck ist für die Schaltung eine ganze Klickserie. Eine Speicherzelle nimmt nur den ersten.',
   '门铃按钮接触不良时响一串；有记性的门铃只响一声。': 'Ein Klingeltaster mit Wackelkontakt rasselt; eine Klingel mit Gedächtnis läutet einmal.',
   '为什么两个触点不会让 S、R 同时为 1？': 'Warum machen die zwei Kontakte nie S und R zugleich 1?',
   '动片不能同时碰到两边': 'Die Zunge kann nicht beide Seiten zugleich berühren',
@@ -176,7 +175,6 @@ I18N.add({
   '常开触点的上升沿有 ${0} 个，计数器每个都认。': 'Der Schließer liefert ${0} steigende Flanken, und der Zähler zählt jede.',
   '锁存器与触发器：同样的输入，不同的输出': 'Latch und Flipflop: gleiche Eingänge, anderer Ausgang',
   '两个单元接同一个 D 和 CLK：上面是 D 锁存器（CLK = 1 时透明），下面是上升沿 D 触发器。点 D、CLK，或按"下一步"走预设的波形。': 'Zwei Zellen an denselben D und CLK: oben ein D-Latch (transparent bei CLK = 1), unten ein D-Flipflop mit steigender Flanke. Klick D, CLK oder spiele mit „Nächster Schritt“ die Vorgabe ab.',
-  '同一扇门口站着两位记录员：一位开门期间一直抄，一位只在开门那一下抄一次。': 'Zwei Protokollanten an einer Tür: einer schreibt mit, solange sie offen ist, der andere nur einmal beim Öffnen.',
   '一个是直播，一个是拍照。': 'Das eine ist Live-Übertragung, das andere ein Foto.',
   'CLK 为高期间 D 变了两次，哪个输出会跟着变？': 'D ändert sich zweimal, während CLK high ist. Welcher Ausgang folgt?',
   '都会': 'Beide',
@@ -255,7 +253,6 @@ I18N.add({
   '④ 用 D 触发器做 JK、T：': '④ JK und T aus dem D-Flipflop:',
   '把目标触发器的特性方程接到 D 端：<span class="f">D = J·!{Q} + !{K}·Q　　D = T ⊕ Q</span>': 'Die charakteristische Gleichung des Ziel-Flipflops an D legen: <span class="f">D = J·!{Q} + !{K}·Q; D = T ⊕ Q</span>',
   '⑤ 亚稳态只能降低概率：': '⑤ Metastabilität kann man nur unwahrscheinlich machen:',
-  '同步器的平均无故障时间<span class="f">MTBF = e^{t/τ} / (T_0 · f_{clk} · f_{data})</span>t_r 是留给它稳定下来的时间，τ 与 T_0 是器件参数。多等一点时间，MTBF 按指数增长。': 'Mittlere ausfallfreie Zeit eines Synchronisierers<span class="f">MTBF = e^{t/τ} / (T_0 · f_{clk} · f_{data})</span>t_r ist die Zeit zum Einschwingen, τ und T_0 sind Bausteinparameter. Etwas länger warten, und die MTBF wächst exponentiell.',
   '同一组波形下的两种输出': 'Zwei Ausgänge bei gleichen Signalen',
   'D 锁存器（C 高电平透明）和上升沿 D 触发器接相同的 C 与 D，初态都是 0。画出两个输出。': 'Ein D-Latch (transparent bei C high) und ein D-Flipflop (steigende Flanke) an denselben C und D, beide starten mit 0. Zeichne beide Ausgänge.',
   '先标出 C 为高的区间和 C 的上升沿。': 'Zuerst die High-Abschnitte und steigenden Flanken von C markieren.',
@@ -464,7 +461,7 @@ I18N.add({
 I18N.add({
   '拍照前的一小段时间，数据就得站稳，这叫建立时间，记作 t_{su}。快门之后还得再稳一小会儿，叫保持时间。比如建立时间是 3 ns，快门前 3 ns 里数据就不许再变。': 'Schon kurz vor dem Foto müssen die Daten stillhalten – das ist die Setup-Zeit, geschrieben t_{su}. Nach dem Auslösen müssen sie noch einen Moment ruhig bleiben, das ist die Haltezeit. Bei 3 ns Setup-Zeit dürfen sich die Daten zum Beispiel in den 3 ns vor dem Auslösen nicht mehr ändern.',
   '表里的 Q* 读作"Q 星"，意思是时钟响过以后记住的值。': 'Q* in der Tabelle liest du „Q Stern“: der Wert, der nach dem Takt gemerkt wird.',
-  '数据在时钟沿前 0.5 ns 变化，而建立时间 t_{su} = 2 ns：': 'Die Daten ändern sich 0.5 ns vor der Taktflanke, die Setup-Zeit ist t_{su} = 2 ns:',
+  '数据在时钟沿前 0.5 ns 变化，而建立时间 t_{su} = 2 ns：': 'Die Daten ändern sich 0,5 ns vor der Taktflanke, die Setup-Zeit ist t_{su} = 2 ns:',
 });
 I18N.add({
   '拍照时别动：建立与保持时间': 'Beim Foto stillhalten: Setup- und Haltezeit',
@@ -495,4 +492,20 @@ I18N.add({
   '照片很清楚：拍到的是旧值 0。': 'Das Foto ist scharf: Es zeigt den alten Wert 0.',
   '外力写入 A = ${0}': 'Von außen schreiben: A = ${0}',
   '外面推一把：A = ${0}': 'Stoß von außen: A = ${0}',
+  '互相咬住，就能记事。': 'Ineinander verhakt, merken sie sich etwas.',
+  '前门开着，里面跟着变；后门关着。': 'Vordertor offen: Innen folgt mit. Hintertor zu.',
+  '时钟从 0 跳到 1 的那一下，后面的池子放进什么？': 'Was wird in dem Moment, in dem der Takt von 0 auf 1 springt, in das hintere Becken gelassen?',
+  '快门按下那一刻中间池里的水': 'Das Wasser, das beim Auslösen im mittleren Becken steht',
+  '之后外面再变的水': 'Was sich danach draußen noch ändert',
+  '总是空的': 'Immer nichts',
+  '前门在这一刻关上，中间池定格；后门同时打开，把定格的值放过去。': 'Das Vordertor schließt in diesem Moment, das mittlere Becken ist eingefroren; gleichzeitig öffnet das Hintertor und reicht den Wert weiter.',
+  '按一次键，电路看到的是一串“啪啪啪”。点下面两个按钮比一比：直接数，还是先让一个记忆单元记住第一下。': 'Drückst du einmal die Taste, sieht die Schaltung ein „klick-klick-klick“. Vergleiche die beiden Knöpfe unten: direkt zählen oder erst ein Speicherelement den ersten Kontakt merken lassen.',
+  '开关里的金属片在两个触点之间弹。为什么两边的信号不会同时为 1？': 'Das Metallplättchen im Schalter prellt zwischen zwei Kontakten. Warum sind die beiden Signale nie gleichzeitig 1?',
+  '同一扇门口站着两位记录员：一位开门期间一直抄，一位只在开门那一下抄一次。按“下一步”看他们什么时候抄得不一样。': 'An derselben Tür stehen zwei Protokollanten: Einer schreibt die ganze Zeit mit, solange sie offen ist, der andere nur einmal beim Öffnen. Drück „Weiter“ und sieh, wann sie Verschiedenes notieren.',
+  '门开着的时候，门口的值变了两次。哪个输出会跟着变？': 'Während die Tür offen ist, ändert sich der Wert draußen zweimal. Welcher Ausgang folgt?',
+  '同步器的平均无故障时间<span class="f">MTBF = e^{t_r/τ} / (T_0 · f_{clk} · f_{data})</span>t_r 是留给它稳定下来的时间，τ 与 T_0 是器件参数。多等一点时间，MTBF 按指数增长。示意值 τ = 0.5 ns、T_0 = 1 ns、f_{clk} = 50 MHz、f_{data} = 1 MHz：只给 5 ns，MTBF 约 0.44 s；给 10 ns，约 2.7 小时；给 18 ns，约 2700 年。': 'Mittlere ausfallfreie Zeit eines Synchronisierers<span class="f">MTBF = e^{t_r/τ} / (T_0 · f_{clk} · f_{data})</span>t_r ist die Zeit zum Einschwingen, τ und T_0 sind Bausteinparameter. Etwas länger warten, und die MTBF wächst exponentiell. Mit Beispielwerten τ = 0,5 ns, T_0 = 1 ns, f_{clk} = 50 MHz, f_{data} = 1 MHz: Bei nur 5 ns liegt die MTBF bei etwa 0,44 s, bei 10 ns bei etwa 2,7 Stunden, bei 18 ns bei etwa 2700 Jahren.',
+  '⑥ 建立时间从哪来：': '⑥ Woher die Setup-Zeit kommt:',
+  '时钟上升时，主锁存器要靠自己的反馈环把值锁住。新数据必须在这之前走完输入门和环里的两级门，环两边对上了再关门。来不及，环里两边就是一新一旧，锁住的是个中间值。所以 t_{su} 大致就是这条内部路径的延迟，快门再快也省不掉。': 'Wenn der Takt steigt, muss das Master-Latch den Wert mit seiner eigenen Rückkopplung halten. Vorher müssen die neuen Daten das Eingangsgatter und beide Gatter in der Schleife durchlaufen haben, damit beim Schließen beide Seiten der Schleife übereinstimmen. Kommen sie zu spät, ist eine Seite neu und die andere alt, und festgehalten wird ein Zwischenwert. t_{su} ist also ungefähr die Laufzeit dieses inneren Pfades, und die lässt sich durch nichts wegsparen.',
+  '⑦ 保持时间的账里没有周期：': '⑦ In der Hold-Bilanz kommt die Periode nicht vor:',
+  '发送端和接收端看的是同一个时钟沿。新数据最早在 t_{cq,min} + t_{logic,min} 后到达，必须晚于 t_h 加时钟偏移：<span class="f">t_{cq,min} + t_{logic,min} ≥ t_h + t_{skew}</span>例如 0.5 + 0.3 = 0.8 ns，而 1 + 0.2 = 1.2 ns，差 0.4 ns。只能在数据路径上补延迟，时钟调多慢都没用。': 'Sende- und Empfangs-Flipflop sehen dieselbe Taktflanke. Die neuen Daten kommen frühestens nach t_{cq,min} + t_{logic,min} an, und das muss später sein als t_h plus Taktversatz: <span class="f">t_{cq,min} + t_{logic,min} ≥ t_h + t_{skew}</span>Zum Beispiel 0,5 + 0,3 = 0,8 ns, aber 1 + 0,2 = 1,2 ns, es fehlen 0,4 ns. Nur zusätzliche Verzögerung im Datenpfad hilft, ein langsamerer Takt bringt nichts.'
 });

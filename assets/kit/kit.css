@@ -26,6 +26,10 @@ nav a[aria-current=page]{opacity:1;background:var(--acc);color:#fff;font-weight:
 .tohome{color:#fff;text-decoration:none;opacity:.9;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:7px 12px;font-size:14px;min-height:38px;display:inline-flex;align-items:center;white-space:nowrap}.tohome:hover{opacity:1;background:rgba(255,255,255,.14)}
 .lelangs{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1.5px solid rgba(255,255,255,.5);border-radius:10px;margin-left:6px;white-space:nowrap}.lelangs a{color:#fff;text-decoration:none;padding:5px 7px;border-radius:7px;font-size:13px;font-weight:700;min-height:32px;display:inline-flex;align-items:center;opacity:.8}.lelangs a[aria-current=page]{background:#fff;color:#111;opacity:1}
 html[data-mode=soft] .hard,html[data-mode=hard] .soft,html[data-mode=soft] .adv,html[data-mode=hard] .soft-only{display:none!important}
+/* 轻软核（章上写 lite: true）：软核里收起导读、试一试、教材对照、标签，交互图的“有什么用”只留日常一句 */
+html[data-mode=soft] :is(.lite .openq .can,.lite .guide,.lite .keys,.lite .trybox,.lite .refs,.lite .sumfig,.lite .w>h3 .tag,.lite .w>.why3 h4,.lite .w>.why3 p:not(:last-child),.lite .fac){display:none!important}
+.deeper{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0;padding:12px 18px;border:2px dashed var(--line);max-width:90ch}.deeper p{margin:0;flex:1 1 260px}
+.deeper button{min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.deeper button:hover{background:var(--panel)}
 main section[data-view]{padding:28px 0 88px}
 .lede{max-width:70ch;color:var(--mut);font-size:17px;margin-top:10px}
 .kicker{color:var(--acc);font-weight:600;font-size:15px;margin-bottom:6px}
@@ -44,6 +48,7 @@ main section[data-view]{padding:28px 0 88px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:16px}
 .g2b{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:16px}
 @media(max-width:860px){.g2,.g2b{grid-template-columns:minmax(0,1fr)}}
+html[data-mode=soft] .lite :is(.g2:has(>div>.hard),.g2b:has(>.hard)){grid-template-columns:minmax(0,1fr)}html[data-mode=soft] .lite .g2>div:has(>.hard){display:none}
 .ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 24px;margin:14px 0}
 .ctl{display:grid;grid-template-columns:fit-content(52%) minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px}
 .ctl span{font-size:15px;line-height:1.3;color:var(--mut);overflow-wrap:break-word}

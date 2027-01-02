@@ -6,6 +6,7 @@
    文字字段：'一段话' 或 ['硬核写法', '软核写法']。写法详见 docs/courses/kit.md。 */
 var Course = (function () {
   const T = s => KIT.sub($t(s)), ch = [], by = {}; let cfg = {};
+  const lead = h => h + (/[：:。.？?！!]\s*$/.test(h.replace(/<[^>]*>/g, '')) ? '' : I18N.lang === 'zh' ? String.fromCharCode(0xff1a) : ':') + (I18N.lang === 'zh' ? '' : ' ');      /* 小标题后面紧跟正文：没写标点的补冒号 */
   const HS = v => Array.isArray(v) ? (v[1] == null ? `<span class="hard">${T(v[0])}</span>` : v[0] == null ? `<span class="soft">${T(v[1])}</span>` : `<span class="hard">${T(v[0])}</span><span class="soft">${T(v[1])}</span>`) : T(v);
   const P = (v, cls) => Array.isArray(v) ? (v[0] == null ? '' : `<p class="hard ${cls || ''}">${T(v[0])}</p>`) + (v[1] == null ? '' : `<p class="soft ${cls || ''}">${T(v[1])}</p>`) : `<p class="${cls || ''}">${T(v)}</p>`;
   const name = c => c.n == null ? T(c.t) : $t`第 ${c.n} 章`, full = c => c.n == null ? T(c.t) : name(c) + ' ' + T(c.t);
@@ -13,7 +14,7 @@ var Course = (function () {
 
   /* ---------- 反复用到的小块 ---------- */
   /* 学它有什么用：[概念名, 为什么需要它, 它能做什么, [日常, 工厂／现场]]，永远放在一块内容的最后 */
-  const why3 = w => !w ? '' : `<div class="why3"><h4>${$t('学它有什么用：')}${T(w[0])}</h4><p><b>${$t('为什么需要它：')}</b>${HS(w[1])}</p><p><b>${$t('它能做什么：')}</b>${HS(w[2])}</p><p><b>${$t('用在哪：')}</b>${$t('日常：')}${HS(w[3][0])}<br>${$t('工厂／现场：')}${HS(w[3][1])}</p></div>`;
+  const why3 = w => !w ? '' : `<div class="why3"><h4>${$t('学它有什么用：')}${T(w[0])}</h4><p><b>${$t('为什么需要它：')}</b>${HS(w[1])}</p><p><b>${$t('它能做什么：')}</b>${HS(w[2])}</p><p><b>${$t('用在哪：')}</b>${$t('日常：')}${HS(w[3][0])}<span class="fac"><br>${$t('工厂／现场：')}${HS(w[3][1])}</span></p></div>`;
   const guess = g => !g ? '' : `<div class="pg" data-a="${g.a}"><p class="pq"><b>${$t('先猜再看：')}</b>${HS(g.q)}</p><div class="po">${g.o.map((t, j) => `<button type="button" data-j="${j}">${T(t)}</button>`).join('')}</div><p class="pw" hidden><b></b>${HS(g.why)}</p></div>`;
   const tryBox = list => !list || !list.length ? '' : `<div class="trybox"><b>${$t('试一试：先猜结果，再动手，最后点开对答案')}</b><ol class="tasks">${list.map(x => `<li>${HS(x[0])}<details><summary>${$t('应该看到什么')}</summary>${HS(x[1])}</details></li>`).join('')}</ol></div>`;
   const flow = (a, mini) => !a ? '' : `<div class="flow${mini ? ' mini' : ''}">${a.map((b, i) => `<div class="st"><i>${i + 1}</i><b>${T(b[0])}</b>${mini ? '' : `<span class="hard">${T(b[1])}</span><span class="soft">${T(b[2])}</span>`}${b[3] ? `<code class="hard">${T(b[3])}</code>` : ''}</div>`).join('')}</div>`;
@@ -28,16 +29,18 @@ var Course = (function () {
   /* ---------- 交互块 ----------
      ui 写布局：'chips / ctls / stats / sch + plot'（/ 换行，+ 并排）。名字的前缀决定样式：chips ctls stats plot sch scope row tbl note take；
      init(ui, api)：ui.plot、ui.ctls… 就是对应的元素，ui.id 是不重复的前缀（给 U.controls 用），api.anim(fn) 挂动画，api.el 是整块 */
+  /* 轻软核：收起没点名的选项和滑块（读数由 U.stats 自己收） */
+  const trim = w => { const l = w.lite; if (!l) return; if (l.chip) { w.querySelectorAll('.chips button[data-k]').forEach(b => { if (!l.chip.includes(b.dataset.k)) b.classList.add('hard'); }); w.querySelectorAll('.chips').forEach(c => { const v = c.querySelectorAll('button:not(.hard)'); if (v.length === 1 && c.children.length > 1 && v[0].getAttribute('aria-pressed') === 'true') c.classList.add('hard'); }); } if (l.ctl) w.querySelectorAll('.ctl').forEach(e => { if (!l.ctl.some(k => e.htmlFor.endsWith('-' + k))) e.classList.add('hard'); }); };
   let uid = 0; const CLS = { chips: 'chips', ctls: 'ctls', stats: 'stats', plot: 'plot', scope: 'scopebox', row: 'row', note: 'cap', take: 'take' };
   function layout(s, id) {
     return s.split('/').map(r => { const c = r.split('+').map(x => x.trim()).filter(Boolean), one = n => `<div class="${CLS[n.replace(/\d+$/, '')] || ''}" id="${id}${n}" data-ui="${n}"></div>`; return c.length > 1 ? `<div class="g2">${c.map(n => `<div>${one(n)}</div>`).join('')}</div>` : one(c[0]); }).join('');
   }
   function block(view, o) {
     const id = 'k' + (uid++), w = document.createElement('div'); w.className = 'w' + (o.adv ? ' adv' : '') + (o.only === 'soft' ? ' soft-only' : o.only === 'hard' ? ' hard' : ''); w.id = o.id || id;
-    w.innerHTML = `<h3>${T(o.title)}<span class="tag ${o.adv ? 'a' : 'b'}">${$t(o.adv ? '进阶' : '基础')}</span></h3>` + (o.how ? P(o.how, 'how') : '') + (o.ana ? `<p class="ana soft"><b>${$t('比喻：')}</b>${T(o.ana)}</p>` : '') +
+    w.innerHTML = `<h3>${o.lite ? T(o.title).replace(/^\d+\s*·\s*/, '<span class="hard">$&</span>') : T(o.title)}<span class="tag ${o.adv ? 'a' : 'b'}">${$t(o.adv ? '进阶' : '基础')}</span></h3>` + (o.how ? P(o.how, 'how') : '') + (o.ana ? `<p class="ana soft"><b>${$t('比喻：')}</b>${T(o.ana)}</p>` : '') +
       (o.html || '') + (o.ui ? layout(o.ui, id) : '') + (o.after ? P(o.after, 'cap') : '') + guess(o.guess) + tryBox(o.try) + why3(o.why3);
-    if (o.html) I18N.dom(w);
-    return { el: w, init() { if (!o.init) return; const ui = { id, el: w }; w.querySelectorAll('[data-ui]').forEach(e => ui[e.dataset.ui] = e); o.init(ui, { el: w, view, anim: fn => App.anim(view, fn) }); } };
+    if (o.html) I18N.dom(w); if (o.lite) w.lite = o.lite;
+    return { el: w, init() { if (!o.init) return; const ui = { id, el: w }; w.querySelectorAll('[data-ui]').forEach(e => ui[e.dataset.ui] = e); o.init(ui, { el: w, view, anim: fn => App.anim(view, fn) }); if (o.lite) (o.lite.hide || []).forEach(k => ui[k].classList.add('hard')); trim(w); } };
   }
 
   /* ---------- 一章的页面 ---------- */
@@ -53,8 +56,9 @@ var Course = (function () {
       const m = b.querySelector('.mine'); m.hidden = false; m.innerHTML = `<b>${$t('你开头选的：')}</b>${T(o.o[j])}` + (o.a == null ? '' : ' ' + (j === o.a ? '✓' : '✗ ' + $t('更准确的是：') + T(o.o[o.a]))); });
   }
   function build(c, sec) {
+    if (c.lite) sec.classList.add('lite');      /* 轻软核：软核只留印象和原理，其余收进硬核（kit.md 第 3 节） */
     const w = document.createElement('div'); w.className = 'wrap'; sec.appendChild(w); const add = h => { if (!h) return null; const e = typeof h === 'string' ? D(h) : h; if (e) w.appendChild(e); return e; };
-    add(`<div class="kicker">${c.kicker ? T(c.kicker) : name(c) + ' · ' + T(c.t)}${c.de && I18N.lang !== 'de' ? ` <span lang="de">(${c.de})</span>` : ''}</div>`); add(`<h2>${T(c.h)}</h2>`);
+    add(`<div class="kicker">${c.kicker ? T(c.kicker) : name(c) + ' · ' + T(c.t)}${c.de && I18N.lang !== 'de' ? ` <span lang="de">(${c.de})</span>` : ''}</div>`); add(`<h2>${c.hs ? `<span class="hard">${T(c.h)}</span><span class="soft">${T(c.hs)}</span>` : T(c.h)}</h2>`);
     add(`<div class="lede">${P(c.lede)}</div>`); if (c.learn) add(`<p class="cap"><a href="${I18N.link(c.learn)}">${$t('这一章还没学？先去看讲解 →')}</a></p>`); if (c.open) add(openBox(c.open));
     let m3 = null; if (c.story && M3D.has(c.story)) { m3 = add(`<div id="m3-${c.id}"></div>`); }
     if (c.intu || c.eq || c.ana) {
@@ -64,10 +68,10 @@ var Course = (function () {
         (c.ana ? `<div class="analog soft"><h3>${$t('打个比方')}</h3>${(c.ana.p || []).map(x => `<p>${T(x)}</p>`).join('')}${c.ana.rows ? `<table><tbody>${c.ana.rows.map(r => `<tr><td>${T(r[0])}</td><td>${T(r[1])}</td></tr>`).join('')}</tbody></table>` : ''}</div>` : '');
     }
     const inits = []; (c.w || []).forEach(o => { const b = block(c.id, o); w.appendChild(b.el); inits.push(b); if (o.ex) add(exBox(o.ex)); });
-    if (c.derive) add(`<div class="derive hard"><h3>${$t('推导要点')}</h3>${c.derive.map(d => `<p><b>${T(d[0])}</b>${T(d[1])}</p>`).join('')}</div>`);
+    if (c.derive) add(`<div class="derive hard"><h3>${$t('推导要点')}</h3>${c.derive.map(d => `<p><b>${lead(T(d[0]))}</b>${T(d[1])}</p>`).join('')}</div>`);
     [].concat(c.ex || []).forEach(e => { const el = add(exBox(e)); if (e.fig) inits.push({ init: () => { const f = e.fig(el.querySelector('.exfig')); if (f && f.tick) App.anim(c.id, f.tick); } }); });
     if (c.tasks) add(`<div class="w"><h3>${$t('实验台任务：照着做一遍')}<span class="tag k">★ ${$t('重点')}</span></h3><p class="how">${$t('每个任务先自己预测会发生什么，再动手，最后点开对答案。')}</p><ol class="tasks">${c.tasks.map(x => `<li>${HS(x[0])}<details><summary>${$t('应该看到什么')}</summary>${HS(x[1])}</details></li>`).join('')}</ol></div>`);
-    if (c.mis) add(`<div class="mis">${c.mis.map(m => `<div><b>${$t('误解：')}${T(m[0])}</b>${HS(m[1])}</div>`).join('')}</div>`);
+    if (c.mis) add(`<div class="mis">${c.mis.map(m => `<div${m[2] === 'hard' ? ' class="hard"' : ''}><b>${$t('误解：')}${T(m[0])}</b>${HS(m[1])}</div>`).join('')}</div>`);
     if (c.flow) add(sumFig(c));
     if (c.refs) add(`<div class="refs"><h3>${$t('教材对照')}</h3>${c.refs.cn ? `<p><b>${$t('国内：')}</b>${T(c.refs.cn)}</p>` : ''}${c.refs.de ? `<p><b>${$t('德国：')}</b>${T(c.refs.de)}</p>` : ''}${c.refs.en ? `<p><b>${$t('英美：')}</b>${T(c.refs.en)}</p>` : ''}${c.refs.diff ? `<p class="hard"><b>${$t('写法差异：')}</b>${T(c.refs.diff)}</p>` : ''}</div>`);
     if (c.link) add(`<p class="cap">${$t('和别的课的联系：')}${c.link.map(l => `<a href="${I18N.link(l[1])}">${T(l[0])}</a>`).join(' · ')}</p>`);
@@ -85,6 +89,8 @@ var Course = (function () {
   function decorate(id) {
     const sec = document.getElementById('v-' + id); if (!sec || sec.dataset.dec) return; sec.dataset.dec = '1';
     const c = by[id]; if (!c) { if (window.Gloss) Gloss.link(sec); return; }
+    if (c.lite) { sec.classList.add('lite'); sec.querySelectorAll('.w[data-lite]').forEach(w => { w.lite = w.lite || JSON.parse(w.dataset.lite); trim(w); });
+      sec.querySelectorAll('.why3>p:last-child').forEach(p => { const b = p.querySelector(':scope>br'); if (!b) return; const s = document.createElement('span'); s.className = 'fac'; b.before(s); while (s.nextSibling) s.appendChild(s.nextSibling); }); }      /* 静态写好的页面在这里接上轻软核 */
     const lede = sec.querySelector('.openq:not(.back)') || sec.querySelector('.lede'), has3d = !!sec.querySelector('[id^=m3-]');
     if (c.open && !sec.querySelector('.openq')) { const l = sec.querySelector('.lede'); if (l) l.after(D(openBox(c.open))); }
     sec.querySelectorAll('.w.adv').forEach(w => {
@@ -93,7 +99,7 @@ var Course = (function () {
     });
     if (c.key) {
       const kb = document.createElement('div'); kb.className = 'keys';
-      kb.innerHTML = `<h3>${$t('本章 3 个重点')}</h3><ol>` + c.key.map((k, i) => { const el = target(sec, k[1]), adv = el && el.classList.contains('adv'); return `<li class="${adv ? 'hard' : ''}"><button type="button" data-k="${i}">${T(k[0])}</button></li>` + (!adv ? '' : softBox(el) ? `<li class="soft"><button type="button" data-k="${i}" data-soft>${T(k[0])}</button></li>` : `<li class="soft">${T(k[0])}<span class="cap">${$t('（硬核里有对应的进阶图）')}</span></li>`); }).join('') + '</ol>';
+      kb.innerHTML = `<h3>${$t('本章 3 个重点')}</h3><ol>` + c.key.map((k, i) => { const el = target(sec, k[1]), adv = el && (el.classList.contains('adv') || el.classList.contains('hard')); return `<li class="${adv ? 'hard' : ''}"><button type="button" data-k="${i}">${T(k[0])}</button></li>` + (!adv ? '' : softBox(el) ? `<li class="soft"><button type="button" data-k="${i}" data-soft>${T(k[0])}</button></li>` : `<li class="soft">${T(k[0])}<span class="cap">${$t('（硬核里有对应的进阶图）')}</span></li>`); }).join('') + '</ol>';
       kb.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; let el = target(sec, c.key[+b.dataset.k][1]); if ('soft' in b.dataset) el = softBox(el); if (!el) return; if (el.classList.contains('fold')) el.querySelector('.foldbtn').click(); el.scrollIntoView({ behavior: App.reduced ? 'auto' : 'smooth', block: 'start' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); });
       c.key.forEach(k => { const el = target(sec, k[1]); if (!el) { console.warn('Course: no target for key point ' + id + ' / ' + k[1]); return; } [el, softBox(el)].forEach(x => { if (x && x.classList.contains('w') && !x.querySelector('.tag.k')) x.querySelector('h3').insertAdjacentHTML('beforeend', `<span class="tag k">★ ${$t('重点')}</span>`); }); });
       const g = document.createElement('div'); g.className = 'guide'; const star = `<span class="tag k">★ ${$t('重点')}</span>`;
@@ -101,6 +107,7 @@ var Course = (function () {
         (c.pre && c.pre.length ? `<p class="pre"><b>${$t('先看过这些会更轻松：')}</b>${c.pre.map(x => typeof x === 'string' ? `<a href="#${x}">${full(by[x])}</a>` : `<a href="${I18N.link(x[1])}">${T(x[0])}</a>`).join('　')}</p>` : '');
       const at = sec.querySelector('.openq:not(.back)') || lede; if (at) { at.after(g); g.after(kb); }
     }
+    (c.pg || []).forEach(([t, g]) => { const el = target(sec, t); if (!el) return; const d = D(guess(g)), y = el.querySelector(':scope > .why3'); y ? y.before(d) : el.appendChild(d); });      /* 静态页面的“先猜再看”：pg: [['w0', { q, o, a, why }]] */
     (c.tr || []).forEach(([t, list]) => { const el = target(sec, t); if (!el) return; const d = D(tryBox(list)), y = el.querySelector(':scope > .why3'); y ? y.before(d) : el.appendChild(d); });
     if (c.flow && !sec.querySelector('.sumfig')) { const a = [...sec.querySelectorAll('.mis')].pop() || [...sec.querySelectorAll('.ex')].pop(); if (a) a.after(D(sumFig(c))); }
     /* 没有自测、只有习题的章（习题册）也走这里：题全部做对就算学完 */
@@ -114,12 +121,13 @@ var Course = (function () {
       if (c.quiz) U.quiz(q, c.quiz);
       if (c.open) q.before(D(backBox(c.open)));
       if (c.sum) { const s = document.createElement('div'); s.className = 'sum'; s.innerHTML = `<p class="hard"><b>${$t('一句话记住：')}</b>${T(c.sum)}</p><p class="soft"><b>${$t('一句话记住：')}</b>${T(c.sumS || c.sum)}</p>`; q.before(s); }
+      if (c.lite) { const d = D(`<div class="deeper soft"><p><b>${$t('想弄懂为什么一定是这样？')}</b> ${$t('硬核里有公式、推导、例题和更多交互图，图和这里是同一套。')}</p><button type="button">${$t('切到硬核')}</button></div>`); d.lastElementChild.addEventListener('click', () => { document.querySelector('.mode button[data-m=hard]').click(); sec.scrollIntoView({ block: 'start' }); }); q.before(d); }
       const i = ch.indexOf(c), prev = ch[i - 1], next = ch[i + 1], done = document.createElement('p'); done.className = 'qdone'; done.hidden = !doneMap()[id];
       done.innerHTML = $t(only ? '✓ 本章习题全部做对，已记为学完。' : '✓ 本章自测全对，已记为学完。') + (next ? `<a href="#${next.id}">${$t('接着学：')}${full(next)} →</a>` : `<a href="#cheat">${$t('去看公式速查卡 →')}</a>`);
       q.appendChild(done); q.addEventListener('quizdone', () => { setDone(id); done.hidden = false; });
       const nv = document.createElement('div'); nv.className = 'chnav';
       nv.innerHTML = (prev ? `<a href="#${prev.id}">← ${full(prev)}</a>` : `<a href="#home">← ${$t('首页')}</a>`) + (next ? `<a href="#${next.id}">${full(next)} →</a>` : `<a href="#cheat">${$t('公式速查卡')} →</a>`);
-      if (window.Drill && Drill.D[id]) { const d = document.createElement('div'); if (Drill.mount(d, id, id, c.kp)) { q.after(d); last = d; if (only) { d.after(q); last = q; d.addEventListener('drilldone', () => { if (!Drill.left(id)) { setDone(id); done.hidden = false; } }); } } }
+      if (window.Drill && Drill.D[id]) { const d = document.createElement('div'); if (Drill.mount(d, id, id, c.kp, c.lite)) { q.after(d); last = d; if (only) { d.after(q); last = q; d.addEventListener('drilldone', () => { if (!Drill.left(id)) { setDone(id); done.hidden = false; } }); } } }
       last.after(nv);
     }
     if (c.open) wireOpen(sec, c.open);

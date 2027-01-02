@@ -187,13 +187,13 @@
 
 <section data-view="ch0" id="v-ch0" hidden><div class="wrap">
   <div class="kicker">第 0 章 · 全局图与前置复习</div>
-  <h2>三件电路课里的事，决定了整门课的玩法</h2>
-  <p class="lede">电力电子只用开关、不用"可调电阻"，因为开关几乎不发热。可一旦只剩"全开"和"全关"，就要靠电感、平均值和三相电把波形捏成想要的样子。</p>
+  <h2><span class="hard">三件电路课里的事，决定了整门课的玩法</span><span class="soft">电流不能说停就停，猛冲猛停更发热</span></h2>
+  <p class="lede"><span class="hard">电力电子只用开关、不用"可调电阻"，因为开关几乎不发热。可一旦只剩"全开"和"全关"，就要靠电感、平均值和三相电把波形捏成想要的样子。</span><span class="soft">这门课靠飞快地开、关阀门来调电压。阀门不是全开就是全关，自己几乎不发热。先记住两件事：长水柱停不下来；同样多的水，猛冲猛停更发热。</span></p>
   <div id="m3-ch0"></div>
   <div class="intu">
     <div><h3>直觉</h3>
-      <p>想让电机得到 120 V，最笨的办法是串一个电阻分掉多余的电压，但这样电阻的发热和电机一样多。电力电子的办法是：把 240 V 以很高的频率接通一半时间、断开一半时间。电机里的电感"跟不上"这么快的变化，只感受到平均值 120 V，而开关本身几乎不耗能。</p>
-      <p>所以这门课反复用到三件事：电感电流不能突变、平均值与有效值的区别、三相电的相位关系。</p>
+      <p><span class="hard">想让电机得到 120 V，最笨的办法是串一个电阻分掉多余的电压，但这样电阻的发热和电机一样多。电力电子的办法是：把 240 V 以很高的频率接通一半时间、断开一半时间。电机里的电感"跟不上"这么快的变化，只感受到平均值 120 V，而开关本身几乎不耗能。</span><span class="soft">想让电机只得到一半的电压？别串电阻硬扛。让开关飞快地开一半时间、关一半时间，电机感到的就是一半。</span></p>
+      <p><span class="hard">所以这门课反复用到三件事：电感电流不能突变、平均值与有效值的区别、三相电的相位关系。</span><span class="soft">为什么？电机里的线圈像一根长水管：水柱很重，跟不上这么快的开关，只感到平均的压力。</span></p>
       <div class="why3"><h4>学它有什么用：用开关来"调电压"</h4>
         <p><b>为什么需要它：</b><span class="hard">电机、灯、加热器都需要可调的电压，可电网和电池给的是固定电压。用电阻分压最简单，但电阻发的热和负载用掉的一样多，效率只有一半。</span><span class="soft">用户要的水压各不相同，水塔的压力却是固定的。用半开的阀门"憋着"能降压，可一半的力气白白浪费了。</span></p>
         <p><b>它能做什么：</b><span class="hard">让开关飞快地接通、断开，负载只感受到平均值，开关本身几乎不发热，效率可达 95 % 以上。</span><span class="soft">让阀门飞快地全开、全关，用户只感到平均的压力，阀门自己几乎不费力。</span></p>
@@ -205,24 +205,23 @@
       <p><b>U<sub>L</sub> = √3 · U<sub>ph</sub></b>　400 V = √3 × 230 V</p></div>
     <div class="analog soft"><h3>打个比方</h3>
       <p><b>电感</b>像一根又长又重的水管。水柱想流起来要时间，想停下来也要时间。猛地关阀门，水柱撞上去，就是水锤。</p>
-      <p><b>续流二极管</b>是阀门旁边的小旁路，装着单向阀。主阀一关，水柱绕小路慢慢停下，不砸阀门。</p>
       <p><b>平均值</b>是水桶最后接到多少水。<b>有效值</b>是水冲在手上有多疼。同样多的水，猛冲猛停，比细水长流更疼。</p></div>
   </div>
-  <div class="w"><h3>电感电流不能突变<span class="tag b">基础</span></h3>
-    <p class="how">一个开关周期性接通和断开 RL 负载（24 V，R = 2 Ω）。拖动开关频率和电感：频率越高，电流越平。再把续流二极管（Freilaufdiode）关掉：开关断开的一瞬间，电感会"硬推"电流，开关两端出现极高的电压尖峰。</p>
+  <div class="w" data-lite='{"ctl":["f"],"stat":["平均电流","开关最高电压"]}'><h3>电感电流不能突变<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">一个开关周期性接通和断开 RL 负载（24 V，R = 2 Ω）。拖动开关频率和电感：频率越高，电流越平。再把续流二极管（Freilaufdiode）关掉：开关断开的一瞬间，电感会"硬推"电流，开关两端出现极高的电压尖峰。</span><span class="soft">先把“续流二极管”勾掉，看开关两端的电压冲到多高。再勾回来，拖开关频率：开得越快，流量越平。</span></p>
     <p class="ana soft"><b>比喻：</b>频率越高，水龙头开关得越快，长水柱越来不及加速或减速，流量就越平稳。去掉旁路单向阀再关阀门，就是水锤。</p>
     <div class="ctls" id="c0a"></div><div id="c0ak"></div><div class="stats" id="r0a"></div>
     <div class="scopebox"><div class="lbl"><span class="y1">CH1 开关两端电压 u<sub>S</sub></span><span class="y2">CH2 电感电流 i<sub>L</sub></span><span id="s0a"></span></div><div class="plot" id="p0a"></div></div>
   </div>
-  <div class="w"><h3>平均值与有效值<span class="tag b">基础</span></h3>
-    <p class="how">电机转矩看电流的平均值，电阻发热看有效值（RMS）。选一种波形，拖动幅值和占空比，对比两者。</p>
-    <div class="chips" id="k0b"></div><div class="ctls" id="c0b"></div><div class="stats" id="r0b"></div><div class="plot" id="p0b"></div>
+  <div class="w" data-lite='{"ctl":["D"],"stat":["平均值","有效值"]}'><h3>平均值与有效值<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">电机转矩看电流的平均值，电阻发热看有效值（RMS）。选一种波形，拖动幅值和占空比，对比两者。</span><span class="soft">拖占空比 D。蓝线是平均压力，决定水车的推力；红线是“等效”压力，决定发热。为什么红线更高？猛冲的那一下，发热特别重。</span></p>
+    <div class="chips hard" id="k0b"></div><div class="ctls" id="c0b"></div><div class="stats" id="r0b"></div><div class="plot" id="p0b"></div>
     <div class="why3"><h4>学它有什么用：平均值和有效值</h4>
       <p><b>为什么需要它：</b><span class="hard">开关电路里的电压、电流都是方波或一段一段的波形，只说"多少伏"已经说不清：同一个波形，对电机和对电阻的效果不一样。</span><span class="soft">水一冲一停的时候，只说"多少水"说不清：同样多的水，猛冲猛停和细水长流的效果不一样。</span></p>
       <p><b>它能做什么：</b><span class="hard">平均值决定电机出多大转矩、电容充到多高；有效值决定电阻、导线、开关有多热。</span><span class="soft">平均值是水桶最后接到多少水；有效值是水冲在手上有多疼，也就是发热多少。</span></p>
       <p><b>用在哪：</b>日常：电热水壶的标称功率按有效值算<br>工厂／现场：电机转矩看平均电流，发热和保护看有效电流</p></div>
   </div>
-  <div class="w"><h3>三相电：三个错开 120° 的相量<span class="tag b">基础</span></h3>
+  <div class="w hard"><h3>三相电：三个错开 120° 的相量<span class="tag b">基础</span></h3>
     <p class="how">左边三个相量以 50 Hz 旋转（已放慢），它们在竖直方向的投影就是右边三条正弦。三相之和始终为零；任意两相之差就是线电压，比相电压大 √3 倍、超前 30°。颜色按德国导线色：L1 棕、L2 黑、L3 灰。</p>
     <p class="ana soft"><b>比喻：</b>三个人轮流蹬同一根曲柄，每人比前一个晚三分之一圈。任何时刻三个人的力加起来是平稳的，不像一个人蹬那样一顿一顿。</p>
     <div class="row"><div id="c0ck"></div><div id="c0ck2"></div></div>
@@ -237,19 +236,22 @@
     <p><b>RL 电路的开关响应。</b>接通时 L·di/dt + R·i = U，解为<span class="f">i(t) = U/R + (i<sub>0</sub> − U/R)·e<sup>−t/τ</sup></span>开关周期 T ≪ τ 时，指数近似成直线，电流就是三角波，纹波 ΔI ≈ U·D(1−D)·T/L。这正是后面所有斩波器和逆变器电流纹波公式的来源。</p>
     <p><b>为什么"跟不上"。</b>电感的阻抗 X = ωL：开关频率很高时，高频分量几乎全被电感挡住，只剩直流分量（平均值）推动电流。</p>
     <p><b>线电压是相电压的 √3 倍。</b>u<sub>12</sub> = u<sub>1</sub> − u<sub>2</sub>，两个相量夹角 120°，差的长度为 2·U<sub>ph</sub>·sin 60° = √3·U<sub>ph</sub>，方向超前 u<sub>1</sub> 30°。</p>
+    <p><b>为什么平均电流和开关频率无关。</b>稳态时，一个周期后电流回到原值，所以电感电压一个周期的平均是零。于是 Ū = R·Ī，式子里没有 f，也没有 L。上面图里的二极管有 0.7 V 压降：Ū = 0.5 × 24 V − 0.5 × 0.7 V = 11.65 V，Ī = 5.83 A，正是读数。条件是电流一直没有掉到零。</p>
+    <p><b>为什么有效值不会小于平均值。</b>把波形拆成直流 Ū 和交流两部分，发热的功率是两者相加：U² = Ū² + U<sub>ac</sub>²。只有纯直流时两者相等。PWM 幅值 10 V、D = 0.25：Ū = 2.5 V，交流部分 4.33 V，√(2.5² + 4.33²) = 5 V。所以按平均值选电阻会选小。</p>
+    <p><b>为什么对称三相的总功率是平的。</b>每一相的瞬时功率都带一个两倍频的脉动项，三个脉动项互差 120°，加起来正好是零。条件是三相对称。丢掉一相就不成立：三个 230 Ω 电阻接成星形、带中性线，相电压 230 V，总功率恒为 690 W；一相断开后，在 230 W 到 690 W 之间跳，平均 460 W。</p>
   </div>
   <div class="ex hard"><h3>例题</h3>
     <p>24 V 电源经开关接 RL 负载（R = 2 Ω，L = 10 mH），开关频率 2 kHz、占空比 0.5，有续流二极管（忽略其压降）。求平均电流和电流纹波峰峰值；若频率降到 200 Hz，纹波约为多少？</p>
     <details><summary>看解答</summary><ol>
       <li>平均电压 Ū = D·U = 12 V，平均电流 Ī = 12/2 = 6 A。</li>
       <li>τ = L/R = 5 ms ≫ T = 0.5 ms，用直线近似：导通时电感电压 ≈ 24 − 12 = 12 V，持续 0.25 ms，ΔI ≈ 12 × 0.25 ms / 10 mH = 0.3 A。</li>
-      <li>200 Hz 时 T = 5 ms = τ，直线近似不再准确。精确解：ΔI = (U/R)·(1 − e<sup>−DT/τ</sup>)²/(1 − e<sup>−T/τ</sup>) ≈ 12 × 0.155/0.632 ≈ 2.9 A，约为 2 kHz 时的 10 倍。</li>
+      <li>200 Hz 时 T = 5 ms = τ，直线近似不再准确。精确解（D = 0.5 时）：ΔI = (U/R)·(1 − e<sup>−DT/τ</sup>)²/(1 − e<sup>−T/τ</sup>) ≈ 12 × 0.155/0.632 ≈ 2.9 A，约为 2 kHz 时的 10 倍。</li>
     </ol><p>在上面的图里把频率拖到 2 kHz 和 200 Hz 核对（图里续流二极管有 0.7 V 压降，平均电流略低于 6 A）。</p></details>
   </div>
   <div class="mis">
     <div><b>误解：开关频率越高，平均电流越大。</b>平均电流只由占空比和电阻决定，频率只影响纹波大小。</div>
-    <div><b>误解：325 V 是线电压。</b>325 V 是相电压 230 V 的峰值；线电压有效值是 400 V，峰值约 565 V。</div>
-    <div><b>误解：有效值就是"更准的平均值"。</b>两者回答不同的问题：平均值决定电机转矩和电容上的直流电压，有效值决定电阻和导线的发热。</div>
+    <div class="hard"><b>误解：325 V 是线电压。</b>325 V 是相电压 230 V 的峰值；线电压有效值是 400 V，峰值约 565 V。</div>
+    <div><b>误解：有效值就是"更准的平均值"。</b><span class="hard">两者回答不同的问题：平均值决定电机转矩和电容上的直流电压，有效值决定电阻和导线的发热。</span><span class="soft">平均值管电机有多大劲，有效值管导线有多烫。两个数各管各的。</span></div>
   </div>
   <div class="refs"><h3>教材对照</h3>
     <p><b>国内：</b>邱关源《电路》中一阶电路的时域分析、三相电路两部分。</p>
@@ -261,8 +263,8 @@
 
 <section data-view="ch1" id="v-ch1" hidden><div class="wrap">
   <div class="kicker">第 1 章 · 功率半导体（Leistungshalbleiter）</div>
-  <h2>好开关：导通时压降小，切换时快</h2>
-  <p class="lede">二极管只能被电路"推着"导通和关断；晶闸管能控制何时导通，但关不掉；MOSFET 和 IGBT 两头都能控制。损耗分两种：导通损耗跟电流有关，开关损耗跟开关频率有关。</p>
+  <h2><span class="hard">好开关：导通时压降小，切换时快</span><span class="soft">全开、全关不费力，开关那一下最费力</span></h2>
+  <p class="lede"><span class="hard">二极管只能被电路"推着"导通和关断；晶闸管能控制何时导通，但关不掉；MOSFET 和 IGBT 两头都能控制。损耗分两种：导通损耗跟电流有关，开关损耗跟开关频率有关。</span><span class="soft">电子开关是阀门。全开或全关时几乎不发热，最费力的是开、关的那一瞬间。不同的阀门，开关的本事不一样。</span></p>
   <div id="m3-ch1"></div>
   <div class="intu">
     <div><h3>直觉</h3>
@@ -277,7 +279,7 @@
       <p><b>E<sub>on</sub> ≈ ½·U·I·(t<sub>ri</sub> + t<sub>fu</sub>)</b>（硬开关、线性近似）</p></div>
     <div class="analog soft"><h3>打个比方</h3>
       <p>四种器件就是四种<b>阀门</b>。二极管是单向阀，水压对了自己开；晶闸管是翻板门，推一下就开，水停了才合上。MOSFET 和 IGBT 是电磁阀，一按就开，一松就关。</p>
-      <p><b>导通损耗</b>：阀门全开时，水流过还是有一点阻力。水流越大，越热。</p><p><b>开关损耗</b>：阀门正在开关的那一瞬间，压差大，水又冲得猛，阀门被冲热。开关越勤，被冲的次数越多。</p></div>
+      <p><b>开关损耗</b>：阀门正在开关的那一瞬间，压差大，水又冲得猛，阀门被冲热。开关越勤，被冲的次数越多。</p></div>
   </div>
   <div class="w"><h3>四种器件，谁能控制什么<span class="tag b">基础</span></h3>
     <div class="scroll"><table class="dev" id="t1"></table></div>
@@ -286,8 +288,8 @@
       <p><b>它能做什么：</b><span class="hard">这张表按"能控制什么、能扛多大电压电流、能开多快"对比四种器件。</span><span class="soft">这张表比较四种"阀门"各能做什么。</span></p>
       <p><b>用在哪：</b>日常：充电器的整流桥用二极管，快充头里是 MOSFET<br>工厂／现场：整流柜用二极管或晶闸管，变频器用 IGBT</p></div>
   </div>
-  <div class="w"><h3>导通压降：MOSFET 像电阻，IGBT 像"二极管 + 电阻"<span class="tag b">基础</span></h3>
-    <p class="how">同为 650 V 等级的一只 MOSFET（R<sub>DS(on)</sub> = 40 mΩ）和一只 IGBT（U<sub>CE0</sub> = 0.8 V，r = 12 mΩ）。拖动电流，看哪只压降更小。交点以下 MOSFET 更省，以上 IGBT 更省。</p>
+  <div class="w" data-lite='{"ctl":["I"],"stat":["MOSFET 导通损耗","IGBT 导通损耗"]}'><h3>导通压降：MOSFET 像电阻，IGBT 像"二极管 + 电阻"<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">同为 650 V 等级的一只 MOSFET（R<sub>DS(on)</sub> = 40 mΩ）和一只 IGBT（U<sub>CE0</sub> = 0.8 V，r = 12 mΩ）。拖动电流，看哪只压降更小。交点以下 MOSFET 更省，以上 IGBT 更省。</span><span class="soft">拖电流，看哪只阀门发热少。水一大，两条线会交叉。</span></p>
     <p class="ana soft"><b>比喻：</b>MOSFET 像一根细管，水越多，阻力越大。IGBT 要先推开一道门槛（约 0.8 V），之后管子很粗。水少时细管省力，水多时粗管省力。</p>
     <div class="ctls" id="c1a"></div><div class="stats" id="r1a"></div><div class="plot" id="p1a"></div>
     <div class="why3"><h4>学它有什么用：MOSFET 还是 IGBT</h4>
@@ -295,7 +297,7 @@
       <p><b>它能做什么：</b><span class="hard">比较两者在不同电流下的导通压降：MOSFET 像一个电阻，小电流时压降小；IGBT 有一个固定的"门槛电压"，大电流时反而更省。</span><span class="soft">一种像细管子，水少时阻力很小；另一种有个固定的"门槛"，水多时反而更省力。</span></p>
       <p><b>用在哪：</b>日常：手机充电器、电动自行车控制器多用 MOSFET<br>工厂／现场：电力机车、电动汽车主驱、工业变频器多用 IGBT</p></div>
   </div>
-  <div class="w"><h3>晶闸管：一触即通，电流过零才断<span class="tag b">基础</span></h3>
+  <div class="w hard"><h3>晶闸管：一触即通，电流过零才断<span class="tag b">基础</span></h3>
     <p class="how">230 V / 50 Hz 交流电源经一只晶闸管接电阻负载。在控制角 α 处给门极一个脉冲，晶闸管导通；之后门极信号撤掉也照样导通，直到电流过零。这就是第 2 章可控整流的基本动作。</p>
     <p class="ana soft"><b>比喻：</b>守门人在每个周期的 α 时刻推开翻板门，水冲过去。水停了，门自己合上。推得越晚，每个周期流过的水越少。</p>
     <div class="ctls" id="c1b"></div><div class="stats" id="r1b"></div>
@@ -310,6 +312,9 @@
     <p><b>导通损耗模型。</b>把导通特性线性化为 u = U<sub>T0</sub> + r<sub>T</sub>·i，对一个周期平均：<span class="f">P<sub>cond</sub> = (1/T)∫u·i dt = U<sub>T0</sub>·Ī + r<sub>T</sub>·I<sub>rms</sub>²</span>MOSFET 没有门槛电压，U<sub>T0</sub> = 0，只剩 R<sub>DS(on)</sub>·I<sub>rms</sub>²。所以 MOSFET 适合低压小电流、IGBT 适合高压大电流；而 MOSFET 的 R<sub>DS(on)</sub> 随温度明显上升（图里拖动结温可以看到交点左移）。</p>
     <p><b>开关能量。</b>感性负载硬开关分两段：开通时先是电流在 t<sub>ri</sub> 内从 0 升到 I（此时电压仍是 U，二极管还在续流），再是电压在 t<sub>fu</sub> 内从 U 降到 0。每段 u·i 是三角形：<span class="f">E<sub>on</sub> = ½·U·I·t<sub>ri</sub> + ½·U·I·t<sub>fu</sub></span>关断顺序相反，E<sub>off</sub> 同理。数据手册直接给出 E<sub>on</sub>、E<sub>off</sub>（在某个 U、I、结温下测得），按 U、I 线性折算。</p>
     <p><b>结温。</b>总损耗经过热阻流到环境：<span class="f">T<sub>j</sub> = T<sub>a</sub> + P<sub>ges</sub>·R<sub>th(j−a)</sub></span>结温上限（通常 150 °C 或 175 °C）才是器件真正的极限。</p>
+    <p><b>为什么用两个不同的平均值。</b>u·i = U<sub>T0</sub>·i + r<sub>T</sub>·i²，对周期求平均，第一项只用到 Ī，第二项用到 i² 的平均，也就是 I<sub>rms</sub>²。所以波形重要：同样 Ī = 10 A，直流 10 A 时 P<sub>cond</sub> = 9.2 W；D = 0.5、脉冲 20 A 时是 10.4 W，门槛部分一样，电阻部分翻倍。</p>
+    <p><b>为什么感性负载开关特别费。</b>电阻负载时电压和电流同时变，一次开关的能量只有 U·I·t<sub>sw</sub>/6；感性负载下二极管续流，电流没换走之前电压降不下来，电流和电压先后变，能量是 U·I·t<sub>sw</sub>/2，大到 3 倍。例题里 400 V、20 A、t<sub>sw</sub> = 200 ns：感性 0.8 mJ，电阻性约 0.27 mJ。</p>
+    <p><b>反过来验算结温。</b>结温上限 150 °C、环境 40 °C、R<sub>th</sub> = 1.5 K/W，器件最多能发 73 W。减去例题的导通损耗 10.4 W，开关损耗最多 63 W，除以 1.6 mJ 得上限频率约 39 kHz。图里 50 kHz 超过结温上限，正是这个原因。</p>
   </div>
   <div class="ex hard"><h3>例题：一只 IGBT 的总损耗和结温</h3>
     <p>降压斩波中的一只 IGBT：U = 400 V，I = 20 A（恒定），D = 0.5，f<sub>s</sub> = 10 kHz；U<sub>CE0</sub> = 0.8 V，r<sub>T</sub> = 12 mΩ；电流上升时间和电压下降时间都是 100 ns，关断同理。散热器热阻 R<sub>th(j−a)</sub> = 1.5 K/W，环境 40 °C。求导通损耗、开关损耗和结温。</p>
@@ -321,9 +326,9 @@
     </ol><p>把图里的开关频率拖到 50 kHz：开关损耗变成 80 W，结温约 175 °C，已经到极限。这就是 IGBT 一般用在 20 kHz 以下的原因。</p></details>
   </div>
   <div class="mis">
-    <div><b>误解：MOSFET 一定比 IGBT 好。</b>MOSFET 开关快，但高压大电流时导通压降大；600 V 以上、几十安以上，IGBT 往往更省。SiC MOSFET 正在改变这个分界。</div>
-    <div><b>误解：撤掉门极信号，晶闸管就关断。</b>晶闸管自锁，只有主电流降到维持电流以下才关断。</div>
-    <div><b>误解：开关越快越好。</b>开关越快，du/dt 和 di/dt 越大，电磁干扰、电机绕组绝缘应力和过电压尖峰都会变大，所以实际会用门极电阻故意放慢一点。</div>
+    <div><b>误解：MOSFET 一定比 IGBT 好。</b><span class="hard">MOSFET 开关快，但高压大电流时导通压降大；600 V 以上、几十安以上，IGBT 往往更省。SiC MOSFET 正在改变这个分界。</span><span class="soft">水小时 MOSFET 省，水大、压力高时往往是 IGBT 省。看场合选。</span></div>
+    <div class="hard"><b>误解：撤掉门极信号，晶闸管就关断。</b>晶闸管自锁，只有主电流降到维持电流以下才关断。</div>
+    <div><b>误解：开关越快越好。</b><span class="hard">开关越快，du/dt 和 di/dt 越大，电磁干扰、电机绕组绝缘应力和过电压尖峰都会变大，所以实际会用门极电阻故意放慢一点。</span><span class="soft">关得太猛会像水锤，冲出很高的压力，还会干扰旁边的设备。所以会故意放慢一点。</span></div>
   </div>
   <div class="refs"><h3>教材对照</h3>
     <p><b>国内：</b>王兆安、刘进军《电力电子技术》电力电子器件一章。</p>
@@ -336,13 +341,13 @@
 
 <section data-view="ch2" id="v-ch2" hidden><div class="wrap">
   <div class="kicker">第 2 章 · 电网换相整流（Netzgeführte Stromrichter）</div>
-  <h2>控制角 α 推迟导通，就把直流电压"切"低了</h2>
-  <p class="lede">不控桥（二极管）总在电压最高的那一相导通；可控桥（晶闸管）把每次换相推迟 α 角，输出平均电压按 cos α 下降。α 超过 90° 后电压变负，能量从直流侧回送电网，这就是逆变运行。</p>
+  <h2><span class="hard">控制角 α 推迟导通，就把直流电压"切"低了</span><span class="soft">谁最高谁导通，开门晚一点，压力就低一点</span></h2>
+  <p class="lede"><span class="hard">不控桥（二极管）总在电压最高的那一相导通；可控桥（晶闸管）把每次换相推迟 α 角，输出平均电压按 cos α 下降。α 超过 90° 后电压变负，能量从直流侧回送电网，这就是逆变运行。</span><span class="soft">电网给的是来回变的三相水压，电机要的是方向固定的水流。单向阀自动挑最高、最低的水管；换成守门人晚开门，压力就低一点。</span></p>
   <div id="m3-ch2"></div>
   <div class="intu">
     <div><h3>直觉</h3>
-      <p>三相桥 B6 的上半桥像"选最大"，下半桥像"选最小"，输出电压就是"最高的那相 − 最低的那相"，每 60° 换一次，所以一个电网周期有 6 个波头。晶闸管的作用是"晚一点再选"：本该换相的时刻到了，但门极脉冲还没来，旧的那相就继续导通。晚得越多，输出电压越低。</p>
-      <p>注意：只要电流连续，平均电压只由 α 决定，和负载大小无关。这让它很适合驱动直流电机。</p>
+      <p><span class="hard">三相桥 B6 的上半桥像"选最大"，下半桥像"选最小"，输出电压就是"最高的那相 − 最低的那相"，每 60° 换一次，所以一个电网周期有 6 个波头。晶闸管的作用是"晚一点再选"：本该换相的时刻到了，但门极脉冲还没来，旧的那相就继续导通。晚得越多，输出电压越低。</span><span class="soft">三根水管轮流最高。上面的单向阀只放最高的进来，下面的只让最低的出去。用户接在两根总管中间，感到的是这两根的压差。</span></p>
+      <p><span class="hard">注意：只要电流连续，平均电压只由 α 决定，和负载大小无关。这让它很适合驱动直流电机。</span><span class="soft">为什么晚开门压力就低？旧的那根过了顶峰还在接着用，压力跟着往下滑。</span></p>
       <div class="why3"><h4>学它有什么用：三相桥整流和控制角</h4>
         <p><b>为什么需要它：</b><span class="hard">电网给的是交流，可直流电机、电镀、电解需要的是直流，而且要能调电压。</span><span class="soft">用户要方向固定、压力可调的水流。水网给的，却是来回抽的三台水泵。</span></p>
         <p><b>它能做什么：</b><span class="hard">三相桥选出最高相减最低相，得到直流；晶闸管把换相推迟 α 角，平均电压就按 cos α 下降。</span><span class="soft">一排单向阀，自动挑出最高和最低的那两根管子。守门人晚一点开门，压差就变小。</span></p>
@@ -353,25 +358,24 @@
       <p><b>cos φ<sub>1</sub> ≈ cos α</b>　（基波位移因数）</p>
       <p>B2：<b>U<sub>di0</sub> = (2√2/π)·U ≈ 0.9·U</b></p></div>
     <div class="analog soft"><h3>打个比方</h3>
-      <p>三根水管接在三台轮流加压的水泵上，水压此起彼伏。<b>上排</b>三个单向阀，只让最高的那根进来。<b>下排</b>三个单向阀，只让最低的那根出去。</p>
       <p>把单向阀换成<b>翻板门 + 守门人</b>（晶闸管）。守门人故意晚 α 角才开新门，旧门就多流一会儿，平均压差就降下来。</p><p>拖得太晚（α 超过 90°），压差反了。这时下游要是有个水泵在顶着（比如正在下放重物的电机），水就被推回水网。这就是逆变。</p></div>
   </div>
-  <div class="w"><h3>二极管整流：B2 与 B6<span class="tag b">基础</span></h3>
-    <p class="how">电阻负载。对比单相桥 B2 和三相桥 B6 的输出：波头越多，纹波越小。灰线是电源各相（或 ±u）电压，蓝线是输出 u<sub>d</sub>，虚线是平均值。</p>
+  <div class="w" data-lite='{"stat":["平均值 ≈","纹波峰峰值"]}'><h3>二极管整流：B2 与 B6<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">电阻负载。对比单相桥 B2 和三相桥 B6 的输出：波头越多，纹波越小。灰线是电源的线电压（B2 时是 ±u），蓝线是输出 u<sub>d</sub>，虚线是平均值。</span><span class="soft">点两个按钮比一比：一根水管（B2）和三根水管（B6）。为什么三根更平？一根刚要往下落，下一根马上接班。</span></p>
     <div class="chips" id="k2a"></div><div class="stats" id="r2a"></div><div class="plot" id="p2a"></div>
     <div class="why3"><h4>学它有什么用：单相桥和三相桥</h4>
       <p><b>为什么需要它：</b><span class="hard">整流输出不是平直的直流，而是一个个"波头"。起伏越大，后面要加的滤波电容越大，电机电流也越不平稳。</span><span class="soft">单向阀挑出来的水压不是平的，而是一下一下的"波头"。起伏越大，后面的水箱就要越大。</span></p>
       <p><b>它能做什么：</b><span class="hard">比较单相桥 B2（每周期 2 个波头）和三相桥 B6（6 个波头）：波头越多，纹波越小，平均电压越高。</span><span class="soft">比较两个单向阀的接法和六个单向阀的接法：波头越多，水压越平。</span></p>
       <p><b>用在哪：</b>日常：家用小电器、手机充电器里的单相整流<br>工厂／现场：变频器、快充桩的三相 B6 整流</p></div>
   </div>
-  <div class="w"><h3>B6C 全控桥：拖动控制角 α<span class="tag b">基础</span></h3>
-    <p class="how">U<sub>L</sub> = 400 V，直流侧接大电感负载（电流恒定为 I<sub>d</sub>）。拖动 α，看 u<sub>d</sub> 被切低、在 α &gt; 90° 后平均值变负；同时 a 相电流方块向右平移，电网侧的位移角 φ ≈ α。</p>
+  <div class="w" data-lite='{"ctl":["a"],"stat":["平均值 Udα","功率"]}'><h3>B6C 全控桥：拖动控制角 α<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">U<sub>L</sub> = 400 V，直流侧接大电感负载（电流恒定为 I<sub>d</sub>）。拖动 α，看 u<sub>d</sub> 被切低、在 α &gt; 90° 后平均值变负；同时 a 相电流方块向右平移，电网侧的位移角 φ ≈ α。</span><span class="soft">拖 α，就是守门人晚开门的角度。看蓝线和虚线（平均压力）怎么变；拖过 90°，平均值变成负的。</span></p>
     <p class="ana soft"><b>比喻：</b>红色刻度是守门人推门的时刻。把 α 往右拖，守门人越来越拖拉，蓝线被"切"得越来越低。</p>
     <div class="ctls" id="c2b"></div><div class="stats" id="r2b"></div>
-    <div class="g2b"><div><div class="cap">相电压 u<sub>a</sub>、u<sub>b</sub>、u<sub>c</sub>（灰），直流电压 u<sub>d</sub>（蓝），平均值（虚线）</div><div class="plot" id="p2b"></div></div>
-      <div><div class="cap">控制特性 U<sub>dα</sub>/U<sub>di0</sub> = cos α</div><div class="plot" id="p2c"></div>
+    <div class="g2b"><div><div class="cap">线电压 ±u<sub>ab</sub>、±u<sub>bc</sub>、±u<sub>ca</sub>（灰），直流电压 u<sub>d</sub>（蓝），平均值（虚线）</div><div class="plot" id="p2b"></div></div>
+      <div class="hard"><div class="cap">控制特性 U<sub>dα</sub>/U<sub>di0</sub> = cos α</div><div class="plot" id="p2c"></div>
         <div class="cap" style="margin-top:12px">a 相电流 i<sub>a</sub>（红）与相电压 u<sub>a</sub>（灰）</div><div class="plot" id="p2d"></div></div></div>
-    <div class="take" id="t2b"></div>
+    <div class="take hard" id="t2b"></div>
     <div class="why3"><h4>学它有什么用：位移因数和无功功率</h4>
       <p><b>为什么需要它：</b><span class="hard">晶闸管把导通推迟了 α 角，电网侧的电流也跟着落后于电压。电网要额外送一部分来回流动、不做功的电流，线路和变压器都得加粗。</span><span class="soft">守门人晚开门，水网那边的水流，就和压力的步调错开了。有一部分水只是来回晃荡，不做功。</span></p>
       <p><b>它能做什么：</b><span class="hard">用位移因数 cos φ ≈ cos α 衡量：α 越大，输出电压越低，同时从电网取用的无功功率越多。</span><span class="soft">晚得越多，送出去的压差越低，来回晃荡的水越多。</span></p>
@@ -391,6 +395,9 @@
     <p><b>加上控制角。</b>每段整体推迟 α，积分区间变为 [−π/6 + α, π/6 + α]，结果多乘一个 cos α：<span class="f">U<sub>dα</sub> = U<sub>di0</sub>·cos α</span></p>
     <p><b>换相重叠。</b>换相期间两相经 L<sub>K</sub> 短接，u<sub>d</sub> 取两相平均，每次少掉一块面积；一个周期 6 次，合起来<span class="f">ΔU<sub>d</sub> = (3/π)·X<sub>K</sub>·I<sub>d</sub>，　cos α − cos(α + μ) = 2X<sub>K</sub>I<sub>d</sub> / (√2·U<sub>L</sub>)</span></p>
     <p><b>电网侧。</b>每相电流是宽 120° 的方块，基波有效值 I<sub>1</sub> = (√6/π)·I<sub>d</sub> ≈ 0.78·I<sub>d</sub>，相位落后电压 α，所以 cos φ<sub>1</sub> ≈ cos α；谐波次数 n = 6k ± 1，幅值约为基波的 1/n。</p>
+    <p><b>公式的条件是电流连续。</b>电阻负载下 α 超过 60°，电流会断开，u<sub>d</sub> 不会变负，平均值是 U<sub>di0</sub>·[1 + cos(α + 60°)]。α = 90° 时是 72 V，而大电感时是 0 V；α = 120° 时电阻负载才降到 0，不会像大电感那样变负。</p>
+    <p><b>用功率守恒独立验算位移因数。</b>电网侧 P = √3·U<sub>L</sub>·I<sub>1</sub>·cos φ<sub>1</sub>，代入 I<sub>1</sub> = (√6/π)·I<sub>d</sub>，得 (3√2/π)·U<sub>L</sub>·I<sub>d</sub>·cos φ<sub>1</sub> = U<sub>di0</sub>·I<sub>d</sub>·cos φ<sub>1</sub>。直流侧是 U<sub>di0</sub>·cos α·I<sub>d</sub>。忽略损耗两边相等，所以 cos φ<sub>1</sub> = cos α，不是另外假设的。</p>
+    <p><b>换相压降为什么和 α 无关。</b>每次换相要把 I<sub>d</sub> 从一相搬到另一相，在电感上要花掉 L<sub>K</sub>·I<sub>d</sub> 这么多伏秒，跟在什么时刻换相没关系。一秒换相 6 × 50 = 300 次，ΔU<sub>d</sub> = 300 × 0.5 mH × 150 A = 22.5 V，和例题一致。α 只改变完成换相要多大的重叠角 μ。</p>
   </div>
   <div class="ex hard"><h3>例题：带换相重叠的 B6C</h3>
     <p>三相全控桥接 400 V / 50 Hz 电网，每相换相电感 L<sub>K</sub> = 0.5 mH，直流侧大电感负载，I<sub>d</sub> = 150 A，α = 30°。求 U<sub>di0</sub>、换相压降、直流平均电压和重叠角 μ。</p>
@@ -403,8 +410,8 @@
   </div>
   <div class="mis">
     <div><b>误解：α 越大，直流电流越小。</b>α 只决定平均电压；电流由直流侧负载（电机的反电动势、电阻）决定。</div>
-    <div><b>误解：逆变运行就是电流反过来流。</b>晶闸管只能单向导电，I<sub>d</sub> 方向不变，是 U<sub>d</sub> 变负，功率才反向。</div>
-    <div><b>误解：控制角调压很"干净"。</b>α 越大，电网侧吸收的无功越多，电流还带着 5、7、11、13 次谐波，所以大功率整流常要配无功补偿和滤波器。</div>
+    <div><b>误解：逆变运行就是电流反过来流。</b><span class="hard">晶闸管只能单向导电，I<sub>d</sub> 方向不变，是 U<sub>d</sub> 变负，功率才反向。</span><span class="soft">水还是朝老方向流，反过来的是压差。</span></div>
+    <div class="hard"><b>误解：控制角调压很"干净"。</b>α 越大，电网侧吸收的无功越多，电流还带着 5、7、11、13 次谐波，所以大功率整流常要配无功补偿和滤波器。</div>
   </div>
   <div class="refs"><h3>教材对照</h3>
     <p><b>国内：</b>王兆安、刘进军《电力电子技术》整流电路一章（三相桥式全控整流、变压器漏抗对整流电路的影响、有源逆变）。</p>
@@ -417,32 +424,31 @@
 
 <section data-view="ch3" id="v-ch3" hidden><div class="wrap">
   <div class="kicker">第 3 章 · 直流斩波（Gleichstromsteller）</div>
-  <h2>占空比决定平均电压，电感负责把它"抹平"</h2>
-  <p class="lede"><span class="hard">降压斩波（Tiefsetzsteller）：U<sub>a</sub> = D·U<sub>e</sub>；升压斩波（Hochsetzsteller）：U<sub>a</sub> = U<sub>e</sub>/(1−D)。两个式子都建立在"电感电流连续"之上；负载变轻、电感变小时电流会断续，输出电压就不再只由 D 决定。</span><span class="soft">降压斩波：开着的时间占占空比 D，水箱压力就是水塔的 D 倍。升压斩波（水锤泵）：D 越大，顶得越高。这两条都要求长水柱一直在流。用水太少时水柱会停，压力就不再只由 D 决定。</span></p>
+  <h2><span class="hard">占空比决定平均电压，电感负责把它"抹平"</span><span class="soft">开关只开一半时间，48 V 就变成 24 V</span></h2>
+  <p class="lede"><span class="hard">降压斩波（Tiefsetzsteller）：U<sub>a</sub> = D·U<sub>e</sub>；升压斩波（Hochsetzsteller）：U<sub>a</sub> = U<sub>e</sub>/(1−D)。两个式子都建立在"电感电流连续"之上；负载变轻、电感变小时电流会断续，输出电压就不再只由 D 决定。</span><span class="soft">开关飞快地一开一关，再把电压抹平。开着的时间占几成，输出就是电源的几成。这个比例叫占空比 D。</span></p>
   <div id="m3-ch3"></div>
   <div class="intu">
     <div><h3>直觉</h3>
-      <p><span class="hard">稳态下，电感在一个周期里"充"进去的磁链必须等于"放"出来的磁链，否则电流会一个周期比一个周期大。这一条叫伏秒平衡（Spannungs-Zeit-Fläche），几乎所有斩波器的公式都从它来。</span><span class="soft">水流稳定时，长水柱一个周期里加速多少，就要减速多少，否则越流越快。这笔账叫"伏秒平衡"，所有斩波器的算法都从它来。</span></p>
-      <p><span class="hard">降压：导通时电感两端是 U<sub>e</sub> − U<sub>a</sub>，时间 D·T；关断时是 −U<sub>a</sub>，时间 (1−D)·T。两块面积相等，就得到 U<sub>a</sub> = D·U<sub>e</sub>。</span><span class="soft">降压：阀门开着时水柱被推，关着时水柱被拖。推和拖打平，水箱压力就是水塔压力的 D 倍。</span></p>
+      <p><span class="hard">稳态下，电感在一个周期里"充"进去的磁链必须等于"放"出来的磁链，否则电流会一个周期比一个周期大。这一条叫伏秒平衡（Spannungs-Zeit-Fläche），几乎所有斩波器的公式都从它来。</span><span class="soft">阀门开着，长水柱被推快；关上，水柱被拖慢。推快多少，就得拖慢多少，不然水会越流越快。</span></p>
+      <p><span class="hard">降压：导通时电感两端是 U<sub>e</sub> − U<sub>a</sub>，时间 D·T；关断时是 −U<sub>a</sub>，时间 (1−D)·T。两块面积相等，就得到 U<sub>a</sub> = D·U<sub>e</sub>。</span><span class="soft">两边打平时，开一半时间，水箱压力就停在水塔的一半。</span></p>
       <div class="why3"><h4>学它有什么用：伏秒平衡</h4>
-        <p><b>为什么需要它：</b><span class="hard">斩波器的电压、电流一直在跳，光看波形看不出输出电压最后停在多少。需要一个简单的"记账"方法。</span><span class="soft">水一冲一停，光看水流看不出水箱最后会停在多高。需要记一笔账。</span></p>
-        <p><b>它能做什么：</b><span class="hard">稳态时，电感一个周期里"充"进的伏秒等于"放"出的伏秒。写成一行式子，就能直接求出 U<sub>a</sub>。</span><span class="soft">水柱一个周期里加速多少，就要减速多少，否则越流越快。靠这笔账，就能算出水箱的压力。</span></p>
+        <p><b>为什么需要它：</b><span class="hard">斩波器的电压、电流一直在跳，光看波形看不出输出电压最后停在多少。需要一个简单的"记账"方法。</span><span class="soft">水一冲一停，看不出水箱最后停在多高。</span></p>
+        <p><b>它能做什么：</b><span class="hard">稳态时，电感一个周期里"充"进的伏秒等于"放"出的伏秒。写成一行式子，就能直接求出 U<sub>a</sub>。</span><span class="soft">记一笔账：推快的和拖慢的要相等。</span></p>
         <p><b>用在哪：</b>日常：手机、笔记本里的降压芯片<br>工厂／现场：开关电源、光伏 DC-DC 的设计起点：用它推出占空比和输出电压的关系</p></div></div>
     <div class="eq hard"><h3>关键公式（电流连续）</h3>
       <p>降压：<b>U<sub>a</sub> = D·U<sub>e</sub></b>，<b>ΔI<sub>L</sub> = U<sub>a</sub>(1−D)/(L·f<sub>s</sub>)</b></p>
       <p>升压：<b>U<sub>a</sub> = U<sub>e</sub>/(1−D)</b>，<b>ΔI<sub>L</sub> = U<sub>e</sub>·D/(L·f<sub>s</sub>)</b></p>
       <p>连续条件：电感电流平均值 &gt; ΔI<sub>L</sub>/2</p></div>
     <div class="analog soft"><h3>打个比方</h3>
-      <p><b>降压斩波</b>：水塔后面接一个飞快开关的水龙头，再接一根长水管（电感）。龙头开一半的时间，下游就只感到一半的压力。龙头关上时，水柱靠惯性继续流，从旁边的单向阀（二极管）补水。</p>
-      <p><b>升压斩波</b>就是水锤泵：先让水柱在短管里冲起来，再猛地关阀，冲劲把水顶到比水源还高的地方。冲得越久，顶得越高。</p>
-      <p><b>断续</b>：下游用水太少，水柱每个周期都会彻底停下来歇一会儿。</p></div>
+      <p><b>降压斩波</b>：水龙头飞快地开关，后面接一根长水管（电感）。龙头关上时，水柱靠惯性接着流，从旁边的单向阀（二极管）补水。</p>
+      <p><b>升压斩波</b>就是水锤泵：先让水柱冲起来，再猛地关阀，冲劲把水顶到比水源还高。冲得越久，顶得越高。</p></div>
   </div>
-  <div class="w"><h3>斩波器示波器：降压与升压<span class="tag b">基础</span><span class="tag a">进阶：断续</span></h3>
-    <p class="how">选拓扑，拖动占空比 D、负载电流、电感和开关频率。负载电流降低到某一值以下，电感电流会掉到零并停在那里：这就是断续导通（lückender Betrieb），输出电压会比公式值偏高。</p>
-    <p class="ana soft"><b>比喻：</b>蓝色三角波就是长水管里的流量：龙头开着时加速，关上时减速。负载用水越少，三角波越往下沉，沉到底就是断续。</p>
+  <div class="w" data-lite='{"ctl":["D"],"stat":["输出电压 Ua","电感电流纹波"]}'><h3>斩波器示波器：降压与升压<span class="tag b">基础</span><span class="tag a">进阶：断续</span></h3>
+    <p class="how"><span class="soft">先选降压，拖占空比 D，看输出电压跟着变。再选升压，看它怎样升到 24 V 以上。</span><span class="hard">选拓扑，拖动占空比 D、负载电流、电感和开关频率。负载电流降低到某一值以下，电感电流会掉到零并停在那里：这就是断续导通（lückender Betrieb），输出电压会比公式值偏高。</span></p>
+    <p class="ana soft"><b>比喻：</b>三角形的波就是长水管里的水流：龙头开着时加速，关上时减速。</p>
     <div class="chips" id="k3a"></div><div class="ctls" id="c3a"></div><div class="stats" id="r3a"></div>
     <div class="g2b"><div><div class="scopebox"><div class="lbl"><span class="y1">CH1 二极管两端/开关节点电压</span><span class="y2">CH2 电感电流 i<sub>L</sub></span><span id="s3a"></span></div><div class="plot" id="p3a"></div></div></div>
-      <div><div class="cap">电压变比 U<sub>a</sub>/U<sub>e</sub> 随 D 变化：虚线为连续导通公式，实线为当前负载电流下的实际值</div><div class="plot" id="p3b"></div></div></div>
+      <div class="hard"><div class="cap">电压变比 U<sub>a</sub>/U<sub>e</sub> 随 D 变化：虚线为连续导通公式，实线为当前负载电流下的实际值</div><div class="plot" id="p3b"></div></div></div>
     <div class="why3"><h4>学它有什么用：升压斩波</h4>
       <p><b>为什么需要它：</b><span class="hard">降压斩波只能把电压变低。可太阳能板只有三四十伏却要并网，电动车电池 400 V 要升到 800 V 驱动电机，都需要"升压"。</span><span class="soft">只会降压不够用：有时用户住得比水塔还高。</span></p>
       <p><b>它能做什么：</b><span class="hard">先让开关把电感短路"蓄能"，再断开开关，电感电流连同电源一起被推向输出：U<sub>a</sub> = U<sub>e</sub>/(1 − D)。</span><span class="soft">像水锤泵：先让水柱在短管里冲起来，再猛地关阀，冲劲把水顶到比水源还高的地方。</span></p>
@@ -461,10 +467,13 @@
   </div>
   <div class="derive hard"><h3>推导要点</h3>
     <p><b>伏秒平衡。</b>稳态下电感电流一个周期后回到原值，所以 ∫u<sub>L</sub>dt = 0。</p>
+    <p><b>不平衡会怎样。</b>还是 48 V、100 µH、20 kHz，输出正停在 24 V，把 D 从 0.50 改成 0.51。每个周期多出 24 V × 0.51T − 24 V × 0.49T = 24 µV·s，电感电流每周期净增 0.24 A，十个周期就多 2.4 A。多出的电流给输出电容充电，直到 U<sub>a</sub> 升到 0.51 × 48 = 24.48 V，两块面积重新相等。所以平衡不是假设，是电路自己走到的终点。</p>
     <p>降压：(U<sub>e</sub> − U<sub>a</sub>)·D·T = U<sub>a</sub>·(1 − D)·T，得<span class="f">U<sub>a</sub> = D·U<sub>e</sub>，　ΔI<sub>L</sub> = U<sub>a</sub>(1 − D)/(L·f<sub>s</sub>)</span></p>
     <p>升压：U<sub>e</sub>·D·T = (U<sub>a</sub> − U<sub>e</sub>)·(1 − D)·T，得<span class="f">U<sub>a</sub> = U<sub>e</sub>/(1 − D)，　I<sub>e</sub> = I<sub>a</sub>/(1 − D)</span>功率守恒：电压升高多少倍，输入电流就是输出电流的多少倍。</p>
+    <p><b>D 接近 1 也升不到无穷高。</b>电感有绕线电阻 R<sub>L</sub>。把它的压降写进伏秒平衡，得到 U<sub>a</sub>/U<sub>e</sub> = (1 − D)/((1 − D)² + R<sub>L</sub>/R)。R<sub>L</sub> 只有负载电阻 R 的 1% 时，D = 0.9 最高也只到 5 倍，理想公式却说 10 倍；D 再大，输出反而往下掉。</p>
     <p><b>临界电流。</b>电感电流的谷底刚好为零时，平均值等于 ΔI<sub>L</sub>/2。降压时 I<sub>a,krit</sub> = U<sub>e</sub>·D(1 − D)/(2L·f<sub>s</sub>)，D = 0.5 时最大。</p>
     <p><b>断续时（降压，恒流负载）。</b>电流从 0 升到峰值再降回 0，平均值等于 I<sub>a</sub>，解得<span class="f">U<sub>a</sub> = U<sub>e</sub> / (1 + 2L·I<sub>a</sub>·f<sub>s</sub> / (D²·U<sub>e</sub>))</span>负载越轻，分母越接近 1，U<sub>a</sub> 越接近 U<sub>e</sub>。</p>
+    <p><b>两条公式在边界上必须接得上。</b>把 I<sub>a</sub> = I<sub>a,krit</sub> 代进断续公式：2L·I<sub>a</sub>·f<sub>s</sub> = U<sub>e</sub>·D(1 − D)，分母成为 1 + (1 − D)/D = 1/D，正好回到 U<sub>a</sub> = D·U<sub>e</sub>。例题里 3 A 代进去得 48/(1 + 12/12) = 24 V，也对得上。</p>
     <p><b>输出电压纹波（降压，连续）。</b>电感电流的交流分量全部流进输出电容：ΔU<sub>a</sub> = ΔI<sub>L</sub>/(8·f<sub>s</sub>·C)。</p>
   </div>
   <div class="ex hard"><h3>例题：降压斩波的连续与断续</h3>
@@ -477,8 +486,8 @@
   </div>
   <div class="mis">
     <div><b>误解：升压斩波凭空多出了能量。</b>输出电压高了，输入电流就按同样的倍数大，功率守恒（还要扣掉损耗）。</div>
-    <div><b>误解：断续时占空比就不起作用了。</b>D 仍然调节输出，只是 U<sub>a</sub> 还和负载电流、电感、频率有关，控制变得非线性。</div>
-    <div><b>误解：H 桥里电流的方向由开关决定。</b>开关只决定加 +U<sub>d</sub> 还是 −U<sub>d</sub>，电流方向由电感里原来的电流和电机的反电动势决定。</div>
+    <div class="hard"><b>误解：断续时占空比就不起作用了。</b>D 仍然调节输出，只是 U<sub>a</sub> 还和负载电流、电感、频率有关，控制变得非线性。</div>
+    <div class="hard"><b>误解：H 桥里电流的方向由开关决定。</b>开关只决定加 +U<sub>d</sub> 还是 −U<sub>d</sub>，电流方向由电感里原来的电流和电机的反电动势决定。</div>
   </div>
   <div class="refs"><h3>教材对照</h3>
     <p><b>国内：</b>王兆安、刘进军《电力电子技术》直流-直流变流电路一章（降压、升压、电流可逆斩波、桥式可逆斩波）。</p>
@@ -491,13 +500,13 @@
 
 <section data-view="ch4" id="v-ch4" hidden><div class="wrap">
   <div class="kicker">第 4 章 · 逆变器（Wechselrichter）</div>
-  <h2>两电平逆变器只有 8 种开关状态，正弦是"平均"出来的</h2>
-  <p class="lede">三相逆变器每个桥臂要么接直流母线正极、要么接负极，三个桥臂合起来只有 8 种组合。调制（Modulation）的任务，是让这几种状态在每个开关周期里按合适的比例出现，使局部平均值沿着正弦走；电机绕组的电感再把电流抹成近似正弦。</p>
+  <h2><span class="hard">两电平逆变器只有 8 种开关状态，正弦是"平均"出来的</span><span class="soft">开得久压力就大，把“开多久”按正弦变，就印出正弦</span></h2>
+  <p class="lede"><span class="hard">三相逆变器每个桥臂要么接直流母线正极、要么接负极，三个桥臂合起来只有 8 种组合。调制（Modulation）的任务，是让这几种状态在每个开关周期里按合适的比例出现，使局部平均值沿着正弦走；电机绕组的电感再把电流抹成近似正弦。</span><span class="soft">电池只有固定的直流，电机要的是来回变的水流。办法是让三通阀飞快地在水塔和水池间切换，接水塔的时间按正弦慢慢变。</span></p>
   <div id="m3-ch4"></div>
   <div class="intu">
     <div><h3>直觉</h3>
-      <p>第 3 章的 H 桥用一个占空比得到一个直流平均值。逆变器做的是同一件事，只是占空比不再固定，而是随时间按正弦慢慢变化：开关频率是几 kHz，正弦是 50 Hz，所以在每个开关周期里，占空比几乎是常数，平均电压就是那一刻正弦的值。</p>
-      <p>三个桥臂各自做一遍，相位错开 120°，就得到三相交流电。</p>
+      <p><span class="hard">第 3 章的 H 桥用一个占空比得到一个直流平均值。逆变器做的是同一件事，只是占空比不再固定，而是随时间按正弦慢慢变化：开关频率是几 kHz，正弦是 50 Hz，所以在每个开关周期里，占空比几乎是常数，平均电压就是那一刻正弦的值。</span></p>
+      <p><span class="hard">三个桥臂各自做一遍，相位错开 120°，就得到三相交流电。</span><span class="soft">为什么水流是正弦而不是一跳一跳？电机的线圈像长水管，跟不上快速开关，只感到平均值。三根管子错开三分之一周期，就成了三相。</span></p>
       <div class="why3"><h4>学它有什么用：逆变器和 PWM</h4>
         <p><b>为什么需要它：</b><span class="hard">电网频率固定是 50 Hz，交流电机要调速就得改频率；可电池、光伏板和整流后的母线给的都是直流。</span><span class="soft">水塔只给单向的水压，水车却要快慢可调的来回水流。</span></p>
         <p><b>它能做什么：</b><span class="hard">让占空比不再固定，而是随时间按正弦慢慢变：每个开关周期里的平均电压就沿正弦走，频率和幅值都能随意调。</span><span class="soft">让阀门开的时间比例按正弦慢慢变，下游就感到一个节奏可调的来回水流。</span></p>
@@ -509,14 +518,13 @@
       <p>谐波集中在载波频率 m<sub>f</sub>·f<sub>1</sub> 及其倍数附近</p></div>
     <div class="analog soft"><h3>打个比方</h3>
       <p>报纸上的照片只有黑点和白纸。深的地方黑点密，浅的地方黑点稀，远看就有深浅。逆变器也一样：只有"接正极""接负极"两种状态，调一调比例，远看就是平滑的正弦。</p>
-      <p>用水路想：三根水管各接一个三通阀，一边通水塔，一边通水池。阀门翻得快，比例慢慢变，管子里的水就前后晃荡。三根管子正好错开三分之一个周期。</p></div>
+      </div>
   </div>
-  <div class="w"><h3>正弦三角波调制示波器<span class="tag b">基础</span></h3>
-    <p class="how">U<sub>d</sub> = 560 V，输出 50 Hz，星形 RL 负载（R = 5 Ω，L = 20 mH）。上：三角载波与三相调制波；中：a 相桥臂输出 u<sub>a0</sub>；下：线电压 u<sub>ab</sub>、它的基波（虚线）和 a 相电流 i<sub>a</sub>。拖动调制比 m 超过 1，看过调制（Übermodulation）时出现低次谐波。</p>
-    <p class="ana soft"><b>比喻：</b>调制波（彩色正弦）高于载波（灰色三角）的地方，桥臂就接正极。正弦越高，"接正极"的时间越长，就像照片越深的地方黑点越密。</p>
+  <div class="w" data-lite='{"ctl":["mf"],"stat":["线电压基波有效值","电流总谐波畸变"]}'><h3>正弦三角波调制示波器<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">U<sub>d</sub> = 560 V，输出 50 Hz，星形 RL 负载（R = 5 Ω，L = 20 mH）。上：三角载波与三相调制波；中：a 相桥臂输出 u<sub>a0</sub>；下：线电压 u<sub>ab</sub>、它的基波（虚线）和 a 相电流 i<sub>a</sub>。拖动调制比 m 超过 1，看过调制（Übermodulation）时出现低次谐波。</span><span class="soft">拖载波比（三角波的快慢）。开关越勤，下面红色的水流越光滑，可两根管之间的平均压差不变。长水管只吃得下平均值，毛刺越密越好抹平。</span></p>
     <div class="ctls" id="c4a"></div><div class="stats" id="r4a"></div>
     <div class="plot" id="p4a"></div>
-    <div class="cap" style="margin-top:12px">线电压 u<sub>ab</sub> 的频谱（各次谐波幅值 / U<sub>d</sub>）</div><div class="plot" id="p4s"></div>
+    <div class="cap hard" style="margin-top:12px">线电压 u<sub>ab</sub> 的频谱（各次谐波幅值 / U<sub>d</sub>）</div><div class="plot hard" id="p4s"></div>
     <div class="why3"><h4>学它有什么用：调制比、过调制和 THD</h4>
       <p><b>为什么需要它：</b><span class="hard">3D 里看懂了 PWM 的原理，可实际设计时还要知道：输出电压最多能调多大？电流有多"干净"？</span><span class="soft">知道了"网点印照片"的原理，还要知道：最多能印多深？印出来有多干净？</span></p>
       <p><b>它能做什么：</b><span class="hard">调制比 m 决定输出的基波电压（线电压有效值 ≈ 0.612·m·U<sub>d</sub>）。m &gt; 1 就是过调制，电压还能再高一点，但会出现低次谐波。THD 衡量电流里的"毛刺"有多少。</span><span class="soft">"调制比"就是网点能印多深。超过 1 就是"过调制"，颜色更深了，但照片上会出现粗糙的斑块，也就是谐波。</span></p>
@@ -545,6 +553,9 @@
     <p><b>线电压。</b>u<sub>ab</sub> = u<sub>a0</sub> − u<sub>b0</sub>，两个相差 120° 的正弦相减，幅值乘 √3：U<sub>L1,peak</sub> = (√3/2)·m·U<sub>d</sub>，有效值再除以 √2，得 0.612·m·U<sub>d</sub>。</p>
     <p><b>空间矢量。</b>定义 u = (2/3)(u<sub>a0</sub> + a·u<sub>b0</sub> + a²·u<sub>c0</sub>)，a = e<sup>j120°</sup>。6 个有效矢量长度都是 (2/3)·U<sub>d</sub>。参考矢量在第 k 扇区内、与该扇区起始矢量夹角为 θ 时，<span class="f">t<sub>1</sub> = T·(√3|u*|/U<sub>d</sub>)·sin(60° − θ)，　t<sub>2</sub> = T·(√3|u*|/U<sub>d</sub>)·sin θ，　t<sub>0</sub> = T − t<sub>1</sub> − t<sub>2</sub></span>t<sub>0</sub> ≥ 0 要求 |u*| ≤ U<sub>d</sub>/√3，即六边形的内切圆。</p>
     <p><b>为什么能多出 15%。</b>空间矢量调制等效于在三相调制波里加了零序（3 次）分量：它在线电压里互相抵消，却把相电压的峰值削平，于是同样的母线电压能给出更大的基波。</p>
+    <p><b>为什么开关调得快，电流就干净。</b>纹波电流大约与 1/(L·f<sub>c</sub>) 成正比。图里 m = 0.8，把载波比从 9 提到 45（5 倍），THD 从 7.4% 降到 1.4%，约 5 倍；基波电压一直是约 274 V。载波快慢只管细腻，不管大小。</p>
+    <p><b>公式 0.612·m·U<sub>d</sub> 超过 m = 1 就失效。</b>正弦调制波顶部被削平，基波不再按 m 增长：560 V 母线、m = 1.2 时仿真约 378 V。m 趋于无穷大时波形变成六拍方波，最多 (√6/π)·U<sub>d</sub> = 0.780·U<sub>d</sub> ≈ 437 V，代价是大量 5、7 次谐波。</p>
+    <p><b>零序注入为什么不改变线电压。</b>三相调制波同时加同一个 u<sub>0</sub>，u<sub>ab</sub> = (u<sub>a</sub> + u<sub>0</sub>) − (u<sub>b</sub> + u<sub>0</sub>) = u<sub>a</sub> − u<sub>b</sub>，u<sub>0</sub> 消掉了。取 u<sub>0</sub> 为幅值 1/6 的三次谐波，调制波峰值从 1 降到 0.866，m 就可以放大到 1/0.866 = 1.155 而不削顶。</p>
   </div>
   <div class="ex hard"><h3>例题：电压够不够？</h3>
     <p>400 V 电网经 B6 二极管整流得到 U<sub>d</sub> ≈ 560 V，用两电平逆变器驱动一台额定线电压 400 V 的异步电机。正弦三角波调制和空间矢量调制各能输出多大的线电压基波？</p>
@@ -555,9 +566,9 @@
     </ol></details>
   </div>
   <div class="mis">
-    <div><b>误解：逆变器输出的是正弦电压。</b>输出电压始终是脉冲，只有它的局部平均值是正弦；电流因为电感滤波才接近正弦。示波器直接测电机端电压看到的是方波串。</div>
-    <div><b>误解：载波频率越高越好。</b>电流更平、噪声更小，但开关损耗正比于频率上升，du/dt 带来的轴承电流和绝缘应力也更大。工业变频器常用 4–16 kHz。</div>
-    <div><b>误解：零矢量什么都不做。</b>零矢量让三相同时接正极或负极，线电压为零，它用来"填满"开关周期、调节平均值的大小，不可或缺。</div>
+    <div><b>误解：逆变器输出的是正弦电压。</b><span class="hard">输出电压始终是脉冲，只有它的局部平均值是正弦；电流因为电感滤波才接近正弦。示波器直接测电机端电压看到的是方波串。</span><span class="soft">输出的是一格一格的脉冲，只有平均下来才是正弦。长水管抹平以后，水流才像正弦。</span></div>
+    <div><b>误解：载波频率越高越好。</b><span class="hard">电流更平、噪声更小，但开关损耗正比于频率上升，du/dt 带来的轴承电流和绝缘应力也更大。工业变频器常用 4–16 kHz。</span><span class="soft">水流更平滑，可阀门也开关得更勤、更烫。工业上常用 4–16 kHz。</span></div>
+    <div class="hard"><b>误解：零矢量什么都不做。</b>零矢量让三相同时接正极或负极，线电压为零，它用来"填满"开关周期、调节平均值的大小，不可或缺。</div>
   </div>
   <div class="refs"><h3>教材对照</h3>
     <p><b>国内：</b>王兆安、刘进军《电力电子技术》逆变电路、PWM 控制技术两章。</p>
@@ -570,13 +581,13 @@
 
 <section data-view="ch5" id="v-ch5" hidden><div class="wrap">
   <div class="kicker">第 5 章 · 传动基础（Grundlagen der Antriebstechnik）</div>
-  <h2>J·dω/dt = M<sub>M</sub> − M<sub>L</sub>：转矩差决定加速</h2>
-  <p class="lede">电机转矩和负载转矩相等时，转速不变，这一点就是工作点。所有调速、起动和制动问题，归根结底都是：改变电机的特性曲线，让它和负载特性在想要的地方相交，并且交得"稳"。</p>
+  <h2><span class="hard">J·dω/dt = M<sub>M</sub> − M<sub>L</sub>：转矩差决定加速</span><span class="soft">电机给的和负载要的一样多，就停在那个速度</span></h2>
+  <p class="lede"><span class="hard">电机转矩和负载转矩相等时，转速不变，这一点就是工作点。所有调速、起动和制动问题，归根结底都是：改变电机的特性曲线，让它和负载特性在想要的地方相交，并且交得"稳"。</span><span class="soft">摇辘轳提水桶：手上的劲比水桶重，就越摇越快；一样重，快慢就不再变。电机带负载也是这样。</span></p>
   <div id="m3-ch5"></div>
   <div class="intu">
     <div><h3>直觉</h3>
-      <p>电机转矩大于负载转矩，多出来的部分让整个转动系统加速；小于负载转矩就减速；相等就匀速。所以稳态转速不是"电机想转多快"，而是电机特性和负载特性的交点。</p>
-      <p>交点也分好坏：转速稍微被扰动一下，如果电机转矩和负载转矩的差会把转速"推回去"，这个交点就稳定；如果越推越远，就不稳定。</p>
+      <p class="hard">电机转矩大于负载转矩，多出来的部分让整个转动系统加速；小于负载转矩就减速；相等就匀速。所以稳态转速不是"电机想转多快"，而是电机特性和负载特性的交点。</p>
+      <p><span class="hard">交点也分好坏：转速稍微被扰动一下，如果电机转矩和负载转矩的差会把转速"推回去"，这个交点就稳定；如果越推越远，就不稳定。</span><span class="soft">为什么有的速度稳、有的不稳？被推快一点后，如果阻力比劲大，就被拉回来；如果劲反而更大，就越跑越远。</span></p>
       <div class="why3"><h4>学它有什么用：运动方程和工作点</h4>
         <p><b>为什么需要它：</b><span class="hard">选电机、算起动时间之前，要先知道：转速最后会稳在哪里，又是怎么一点点变过去的。</span><span class="soft">摇辘轳之前要先知道：最后会稳在多快，又是怎么慢慢加速到那里的。</span></p>
         <p><b>它能做什么：</b><span class="hard">转矩差决定加速；电机特性和负载特性的交点就是工作点，交点处电机特性比负载特性下降得更快才稳定。</span><span class="soft">手上的劲比水桶重多少，就加速多快；劲和阻力相等的那个速度就是稳定的速度。</span></p>
@@ -587,14 +598,12 @@
       <p>齿轮折算到电机轴（传动比 i = n<sub>M</sub>/n<sub>L</sub>）：<b>M<sub>L</sub>′ = M<sub>L</sub>/(i·η)</b>，<b>J<sub>L</sub>′ = J<sub>L</sub>/i²</b></p>
       <p>起动时间（恒定加速转矩）：<b>t = J·Δω / (M<sub>M</sub> − M<sub>L</sub>)</b></p></div>
     <div class="analog soft"><h3>打个比方：骑自行车</h3>
-      <p><b>电机转矩</b>是你踩踏板的力，<b>负载转矩</b>是坡度、风阻和摩擦，<b>转动惯量</b>是车加人有多"沉"。踩的力比阻力大就加速，一样大就匀速，那个速度就是工作点。</p>
-      <p>四种负载：平路的摩擦，一直挡着你；逆风，越快风越大，像风机；坡，上坡挡你、下坡推你，像吊车；卷纸机，越快越轻。</p>
-      <p><b>齿轮折算</b>就是换档：低档时脚上的阻力小、但腿要转得快。</p></div>
+      <p><b>电机转矩</b>是你踩踏板的力，<b>负载转矩</b>是坡度、风阻和摩擦，<b>转动惯量</b>是车加人有多"沉"。踩的力比阻力大就加速，一样大就匀速，那个速度就是工作点。</p></div>
   </div>
-  <div class="w"><h3>负载特性、工作点和稳定性<span class="tag b">基础</span></h3>
-    <p class="how">选电机和负载，拖动负载大小，看交点在哪。实心点是稳定交点，空心点是不稳定交点。异步电机配恒转矩负载时常常有两个交点：低速那个不稳定。金点是现在的转速，金色横线的长度就是转矩差：往右伸，电机加速；往左伸，电机减速。</p>
-    <p class="how">选一个交点，点"给一个扰动"，看转速被拉回来还是跑掉。右边的<b>记录仪</b>把你的每一步都接着画在同一张纸上：换电机、拖负载、调电压、给扰动都不会重来。纸满了会停笔，由你手动复位。</p>
-    <p class="ana soft"><b>比喻：</b>扰动就像骑车时突然被人推了一把。稳定的速度会自己回来：快了阻力变大、腿上的力变小，于是减速。不稳定的速度一推就越走越偏。</p>
+  <div class="w" data-lite='{"ctl":["ML"],"stat":["所选交点转速","现在的状态","电机转矩始终"],"chip":["asm","const","fan"]}'><h3>负载特性、工作点和稳定性<span class="tag b">基础</span></h3>
+    <p class="how soft">点“给一个扰动”，看速度回不回来。实心点推开了能自己回来，空心点一推就跑。</p>
+    <p class="how hard">选电机和负载，拖动负载大小，看交点在哪。实心点是稳定交点，空心点是不稳定交点。异步电机配恒转矩负载时常常有两个交点：低速那个不稳定。金点是现在的转速，金色横线的长度就是转矩差：往右伸，电机加速；往左伸，电机减速。</p>
+    <p class="how hard">选一个交点，点"给一个扰动"，看转速被拉回来还是跑掉。右边的<b>记录仪</b>把你的每一步都接着画在同一张纸上：换电机、拖负载、调电压、给扰动都不会重来。纸满了会停笔，由你手动复位。</p>
     <div class="chips" id="k5m"></div><div class="chips" id="k5l"></div>
     <div class="ctls" id="c5a"></div><div class="chips" id="b5"></div><div class="stats" id="r5a"></div>
     <div class="g2b pr"><div><div class="cap">n–M 平面：电机特性（红）、负载特性（黑），金线是转矩差</div><div class="plot" id="p5a"></div></div>
@@ -617,6 +626,9 @@
     <p><b>稳定判据。</b>在交点 n<sub>0</sub> 附近线性化：设 n = n<sub>0</sub> + Δn，<span class="f">J·(2π/60)·dΔn/dt = (dM<sub>M</sub>/dn − dM<sub>L</sub>/dn)·Δn</span>右边系数为负时 Δn 指数衰减（稳定），为正时指数增长（不稳定）。</p>
     <p><b>折算。</b>按功率相等折算转矩：M<sub>L</sub>·ω<sub>L</sub> = η·M<sub>L</sub>′·ω<sub>M</sub>，得 M<sub>L</sub>′ = M<sub>L</sub>/(i·η)；按动能相等折算惯量：½J<sub>L</sub>ω<sub>L</sub>² = ½J<sub>L</sub>′ω<sub>M</sub>²，得 J<sub>L</sub>′ = J<sub>L</sub>/i²。</p>
     <p><b>最佳传动比。</b>纯惯性负载时，负载角加速度 ε<sub>L</sub> = M<sub>M</sub>·i / (J<sub>M</sub>·i² + J<sub>L</sub>)。对 i 求导令其为零，得 i<sub>opt</sub> = √(J<sub>L</sub>/J<sub>M</sub>)，此时 J<sub>L</sub>′ = J<sub>M</sub>。</p>
+    <p><b>为什么稳不稳看斜率，而不看大小。</b>交点处两个转矩大小相等，扰动后要看差值往哪变。小扰动时 Δn 按 e<sup>∓t/τ</sup> 变化，τ = J·(2π/60) / |dM<sub>M</sub>/dn − dM<sub>L</sub>/dn|。图里 J = 0.6 kg·m²、负载 60 N·m：1440 r/min 处 τ ≈ 0.07 s，很快拉回来；660 r/min 处 τ ≈ 1 s，慢慢跑远。</p>
+    <p><b>为什么惯量改不了工作点。</b>稳态时 dω/dt = 0，J 从方程里消失，只剩 M<sub>M</sub> = M<sub>L</sub>。但上面的 τ 和 J 成正比：J 加倍，回到工作点要花两倍时间。</p>
+    <p><b>为什么电压掉一点，异步电机就可能停住。</b>电压既决定磁通，也决定转子电流，所以转矩按 U² 下降。图里最大转矩 120 N·m，电压降到 70 % 只剩 0.49 × 120 ≈ 59 N·m，小于 60 N·m 的负载：交点消失，电机减速直到停转。</p>
   </div>
   <div class="ex hard"><h3>例题：起动时间（两种写法各算一遍）</h3>
     <p>某传动系统折算到电机轴的总转动惯量 J = 0.5 kg·m²，起动过程中电机平均转矩 50 N·m，负载为恒转矩 20 N·m。从静止加速到 1500 r/min 需要多长时间？再用国内教材的 GD² 写法验算。</p>
@@ -628,8 +640,8 @@
   </div>
   <div class="mis">
     <div><b>误解：电机转矩越大，转得越快。</b>稳态时电机转矩总是等于负载转矩；转矩大小只决定能拖多重的负载、加速多快。</div>
-    <div><b>误解：负载转矩总是阻碍运动。</b>位能性负载（吊车、电梯、下坡的车）在下放时会拖着电机转，这时电机反而在"刹车"。</div>
-    <div><b>误解：两条特性有交点就能稳定运行。</b>还要看斜率：异步电机在最大转矩左侧那一段配恒转矩负载，交点就不稳定。</div>
+    <div class="hard"><b>误解：负载转矩总是阻碍运动。</b>位能性负载（吊车、电梯、下坡的车）在下放时会拖着电机转，这时电机反而在"刹车"。</div>
+    <div><b>误解：两条特性有交点就能稳定运行。</b><span class="hard">还要看斜率：异步电机在最大转矩左侧那一段配恒转矩负载，交点就不稳定。</span><span class="soft">还要推一把试试：能自己回来才算稳，一推就跑的不算。</span></div>
   </div>
   <div class="refs"><h3>教材对照</h3>
     <p><b>国内：</b>李发海、王岩《电机与拖动基础》电力拖动系统动力学一章（运动方程、折算、负载特性、稳定运行条件）。</p>
@@ -642,13 +654,13 @@
 
 <section data-view="ch6" id="v-ch6" hidden><div class="wrap">
   <div class="kicker">第 6 章 · 直流电机（Gleichstrommaschine）</div>
-  <h2>基速以下调电枢电压，基速以上减弱磁场</h2>
-  <p class="lede">他励直流电机的转矩正比于电枢电流，反电动势正比于转速，两个关系都是一条直线。它是理解所有电机控制的起点：后面的异步电机、永磁同步电机，控制得好时都会被"变成"一台直流电机来看。</p>
+  <h2><span class="hard">基速以下调电枢电压，基速以上减弱磁场</span><span class="soft">电压决定转多快，电流决定有多大劲</span></h2>
+  <p class="lede"><span class="hard">他励直流电机的转矩正比于电枢电流，反电动势正比于转速，两个关系都是一条直线。它是理解所有电机控制的起点：后面的异步电机、永磁同步电机，控制得好时都会被"变成"一台直流电机来看。</span><span class="soft">直流电机有两条简单的规律：电压高，转得快；电流大，劲大。后面的交流电机，控制好了也可以当直流电机来看。</span></p>
   <div id="m3-ch6"></div>
   <div class="intu">
     <div><h3>直觉</h3>
-      <p>电机一转起来，绕组切割磁场，就会产生一个和外加电压方向相反的反电动势 E。外加电压 U<sub>A</sub> 减去 E，剩下的一点点电压才推动电流流过电枢电阻。转得越快，E 越大，电流越小，转矩越小，直到和负载平衡。</p>
-      <p>所以理想空载转速由 U<sub>A</sub> 决定（E 和 U<sub>A</sub> 相等时），带负载后转速下降多少由 R<sub>A</sub> 决定。磁场 Φ 同时出现在"电压换转速"和"电流换转矩"两处，所以减弱磁场会让电机转得更快、但力气变小。</p>
+      <p><span class="hard">电机一转起来，绕组切割磁场，就会产生一个和外加电压方向相反的反电动势 E。外加电压 U<sub>A</sub> 减去 E，剩下的一点点电压才推动电流流过电枢电阻。转得越快，E 越大，电流越小，转矩越小，直到和负载平衡。</span><span class="soft">电机一转起来，自己就顶回一个电压，叫反电动势 E。转得越快顶得越狠，流进去的电流就越小。</span></p>
+      <p><span class="hard">所以理想空载转速由 U<sub>A</sub> 决定（E 和 U<sub>A</sub> 相等时），带负载后转速下降多少由 R<sub>A</sub> 决定。磁场 Φ 同时出现在"电压换转速"和"电流换转矩"两处，所以减弱磁场会让电机转得更快、但力气变小。</span><span class="soft">所以电压定转多快，负载定要多大电流。把磁场调弱能转得更快，但同样的坡要更大的电流。</span></p>
       <div class="why3"><h4>学它有什么用：反电动势</h4>
         <p><b>为什么需要它：</b><span class="hard">电机为什么不会越转越快？为什么一卡住就会烧？这两件事靠同一个东西解释。</span><span class="soft">车为什么不会越骑越快？为什么一卡死就会出事？这两件事靠同一个东西解释。</span></p>
         <p><b>它能做什么：</b><span class="hard">转子切割磁场产生反电动势 E = kΦ·ω，自动把电流顶小：它决定了空载转速，也决定了转速随负载下降多少。</span><span class="soft">骑得越快，踏板往回顶得越狠，能踩进去的力越小，直到和阻力平衡。</span></p>
@@ -659,16 +671,15 @@
       <p>理想空载转速 <b>ω<sub>0</sub> = U<sub>A</sub>/(kΦ)</b>，转速降 <b>Δω = R<sub>A</sub>·M/(kΦ)²</b></p>
       <p>弱磁区（U<sub>A</sub> = U<sub>N</sub>，I<sub>A</sub> ≤ I<sub>N</sub>）：<b>M<sub>max</sub> ∝ 1/ω，P<sub>max</sub> ≈ 常数</b></p></div>
     <div class="analog soft"><h3>打个比方：电动自行车</h3>
-      <p><b>反电动势</b>像骑得越快、踏板"往回顶"得越厉害：车速越高，真正推着你的力越小，最后和阻力平衡。电池电压高一点，平衡速度就高一点，这就是<b>调压调速</b>。</p>
-      <p><b>串电阻</b>像在链条上加了个刹车片：也能让车慢下来，但多出来的力气全变成了刹车片的热。</p>
-      <p><b>弱磁</b>像换到更高的档：踩一圈走得更远，每一脚的力变小。速度快了、力小了，总的"功率"差不多不变，所以叫恒功率区。</p></div>
+      <p><b>反电动势</b>像踏板往回顶脚：车越快顶得越狠，能踩进去的力越小，最后和阻力打平。</p>
+      <p><b>弱磁</b>像换到高速档：踩一圈走得更远，每一脚的力变小。</p></div>
   </div>
-  <div class="w"><h3>三种调速方式<span class="tag b">基础</span></h3>
-    <p class="how">电机和实验台是同一台：U<sub>N</sub> = 220 V，I<sub>N</sub> = 15 A，R<sub>A</sub> = 1 Ω，kΦ<sub>N</sub> = 1.4 V·s。负载为恒转矩。点预设或者直接拖三个参数，看机械特性（红）怎么变：调压是平移，串电阻是变软，弱磁是抬高、同时变软。注意效率。</p>
+  <div class="w" data-lite='{"ctl":["U"],"stat":["工作点转速","电枢电流"]}'><h3>三种调速方式<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">电机和实验台是同一台：U<sub>N</sub> = 220 V，I<sub>N</sub> = 15 A，R<sub>A</sub> = 1 Ω，kΦ<sub>N</sub> = 1.4 V·s。负载为恒转矩。点预设或者直接拖三个参数，看机械特性（红）怎么变：调压是平移，串电阻是变软，弱磁是抬高、同时变软。注意效率。</span><span class="soft">电机额定 220 V、15 A。点下面的按钮换办法，或者拖电池电压，看红线往哪移、电都去了哪里。</span></p>
     <p class="ana soft"><b>比喻：</b>"调压"换一块电压不同的电池，"串电阻"捏刹车，"弱磁"换高速档。看看哪一种最费电。</p>
     <div class="chips" id="k6a"></div><div class="ctls" id="c6a"></div><div class="stats" id="r6a"></div>
-    <div class="g2b"><div><div class="cap">n–M 平面：自然特性（灰虚线）、当前特性（红）、负载（黑）</div><div class="plot" id="p6a"></div></div>
-      <div><div class="cap">功率去向（输入功率 = 100%）</div><div id="b6a"></div><div class="take" id="t6a"></div></div></div>
+    <div class="g2b"><div><div class="cap"><span class="hard">n–M 平面：自然特性（灰虚线）、当前特性（红）、负载（黑）</span><span class="soft">横着是要多大劲，竖着是车速。红线是现在，灰虚线是原来。</span></div><div class="plot" id="p6a"></div></div>
+      <div><div class="cap"><span class="hard">功率去向（输入功率 = 100%）</span><span class="soft">电变成了什么（电池给的算 100%）</span></div><div id="b6a"></div><div class="take" id="t6a"></div></div></div>
     <div class="why3"><h4>学它有什么用：三种调速方式</h4>
       <p><b>为什么需要它：</b><span class="hard">同一台电机，负载要它有时快、有时慢。直流电机的转速由电压、电阻、磁通三个量决定，改哪一个效果完全不同。</span><span class="soft">同一辆车，有时要快、有时要慢。能改的有三样：电池、刹车片、档位，效果完全不同。</span></p>
       <p><b>它能做什么：</b><span class="hard">调压让特性平移、效率高；串电阻让特性变软、浪费能量；弱磁让转速升到额定以上，但同样负载下电流更大。</span><span class="soft">换电池（调压）最省力；捏刹车片（串电阻）也能慢，但费电；换高速档（弱磁）能更快，但更吃力。</span></p>
@@ -684,8 +695,11 @@
   </div>
   <div class="derive hard"><h3>推导要点</h3>
     <p><b>机械特性。</b>由 U<sub>A</sub> = R<sub>A</sub>I<sub>A</sub> + kΦω 和 I<sub>A</sub> = M/(kΦ) 消去 I<sub>A</sub>，得 ω = U<sub>A</sub>/(kΦ) − R<sub>A</sub>M/(kΦ)²。</p>
+    <p><b>两个式子为什么是同一个 kΦ。</b>电压方程两边乘 I<sub>A</sub>：U<sub>A</sub>I<sub>A</sub> = R<sub>A</sub>I<sub>A</sub>² + E·I<sub>A</sub>。左边是输入功率，R<sub>A</sub>I<sub>A</sub>² 是铜耗，剩下的 E·I<sub>A</sub> 只能变成机械功率 M·ω。代入 E = kΦ·ω，就得 M = kΦ·I<sub>A</sub>。额定点验算：205 V × 15 A = 3075 W ≈ 21 N·m × 146.4 rad/s。</p>
+    <p><b>转速为什么会自己停在那里。</b>转动方程 J·dω/dt = M − M<sub>L</sub>，代入 M = kΦ(U<sub>A</sub> − kΦ·ω)/R<sub>A</sub>（忽略电枢电感）。转速偏高，电流和转矩就偏小，电机减速；偏低则相反，所以这个平衡点是稳定的。差距按指数缩小，时间常数 T<sub>m</sub> = J·R<sub>A</sub>/(kΦ)²。若 J = 0.1 kg·m²，T<sub>m</sub> ≈ 51 ms。</p>
     <p><b>三种调速的本质。</b>调 U<sub>A</sub>：只改截距，斜率不变（特性"硬"）。串 R<sub>V</sub>：截距不变，斜率变成 (R<sub>A</sub> + R<sub>V</sub>)/(kΦ)²（特性"软"，R<sub>V</sub> 上损耗 I<sub>A</sub>²R<sub>V</sub>）。减 Φ：截距按 1/Φ 升高，斜率按 1/Φ² 变陡；带同样负载时电流按 1/Φ 增大。</p>
     <p><b>静差率与调速范围（国内常考）。</b>静差率 s = Δn<sub>N</sub>/n<sub>0</sub>（额定负载时的转速降落与理想空载转速之比）；在要求的静差率下，调压调速的范围<span class="f">D = n<sub>N</sub>·s / [Δn<sub>N</sub>·(1 − s)]</span>Δn<sub>N</sub> 越小（特性越硬），D 越大。这也是第 7 章要加转速闭环的原因：闭环能把 Δn 缩小到原来的 1/(1 + K)。</p>
+    <p><b>调速范围公式从哪来。</b>最低那一挡的空载转速记作 n<sub>0min</sub>，静差率在这里最大：s = Δn<sub>N</sub>/n<sub>0min</sub>。于是 n<sub>min</sub> = n<sub>0min</sub> − Δn<sub>N</sub> = Δn<sub>N</sub>(1 − s)/s，再用 D = n<sub>N</sub>/n<sub>min</sub> 就得到上式。本章电机 Δn<sub>N</sub> ≈ 102.4 r/min，s = 0.2 时 n<sub>min</sub> ≈ 410 r/min，1400/410 ≈ 3.4。</p>
     <p><b>弱磁区。</b>U<sub>A</sub> = U<sub>N</sub>、I<sub>A</sub> = I<sub>N</sub> 时，kΦ ≈ (U<sub>N</sub> − R<sub>A</sub>I<sub>N</sub>)/ω，M<sub>max</sub> = kΦ·I<sub>N</sub> ∝ 1/ω，P = M·ω ≈ 常数。</p>
   </div>
   <div class="ex hard"><h3>例题：一台他励直流电机的三种调速</h3>
@@ -698,9 +712,9 @@
     </ol><p>在上面的图里点"串电阻"、"调压"预设核对 (b)(c)。</p></details>
   </div>
   <div class="mis">
-    <div><b>误解：减弱磁场，电机会变慢。</b>恰好相反：Φ 变小，要产生同样的反电动势必须转得更快，所以空载转速升高。但磁场太弱时电流会大到危险，空载时失磁甚至会"飞车"。</div>
-    <div><b>误解：串电阻调速简单又实用。</b>转速越低，越多的功率烧在电阻上，效率大约等于 n/n<sub>0</sub>。现代驱动几乎都用电力电子调压。</div>
-    <div><b>误解：负载不变时，改电压会改变电流。</b><span class="hard">稳态电流由负载转矩决定（I<sub>A</sub> = M<sub>L</sub>/kΦ），调压只改变转速；只有调磁通才会改变稳态电流。</span><span class="soft">稳态电流由负载的"阻力"决定，调压只改变车速；只有调磁通才会改变稳态电流。</span></div>
+    <div><b>误解：减弱磁场，电机会变慢。</b><span class="hard">恰好相反：Φ 变小，要产生同样的反电动势必须转得更快，所以空载转速升高。但磁场太弱时电流会大到危险，空载时失磁甚至会"飞车"。</span><span class="soft">恰好相反，会更快。磁场弱了，要转得更快才顶得回同样的电压。可磁场太弱，电流会大到危险。</span></div>
+    <div class="hard"><b>误解：串电阻调速简单又实用。</b>转速越低，越多的功率烧在电阻上，效率大约等于 n/n<sub>0</sub>。现代驱动几乎都用电力电子调压。</div>
+    <div><b>误解：负载不变时，改电压会改变电流。</b><span class="hard">稳态电流由负载转矩决定（I<sub>A</sub> = M<sub>L</sub>/kΦ），调压只改变转速；只有调磁通才会改变稳态电流。</span><span class="soft">车稳下来以后，电流由坡的陡缓决定。换电压只改车速。</span></div>
   </div>
   <div class="refs"><h3>教材对照</h3>
     <p><b>国内：</b>李发海、王岩《电机与拖动基础》直流电机及他励直流电动机的起动、调速和制动；陈伯时《电力拖动自动控制系统》直流调速系统开头的静差率与调速范围。</p>
@@ -713,14 +727,14 @@
 
 <section data-view="ch7" id="v-ch7" hidden><div class="wrap">
   <div class="kicker">第 7 章 · 级联控制（Kaskadenregelung）</div>
-  <h2>电流环在内，转速环在外，内环要比外环快得多</h2>
-  <p class="lede">开环调压的直流电机，负载一变转速就掉（第 6 章的静差率）。加上闭环控制后，转速几乎不随负载变化。工业上的标准做法是两层嵌套：内环控制电流（也就是转矩），外环用它去控制转速。电流环顺便把电流限制在安全范围内。</p>
+  <h2><span class="hard">电流环在内，转速环在外，内环要比外环快得多</span><span class="soft">里面一圈管电流，外面一圈管转速</span></h2>
+  <p class="lede"><span class="hard">开环调压的直流电机，负载一变转速就掉（第 6 章的静差率）。加上闭环控制后，转速几乎不随负载变化。工业上的标准做法是两层嵌套：内环控制电流（也就是转矩），外环用它去控制转速。电流环顺便把电流限制在安全范围内。</span><span class="soft">要让车速不受坡影响，电机得自己盯着速度表。它分里外两圈：里圈管电流，外圈管转速。</span></p>
   <div id="m3-ch7"></div>
   <div class="intu">
     <div><h3>直觉</h3>
-      <p>转速控制器只管一件事：转速差多少，就要多大的转矩（电流）。电流控制器也只管一件事：电流差多少，就加多大的电压。每个控制器面对的被控对象都很简单（一阶或积分），所以好整定。</p>
-      <p>两个环的速度要拉开：电流环几毫秒就跟上，转速环再慢一些。这样从转速环看过去，电流环就像一个"指哪打哪"的理想转矩源。</p>
-      <p>PI 控制器里，P（比例）看到偏差多少就出多少力；I（积分）只要偏差还在，就不停地累加，直到偏差为零。所以有了 I，负载变化后转速最终能完全回到给定值。</p>
+      <p><span class="hard">转速控制器只管一件事：转速差多少，就要多大的转矩（电流）。电流控制器也只管一件事：电流差多少，就加多大的电压。每个控制器面对的被控对象都很简单（一阶或积分），所以好整定。</span><span class="soft">外圈看车速：慢了，就决定要多大的力。里圈管电流：马上把这份力用出来。</span></p>
+      <p><span class="hard">两个环的速度要拉开：电流环几毫秒就跟上，转速环再慢一些。这样从转速环看过去，电流环就像一个"指哪打哪"的理想转矩源。</span><span class="soft">里圈要比外圈快得多。这样外圈一下命令，就能当作力已经到位，不会越调越乱。</span></p>
+      <p><span class="hard">PI 控制器里，P（比例）看到偏差多少就出多少力；I（积分）只要偏差还在，就不停地累加，直到偏差为零。所以有了 I，负载变化后转速最终能完全回到给定值。</span><span class="soft">外圈还有个习惯：只要没到目标，就越踩越用力。所以上坡以后，车速能完全回来。</span></p>
       <div class="why3"><h4>学它有什么用：双闭环控制</h4>
         <p><b>为什么需要它：</b><span class="hard">只有一个控制器，既要管转速、又要保护电流，调参数时顾此失彼，很难调好。</span><span class="soft">只有一个大脑，既要管车速、又要保护腿，顾此失彼，很难调好。</span></p>
         <p><b>它能做什么：</b><span class="hard">外环管转速，内环管电流，各管一件事：电流环快（毫秒级），转速环慢；P 管快，I 管准。</span><span class="soft">大脑只决定用多大的力，腿负责准确用出来；"多踩"管快，"越踩越用力"管准。</span></p>
@@ -732,13 +746,12 @@
       <p>T<sub>σ</sub>：变流器和测量的小时间常数之和</p></div>
     <div class="analog soft"><h3>打个比方：定速巡航</h3>
       <p>你骑车想保持 20 km/h。<b>外环</b>是眼睛看速度表：慢了就决定"要多用点力"。<b>内环</b>是腿：大脑要多大的力，腿就立刻踩出来。腿要比你反应快得多，否则就会手忙脚乱。</p>
-      <p><b>P</b>像"差多少补多少"：差得多猛踩，差得少轻踩，但上坡总会慢一点。<b>I</b>像"一直慢就越来越用力"：没到 20，就一点点加力，直到正好。</p>
-      <p><b>电流限幅</b>是腿的力气上限：再急也只能用这么大的力，所以大幅加速时速度是直线上升的。</p></div>
+      <p><b>P</b>像"差多少补多少"：差得多猛踩，差得少轻踩，但上坡总会慢一点。<b>I</b>像"一直慢就越来越用力"：没到 20，就一点点加力，直到正好。</p></div>
   </div>
-  <div class="w"><h3>转速阶跃和突加负载<span class="tag b">基础</span></h3>
-    <p class="how">实验台那台直流电机加上两个 PI 控制器：T<sub>σ</sub> = 2 ms，电流限幅 ±30 A，电压限幅 ±240 V。t = 10 ms 时转速给定阶跃，t = 150 ms 时突加负载。点预设或拖动倍数，看超调、恢复和稳态误差。"只用 P"时注意负载后转速回不到给定值。阶跃太大时电流会碰到限幅，这时线性整定公式就不再适用（"大阶跃"预设）。</p>
+  <div class="w" data-lite='{"ctl":["ml"],"stat":["最终稳态误差","电流峰值"],"chip":["sof","p","big"]}'><h3>转速阶跃和突加负载<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">实验台那台直流电机加上两个 PI 控制器：T<sub>σ</sub> = 2 ms，电流限幅 ±30 A，电压限幅 ±240 V。t = 10 ms 时转速给定阶跃，t = 150 ms 时突加负载。点预设或拖动倍数，看超调、恢复和稳态误差。"只用 P"时注意负载后转速回不到给定值。阶跃太大时电流会碰到限幅，这时线性整定公式就不再适用（"大阶跃"预设）。</span><span class="soft">先让车提速，0.15 秒时突然上坡。点按钮换办法，拖"突加负载"改坡有多陡。</span></p>
     <p class="ana soft"><b>比喻：</b>蓝线是车速，红线是腿上的力。上坡（突加负载）的瞬间车速往下一掉，腿马上加力，车速又被拉回来。</p>
-    <div class="chips" id="k7a"></div><div class="ctls" id="c7a"></div><div class="row"><div id="c7ak"></div></div><div class="stats" id="r7a"></div>
+    <div class="chips" id="k7a"></div><div class="ctls" id="c7a"></div><div class="row hard"><div id="c7ak"></div></div><div class="stats" id="r7a"></div>
     <div class="plot" id="p7a"></div>
     <div class="why3"><h4>学它有什么用：控制器整定（BO 与 SO）</h4>
       <p><b>为什么需要它：</b><span class="hard">3D 里看到 K<sub>p</sub> 太大会冲过头、T<sub>n</sub> 太小会振荡。凭感觉一个个试太慢，换一台电机又要重来。</span><span class="soft">3D 里看到"多踩"太猛会冲过头，"越踩越用力"太急会来回晃。凭感觉一个个试太慢。</span></p>
@@ -756,6 +769,9 @@
   <div class="derive hard"><h3>推导要点</h3>
     <p><b>电流环（BO）。</b>被控对象是电枢 1/R<sub>A</sub>·1/(1 + sT<sub>A</sub>) 串一个小惯性 1/(1 + sT<sub>σ</sub>)（反电动势变化慢，先当扰动忽略）。取 T<sub>n</sub> = T<sub>A</sub>，PI 的零点抵消电枢的大极点，开环剩下<span class="f">G<sub>o</sub>(s) = K<sub>p</sub>/(R<sub>A</sub>T<sub>A</sub>) · 1/[s(1 + sT<sub>σ</sub>)]</span>令闭环为阻尼比 0.707 的二阶系统（|G<sub>w</sub>(jω)| 尽量在宽频带内等于 1），得 K<sub>p</sub>·T<sub>σ</sub>/(R<sub>A</sub>T<sub>A</sub>) = 1/2，即 K<sub>p</sub> = L<sub>A</sub>/(2T<sub>σ</sub>)。闭环近似为一阶 1/(1 + 2sT<sub>σ</sub>)。</p>
     <p><b>转速环（SO）。</b>被控对象是 kΦ/(sJ) 串上电流闭环 1/(1 + sT<sub>ers</sub>)：一个积分加一个小惯性。PI 不能再抵消极点，就让开环伯德图关于穿越频率对称：穿越频率 ω<sub>c</sub> = 1/(2T<sub>ers</sub>)，零点在 ω<sub>c</sub>/2，极点在 2ω<sub>c</sub>，得 T<sub>n</sub> = 4T<sub>ers</sub>、K<sub>p</sub> = J/(2kΦ·T<sub>ers</sub>)，相位裕度约 37°。代价是给定阶跃超调约 43%，所以通常在给定通道加一个 1/(1 + sT<sub>n</sub>) 的滤波器，把 PI 的零点抵消掉。</p>
+    <p><b>内环为什么必须快得多。</b>SO 把电流环当成时间常数 T<sub>ers</sub> ≈ 4 ms 的一阶环节。若把电流环的 K<sub>p</sub> 降到四分之一（电流环约慢到原来的 1/4），转速环参数不动，带给定滤波的超调会从约 5% 涨到约 49%，突加负载后过了 150 ms 还稳不下来。</p>
+    <p><b>只用 P 为什么差一点，差多少。</b>稳态时电机需要电流 M<sub>L</sub>/kΦ。纯 P 控制器只有靠偏差 e 才给得出它：K<sub>p</sub>·e = M<sub>L</sub>/kΦ，所以 e = M<sub>L</sub>/(kΦ·K<sub>p</sub>) = 10/(1.4 × 4.46) ≈ 1.60 rad/s ≈ 15.3 r/min，和上图"只用 P"读出的稳态误差一致。</p>
+    <p><b>大阶跃时，电流为什么停在约 26 A，到不了限幅的 30 A。</b>匀加速时反电动势按斜坡上升，T<sub>n</sub> = T<sub>A</sub> 的电流环跟斜坡会留一个固定误差：i<sub>A</sub> = i<sup>*</sup>/[1 + (kΦ)²T<sub>A</sub>/(J·K<sub>p,i</sub>)] = 30/1.157 ≈ 25.9 A。加速度 kΦ·i<sub>A</sub>/J ≈ 726 rad/s²，约每秒 6900 r/min，和上图"大阶跃"里转速直线段的斜率一致。这一段由限幅决定，线性整定公式管不到。</p>
     <p><b>对应国内的"典型系统"。</b>BO 就是<b>典型 I 型系统</b>取 KT = 0.5（ζ = 0.707，σ = 4.3%）；SO 就是<b>典型 II 型系统</b>取中频宽 h = 4。国内教材常推荐 h = 5（σ ≈ 37.6%，抗扰性能更均衡）。</p>
   </div>
   <div class="ex hard"><h3>例题：整定双闭环</h3>
@@ -768,9 +784,9 @@
     </ol><p>这就是上面图里"按 BO/SO 整定"预设用的参数。</p></details>
   </div>
   <div class="mis">
-    <div><b>误解：K<sub>p</sub> 越大越好。</b>K<sub>p</sub> 太大会让环路相位裕度不够，响应振荡，还会把测量噪声放大；电流限幅一碰上，还会出现积分饱和。</div>
-    <div><b>误解：外环快一点更好。</b>外环必须明显慢于内环，否则两个环会互相"抢"，整定公式里的近似（把内环当成一阶）也就不成立了。</div>
-    <div><b>误解：有积分就没有超调。</b>积分消除稳态误差，但往往增加超调。SO 的 43% 超调正是积分零点造成的，所以要加给定滤波。</div>
+    <div><b>误解：K<sub>p</sub> 越大越好。</b><span class="hard">K<sub>p</sub> 太大会让环路相位裕度不够，响应振荡，还会把测量噪声放大；电流限幅一碰上，还会出现积分饱和。</span><span class="soft">"多踩"太猛，会冲过头、来回晃。</span></div>
+    <div><b>误解：外环快一点更好。</b><span class="hard">外环必须明显慢于内环，否则两个环会互相"抢"，整定公式里的近似（把内环当成一阶）也就不成立了。</span><span class="soft">外圈要比里圈慢得多。两圈一样快，会互相抢。</span></div>
+    <div class="hard"><b>误解：有积分就没有超调。</b>积分消除稳态误差，但往往增加超调。SO 的 43% 超调正是积分零点造成的，所以要加给定滤波。</div>
   </div>
   <div class="refs"><h3>教材对照</h3>
     <p><b>国内：</b>陈伯时《电力拖动自动控制系统》转速、电流双闭环直流调速系统和调节器的工程设计方法（典型 I 型、II 型系统）。</p>
@@ -783,12 +799,12 @@
 
 <section data-view="ch8" id="v-ch8" hidden><div class="wrap">
   <div class="kicker">第 8 章 · 旋转磁场与空间矢量（Drehfeld und Raumzeiger）</div>
-  <h2>三个只会"呼吸"的线圈，合起来是一个转动的磁场</h2>
-  <p class="lede">三个在空间上错开 120° 的绕组，通入在时间上错开 120° 的电流，每个绕组自己的磁动势只沿着自己的轴线一伸一缩，合成的磁动势却以恒定的幅值旋转。空间矢量把三相量压缩成一个复数，是后面所有交流电机控制的语言。</p>
+  <h2><span class="hard">三个只会"呼吸"的线圈，合起来是一个转动的磁场</span><span class="soft">三组错开的线圈，合起来就是一块会转的磁铁</span></h2>
+  <p class="lede"><span class="hard">三个在空间上错开 120° 的绕组，通入在时间上错开 120° 的电流，每个绕组自己的磁动势只沿着自己的轴线一伸一缩，合成的磁动势却以恒定的幅值旋转。空间矢量把三相量压缩成一个复数，是后面所有交流电机控制的语言。</span><span class="soft">三组线圈每隔三分之一圈摆一组，通上错开的电流。合起来的磁场就自己绕圈跑。</span></p>
   <div id="m3-ch8"></div>
   <div class="intu">
     <div><h3>直觉</h3>
-      <p>每个线圈产生的磁动势方向固定（沿线圈轴线），大小随电流正负变化：它在"脉振"，不会转。三个脉振的箭头按 120° 的空间角和 120° 的时间差叠加，恰好合成一个长度不变、匀速旋转的箭头。</p>
+      <p><span class="hard">每个线圈产生的磁动势方向固定（沿线圈轴线），大小随电流正负变化：它在"脉振"，不会转。三个脉振的箭头按 120° 的空间角和 120° 的时间差叠加，恰好合成一个长度不变、匀速旋转的箭头。</span><span class="soft">一组线圈的磁场只会一伸一缩。三组在位置和时间上各错开三分之一，加起来刚好长度不变、一直转。</span></p>
       <p><span class="hard">转速由电流频率和极对数决定：n<sub>s</sub> = 60·f/p。把任意两相电流对调，旋转方向就反过来：这就是电机反转只需要换两根线的原因。</span><span class="soft">磁场转得多快，由电流频率和极对数决定。把任意两相对调，转向就反过来，这就是电机反转只需要换两根线的原因。</span></p>
       <div class="why3"><h4>学它有什么用：旋转磁场</h4>
         <p><b>为什么需要它：</b><span class="hard">直流电机靠换向器和电刷换向，会磨损、打火花；交流电机想去掉它，就得让磁场自己转起来。</span><span class="soft">换向器会磨坏；想不用它，就得让"水流"自己绕圈跑。</span></p>
@@ -801,13 +817,12 @@
       <p>Park：<b>i<sub>d</sub> + j·i<sub>q</sub> = (i<sub>α</sub> + j·i<sub>β</sub>)·e<sup>−jθ</sup></b></p></div>
     <div class="analog soft"><h3>打个比方：体育场里的人浪</h3>
       <p>观众只是站起来、坐下去，没有一个人离开座位，"浪"却绕着体育场一圈圈地跑。三个绕组就是三排观众。按顺序错开一点站起来，浪（合成磁场）就转起来了。</p>
-      <p>换两相电流，就是让观众倒着顺序站，浪就反着跑。</p>
-      <p><b>Park 变换</b>像你坐上一辆跟着浪跑的小车。从车上看，浪是不动的，不停变化的量就成了两个固定的数（d 和 q）。</p></div>
+      <p>换两相电流，就是让观众倒着顺序站，浪就反着跑。</p></div>
   </div>
-  <div class="w"><h3>三相绕组与合成磁动势<span class="tag b">基础</span></h3>
-    <p class="how">左：定子截面，三条细线是三相绕组的轴线（L1 棕、L2 黑、L3 灰），彩色箭头是各相磁动势，红色箭头是合成磁动势，淡红色是它的轨迹。右：三相电流随时间变化，竖线是当前时刻。试试三相不对称和单相：轨迹从圆变成椭圆、再变成一条线。</p>
+  <div class="w" data-lite='{"ctl":["sp"],"stat":["轨迹形状","旋转方向"],"chip":["sym","one"]}'><h3>三相绕组与合成磁动势<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">左：定子截面，三条细线是三相绕组的轴线（L1 棕、L2 黑、L3 灰），彩色箭头是各相磁动势，红色箭头是合成磁动势，淡红色是它的轨迹。右：三相电流随时间变化，竖线是当前时刻。试试三相不对称和单相：轨迹从圆变成椭圆、再变成一条线。</span><span class="soft">左图是电机切面，红箭头是合起来的磁场。点"只剩一排"，看它还转不转；勾"相序反转"，看它往哪边转。</span></p>
     <p class="ana soft"><b>比喻：</b>彩色箭头是三排观众"站起来"的高度，红箭头是人浪。单相时只有一排观众在站起坐下：浪不会转，只会原地一涨一落。</p>
-    <div class="chips" id="k8a"></div><div class="ctls" id="c8a"></div><div class="row"><div id="c8k1"></div><div id="c8k2"></div></div>
+    <div class="chips" id="k8a"></div><div class="ctls" id="c8a"></div><div class="row"><div id="c8k1"></div><div id="c8k2" class="hard"></div></div>
     <div class="g2"><div class="plot" id="p8a"></div><div class="plot" id="p8b"></div></div>
     <div class="stats" id="r8a"></div>
     <div class="why3"><h4>学它有什么用：三相不对称和单相</h4>
@@ -827,6 +842,9 @@
   <div class="derive hard"><h3>推导要点</h3>
     <p><b>一相绕组的磁动势。</b>基波磁动势沿气隙按余弦分布：F<sub>a</sub>(x, t) = F<sub>m</sub>·cos ωt·cos x（x 为空间电角度）。用积化和差：<span class="f">F<sub>a</sub> = ½F<sub>m</sub>·cos(x − ωt) + ½F<sub>m</sub>·cos(x + ωt)</span>一个脉振磁动势 = 两个幅值减半、反向旋转的磁动势。</p>
     <p><b>三相合成。</b>b、c 两相的空间轴和时间相位都依次错开 120°。三相相加时，正转分量同相叠加成 (3/2)F<sub>m</sub>，反转分量彼此错开 120° 相互抵消：<span class="f">F(x, t) = (3/2)·F<sub>m</sub>·cos(x − ωt)</span>这就是幅值恒定的旋转磁动势。若三相不对称，反转分量抵消不干净，轨迹就成了椭圆。</p>
+    <p><b>反转分量为什么正好抵消。</b>b 相的空间轴和电流相位都错开 120°：F<sub>b</sub> = F<sub>m</sub>cos(ωt − 120°)·cos(x − 120°)。积化和差后，正转项仍是 ½F<sub>m</sub>cos(x − ωt)，反转项是 ½F<sub>m</sub>cos(x + ωt − 240°)。三相反转项的相位是 0°、−240°、−480°，也就是彼此差 120°。三个等长、互差 120° 的箭头相加为零。</p>
+    <p><b>不对称时差多少。</b>只把 L2 的电流幅值降到一半：正转分量 1.25F<sub>m</sub>，反转分量 0.25F<sub>m</sub>，合成长度在 1.0F<sub>m</sub> 到 1.5F<sub>m</sub> 之间变化。降到 0：两个分量是 1.0F<sub>m</sub> 和 0.5F<sub>m</sub>，长度在 0.5F<sub>m</sub> 到 1.5F<sub>m</sub> 之间，就是上图把滑块拖到底时的椭圆。这里假定另两相电流不变。</p>
+    <p><b>真实的缺相更糟。</b>星形接法、不接中性线的电机断掉 L2 后，i<sub>a</sub> + i<sub>c</sub> = 0，另两相串成一个单相回路。合成磁动势的方向固定，只能脉振：正反两个分量一样大，没有起动转矩。所以缺相的电机常常起动不起来，过热烧毁。</p>
     <p><b>为什么系数是 2/3。</b>取 2/3 后，三相对称正弦电流的空间矢量长度正好等于相电流幅值（"幅值不变"），读数直观。代价是功率要写成 P = (3/2)·Re{u·i*}。</p>
     <p><b>Park 变换的意义。</b>在以 ω 同步旋转的坐标系里，稳态的正弦量变成直流量，交流电机的控制就能像直流电机一样用 PI 控制器来做（第 10 章）。</p>
   </div>
@@ -839,9 +857,9 @@
     </ol></details>
   </div>
   <div class="mis">
-    <div><b>误解：旋转磁场需要绕组本身转动。</b>定子绕组完全不动，旋转的是磁动势的空间分布，就像人浪里没有人离开座位。</div>
-    <div><b>误解：单相电机也有旋转磁场。</b>单相绕组只产生脉振磁场，可以分解为正反两个旋转磁场，所以单相异步电机没有起动转矩，需要电容或罩极制造第二相。</div>
-    <div><b>误解：dq 坐标系是一种新的物理绕组。</b>d、q 只是数学上的观察角度，没有对应的实际线圈；变换前后描述的是同一个电流矢量。</div>
+    <div><b>误解：旋转磁场需要绕组本身转动。</b><span class="hard">定子绕组完全不动，旋转的是磁动势的空间分布，就像人浪里没有人离开座位。</span><span class="soft">线圈一动不动，转的是磁场。就像人浪里没人离开座位。</span></div>
+    <div><b>误解：单相电机也有旋转磁场。</b><span class="hard">单相绕组只产生脉振磁场，可以分解为正反两个旋转磁场，所以单相异步电机没有起动转矩，需要电容或罩极制造第二相。</span><span class="soft">只有一相时，浪只在原地涨落，不绕圈。所以单相电机要靠电容帮忙起步。</span></div>
+    <div class="hard"><b>误解：dq 坐标系是一种新的物理绕组。</b>d、q 只是数学上的观察角度，没有对应的实际线圈；变换前后描述的是同一个电流矢量。</div>
   </div>
   <div class="refs"><h3>教材对照</h3>
     <p><b>国内：</b>汤蕴璆《电机学》交流绕组及其磁动势；李发海、王岩《电机与拖动基础》交流电机绕组与磁动势；陈伯时《电力拖动自动控制系统》中坐标变换部分。</p>
@@ -854,13 +872,13 @@
 
 <section data-view="ch9" id="v-ch9" hidden><div class="wrap">
   <div class="kicker">第 9 章 · 异步电机（Asynchronmaschine）</div>
-  <h2>转子永远追不上旋转磁场，正是这点落后产生了转矩</h2>
-  <p class="lede">异步电机的转子没有外接电源，转矩完全来自"落后"：转子比旋转磁场慢一点，导条就切割磁力线，感应出电流，电流在磁场里受力。落后得越多，转矩越大，直到最大转矩（Kippmoment）；再多反而下降。</p>
+  <h2><span class="hard">转子永远追不上旋转磁场，正是这点落后产生了转矩</span><span class="soft">转子总要慢一点，才有力</span></h2>
+  <p class="lede"><span class="hard">异步电机的转子没有外接电源，转矩完全来自"落后"：转子比旋转磁场慢一点，导条就切割磁力线，感应出电流，电流在磁场里受力。落后得越多，转矩越大，直到最大转矩（Kippmoment）；再多反而下降。</span><span class="soft">转子不接电线，靠外面转动的磁场带它。它总比磁场慢一点，才有劲。</span></p>
   <div id="m3-ch9"></div>
   <div class="intu">
     <div><h3>直觉</h3>
-      <p>转差率 s = (n<sub>s</sub> − n)/n<sub>s</sub> 描述转子落后多少。空载时转子几乎追上磁场，s 接近 0；额定负载时 s 只有百分之几，所以异步电机的转速"很硬"，负载变化时转速变化不大。</p>
-      <p>要调速，就得改变这条转矩–转速曲线：降电压（力气变小，转速基本不变，很少用）、转子串电阻（只适合绕线式，浪费能量）、改变频率（整条曲线平移，现代变频器的做法）。</p>
+      <p><span class="hard">转差率 s = (n<sub>s</sub> − n)/n<sub>s</sub> 描述转子落后多少。空载时转子几乎追上磁场，s 接近 0；额定负载时 s 只有百分之几，所以异步电机的转速"很硬"，负载变化时转速变化不大。</span><span class="soft">有速度差，转子里才感应出电流，才有力。这个差叫转差 s，平时只有百分之几。</span></p>
+      <p><span class="hard">要调速，就得改变这条转矩–转速曲线：降电压（力气变小，转速基本不变，很少用）、转子串电阻（只适合绕线式，浪费能量）、改变频率（整条曲线平移，现代变频器的做法）。</span><span class="soft">想换车速，最好换磁场转的快慢，这叫变频。</span></p>
       <div class="why3"><h4>学它有什么用：转差率和异步电机调速</h4>
         <p><b>为什么需要它：</b><span class="hard">异步电机的转子要靠"追不上磁场"才会有感应电流，所以要弄清楚：到底落后多少。</span><span class="soft">帆船要比风慢一点，帆上才有推力。那到底要慢多少？</span></p>
         <p><b>它能做什么：</b><span class="hard">转差率 s = (n<sub>s</sub> − n)/n<sub>s</sub> 描述落后多少，额定时只有百分之几，所以转速很"硬"；调速就是改变整条转矩–转速曲线，变频是让它整体平移。</span><span class="soft">船慢一点点，推力就够了，所以速度很稳；想换速度，就改变风速。</span></p>
@@ -872,30 +890,30 @@
       <p>功率分配：<b>P<sub>Cu2</sub> = s·P<sub>δ</sub></b>，<b>P<sub>mech</sub> = (1 − s)·P<sub>δ</sub></b>，<b>M = P<sub>δ</sub>/ω<sub>s</sub></b></p></div>
     <div class="analog soft"><h3>打个比方：帆船追风</h3>
       <p>旋转磁场是风，转子是帆船。船永远比风慢一点，要是和风一样快，帆上就没有推力。货越重，船越慢，帆上的力越大；重过头，船就走不动了（堵转）。</p>
-      <p><b>变频调速</b>是直接改变风速。<b>降压</b>是把帆换小。<b>转子串电阻</b>是在船底拖一张网，船能变慢，力气却都耗在网上。</p></div>
+      <p><b>变频调速</b>是直接改变风速。<b>降压</b>是把帆换小。</p></div>
   </div>
-  <div class="w"><h3>转矩–转速曲线与三种调速方式<span class="tag b">基础</span></h3>
-    <p class="how">一台 11 kW、4 极、50 Hz 异步电机（M<sub>N</sub> ≈ 72 N·m，过载倍数 2.5，s<sub>K</sub> = 0.12），带恒转矩负载。选调速方式，拖动对应的参数。灰虚线是额定状态的自然特性。实心点 A 是稳定的工作点；空心点 B 的转矩也等于负载，但站不住，下面的实验专门比较这两点。</p>
-    <p class="ana soft"><b>比喻：</b>红线是帆船的"推力–船速"曲线。变频让整条线平着挪；降压让它整体变矮；串电阻让峰往低速那边挪。</p>
-    <div class="chips" id="k9a"></div><div class="ctls" id="c9a"></div><div class="row"><div id="c9ak"></div></div><div class="stats" id="r9a"></div>
+  <div class="w" data-lite='{"ctl":["ML"],"stat":["工作点转速","转差率"],"chip":["f","u"]}'><h3>转矩–转速曲线与三种调速方式<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">一台 11 kW、4 极、50 Hz 异步电机（M<sub>N</sub> ≈ 72 N·m，过载倍数 2.5，s<sub>K</sub> = 0.12），带恒转矩负载。选调速方式，拖动对应的参数。灰虚线是额定状态的自然特性。实心点 A 是稳定的工作点；空心点 B 的转矩也等于负载，但站不住，下面的实验专门比较这两点。</span><span class="soft">灰虚线是原来的样子，红线是现在。点按钮换风，拖"负载转矩"给船装货。</span></p>
+    <p class="ana soft"><b>比喻：</b>红线是帆船的"推力–船速"曲线。变频让整条线平着挪；降压让它整体变矮。</p>
+    <div class="chips" id="k9a"></div><div class="ctls" id="c9a"></div><div class="row hard"><div id="c9ak"></div></div><div class="stats" id="r9a"></div>
     <div class="plot" id="p9a"></div>
     <div class="why3"><h4>学它有什么用：异步电机调速</h4>
       <p><b>为什么需要它：</b><span class="hard">异步电机接电网时转速几乎固定（只比同步转速低一点）。可风机、水泵、传送带常常需要不同的转速。</span><span class="soft">帆船的速度总跟着风走，可用户常常想让船快一点或慢一点。</span></p>
       <p><b>它能做什么：</b><span class="hard">变频：同时调频率和电压，整条转矩–转速曲线平移，最大转矩基本不变；降压：最大转矩按电压平方下降，只能小范围调；转子串电阻（绕线式）：曲线变软，浪费能量。</span><span class="soft">改风速（变频）：整条曲线一起挪，推力不减。减弱风力（降压）：推力大减。船底拖个刹车（串电阻）：船慢了，力气却白白浪费。</span></p>
       <p><b>用在哪：</b>日常：变频空调、变频洗衣机<br>工厂／现场：变频风机水泵、电梯用变频器调速；降压只用于软起动</p></div>
   </div>
-  <div class="w"><h3>做一次实验：同一个负载，两种转速<span class="tag b">基础</span></h3>
-    <p class="how">照实验课的顺序做一遍。电机轴上接一台<b>负载机</b>，它有两种工作方式。<b>定转矩</b>：负载固定，转速由电机自己定。<b>定转速</b>：转速被按住，转矩由电机自己定。</p>
-    <p class="how">依次点 ① ② ③ ④，把下面的记录表填满。电压先降到 60 %：额定电压下，B 点的电流超过额定的 4 倍，电机撑不了多久。</p>
+  <div class="w" data-lite='{"ctl":[],"stat":["转速 n","定子电流"]}'><h3>做一次实验：同一个负载，两种转速<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">照实验课的顺序做一遍。电机轴上接一台<b>负载机</b>，它有两种工作方式。<b>定转矩</b>：负载固定，转速由电机自己定。<b>定转速</b>：转速被按住，转矩由电机自己定。</span><span class="soft">电机轴上接一台负载机：它能让货一样重，也能把船速按住。</span></p>
+    <p class="how"><span class="hard">依次点 ① ② ③ ④，把下面的记录表填满。电压先降到 60 %：额定电压下，B 点的电流超过额定的 4 倍，电机撑不了多久。</span><span class="soft">依次点 ① ② ③ ④，看船速和电流怎么变。</span></p>
     <p class="ana soft"><b>比喻：</b>风是旋转磁场，船是转子。拖着同一船货，船可以只比风慢一点，轻轻松松。它也可以被拖慢一大截：帆兜不住风，绳子绷得快断，推力却和刚才一样大。</p>
     <div class="ctls" id="c9x"></div>
-    <div class="chips" id="k9x"><button type="button" data-a="run">① 空载起动</button><button type="button" data-a="load">② 加上负载（定转矩）</button><button type="button" data-a="pull">③ 改成定转速，拉到 B 点</button><button type="button" data-a="load" data-d="40">④ 改回定转矩，往上推 40</button><button type="button" data-a="load" data-d="-40">④ 改回定转矩，往下推 40</button></div>
+    <div class="chips" id="k9x"><button type="button" data-a="run"><span class="hard">① 空载起动</span><span class="soft">① 空船起步</span></button><button type="button" data-a="load"><span class="hard">② 加上负载（定转矩）</span><span class="soft">② 装上货</span></button><button type="button" data-a="pull"><span class="hard">③ 改成定转速，拉到 B 点</span><span class="soft">③ 把船拽慢到 B 点</span></button><button type="button" class="hard" data-a="load" data-d="40">④ 改回定转矩，往上推 40</button><button type="button" data-a="load" data-d="-40"><span class="hard">④ 改回定转矩，往下推 40</span><span class="soft">④ 松手，往下推一下</span></button></div>
     <div class="take" id="s9x" role="status"></div>
     <div class="stats" id="r9x"></div>
-    <div class="g2b pr"><div><div class="cap">n–M 平面：电机特性（红）、负载（黑），金点是现在的状态</div><div class="plot" id="p9x"></div></div>
-      <div><div class="cap">记录仪：转速、转矩、电流用同一根时间轴，编号对应下面的操作</div><div class="plot" id="p9y"></div></div></div>
+    <div class="g2b pr"><div><div class="cap"><span class="hard">n–M 平面：电机特性（红）、负载（黑），金点是现在的状态</span><span class="soft">红线是电机，黑线是货，金点是现在。</span></div><div class="plot" id="p9x"></div></div>
+      <div><div class="cap"><span class="hard">记录仪：转速、转矩、电流用同一根时间轴，编号对应下面的操作</span><span class="soft">三条线记着船速、推力和电流怎么变。</span></div><div class="plot" id="p9y"></div></div></div>
     <div class="scroll" id="t9x"></div>
-    <p class="cap">这里用简化等效电路计算，忽略了定子电阻、饱和和集肤效应，额定电流约 21 A。真实电机的起动电流更大，数值会有差别，但两点的对比关系一样。</p>
+    <p class="cap hard">这里用简化等效电路计算，忽略了定子电阻、饱和和集肤效应，额定电流约 21 A。真实电机的起动电流更大，数值会有差别，但两点的对比关系一样。</p>
     <div class="why3"><h4>学它有什么用：同一负载的两个转速</h4>
       <p><b>为什么需要它：</b><span class="hard">负载线和特性曲线交在两处，只看图，容易以为电机停在哪一点都行。</span><span class="soft">同一船货，船可以有两种速度，看起来都"推得动"。</span></p>
       <p><b>它能做什么：</b><span class="hard">比较两点的电流、发热和稳定性，就知道为什么只能在 A 点那一段长期工作。定转速的负载机还能把整条曲线量出来。</span><span class="soft">看绳子绷得多紧、白白耗掉多少力气，就知道哪种速度才健康。</span></p>
@@ -920,6 +938,8 @@
   <div class="derive hard"><h3>推导要点</h3>
     <p><b>从等效电路到转矩。</b>T 型等效电路里，转子支路电阻写成 R<sub>2</sub>′/s。气隙功率 P<sub>δ</sub> = 3·I<sub>2</sub>′²·R<sub>2</sub>′/s，其中 3I<sub>2</sub>′²R<sub>2</sub>′ = s·P<sub>δ</sub> 是转子铜耗，剩下 (1 − s)P<sub>δ</sub> 是机械功率；M = P<sub>mech</sub>/ω = P<sub>δ</sub>/ω<sub>s</sub>。</p>
     <p><b>Kloss 公式。</b>忽略定子电阻 R<sub>1</sub>，I<sub>2</sub>′ = U<sub>1</sub>/√((R<sub>2</sub>′/s)² + X<sub>σ</sub>²)，代入得<span class="f">M = (3U<sub>1</sub>²/ω<sub>s</sub>)·(R<sub>2</sub>′/s) / ((R<sub>2</sub>′/s)² + X<sub>σ</sub>²)</span>对 s 求极值：s<sub>K</sub> = R<sub>2</sub>′/X<sub>σ</sub>，M<sub>K</sub> = 3U<sub>1</sub>²/(2ω<sub>s</sub>X<sub>σ</sub>)。两式相除就是 Kloss 公式。M<sub>K</sub> 与 R<sub>2</sub>′ 无关，与 (U<sub>1</sub>/f<sub>1</sub>)² 成正比（X<sub>σ</sub> ∝ f<sub>1</sub>，ω<sub>s</sub> ∝ f<sub>1</sub>）。</p>
+    <p><b>为什么会有一个最大值。</b>转子电流的频率是 f<sub>2</sub> = s·f<sub>1</sub>，转子漏抗随它增大。转矩正比于转子电流乘以它和磁场"同步"的那部分 cos ψ<sub>2</sub> = (R<sub>2</sub>′/s)/√((R<sub>2</sub>′/s)² + X<sub>σ</sub>²)。s 很小时（额定 1462 r/min 处 f<sub>2</sub> ≈ 1.3 Hz，cos ψ<sub>2</sub> ≈ 0.98）电流小；s 大时电流接近上限，cos ψ<sub>2</sub> 却掉得很低，s = 1 时只有 0.12。两者的乘积在 s = s<sub>K</sub> 处最大，那里 cos ψ<sub>2</sub> = 0.707。起动时的乘积是最大值的约 0.24 倍，和例题里的 42.6/180 一致。</p>
+    <p><b>B 点为什么站不住。</b>60 % 电压、45 N·m 时，A 点 1427 r/min，B 点 1054 r/min。转速偶然掉 40 r/min：在 A 点转矩升到约 58 N·m，大于负载，转速回来；在 B 点转矩降到约 42 N·m，小于负载，越掉越快。这就是第 5 章的稳定判据 dM<sub>M</sub>/dn < dM<sub>L</sub>/dn。</p>
     <p><b>变频调速。</b>保持 U<sub>1</sub>/f<sub>1</sub> 恒定，磁通不变，M<sub>K</sub> 不变，最大转矩处的转差<b>转速</b> s<sub>K</sub>·n<sub>s</sub> 也不变：整条曲线平移。低频时定子电阻压降不能忽略，要适当提高电压（低频补偿，Boost）。基频以上电压已到额定，只能弱磁：M<sub>K</sub> ∝ 1/f<sub>1</sub>²。</p>
     <p><b>Y–Δ 起动。</b>Y 接时每相电压降为 1/√3，相电流降为 1/√3；而 Δ 接时线电流是相电流的 √3 倍，所以线电流降为 1/3，转矩 ∝ U² 也降为 1/3。</p>
   </div>
@@ -934,9 +954,9 @@
     </ol></details>
   </div>
   <div class="mis">
-    <div><b>误解：负载越大，异步电机转速掉得越多，所以很"软"。</b>正常工作区（0 &lt; s &lt; s<sub>K</sub>）里转速只变化几个百分点，特性其实很硬。</div>
-    <div><b>误解：转子串电阻会增大最大转矩。</b>最大转矩不变，只是出现的转差率变大，所以能增大起动转矩，但代价是转子发热。</div>
-    <div><b>误解：降压可以很好地调速。</b>恒转矩负载下降压几乎调不了速，反而让电流增大、电机过热；降压只适合风机类负载或用于软起动。</div>
+    <div><b>误解：负载越大，异步电机转速掉得越多，所以很"软"。</b><span class="hard">正常工作区（0 &lt; s &lt; s<sub>K</sub>）里转速只变化几个百分点，特性其实很硬。</span><span class="soft">正常干活时，转速只慢几个百分点，其实很稳。</span></div>
+    <div class="hard"><b>误解：转子串电阻会增大最大转矩。</b>最大转矩不变，只是出现的转差率变大，所以能增大起动转矩，但代价是转子发热。</div>
+    <div><b>误解：降压可以很好地调速。</b><span class="hard">恒转矩负载下降压几乎调不了速，反而让电流增大、电机过热；降压只适合风机类负载或用于软起动。</span><span class="soft">货一样重时，降电压几乎换不了车速，电机反而更热。</span></div>
   </div>
   <div class="refs"><h3>教材对照</h3>
     <p><b>国内：</b>李发海、王岩《电机与拖动基础》三相异步电动机的原理、机械特性与电力拖动；陈伯时《电力拖动自动控制系统》基于稳态模型的异步电动机调速。</p>
@@ -949,13 +969,13 @@
 
 <section data-view="ch10" id="v-ch10" hidden><div class="wrap">
   <div class="kicker">第 10 章 · 永磁同步电机（PMSM）</div>
-  <h2>i<sub>q</sub> 出转矩，负 i<sub>d</sub> 用来弱磁</h2>
-  <p class="lede">永磁同步电机（permanenterregte Synchronmaschine）的转子是一块永磁体，和旋转磁场同步转动。在跟着转子一起转的 dq 坐标系里，它就像一台直流电机：q 轴电流管转矩，d 轴电流管磁场。电动汽车、伺服、家电压缩机里大多是它。</p>
+  <h2><span class="hard">i<sub>q</sub> 出转矩，负 i<sub>d</sub> 用来弱磁</span><span class="soft">磁铁被磁场牵着走，一步不落</span></h2>
+  <p class="lede"><span class="hard">永磁同步电机（permanenterregte Synchronmaschine）的转子是一块永磁体，和旋转磁场同步转动。在跟着转子一起转的 dq 坐标系里，它就像一台直流电机：q 轴电流管转矩，d 轴电流管磁场。电动汽车、伺服、家电压缩机里大多是它。</span><span class="soft">转子是一块磁铁，转动的磁场牵着它走，两个一样快。电动车里大多是它。</span></p>
   <div id="m3-ch10"></div>
   <div class="intu">
     <div><h3>直觉</h3>
-      <p>转子磁铁的方向定义为 d 轴，和它垂直的方向是 q 轴。定子电流矢量如果正好垂直于磁铁（全在 q 轴上），每安培电流产生的转矩最大；如果和磁铁同向或反向（d 轴），不产生转矩，只是加强或削弱磁场。</p>
-      <p>转速越高，转子磁铁在定子里感应的反电动势越大。电源电压有上限，到了某个转速（基速）就顶不住了：这时注入负的 i<sub>d</sub>，抵消一部分磁铁的磁链，端电压降下来，电机就能继续升速，代价是能出的转矩变小。</p>
+      <p><span class="hard">转子磁铁的方向定义为 d 轴，和它垂直的方向是 q 轴。定子电流矢量如果正好垂直于磁铁（全在 q 轴上），每安培电流产生的转矩最大；如果和磁铁同向或反向（d 轴），不产生转矩，只是加强或削弱磁场。</span><span class="soft">从磁铁的正侧面拉它，力气全用上。顺着它推拉，只会让磁场变强变弱。</span></p>
+      <p><span class="hard">转速越高，转子磁铁在定子里感应的反电动势越大。电源电压有上限，到了某个转速（基速）就顶不住了：这时注入负的 i<sub>d</sub>，抵消一部分磁铁的磁链，端电压降下来，电机就能继续升速，代价是能出的转矩变小。</span><span class="soft">转得太快时，磁铁顶回来的电压太高。要分一部分力气去抵消它，能拉的货就少了。</span></p>
       <div class="why3"><h4>学它有什么用：dq 坐标和弱磁</h4>
         <p><b>为什么需要它：</b><span class="hard">永磁电机的电流既出转矩，又会影响磁场，混在一起没法控制，也算不清电压够不够。</span><span class="soft">牵狗的力一边拉货，一边还会改变绳子的松紧，混在一起没法管。</span></p>
         <p><b>它能做什么：</b><span class="hard">把电流分解到两个互相垂直的轴：q 轴出转矩，d 轴管磁场；高速时用负 d 轴电流抵消一部分磁铁，电机就能继续升速。</span><span class="soft">站在狗的正侧面拉，一点力气都不浪费。狗跑得太快时，就往后拽一点绳子，抵消它的冲劲。</span></p>
@@ -969,8 +989,8 @@
       <p>转子是一条被牵着走的狗，旋转磁场是人，两个一起走。<b>q 轴电流</b>是从侧面拉的那部分力，真正拖着货走。<b>d 轴电流</b>是顺着狗的方向推或拽，只改变绳子的松紧。</p>
       <p>跑得太快时，狗自己的冲劲太大，人的力气跟不上。人就把绳子往后拽一点（负 d 轴电流，弱磁），狗才能再快。只是能拉的货就变轻了。</p></div>
   </div>
-  <div class="w"><h3>转矩–转速包络：恒转矩区与弱磁区<span class="tag b">基础</span></h3>
-    <p class="how">一台表贴式永磁电机（L<sub>d</sub> = L<sub>q</sub> = 1 mH，ψ<sub>PM</sub> = 0.1 V·s，4 对极，电流极限 100 A 峰值）。拖动母线电压，看基速怎么移动；拖动转速，看那个转速下能出多大转矩、需要多少负 i<sub>d</sub>。</p>
+  <div class="w" data-lite='{"ctl":["n"],"stat":["基速","此转速最大转矩"]}'><h3>转矩–转速包络：恒转矩区与弱磁区<span class="tag b">基础</span></h3>
+    <p class="how"><span class="hard">一台表贴式永磁电机（L<sub>d</sub> = L<sub>q</sub> = 1 mH，ψ<sub>PM</sub> = 0.1 V·s，4 对极，电流极限 100 A 峰值）。拖动母线电压，看基速怎么移动；拖动转速，看那个转速下能出多大转矩、需要多少负 i<sub>d</sub>。</span><span class="soft">拖"转速"，看走得越快时最多能拉多重的货。</span></p>
     <p class="ana soft"><b>比喻：</b>红线是狗在每个速度下能拉动的最大重量。电压（人的力气）越大，能保持全力拉的速度（基速）越高。</p>
     <div class="ctls" id="c10a"></div><div class="stats" id="r10a"></div><div class="plot" id="p10a"></div>
     <div class="why3"><h4>学它有什么用：转矩–转速包络</h4>
@@ -978,7 +998,7 @@
       <p><b>它能做什么：</b><span class="hard">包络由两个极限决定：电流极限（转矩上限）和电压极限（基速）。基速以下恒转矩；基速以上靠负 i<sub>d</sub> 弱磁，转矩下降。母线电压越高，基速越高。</span><span class="soft">人的力气有限（电流），跑得快时狗的冲劲又会顶住人（电压）。慢的时候能拉最重的货；快了只能往后拽着绳子跑，货就要轻一些。</span></p>
       <p><b>用在哪：</b>日常：电动车 400 V 平台还是 800 V 平台的取舍<br>工厂／现场：伺服电机、主轴电机样本上的"转矩–转速曲线"选型图</p></div>
   </div>
-  <div class="w adv"><h3>dq 平面：电流圆与电压圆<span class="tag a">进阶</span></h3>
+  <div class="w adv hard"><h3>dq 平面：电流圆与电压圆<span class="tag a">进阶</span></h3>
     <p class="how">可用的电流矢量必须同时落在电流极限圆（灰）和电压极限圆（蓝，圆心在 −ψ<sub>PM</sub>/L 处）里面。转速升高，电压圆缩小。给一个转矩指令：低速时用 i<sub>d</sub> = 0（表贴式时这就是每安培转矩最大的 MTPA 控制）；电压圆挡住时，工作点沿电压圆向负 i<sub>d</sub> 方向滑动。</p>
     <div class="ctls" id="c10b"></div><div class="stats" id="r10b"></div>
     <div class="g2"><div class="plot" id="p10b"></div><div class="take" id="t10b" style="align-self:start"></div></div>
@@ -991,6 +1011,9 @@
     <p><b>dq 模型。</b>定子电压方程在以电角速度 ω<sub>el</sub> 旋转的 dq 坐标系里写成 u = R·i + dψ/dt + jω<sub>el</sub>·ψ，其中 ψ<sub>d</sub> = L<sub>d</sub>i<sub>d</sub> + ψ<sub>PM</sub>，ψ<sub>q</sub> = L<sub>q</sub>i<sub>q</sub>。稳态时 d/dt = 0，得到上面的电压方程。</p>
     <p><b>转矩。</b>M = (3/2)·p·(ψ<sub>d</sub>i<sub>q</sub> − ψ<sub>q</sub>i<sub>d</sub>)，代入磁链即得。表贴式 L<sub>d</sub> = L<sub>q</sub>，第二项（磁阻转矩）为零，转矩只取决于 i<sub>q</sub>；内置式 L<sub>d</sub> &lt; L<sub>q</sub>，负 i<sub>d</sub> 还能额外产生磁阻转矩。</p>
     <p><b>基速。</b>i<sub>d</sub> = 0、i<sub>q</sub> = I<sub>max</sub> 时端电压 |u| = ω<sub>el</sub>·√(ψ<sub>PM</sub>² + (L·I<sub>max</sub>)²)，令其等于 U<sub>max</sub> 得基速。U<sub>max</sub> 是相电压峰值，空间矢量调制时 U<sub>max</sub> = U<sub>d</sub>/√3。</p>
+    <p><b>为什么只有 i<sub>q</sub> 出力。</b>磁铁在定子里感应的电动势 e = ω<sub>el</sub>·ψ<sub>PM</sub> 全在 q 轴上，d 轴上没有。电流里只有和它同方向的 i<sub>q</sub> 能把电功率 1.5·e·i<sub>q</sub> 交给转子；除以机械角速度 ω<sub>el</sub>/p，就是 M = 1.5·p·ψ<sub>PM</sub>·i<sub>q</sub>。1.5 来自幅值不变的变换：三相合起来是单相幅值之积的 3/2 倍。</p>
+    <p><b>基速以上为什么转矩一定下降。</b>端电压约为 ω<sub>el</sub>·|ψ|，电压到顶后，转速越高，|ψ| 只能越小。要靠负 i<sub>d</sub> 压低磁链，电流总额 100 A 里留给 i<sub>q</sub> 的就少了。300 V 时：2000 r/min 还有 60 N·m；6000 r/min 要 i<sub>d</sub> ≈ −76 A，只剩 i<sub>q</sub> ≈ 65 A、39 N·m；10000 r/min 只剩 24 N·m。功率在高速区停在 24–26 kW 左右，不再随转速成正比增长。</p>
+    <p><b>高速时为什么还要防过压。</b>控制器一旦停止工作，负 i<sub>d</sub> 消失，磁铁的电动势全部露出来。线电压峰值 √3·ω<sub>el</sub>·ψ<sub>PM</sub> 在约 4100 r/min 就超过 300 V；10000 r/min 时约 725 V，会经续流二极管把直流母线充高。所以实际驱动器要有过压保护或主动短路。</p>
     <p><b>弱磁。</b>电压圆圆心在 (−ψ<sub>PM</sub>/L<sub>d</sub>, 0)，半径 U<sub>max</sub>/(ω<sub>el</sub>L)。最大转矩点是两个圆的交点：i<sub>d</sub> = [ (U<sub>max</sub>/ω<sub>el</sub>L)² − I<sub>max</sub>² − (ψ<sub>PM</sub>/L)² ] / (2ψ<sub>PM</sub>/L)。若特征电流 ψ<sub>PM</sub>/L<sub>d</sub> ≤ I<sub>max</sub>，理论上可以弱磁到任意高速。</p>
   </div>
   <div class="ex hard"><h3>例题：基速是多少？</h3>
@@ -1004,9 +1027,9 @@
     </ol><p>在上面的图里把母线电压设为 300 V 核对基速。</p></details>
   </div>
   <div class="mis">
-    <div><b>误解：永磁电机磁场固定，不能弱磁。</b>磁铁本身的磁场不能变，但负的 d 轴电流能抵消一部分气隙磁链，效果就是弱磁。</div>
-    <div><b>误解：PMSM 和无刷直流电机（BLDC）是一回事。</b>两者结构相近，但 PMSM 的反电动势是正弦、用正弦电流和磁场定向控制；BLDC 的反电动势是梯形、用六步方波换相（第 3 章提到的电子换向）。</div>
-    <div><b>误解：负 i<sub>d</sub> 越大越好。</b>负 i<sub>d</sub> 占用电流额度、增加铜耗，而且过大的去磁电流在高温下可能使磁铁不可逆退磁。</div>
+    <div><b>误解：永磁电机磁场固定，不能弱磁。</b><span class="hard">磁铁本身的磁场不能变，但负的 d 轴电流能抵消一部分气隙磁链，效果就是弱磁。</span><span class="soft">磁铁本身改不了，但可以用电流顶掉它一部分磁力。</span></div>
+    <div><b>误解：PMSM 和无刷直流电机（BLDC）是一回事。</b><span class="hard">两者结构相近，但 PMSM 的反电动势是正弦、用正弦电流和磁场定向控制；BLDC 的反电动势是梯形、用六步方波换相（第 3 章提到的电子换向）。</span><span class="soft">两种电机长得很像，推法不同：一种平滑地推，一种一段一段地推。</span></div>
+    <div class="hard"><b>误解：负 i<sub>d</sub> 越大越好。</b>负 i<sub>d</sub> 占用电流额度、增加铜耗，而且过大的去磁电流在高温下可能使磁铁不可逆退磁。</div>
   </div>
   <div class="refs"><h3>教材对照</h3>
     <p><b>国内：</b>陈伯时《电力拖动自动控制系统》同步电动机变压变频调速部分（i<sub>d</sub> = 0 控制、最大转矩电流比控制、弱磁控制）。</p>

@@ -72,5 +72,8 @@ I18N.add({
   '相位 / °': 'Phase / °',
   '实部': 'Real part',
   '虚部': 'Imaginary part',
-  '奈奎斯特图，红点 −1，箭头表示沿曲线前进的方向': 'Nyquist plot, red dot at −1, arrows show the direction along the curve'
+  '奈奎斯特图，红点 −1，箭头表示沿曲线前进的方向': 'Nyquist plot, red dot at −1, arrows show the direction along the curve',
+  '想弄懂为什么一定是这样？': 'Want to know why it has to be this way?',
+  '硬核里有公式、推导、例题和更多交互图，图和这里是同一套。': 'Hard Core has the formulas, derivations, worked examples and more interactive figures, built on the same figures as here.',
+  '切到硬核': 'Switch to Hard Core'
 });
